@@ -6,6 +6,7 @@ import { TOOL_KEYS } from '../modules/payment/toolKeys.js';
 import { ApiError } from '../utils/ApiError.js';
 import { WrongLanguageError, generateInLanguage, languageRule, requestLanguage, tokenBudget } from '../utils/responseLanguage.js';
 import { logError } from '../utils/safeError.js';
+import { plainAstrologyRule } from "../utils/plainAstrology.js";
 
 const OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
 
@@ -54,7 +55,7 @@ User's Birth Chart Information:
 
 User's Question: ${question}
 
-Please answer the user's question about their birth chart in a helpful, friendly, and personalized way. Use simple language and relate the answer to their specific astrological placements.${languageRule(lang, " Respond in Hinglish (Hindi-English mix) for better relatability.")}
+Please answer the user's question about their birth chart in a helpful, friendly, and personalized way. Use simple language and relate the answer to their specific astrological placements.${plainAstrologyRule()}${languageRule(lang, " Respond in Hinglish (Hindi-English mix) for better relatability.")}
     `;
 
     const responseText = await generateInLanguage(lang, async (retryNote) => {

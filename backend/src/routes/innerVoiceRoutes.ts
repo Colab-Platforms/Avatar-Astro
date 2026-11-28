@@ -12,6 +12,7 @@ import { TOOL_KEYS } from "../modules/payment/toolKeys.js";
 import { ApiError } from "../utils/ApiError.js";
 import { WrongLanguageError, generateInLanguage, languageRule, matchesResponseLanguage, namesCalendarTermIn, requestLanguage, tokenBudget, type ResponseLanguage } from "../utils/responseLanguage.js";
 import { fallbackModelFor, isRetryableProviderFailure } from "../utils/modelFallback.js";
+import { plainAstrologyRule } from "../utils/plainAstrology.js";
 
 const router = Router();
 // Life path readings and TTS are generated per user and spend provider credits.
@@ -275,7 +276,7 @@ Respond ONLY with valid JSON (no markdown, no code fences) in EXACTLY this struc
 }`;
 
     const lang = requestLanguage(req);
-    const raw = await callAIInLanguage(apiKey, prompt, 800, lang);
+    const raw = await callAIInLanguage(apiKey, prompt + plainAstrologyRule(), 800, lang);
     const result = parseJSON(raw);
     if (billed && !billed.skip) await settleToolExecution(executionId, result);
     return res.json(result);
@@ -502,7 +503,7 @@ Respond ONLY with valid JSON (no markdown, no code fences) in EXACTLY this struc
     const askModel = async (): Promise<string> => {
       for (let attempt = 0; ; attempt++) {
         try {
-          return await callAI(apiKey, prompt, tokenBudget(LIFE_PATH_MAX_TOKENS, lang, 8000), OPENROUTER_MODEL, languageRule(lang, PLAIN_ENGLISH_RULE));
+          return await callAI(apiKey, prompt + plainAstrologyRule(), tokenBudget(LIFE_PATH_MAX_TOKENS, lang, 8000), OPENROUTER_MODEL, languageRule(lang, PLAIN_ENGLISH_RULE));
         } catch (err: any) {
           if (!(err instanceof ProviderError && err.status === 429) || attempt >= 2) throw err;
           await sleep(LIFE_PATH_RETRY_DELAY_MS * 2 * (attempt + 1));

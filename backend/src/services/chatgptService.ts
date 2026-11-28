@@ -2,6 +2,7 @@ import { OPENROUTER_MODEL } from '../config/aiModels.js';
 import axios from 'axios';
 import { WrongLanguageError, generateInLanguage, languageRule, tokenBudget, type ResponseLanguage } from '../utils/responseLanguage.js';
 import { logError } from '../utils/safeError.js';
+import { plainAstrologyRule } from "../utils/plainAstrology.js";
 
 interface BirthChartData {
   sign?: string;
@@ -21,6 +22,9 @@ interface HumanReadableInterpretation {
   compatibility: string;
   careerGuidance: string;
   lifeAdvice: string;
+  /** Additive (older clients ignore them): 3-5 short, doable steps, and the astrology terms used, each explained. */
+  practicalGuidance?: string[];
+  advanced?: { term: string; plain: string; detail: string }[];
 }
 
 const OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
@@ -49,10 +53,14 @@ Please provide the response in this exact JSON format:
   "challenges": ["challenge 1", "challenge 2", "challenge 3"],
   "compatibility": "A paragraph about their romantic and relationship compatibility",
   "careerGuidance": "A paragraph about suitable career paths and professional strengths",
-  "lifeAdvice": "A paragraph with practical life advice based on their chart"
+  "lifeAdvice": "A paragraph with practical life advice based on their chart",
+  "practicalGuidance": ["3 to 5 short, specific, doable steps for the next few weeks"],
+  "advanced": [{"term": "an astrology term you used, e.g. Lagna", "plain": "what it means in one simple sentence", "detail": "which placement in THIS chart it refers to and the traditional reading, 1-2 sentences"}]
 }
 
-Use simple, conversational language. Avoid complex astrological jargon. Make it feel personal and helpful.${languageRule(lang, '')}`;
+Rules for the fields: "summary" comes first and says the main point plainly. "strengths" are positive indications and "challenges" are possible difficulties, with no overlap between them. Put every technical term you used into "advanced" (at most 6), and keep the other fields free of jargon.
+
+Use simple, conversational language. Avoid complex astrological jargon. Make it feel personal and helpful.${plainAstrologyRule()}${languageRule(lang, '')}`;
 
     const content = await generateInLanguage(lang, async (retryNote) => {
       const response = await axios.post(
@@ -70,7 +78,7 @@ Use simple, conversational language. Avoid complex astrological jargon. Make it 
             }
           ],
           temperature: 0.7,
-          max_tokens: tokenBudget(1500, lang)
+          max_tokens: tokenBudget(2200, lang)
         },
         {
           headers: {
@@ -197,7 +205,7 @@ Provide:
 4. Tips for a successful relationship
 5. Best areas of connection
 
-Use simple, encouraging language. Make it practical and relatable.${languageRule(lang, ' Use Hinglish for better understanding.')}`;
+Use simple, encouraging language. Make it practical and relatable.${plainAstrologyRule()}${languageRule(lang, ' Use Hinglish for better understanding.')}`;
 
     return await generateInLanguage(lang, async (retryNote) => {
       const response = await axios.post(

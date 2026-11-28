@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import SimpleReading from "@/components/astrology/SimpleReading";
 import i18n from "@/i18n";
 import { useGlossary } from "@/i18n/glossary";
 import { useTranslation } from "react-i18next";
@@ -177,6 +178,18 @@ export default function VehicleResults({ profile, query }: { profile: VehiclePro
 
   return (
     <div data-testid="vehicle-results" className="space-y-12">
+      <section data-testid="vehicle-in-short" aria-label={t("vehicle.short.title")} className="rounded-[2rem] border border-[#C9873A]/45 bg-[#FFFBF3] p-5 sm:p-8">
+        <h2 className="mb-3 text-xl font-bold text-[#592209] sm:text-2xl" style={heading}>{t("vehicle.short.title")}</h2>
+        <SimpleReading
+          testId="vehicle-reading"
+          reading={{
+            summary: t("vehicle.short.summary", { birth: person.birth, birthKeywords: (birthTheme as { keywords: string }).keywords, life: person.lifePath, lifeKeywords: (lifeTheme as { keywords: string }).keywords }),
+            positives: [t("vehicle.short.friendly", { birth: person.birth, birthDigits: friendlyDigits(person.birth).join(", "), life: person.lifePath, lifeDigits: friendlyDigits(person.lifePath).join(", ") })],
+            guidance: [t("vehicle.short.guide1"), t("vehicle.short.guide2"), t("vehicle.short.guide3")],
+            advanced: [["steps.digits", "steps.digitsNote"], ["steps.total", "steps.totalNote"], ["steps.reduce", "steps.reduceNote"], ["steps.planet", "steps.planetNote"]].map(([a, b]) => ({ term: t(`vehicle.results.${a}`), plain: t(`vehicle.results.${b}`) })),
+          }}
+        />
+      </section>
       {/* A. Your birth profile */}
       <section aria-labelledby="veh-birth-h" className="rounded-[2rem] border border-[#C9873A]/45 bg-gradient-to-b from-[#FFF7E6] to-[#FBF5EC] p-5 shadow-[0_18px_44px_-30px_rgba(89,34,9,0.5)] sm:p-8">
         <SectionTitle id="veh-birth-h" sub={first ? t("vehicle.results.bornNamed", { name: first, date: profile.birth.dateOfBirth, time: profile.birth.timeOfBirth, place: profile.birth.place }) : t("vehicle.results.born", { date: profile.birth.dateOfBirth, time: profile.birth.timeOfBirth, place: profile.birth.place })}>{t("vehicle.results.birthProfile")}</SectionTitle>

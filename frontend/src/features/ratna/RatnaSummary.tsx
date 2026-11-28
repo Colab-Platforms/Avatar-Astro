@@ -4,6 +4,7 @@ import { StoneName } from "./RatnaCard";
 import { stoneLabel } from "./ratnaCatalog";
 import { formatBirthDate } from "./format";
 import type { RatnaResult } from "./types";
+import RatnaInShort from "./RatnaInShort";
 
 // The short, readable part of a Ratna result. Everything here is read from the calculated result; long Panchang tables,
 // the method write-up, alternatives and the full explanation live in "View Calculation Details" (see ResultView).
@@ -61,6 +62,8 @@ export const RatnaSummary = ({ result }: { result: RatnaResult }) => {
           </div>
         </div>
       </section>
+
+      <RatnaInShort result={result} />
 
       {/* 2. why this gemstone */}
       <Card n={2} title="Why This Gemstone" testId="ratna-why">

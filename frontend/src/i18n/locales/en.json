@@ -497,6 +497,14 @@
       "inComparison": "In comparison",
       "savedNote": "Saved in this browser only. They are not attached to your Bhagya account.",
       "disclaimer": "Numerology is a traditional belief system and is not scientifically proven. A traditional reading of a number does not promise good or bad fortune for you or your vehicle, and it should never be a reason to worry about the number you have."
+    },
+    "short": {
+      "title": "Your vehicle number in short",
+      "summary": "Your Birth Number is {{birth}} ({{birthKeywords}}) and your Life Path number is {{life}} ({{lifeKeywords}}). Vehicle numbers are judged by comparing them with these two.",
+      "friendly": "Numbers that add up to {{birthDigits}} (friendly to your Birth Number {{birth}}) or {{lifeDigits}} (friendly to your Life Path {{life}}) are traditionally the most comfortable for you.",
+      "guide1": "Prefer a number whose digits add up to one of your friendly numbers.",
+      "guide2": "Choose an easy-to-read, everyday number rather than a costly 'fancy' one.",
+      "guide3": "Treat this as traditional numerology for guidance, not a guarantee of luck or safety."
     }
   },
   "muhurat": {
@@ -1315,6 +1323,58 @@
       "faceDownCards": "Face-down cards",
       "loading": "Loading today's horoscope",
       "systemNote": "<b>About this horoscope:</b> this is general guidance for everyone born under the Western (tropical) Sun sign {{sign}}, written for reflection. It is not a prediction, and it is not your Vedic <i>Janma Rashi</i> (Moon sign), which depends on your exact birth details. Find yours in <l>Janma Kundali</l>."
+    },
+    "tabs": {
+      "label": "Horoscope type",
+      "daily": "Daily Horoscope",
+      "weekly": "Weekly Horoscope"
+    },
+    "weekly": {
+      "weekOf": "Week of {{range}}",
+      "prompt": "Choose your zodiac sign to see this week’s horoscope.",
+      "loading": "Reading this week’s stars…",
+      "error": "This week’s horoscope is not available right now. Please try again later.",
+      "retry": "Try again",
+      "overview": "Overall this week",
+      "career": "Career & professional life",
+      "love": "Love & relationships",
+      "finance": "Finance & money",
+      "health": "Health & wellbeing",
+      "family": "Family & personal life",
+      "advice": "Advice for the week",
+      "luckyColor": "Lucky colour",
+      "luckyNumber": "Lucky number",
+      "basis": "General guidance for your Sun sign, written for the week from Monday to Sunday (India time). It is not based on calculated planetary positions.",
+      "errors": {
+        "notReady": "Weekly horoscopes are being set up. Please try again soon.",
+        "providerDown": "This week’s horoscope is not available right now. Please try again later.",
+        "invalid": "This week’s horoscope could not be completed. Please try again.",
+        "auth": "Please sign in again to see this week’s horoscope.",
+        "notDeployed": "Weekly horoscopes are not available on this server yet.",
+        "network": "We could not reach the horoscope service. Check your connection and try again.",
+        "timeout": "The horoscope is taking longer than usual. Please try again in a moment.",
+        "generic": "Something went wrong while loading this week’s horoscope. Please try again."
+      },
+      "heading": "Weekly Horoscope – {{sign}}",
+      "thisWeek": "This week"
+    },
+    "basis": {
+      "hint": "How this reading is made, for readers who want to know.",
+      "sunSign": {
+        "term": "Sun sign (Western, tropical)",
+        "plain": "The reading is for everyone born under your Sun sign.",
+        "detail": "It uses the Western tropical zodiac, so it can differ from your Vedic (sidereal) sign, which is usually one sign earlier."
+      },
+      "noTransits": {
+        "term": "No planet positions are used",
+        "plain": "It does not claim to show where the planets are today.",
+        "detail": "No transits, moon phases or dashas were calculated for it. It is general guidance for reflection."
+      },
+      "personal": {
+        "term": "Not personal to your chart",
+        "plain": "Your own birth chart would give a more personal picture.",
+        "detail": "For a reading based on your exact birth details, open your Janma Kundali."
+      }
     }
   },
   "birthChart": {
@@ -1643,6 +1703,162 @@
       "aria": "{{title}}. Lagna {{lagna}}. {{label}}",
       "d1": "Rashi chart (D1)",
       "d9": "Navamsa chart (D9)"
+    },
+    "houses": {
+      "1": {
+        "name": "Self",
+        "areas": "Lagna, personality, physical constitution and self.",
+        "meaning": "The first house is the starting point of the whole chart. It describes how you present yourself, your temperament and your body."
+      },
+      "2": {
+        "name": "Wealth & Family",
+        "areas": "Wealth, family, speech and accumulated resources.",
+        "meaning": "The second house shows what you gather and hold: savings, family ties, the way you speak and your values."
+      },
+      "3": {
+        "name": "Courage & Effort",
+        "areas": "Courage, communication, siblings and effort.",
+        "meaning": "The third house shows initiative, skills, short journeys, how you communicate and your relationship with siblings."
+      },
+      "4": {
+        "name": "Home & Heart",
+        "areas": "Mother, home, property, education and emotional foundations.",
+        "meaning": "The fourth house is your inner base: home, mother, property, early schooling and a sense of emotional security."
+      },
+      "5": {
+        "name": "Intelligence & Creativity",
+        "areas": "Intelligence, education, creativity, children and Purva Punya.",
+        "meaning": "The fifth house relates to intellect, learning, creative expression, children and merit carried from the past (Purva Punya)."
+      },
+      "6": {
+        "name": "Health & Service",
+        "areas": "Health challenges, debts, enemies, competition and service.",
+        "meaning": "The sixth house shows daily struggles and effort: health routines, debts, rivals, competition and service to others."
+      },
+      "7": {
+        "name": "Partnerships",
+        "areas": "Marriage, partnerships and business relationships.",
+        "meaning": "The seventh house is about one-to-one relationships: marriage, committed partners and business partnerships."
+      },
+      "8": {
+        "name": "Transformation",
+        "areas": "Longevity, transformation, inheritance and hidden matters.",
+        "meaning": "The eighth house covers deep change: longevity, inheritance, shared resources and what is hidden or sudden."
+      },
+      "9": {
+        "name": "Dharma & Fortune",
+        "areas": "Dharma, fortune, higher education, teachers and spirituality.",
+        "meaning": "The ninth house shows beliefs and good fortune: dharma, higher learning, teachers, long journeys and spirituality."
+      },
+      "10": {
+        "name": "Career & Actions",
+        "areas": "Career, profession, public reputation and actions.",
+        "meaning": "The tenth house shows what you do in the world: career, profession, status and public reputation."
+      },
+      "11": {
+        "name": "Gains & Networks",
+        "areas": "Income, gains, networks and fulfilment of ambitions.",
+        "meaning": "The eleventh house relates to income and gains, friends and networks, and the fulfilment of ambitions."
+      },
+      "12": {
+        "name": "Expenses & Liberation",
+        "areas": "Expenses, foreign connections, isolation, sleep and liberation.",
+        "meaning": "The twelfth house covers what is let go: expenses, foreign lands, solitude, sleep and liberation (moksha)."
+      }
+    },
+    "houseTip": {
+      "title": "House {{n}} – {{name}}",
+      "lifeAreas": "Life areas",
+      "sign": "Zodiac sign",
+      "lord": "House lord",
+      "lordIn": "{{lord}} – in house {{house}} ({{sign}})",
+      "occupants": "Planets in this house",
+      "none": "None",
+      "aspects": "Planetary aspects received",
+      "noAspects": "No planet casts an aspect on this house.",
+      "aspectLine": "{{planet}}, standing in house {{from}} (house-{{n}} aspect)",
+      "meaning": "Meaning",
+      "thisChart": "In this chart",
+      "summary": "House {{n}} is {{sign}}, ruled by {{lord}}, which stands in house {{lordHouse}}. {{occupants}} {{aspects}}",
+      "summaryOccupied": "It holds {{planets}}.",
+      "summaryEmpty": "No planet stands in it.",
+      "summaryAspected": "It receives aspects from {{planets}}.",
+      "summaryNoAspects": "No planet aspects it.",
+      "unavailable": "The house lord and aspects are not available for this chart.",
+      "close": "Close",
+      "hint": "Hover over, or tap, a house or a planet to see what it means in this chart.",
+      "convention": "Aspects follow Parashari graha drishti: every planet aspects the 7th house from where it stands; Mars also the 4th and 8th, Jupiter the 5th and 9th, Saturn the 3rd and 10th. Rahu and Ketu are shown in their houses but are not given aspects. Houses are whole-sign, counted from the Lagna."
+    },
+    "planetInfo": {
+      "Sun": {
+        "themes": "confidence, authority, father figures and vitality",
+        "everyday": "The Sun stands for your core self: the confidence you show, how you lead, and your energy and health. Think of it as the 'I am' of the chart."
+      },
+      "Moon": {
+        "themes": "mind, emotions, mother and comfort",
+        "everyday": "The Moon stands for your mind and feelings: your moods, what makes you feel safe, and your bond with your mother or home."
+      },
+      "Mars": {
+        "themes": "energy, courage, drive and conflict",
+        "everyday": "Mars is your drive: courage, physical energy, ambition and how you handle anger or competition. Siblings and property are also linked to it."
+      },
+      "Mercury": {
+        "themes": "thinking, speech, learning and business",
+        "everyday": "Mercury is how you think and talk: learning, writing, logic, humour, trade and everyday skills."
+      },
+      "Jupiter": {
+        "themes": "wisdom, growth, teachers and good fortune",
+        "everyday": "Jupiter is the planet of growth and guidance: knowledge, ethics, teachers, children, savings and the sense that things turn out well."
+      },
+      "Venus": {
+        "themes": "love, beauty, comfort and relationships",
+        "everyday": "Venus is about what you enjoy and value: love, marriage, art, beauty, comfort and the pleasures of life."
+      },
+      "Saturn": {
+        "themes": "discipline, hard work, patience and delays",
+        "everyday": "Saturn is the slow teacher: duty, discipline, long-term work and lessons that come through time, effort and patience."
+      },
+      "Rahu": {
+        "themes": "desire, ambition, the unusual and the foreign",
+        "everyday": "Rahu is a shadow point, not a physical planet. It shows strong desires and ambitions, and attraction to new, unusual or foreign things."
+      },
+      "Ketu": {
+        "themes": "detachment, spirituality and past skills",
+        "everyday": "Ketu is a shadow point, not a physical planet. It shows where you feel detached or naturally skilled, and points to spiritual growth."
+      }
+    },
+    "planetTip": {
+      "title": "{{name}} ({{english}})",
+      "meaning": "What it means",
+      "everyday": "In everyday language",
+      "placement": "Where it sits in this chart",
+      "placementLine": "House {{house}} ({{houseName}}), in {{sign}}",
+      "significance": "What this placement suggests",
+      "significanceText": "{{name}} brings its themes ({{themes}}) into house {{house}}, the area of: {{areas}}",
+      "dignity_exalted": "{{sign}} is traditionally {{name}}'s strongest sign (exalted, or 'uccha'), so its qualities are said to come through easily.",
+      "dignity_debilitated": "{{sign}} is traditionally {{name}}'s weakest sign (debilitated, or 'neecha'), so its themes may need more conscious effort.",
+      "dignity_own": "{{sign}} is one of the signs {{name}} rules (its own sign), which is traditionally a steady, comfortable placement.",
+      "note": "This is a traditional astrological reading, not a guaranteed outcome.",
+      "showAspects": "Show where {{name}} looks (aspects)",
+      "close": "Close"
+    },
+    "drishti": {
+      "heading": "Graha Drishti: which houses each planet looks at",
+      "chipLabel": "Show aspects of {{name}}",
+      "from": "{{name}} sits in house {{house}} and looks at:",
+      "targetTitle": "House {{house}} – {{houseName}}",
+      "kind_7": "7th-house aspect (every planet has this)",
+      "kind_special": "Special {{n}}th-house aspect of {{name}}",
+      "houseAspect": "House aspect: {{name}} adds its themes ({{themes}}) to this house's life areas: {{areas}}",
+      "planetAspect": "Planet aspect: it also directly influences {{planets}}, who sit in this house.",
+      "mutual": "{{planets}} looks back at {{name}} too, so the two influence each other (a mutual aspect).",
+      "emptyHouse": "No planet sits here, so this is a house aspect only.",
+      "none": "Under the convention used for this chart, {{name}} casts no aspects. It still influences the house it sits in (house {{house}}).",
+      "unavailable": "Aspect data is not available for this chart, so no aspects are shown.",
+      "difference": "A house aspect influences a life area. A planet aspect means the planet also influences another planet sitting in that house.",
+      "clear": "Hide aspects",
+      "legendSource": "Planet's own house",
+      "legendTarget": "Houses it looks at"
     }
   },
   "chartAi": {
@@ -1870,7 +2086,9 @@
       "guidance": {
         "title": "Practical guidance",
         "ask": "What can you do about it?"
-      }
+      },
+      "shortHarmonious": "{{name1}} and {{name2}} share a harmonious bond: their {{element1}} and {{element2}} signs support each other, and their signs relate as {{aspect}}. Read the strengths first, then the challenges and the guidance below.",
+      "shortContrast": "{{name1}} and {{name2}} have a contrasting bond: their {{element1}} and {{element2}} signs are different in nature, and their signs relate as {{aspect}}. Contrast can be a strength when each side understands the other. See the challenges and guidance below."
     },
     "vedic": {
       "title": "About traditional Vedic matching",
@@ -3226,6 +3444,22 @@
         "nakshatra": "Nakshatra",
         "dasha": "Running Vimshottari period (as of {{asOf}}): <b>{{mahadasha}}</b> Mahadasha / <b>{{antardasha}}</b> Antardasha, counted from your Moon in {{nakshatra}}."
       }
+    },
+    "summary": {
+      "title": "Your chart in short",
+      "both": "Your rising sign (Lagna) is {{lagna}} and your Moon sign is {{moon}}. The rising sign shows how you come across to others; the Moon sign shows how you feel and think inside.",
+      "lagnaOnly": "Your rising sign (Lagna) is {{lagna}}. It shows how you come across to others.",
+      "moonOnly": "Your Moon sign is {{moon}}. It shows how you feel and think inside. Your birth time is needed for a rising sign.",
+      "insightLine": "{{title}}: {{meaning}}",
+      "noStrong": "No planet stands in a classically strong sign (its own or exalted sign). That is not a weakness: your strengths come from the other parts of the chart.",
+      "noWeak": "No planet stands in a classically weak sign (debilitated). Nothing here is marked as a special difficulty.",
+      "guideLord": "The ruler of your Lagna, {{lord}}, stands in house {{house}} ({{topic}}). Traditionally, giving time and care to this area supports your whole chart.",
+      "guideDasha": "You are in a {{lord}} period (Mahadasha) until {{end}}. Traditionally this period brings {{theme}} into focus, so it is a good time to work on them.",
+      "guideWeak": "{{planet}} stands in a classically weak sign, in house {{house}} ({{topic}}). Traditionally this area needs a little more conscious effort and patience.",
+      "guideNoTime": "Add your exact birth time to get house-based guidance, as houses and the rising sign depend on it.",
+      "advD1Term": "D1 and D9 charts",
+      "advD1Plain": "D1 is your main birth chart. D9 (Navamsa) is a closer look at inner strength and relationships.",
+      "advD1Detail": "Hover over or tap any house or planet in the charts below to see its meaning, lord and aspects for this chart."
     }
   },
   "karma": {
@@ -6011,5 +6245,46 @@
     "birthPlace": "Birthplace",
     "signFromDob": "Showing your sign from your saved date of birth. Choose another sign any time.",
     "innerVoiceNote": "Filled in from your saved profile. These details stay on this device and are not sent to the AI."
+  },
+  "pwa": {
+    "install": {
+      "title": "Install Bhagya",
+      "body": "Add it to your home screen for quick access.",
+      "action": "Install",
+      "dismiss": "Not now"
+    }
+  },
+  "reading": {
+    "inShort": "In short",
+    "meaning": "What this means for you",
+    "positives": "Positive indications",
+    "challenges": "Possible challenges",
+    "guidance": "Practical guidance",
+    "advanced": "Advanced astrology details",
+    "advancedHint": "For readers who know astrology: the terms and placements behind this reading.",
+    "note": "This is a traditional astrological interpretation for reflection, not a prediction or a guaranteed outcome."
+  },
+  "aiReading": {
+    "title": "AI Astrology reading",
+    "intro": "A short, plain-language reading written from your calculated chart. It uses only your chart's real placements.",
+    "start": "Get my AI reading",
+    "loading": "Reading your chart…",
+    "retry": "Try again",
+    "career": "Career",
+    "relationships": "Relationships"
+  },
+  "ratna": {
+    "short": {
+      "title": "Your Ratna in short",
+      "summary": "Your recommended ratna (gemstone) is {{stone}}, which tradition links with {{planet}}. It is a traditional suggestion, not a cure or a guarantee.",
+      "summaryWeekday": "Your recommended ratna (gemstone) is {{stone}}, linked with {{planet}}. It is based only on your birth weekday ({{weekday}}), because your birth time is not known, so it is a general suggestion.",
+      "theme": "{{label}}: {{note}}",
+      "noCaution": "No special precaution was found for this chart. Still, a gemstone is not a replacement for effort or advice.",
+      "wear": "Traditionally it is worn on a {{weekday}}, set in {{metal}}. Finger: {{finger}}.",
+      "sunrise": "The usual time is at sunrise. The next sunrise is on {{time}}.",
+      "consult": "Before buying or wearing a gemstone, check with a qualified Vedic astrologer. Customs differ between traditions.",
+      "advMethod": "Method used",
+      "advReason": "Why this gemstone"
+    }
   }
 }

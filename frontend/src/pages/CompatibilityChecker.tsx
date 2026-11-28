@@ -1067,6 +1067,7 @@ import zodiacCapricorn from "@/assets/zodiac-gold/capricorn.png";
 import zodiacAquarius from "@/assets/zodiac-gold/aquarius.png";
 import zodiacPisces from "@/assets/zodiac-gold/pisces.png";
 import { authedFetch, requireSignIn, SignInRequiredError } from "@/lib/authedFetch";
+import { AdvancedDetails } from "@/components/astrology/SimpleReading";
 import { AUTH_API_BASE_URL } from "@/lib/authClient";
 import GunaMilanPanel from "@/features/kundali/GunaMilanPanel";
 import { usePrefill } from "@/features/profile/usePrefill";
@@ -1769,6 +1770,10 @@ function Results({ result, onReset, onAddDetails }: { result: Result; onReset: (
         return (
           <div style={{marginBottom:40}} data-testid="cc-guide">
             <div style={sectionTitle}>{t("compat.guide.title")}</div>
+            <div data-testid="cc-in-short" style={{...cardStyle, marginBottom:16, borderColor:"rgba(201,135,58,0.6)", background:"#FFF7E6"}}>
+              <div style={{...label, color:"#592209"}}>{t("reading.inShort")}</div>
+              <p style={{fontSize:16.5, lineHeight:1.7, color:"#301607", margin:0}}>{t(c.harmonious ? "compat.guide.shortHarmonious" : "compat.guide.shortContrast", { name1: p1.name, name2: p2.name, element1: elName(c.e1), element2: elName(c.e2), aspect: aspectName.toLowerCase() })}</p>
+            </div>
             <div style={{display:"grid", gap:16, gridTemplateColumns:"repeat(auto-fit,minmax(280px,1fr))"}}>
               {blocks.map(b => (
                 <div key={b.key} data-testid={`cc-${b.key}`} style={{...cardStyle, padding:22}}>
@@ -1782,14 +1787,15 @@ function Results({ result, onReset, onAddDetails }: { result: Result; onReset: (
         );
       })()}
 
-      <div data-testid="cc-vedic-note" style={{...cardStyle, marginBottom:40, borderColor:"rgba(201,135,58,0.6)", background:"#FFF7E6"}}>
-        <div style={{...label, color:"#592209"}}>{t("compat.vedic.title")}</div>
-        <p style={{fontSize:16, lineHeight:1.7, color:"#301607", margin:"0 0 10px"}}>
-          <Trans i18nKey="compat.vedic.body" components={{ strong: <strong /> }} />
-        </p>
-        <p style={{fontSize:15, lineHeight:1.7, color:"#4A2E1F", margin:0}}>
-          <Trans i18nKey="compat.vedic.link" components={{ kundali: <Link to="/birth-chart" style={{color:"#592209", fontWeight:700}}>x</Link> }} />
-        </p>
+      <div data-testid="cc-vedic-note" style={{marginBottom:40}}>
+        <AdvancedDetails hint={t("compat.vedic.title")}>
+          <p style={{fontSize:16, lineHeight:1.7, color:"#301607", margin:"0 0 10px"}}>
+            <Trans i18nKey="compat.vedic.body" components={{ strong: <strong /> }} />
+          </p>
+          <p style={{fontSize:15, lineHeight:1.7, color:"#4A2E1F", margin:0}}>
+            <Trans i18nKey="compat.vedic.link" components={{ kundali: <Link to="/birth-chart" style={{color:"#592209", fontWeight:700}}>x</Link> }} />
+          </p>
+        </AdvancedDetails>
       </div>
 
       <div style={{marginBottom:40}}>

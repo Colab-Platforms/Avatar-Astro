@@ -7,6 +7,7 @@ import { getExecutionId, reserveToolExecution, settleToolExecution, releaseToolE
 import { TOOL_KEYS } from "../modules/payment/toolKeys.js";
 import { WrongLanguageError, generateInLanguage, languageRule, requestLanguage, tokenBudget } from "../utils/responseLanguage.js";
 import { fallbackModelFor, isRetryableProviderFailure } from "../utils/modelFallback.js";
+import { plainAstrologyRule } from "../utils/plainAstrology.js";
 
 const HINGLISH_DEFAULT_RULE =
   "\n\nLanguage: write every human-readable text value in natural Hinglish (Roman-script Hindi mixed with English, the way people actually speak). Keep JSON keys, fixed values and any Sanskrit verses or mantras exactly as specified. Only if the person wrote in Devanagari Hindi, answer in Hindi instead.";
@@ -216,7 +217,7 @@ router.post("/reading", async (req: Request, res: Response) => {
         body: JSON.stringify({
           model,
           max_tokens: tokenBudget(2000, lang),
-          messages: [{ role: "user", content: buildPrompt(mode, names, category) + languageRule(lang, HINGLISH_DEFAULT_RULE) + retryNote }],
+          messages: [{ role: "user", content: buildPrompt(mode, names, category) + plainAstrologyRule() + languageRule(lang, HINGLISH_DEFAULT_RULE) + retryNote }],
         }),
         signal: AbortSignal.timeout(timeoutMs),
       });

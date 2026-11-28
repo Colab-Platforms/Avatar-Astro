@@ -14,6 +14,7 @@ import {
 } from "./gemstone.catalogue.js";
 import type { Recommendation } from "./recommendation.js";
 import { NAKSHATRAS } from "./analysis.js";
+import { plainAstrologyRule } from "../../utils/plainAstrology.js";
 
 export interface ExplanationContext {
   recommendation: Recommendation;
@@ -190,7 +191,7 @@ const buildPrompt = (ctx: ExplanationContext) => {
     {
       role: "system",
       content:
-        'You write short, careful explanations of a Vedic astrology Ratna result. The Ratna is already decided; never suggest another. Use only the supplied facts; never invent planetary positions, signs, nakshatras, dasha periods or strength percentages. Describe the stone as a traditional association. Never promise or guarantee outcomes (wealth, job, marriage, health, luck). Do not give medical advice. Reply as JSON: {"explanation": "<two short paragraphs, 90-150 words>"}.',
+        'You write short, careful explanations of a Vedic astrology Ratna result. The Ratna is already decided; never suggest another. Use only the supplied facts; never invent planetary positions, signs, nakshatras, dasha periods or strength percentages. Describe the stone as a traditional association. Never promise or guarantee outcomes (wealth, job, marriage, health, luck). Do not give medical advice. Reply as JSON: {"explanation": "<two short paragraphs, 90-150 words>"}.' + plainAstrologyRule(),
     },
     { role: "user", content: JSON.stringify(facts) },
   ];
@@ -349,7 +350,7 @@ const buildDatePrompt = (ctx: DateExplanationContext) => [
   {
     role: "system",
     content:
-      'You write short, careful explanations of a Vedic astrology Ratna result that was chosen from the birth DATE and PLACE only, because the birth time is unknown. The Ratna is already decided by the weekday-ruler rule; never suggest another. Use only the supplied facts; never invent planetary positions, signs, weekdays or timings. Do not mention an Ascendant, rising sign, Lagna or houses except to say they are not known. Say plainly that the reading is less specific than a full birth chart. Describe the stone as a traditional association. Never promise or guarantee outcomes (wealth, job, marriage, health, luck). Do not give medical advice. Reply as JSON: {"explanation": "<two short paragraphs, 90-150 words>"}.',
+      'You write short, careful explanations of a Vedic astrology Ratna result that was chosen from the birth DATE and PLACE only, because the birth time is unknown. The Ratna is already decided by the weekday-ruler rule; never suggest another. Use only the supplied facts; never invent planetary positions, signs, weekdays or timings. Do not mention an Ascendant, rising sign, Lagna or houses except to say they are not known. Say plainly that the reading is less specific than a full birth chart. Describe the stone as a traditional association. Never promise or guarantee outcomes (wealth, job, marriage, health, luck). Do not give medical advice. Reply as JSON: {"explanation": "<two short paragraphs, 90-150 words>"}.' + plainAstrologyRule(),
   },
   {
     role: "user",

@@ -1066,6 +1066,8 @@ import "@/features/ratna/ratna.css";
 import { kundaliApi } from "@/features/kundali/api";
 import KundaliPanels from "@/features/kundali/KundaliPanels";
 import KundaliGuide from "@/features/kundali/KundaliGuide";
+import KundaliSummary from "@/features/kundali/KundaliSummary";
+import KundaliAiReading from "@/features/kundali/KundaliAiReading";
 import KundaliGrowthGuide from "@/features/kundali/KundaliGrowthGuide";
 import FullScreenLoader from "@/components/Loader/FullScreenLoader";
 import { useBackOverride } from "../context/NavigationContext";
@@ -1647,8 +1649,10 @@ function Results({data,onReset}){
         </div>
       </div>
 
+      {kundali&&<div className="r-sec" style={{marginBottom:40}}><KundaliSummary k={kundali}/></div>}
       {kundali&&<div className="r-sec" style={{marginBottom:40}}><KundaliGuide k={kundali}/></div>}
       {kundali&&<div className="r-sec" style={{marginBottom:40}}><div style={{...sectionTitle,marginBottom:16}}>{t("birthChart.results.chartDetails")}</div><KundaliPanels k={kundali}/></div>}
+      {kundali&&<div className="r-sec" style={{marginBottom:40}}><KundaliAiReading k={kundali}/></div>}
 
       {/* ── SUN SIGN + LIFE PATH ── */}
       <div className="r-sec bcp-two">
