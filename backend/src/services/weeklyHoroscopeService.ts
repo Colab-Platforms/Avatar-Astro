@@ -13,6 +13,7 @@ import { HOROSCOPE_TIMEZONE, HoroscopeUnavailableError, todayKey, type Sign } fr
 
 export { weekRangeOf, sanitizeWeekly, type WeeklySections, type WeeklyHoroscope } from "./weeklyHoroscopeCore.js";
 import { weekRangeOf, sanitizeWeekly, type WeeklySections, type WeeklyHoroscope } from "./weeklyHoroscopeCore.js";
+import { plainAstrologyRule } from "../utils/plainAstrology.js";
 
 /** The provider answered, but not with a complete weekly reading. Nothing is stored. */
 export class WeeklyInvalidResponseError extends HoroscopeUnavailableError {}
@@ -42,7 +43,7 @@ export async function generateWeekly(sign: Sign, start: string, end: string): Pr
     const res = await axios.post(
       OPENROUTER_URL,
       { model: OPENROUTER_MODEL, temperature: 0.4, max_tokens: 1200, messages: [
-        { role: "system", content: "You write short, safe, plain-English weekly horoscopes as reflective guidance." },
+        { role: "system", content: `You write short, safe, plain-English weekly horoscopes as reflective guidance.${plainAstrologyRule()}` },
         { role: "user", content: buildPrompt(sign, start, end) },
       ] },
       { headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", "X-Title": "Astrology App" }, timeout: 45_000 },

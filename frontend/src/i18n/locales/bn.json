@@ -652,6 +652,14 @@
       "inComparison": "তুলনায় আছে",
       "savedNote": "শুধু এই ব্রাউজারে সংরক্ষিত। এগুলি আপনার Bhagya অ্যাকাউন্টের সঙ্গে যুক্ত নয়।",
       "disclaimer": "সংখ্যাতত্ত্ব একটি ঐতিহ্যবাহী বিশ্বাস পদ্ধতি; বৈজ্ঞানিকভাবে প্রমাণিত নয়। কোনো নম্বরের ঐতিহ্যবাহী অর্থ আপনার বা আপনার গাড়ির ভালো বা খারাপ ভাগ্যের নিশ্চয়তা দেয় না; আপনার কাছে থাকা নম্বর নিয়ে চিন্তিত হওয়ার কারণ তা কখনওই হওয়া উচিত নয়।"
+    },
+    "short": {
+      "title": "সংক্ষেপে আপনার গাড়ির নম্বর",
+      "summary": "আপনার জন্ম সংখ্যা {{birth}} ({{birthKeywords}}) এবং জীবনপথ সংখ্যা {{life}} ({{lifeKeywords}})। গাড়ির নম্বর এই দুটির সঙ্গে মিলিয়ে বিচার করা হয়।",
+      "friendly": "যে নম্বরের অঙ্কের যোগফল {{birthDigits}} (আপনার জন্ম সংখ্যা {{birth}}-এর মিত্র) বা {{lifeDigits}} (আপনার জীবনপথ {{life}}-এর মিত্র) হয়, ঐতিহ্য অনুসারে সেগুলি আপনার জন্য সবচেয়ে অনুকূল ধরা হয়।",
+      "guide1": "এমন নম্বর বেছে নিন যার অঙ্কের যোগফল আপনার মিত্র সংখ্যাগুলির একটি।",
+      "guide2": "দামি 'ফ্যান্সি' নম্বরের বদলে পড়তে সহজ, দৈনন্দিন ব্যবহারের নম্বর বেছে নিন।",
+      "guide3": "এটিকে দিকনির্দেশনার জন্য ঐতিহ্যগত সংখ্যাতত্ত্ব মনে করুন, ভাগ্য বা নিরাপত্তার নিশ্চয়তা নয়।"
     }
   },
   "muhurat": {
@@ -2057,6 +2065,22 @@
       },
       "nakshatraPada": "{{nakshatra}}, পাদ {{pada}}",
       "needsBirthTime": "আপনার সঠিক জন্মসময় প্রয়োজন"
+    },
+    "summary": {
+      "title": "সংক্ষেপে আপনার কুণ্ডলী",
+      "both": "আপনার লগ্ন (উদয় রাশি) {{lagna}} এবং চন্দ্র রাশি {{moon}}। লগ্ন দেখায় আপনি অন্যদের কাছে কেমন দেখান; চন্দ্র রাশি দেখায় আপনি ভিতরে কেমন অনুভব করেন ও ভাবেন।",
+      "lagnaOnly": "আপনার লগ্ন (উদয় রাশি) {{lagna}}। এটি দেখায় আপনি অন্যদের কাছে কেমন দেখান।",
+      "moonOnly": "আপনার চন্দ্র রাশি {{moon}}। এটি দেখায় আপনি ভিতরে কেমন অনুভব করেন ও ভাবেন। লগ্নের জন্য জন্মসময় দরকার।",
+      "insightLine": "{{title}}: {{meaning}}",
+      "noStrong": "কোনো গ্রহ শাস্ত্রীয়ভাবে শক্তিশালী রাশিতে (স্বরাশি বা উচ্চ) নেই। এটি দুর্বলতা নয়: আপনার শক্তি কুণ্ডলীর অন্য অংশ থেকে আসে।",
+      "noWeak": "কোনো গ্রহ শাস্ত্রীয়ভাবে দুর্বল রাশিতে (নীচ) নেই। এখানে বিশেষ কোনো অসুবিধা চিহ্নিত নেই।",
+      "guideLord": "আপনার লগ্নের অধিপতি {{lord}} ভাব {{house}} ({{topic}})-এ আছেন। ঐতিহ্য অনুসারে এই ক্ষেত্রে সময় ও যত্ন দিলে আপনার পুরো কুণ্ডলী সমর্থন পায়।",
+      "guideDasha": "আপনি {{end}} পর্যন্ত {{lord}}-এর সময়কালে (মহাদশা) আছেন। ঐতিহ্য অনুসারে এই সময় {{theme}}-কে সামনে আনে, তাই এগুলিতে কাজ করার ভালো সময়।",
+      "guideWeak": "{{planet}} শাস্ত্রীয়ভাবে দুর্বল রাশিতে, ভাব {{house}} ({{topic}})-এ আছে। ঐতিহ্য অনুসারে এই ক্ষেত্রে একটু বেশি সচেতন প্রচেষ্টা ও ধৈর্য দরকার।",
+      "guideNoTime": "ভাবভিত্তিক দিকনির্দেশনার জন্য আপনার সঠিক জন্মসময় যোগ করুন, কারণ ভাব ও লগ্ন তার উপর নির্ভর করে।",
+      "advD1Term": "D1 ও D9 কুণ্ডলী",
+      "advD1Plain": "D1 আপনার প্রধান জন্মকুণ্ডলী। D9 (নবাংশ) অন্তরের শক্তি ও সম্পর্ককে কাছ থেকে দেখার উপায়।",
+      "advD1Detail": "নিচের কুণ্ডলীগুলিতে যেকোনো ভাব বা গ্রহের উপর কার্সর রাখুন বা ট্যাপ করুন, এই কুণ্ডলীর জন্য তার অর্থ, অধিপতি ও দৃষ্টি দেখা যাবে।"
     }
   },
   "zodiac": {
@@ -2501,6 +2525,24 @@
       },
       "heading": "Weekly Horoscope – {{sign}}",
       "thisWeek": "This week"
+    },
+    "basis": {
+      "hint": "এই পাঠ কীভাবে তৈরি হয়, যাঁরা জানতে চান তাঁদের জন্য।",
+      "sunSign": {
+        "term": "সূর্য রাশি (পশ্চিমি, সায়ন)",
+        "plain": "এই পাঠ আপনার সূর্য রাশিতে জন্মানো সবার জন্য।",
+        "detail": "এতে পশ্চিমি সায়ন রাশিচক্র ব্যবহার করা হয়, তাই এটি আপনার বৈদিক (নিরয়ন) রাশি থেকে আলাদা হতে পারে, যা সাধারণত এক রাশি আগে হয়।"
+      },
+      "noTransits": {
+        "term": "গ্রহের অবস্থান ব্যবহার করা হয়নি",
+        "plain": "আজ গ্রহগুলি কোথায় আছে তা দেখানোর দাবি এটি করে না।",
+        "detail": "এর জন্য গোচর, চন্দ্রকলা বা দশা গণনা করা হয়নি। এটি চিন্তার জন্য সাধারণ দিকনির্দেশনা।"
+      },
+      "personal": {
+        "term": "আপনার কোষ্ঠী অনুযায়ী ব্যক্তিগত নয়",
+        "plain": "আপনার নিজের জন্মকুণ্ডলী আরও ব্যক্তিগত চিত্র দেবে।",
+        "detail": "আপনার সঠিক জন্মবিবরণের ভিত্তিতে পাঠের জন্য আপনার জন্মকুণ্ডলী খুলুন।"
+      }
     }
   },
   "birthChart": {
@@ -2832,88 +2874,159 @@
     },
     "houses": {
       "1": {
-        "name": "Self",
-        "areas": "Lagna, personality, physical constitution and self.",
-        "meaning": "The first house is the starting point of the whole chart. It describes how you present yourself, your temperament and your body."
+        "name": "আত্ম",
+        "areas": "লগ্ন, ব্যক্তিত্ব, শারীরিক গঠন এবং আত্ম।",
+        "meaning": "প্রথম ভাব পুরো কুণ্ডলীর সূচনা বিন্দু। আপনি নিজেকে কীভাবে উপস্থাপন করেন, আপনার স্বভাব ও শরীর কেমন তা এটি বর্ণনা করে।"
       },
       "2": {
-        "name": "Wealth & Family",
-        "areas": "Wealth, family, speech and accumulated resources.",
-        "meaning": "The second house shows what you gather and hold: savings, family ties, the way you speak and your values."
+        "name": "ধন ও পরিবার",
+        "areas": "ধন, পরিবার, বাক্য এবং সঞ্চিত সম্পদ।",
+        "meaning": "দ্বিতীয় ভাব দেখায় আপনি কী সংগ্রহ করেন ও ধরে রাখেন: সঞ্চয়, পারিবারিক বন্ধন, কথা বলার ধরন এবং আপনার মূল্যবোধ।"
       },
       "3": {
-        "name": "Courage & Effort",
-        "areas": "Courage, communication, siblings and effort.",
-        "meaning": "The third house shows initiative, skills, short journeys, how you communicate and your relationship with siblings."
+        "name": "সাহস ও প্রচেষ্টা",
+        "areas": "সাহস, যোগাযোগ, ভাইবোন এবং প্রচেষ্টা।",
+        "meaning": "তৃতীয় ভাব উদ্যোগ, দক্ষতা, ছোট ভ্রমণ, আপনার যোগাযোগের ধরন এবং ভাইবোনের সঙ্গে সম্পর্ক দেখায়।"
       },
       "4": {
-        "name": "Home & Heart",
-        "areas": "Mother, home, property, education and emotional foundations.",
-        "meaning": "The fourth house is your inner base: home, mother, property, early schooling and a sense of emotional security."
+        "name": "গৃহ ও হৃদয়",
+        "areas": "মা, গৃহ, সম্পত্তি, শিক্ষা এবং আবেগের ভিত্তি।",
+        "meaning": "চতুর্থ ভাব আপনার অন্তরের ভিত্তি: গৃহ, মা, সম্পত্তি, প্রাথমিক শিক্ষা এবং মানসিক নিরাপত্তার অনুভূতি।"
       },
       "5": {
-        "name": "Intelligence & Creativity",
-        "areas": "Intelligence, education, creativity, children and Purva Punya.",
-        "meaning": "The fifth house relates to intellect, learning, creative expression, children and merit carried from the past (Purva Punya)."
+        "name": "বুদ্ধি ও সৃজনশীলতা",
+        "areas": "বুদ্ধি, শিক্ষা, সৃজনশীলতা, সন্তান এবং পূর্ব পুণ্য।",
+        "meaning": "পঞ্চম ভাব বুদ্ধি, শেখা, সৃজনশীল প্রকাশ, সন্তান এবং অতীত থেকে পাওয়া পুণ্য (পূর্ব পুণ্য)-এর সঙ্গে যুক্ত।"
       },
       "6": {
-        "name": "Health & Service",
-        "areas": "Health challenges, debts, enemies, competition and service.",
-        "meaning": "The sixth house shows daily struggles and effort: health routines, debts, rivals, competition and service to others."
+        "name": "স্বাস্থ্য ও সেবা",
+        "areas": "স্বাস্থ্যের চ্যালেঞ্জ, ঋণ, শত্রু, প্রতিযোগিতা এবং সেবা।",
+        "meaning": "ষষ্ঠ ভাব দৈনন্দিন সংগ্রাম ও প্রচেষ্টা দেখায়: স্বাস্থ্যের অভ্যাস, ঋণ, প্রতিদ্বন্দ্বী, প্রতিযোগিতা এবং অন্যের সেবা।"
       },
       "7": {
-        "name": "Partnerships",
-        "areas": "Marriage, partnerships and business relationships.",
-        "meaning": "The seventh house is about one-to-one relationships: marriage, committed partners and business partnerships."
+        "name": "অংশীদারি",
+        "areas": "বিবাহ, অংশীদারি এবং ব্যবসায়িক সম্পর্ক।",
+        "meaning": "সপ্তম ভাব মুখোমুখি সম্পর্কের: বিবাহ, জীবনসঙ্গী এবং ব্যবসায়িক অংশীদারি।"
       },
       "8": {
-        "name": "Transformation",
-        "areas": "Longevity, transformation, inheritance and hidden matters.",
-        "meaning": "The eighth house covers deep change: longevity, inheritance, shared resources and what is hidden or sudden."
+        "name": "রূপান্তর",
+        "areas": "আয়ু, রূপান্তর, উত্তরাধিকার এবং গোপন বিষয়।",
+        "meaning": "অষ্টম ভাব গভীর পরিবর্তন বোঝায়: আয়ু, উত্তরাধিকার, ভাগ করা সম্পদ এবং যা গোপন বা আকস্মিক।"
       },
       "9": {
-        "name": "Dharma & Fortune",
-        "areas": "Dharma, fortune, higher education, teachers and spirituality.",
-        "meaning": "The ninth house shows beliefs and good fortune: dharma, higher learning, teachers, long journeys and spirituality."
+        "name": "ধর্ম ও ভাগ্য",
+        "areas": "ধর্ম, ভাগ্য, উচ্চশিক্ষা, গুরু এবং আধ্যাত্মিকতা।",
+        "meaning": "নবম ভাব বিশ্বাস ও সৌভাগ্য দেখায়: ধর্ম, উচ্চশিক্ষা, গুরু, দীর্ঘ ভ্রমণ এবং আধ্যাত্মিকতা।"
       },
       "10": {
-        "name": "Career & Actions",
-        "areas": "Career, profession, public reputation and actions.",
-        "meaning": "The tenth house shows what you do in the world: career, profession, status and public reputation."
+        "name": "পেশা ও কর্ম",
+        "areas": "পেশা, কর্মজীবন, জনসমক্ষে সুনাম এবং কর্ম।",
+        "meaning": "দশম ভাব দেখায় আপনি জগতে কী করেন: পেশা, কর্মজীবন, মর্যাদা এবং জনসমক্ষে সুনাম।"
       },
       "11": {
-        "name": "Gains & Networks",
-        "areas": "Income, gains, networks and fulfilment of ambitions.",
-        "meaning": "The eleventh house relates to income and gains, friends and networks, and the fulfilment of ambitions."
+        "name": "লাভ ও যোগাযোগ",
+        "areas": "আয়, লাভ, যোগাযোগ এবং আকাঙ্ক্ষা পূরণ।",
+        "meaning": "একাদশ ভাব আয় ও লাভ, বন্ধু ও যোগাযোগ এবং আকাঙ্ক্ষা পূরণের সঙ্গে সম্পর্কিত।"
       },
       "12": {
-        "name": "Expenses & Liberation",
-        "areas": "Expenses, foreign connections, isolation, sleep and liberation.",
-        "meaning": "The twelfth house covers what is let go: expenses, foreign lands, solitude, sleep and liberation (moksha)."
+        "name": "ব্যয় ও মুক্তি",
+        "areas": "ব্যয়, বিদেশি সংযোগ, নির্জনতা, নিদ্রা এবং মুক্তি।",
+        "meaning": "দ্বাদশ ভাব যা ছেড়ে দেওয়া হয় তা বোঝায়: ব্যয়, বিদেশ, নির্জনতা, নিদ্রা এবং মুক্তি (মোক্ষ)।"
       }
     },
     "houseTip": {
-      "title": "House {{n}} – {{name}}",
-      "lifeAreas": "Life areas",
-      "sign": "Zodiac sign",
-      "lord": "House lord",
-      "lordIn": "{{lord}} – in house {{house}} ({{sign}})",
-      "occupants": "Planets in this house",
-      "none": "None",
-      "aspects": "Planetary aspects received",
-      "noAspects": "No planet casts an aspect on this house.",
-      "aspectLine": "{{planet}}, standing in house {{from}} (house-{{n}} aspect)",
-      "meaning": "Meaning",
-      "thisChart": "In this chart",
-      "summary": "House {{n}} is {{sign}}, ruled by {{lord}}, which stands in house {{lordHouse}}. {{occupants}} {{aspects}}",
-      "summaryOccupied": "It holds {{planets}}.",
-      "summaryEmpty": "No planet stands in it.",
-      "summaryAspected": "It receives aspects from {{planets}}.",
-      "summaryNoAspects": "No planet aspects it.",
-      "unavailable": "The house lord and aspects are not available for this chart.",
-      "close": "Close",
-      "hint": "Hover over, or tap, a house to see what it means in this chart.",
-      "convention": "Aspects follow Parashari graha drishti: every planet aspects the 7th house from where it stands; Mars also the 4th and 8th, Jupiter the 5th and 9th, Saturn the 3rd and 10th. Rahu and Ketu are shown in their houses but are not given aspects. Houses are whole-sign, counted from the Lagna."
+      "title": "ভাব {{n}} – {{name}}",
+      "lifeAreas": "জীবনের ক্ষেত্র",
+      "sign": "রাশি",
+      "lord": "ভাবের অধিপতি",
+      "lordIn": "{{lord}} – ভাব {{house}}-এ ({{sign}})",
+      "occupants": "এই ভাবের গ্রহ",
+      "none": "কিছু নেই",
+      "aspects": "প্রাপ্ত গ্রহদৃষ্টি",
+      "noAspects": "কোনো গ্রহ এই ভাবে দৃষ্টি দেয় না।",
+      "aspectLine": "{{planet}}, ভাব {{from}}-এ অবস্থিত (ভাব-{{n}} দৃষ্টি)",
+      "meaning": "অর্থ",
+      "thisChart": "এই কুণ্ডলীতে",
+      "summary": "ভাব {{n}} হল {{sign}}, যার অধিপতি {{lord}} ভাব {{lordHouse}}-এ আছেন। {{occupants}} {{aspects}}",
+      "summaryOccupied": "এতে {{planets}} আছে।",
+      "summaryEmpty": "এতে কোনো গ্রহ নেই।",
+      "summaryAspected": "এর উপর {{planets}}-এর দৃষ্টি আছে।",
+      "summaryNoAspects": "এর উপর কোনো গ্রহের দৃষ্টি নেই।",
+      "unavailable": "এই কুণ্ডলীর জন্য ভাবের অধিপতি ও দৃষ্টি পাওয়া যাচ্ছে না।",
+      "close": "বন্ধ করুন",
+      "hint": "এই কুণ্ডলীতে কোনো ভাব বা গ্রহের অর্থ দেখতে তার উপর কার্সর রাখুন বা ট্যাপ করুন।",
+      "convention": "দৃষ্টি পারাশরী গ্রহদৃষ্টি অনুসরণ করে: প্রতিটি গ্রহ নিজের অবস্থান থেকে সপ্তম ভাবকে দেখে; মঙ্গল চতুর্থ ও অষ্টমকেও, গুরু পঞ্চম ও নবমকেও, শনি তৃতীয় ও দশমকেও দেখে। রাহু ও কেতু তাদের ভাবে দেখানো হয়েছে, কিন্তু তাদের দৃষ্টি দেওয়া হয়নি। ভাব রাশি-ভিত্তিক এবং লগ্ন থেকে গোনা হয়।"
+    },
+    "planetInfo": {
+      "Sun": {
+        "themes": "আত্মবিশ্বাস, কর্তৃত্ব, পিতৃসম ব্যক্তি এবং জীবনীশক্তি",
+        "everyday": "সূর্য আপনার মূল সত্তার প্রতীক: আপনি যে আত্মবিশ্বাস দেখান, কীভাবে নেতৃত্ব দেন, এবং আপনার শক্তি ও স্বাস্থ্য। একে কুণ্ডলীর 'আমি আছি' ভাবুন।"
+      },
+      "Moon": {
+        "themes": "মন, আবেগ, মা এবং স্বস্তি",
+        "everyday": "চন্দ্র আপনার মন ও অনুভূতির প্রতীক: আপনার মেজাজ, কিসে আপনি নিরাপদ বোধ করেন, এবং মা বা গৃহের সঙ্গে আপনার বন্ধন।"
+      },
+      "Mars": {
+        "themes": "শক্তি, সাহস, উদ্যম এবং সংঘাত",
+        "everyday": "মঙ্গল আপনার উদ্যম: সাহস, শারীরিক শক্তি, উচ্চাকাঙ্ক্ষা এবং রাগ বা প্রতিযোগিতা সামলানোর ধরন। ভাইবোন ও সম্পত্তিও এর সঙ্গে যুক্ত।"
+      },
+      "Mercury": {
+        "themes": "চিন্তা, বাক্য, শেখা এবং ব্যবসা",
+        "everyday": "বুধ দেখায় আপনি কীভাবে ভাবেন ও কথা বলেন: শেখা, লেখা, যুক্তি, রসিকতা, বাণিজ্য এবং দৈনন্দিন দক্ষতা।"
+      },
+      "Jupiter": {
+        "themes": "জ্ঞান, বৃদ্ধি, গুরু এবং সৌভাগ্য",
+        "everyday": "গুরু বৃদ্ধি ও পথনির্দেশের গ্রহ: জ্ঞান, নীতি, শিক্ষক, সন্তান, সঞ্চয় এবং সব ঠিকঠাক হবে এই অনুভূতি।"
+      },
+      "Venus": {
+        "themes": "প্রেম, সৌন্দর্য, আরাম এবং সম্পর্ক",
+        "everyday": "শুক্র হল আপনি যা ভালোবাসেন ও মূল্য দেন তা নিয়ে: প্রেম, বিবাহ, শিল্প, সৌন্দর্য, আরাম এবং জীবনের আনন্দ।"
+      },
+      "Saturn": {
+        "themes": "শৃঙ্খলা, কঠোর পরিশ্রম, ধৈর্য এবং বিলম্ব",
+        "everyday": "শনি ধীর শিক্ষক: কর্তব্য, শৃঙ্খলা, দীর্ঘমেয়াদি কাজ এবং সময়, পরিশ্রম ও ধৈর্যের মধ্য দিয়ে আসা শিক্ষা।"
+      },
+      "Rahu": {
+        "themes": "ইচ্ছা, উচ্চাকাঙ্ক্ষা, অস্বাভাবিক এবং বিদেশি",
+        "everyday": "রাহু একটি ছায়া বিন্দু, ভৌত গ্রহ নয়। এটি তীব্র ইচ্ছা ও উচ্চাকাঙ্ক্ষা এবং নতুন, অস্বাভাবিক বা বিদেশি বিষয়ের প্রতি আকর্ষণ দেখায়।"
+      },
+      "Ketu": {
+        "themes": "বৈরাগ্য, আধ্যাত্মিকতা এবং পূর্ব দক্ষতা",
+        "everyday": "কেতু একটি ছায়া বিন্দু, ভৌত গ্রহ নয়। এটি দেখায় আপনি কোথায় নির্লিপ্ত বা স্বাভাবিকভাবে দক্ষ, এবং আধ্যাত্মিক উন্নতির দিকে ইঙ্গিত করে।"
+      }
+    },
+    "planetTip": {
+      "title": "{{name}} ({{english}})",
+      "meaning": "এর অর্থ",
+      "everyday": "সহজ ভাষায়",
+      "placement": "এই কুণ্ডলীতে এটি কোথায় আছে",
+      "placementLine": "ভাব {{house}} ({{houseName}}), {{sign}}-এ",
+      "significance": "এই অবস্থান কী ইঙ্গিত করে",
+      "significanceText": "{{name}} তার বিষয়গুলি ({{themes}}) ভাব {{house}}-এ নিয়ে আসে, যা এই ক্ষেত্রগুলির ভাব: {{areas}}",
+      "dignity_exalted": "{{sign}} ঐতিহ্য অনুসারে {{name}}-এর সবচেয়ে শক্তিশালী রাশি (উচ্চ), তাই এর গুণ সহজে প্রকাশ পায় বলে ধরা হয়।",
+      "dignity_debilitated": "{{sign}} ঐতিহ্য অনুসারে {{name}}-এর সবচেয়ে দুর্বল রাশি (নীচ), তাই এর বিষয়গুলিতে আরও সচেতন প্রচেষ্টা লাগতে পারে।",
+      "dignity_own": "{{sign}} হল সেই রাশিগুলির একটি যার অধিপতি {{name}} (স্বরাশি), যা ঐতিহ্য অনুসারে স্থির ও স্বচ্ছন্দ অবস্থান।",
+      "note": "এটি একটি ঐতিহ্যগত জ্যোতিষ ব্যাখ্যা, নিশ্চিত ফল নয়।",
+      "showAspects": "{{name}} কোথায় দেখে তা দেখান (দৃষ্টি)",
+      "close": "বন্ধ করুন"
+    },
+    "drishti": {
+      "heading": "গ্রহদৃষ্টি: প্রতিটি গ্রহ কোন ভাবগুলিকে দেখে",
+      "chipLabel": "{{name}}-এর দৃষ্টি দেখান",
+      "from": "{{name}} ভাব {{house}}-এ আছে এবং এগুলিকে দেখে:",
+      "targetTitle": "ভাব {{house}} – {{houseName}}",
+      "kind_7": "সপ্তম ভাবের দৃষ্টি (প্রতিটি গ্রহের থাকে)",
+      "kind_special": "{{name}}-এর বিশেষ {{n}} ভাবের দৃষ্টি",
+      "houseAspect": "ভাব দৃষ্টি: {{name}} তার বিষয়গুলি ({{themes}}) এই ভাবের জীবনক্ষেত্রে যোগ করে: {{areas}}",
+      "planetAspect": "গ্রহ দৃষ্টি: এটি এই ভাবে বসা {{planets}}-কেও সরাসরি প্রভাবিত করে।",
+      "mutual": "{{planets}}-ও {{name}}-কে দেখে, তাই দুজন পরস্পরকে প্রভাবিত করে (পারস্পরিক দৃষ্টি)।",
+      "emptyHouse": "এখানে কোনো গ্রহ নেই, তাই এটি শুধু ভাব দৃষ্টি।",
+      "none": "এই কুণ্ডলীতে ব্যবহৃত নিয়ম অনুযায়ী {{name}} কোনো দৃষ্টি দেয় না। তবুও এটি নিজের ভাবকে (ভাব {{house}}) প্রভাবিত করে।",
+      "unavailable": "এই কুণ্ডলীর জন্য দৃষ্টির তথ্য পাওয়া যাচ্ছে না, তাই কোনো দৃষ্টি দেখানো হয়নি।",
+      "difference": "ভাব দৃষ্টি জীবনের একটি ক্ষেত্রকে প্রভাবিত করে। গ্রহ দৃষ্টির অর্থ গ্রহটি সেই ভাবে বসা অন্য গ্রহকেও প্রভাবিত করে।",
+      "clear": "দৃষ্টি লুকান",
+      "legendSource": "গ্রহের নিজের ভাব",
+      "legendTarget": "যে ভাবগুলিকে সে দেখে"
     }
   },
   "chartAi": {
@@ -3141,7 +3254,9 @@
       "guidance": {
         "title": "ব্যবহারিক নির্দেশনা",
         "ask": "এ নিয়ে আপনি কী করতে পারেন?"
-      }
+      },
+      "shortHarmonious": "{{name1}} ও {{name2}}-এর সম্পর্ক সুসমঞ্জস: তাদের {{element1}} ও {{element2}} রাশি একে অপরকে সমর্থন করে, এবং তাদের রাশি {{aspect}} হিসেবে যুক্ত। আগে শক্তিগুলি পড়ুন, তারপর নিচে চ্যালেঞ্জ ও দিকনির্দেশনা।",
+      "shortContrast": "{{name1}} ও {{name2}}-এর সম্পর্ক বিপরীতধর্মী: তাদের {{element1}} ও {{element2}} রাশি স্বভাবে ভিন্ন, এবং তাদের রাশি {{aspect}} হিসেবে যুক্ত। দুজন একে অপরকে বুঝলে বৈপরীত্য শক্তি হতে পারে। নিচে চ্যালেঞ্জ ও দিকনির্দেশনা দেখুন।"
     },
     "vedic": {
       "title": "ঐতিহ্যবাহী বৈদিক মিলন সম্পর্কে",
@@ -6137,6 +6252,39 @@
       "body": "Add it to your home screen for quick access.",
       "action": "Install",
       "dismiss": "Not now"
+    }
+  },
+  "reading": {
+    "inShort": "সংক্ষেপে",
+    "meaning": "এর অর্থ আপনার জন্য কী",
+    "positives": "ইতিবাচক ইঙ্গিত",
+    "challenges": "সম্ভাব্য চ্যালেঞ্জ",
+    "guidance": "ব্যবহারিক দিকনির্দেশনা",
+    "advanced": "উন্নত জ্যোতিষ বিবরণ",
+    "advancedHint": "জ্যোতিষ জানা পাঠকদের জন্য: এই পাঠের পিছনের শব্দ ও গ্রহ অবস্থান।",
+    "note": "এটি চিন্তার জন্য ঐতিহ্যগত জ্যোতিষ ব্যাখ্যা, ভবিষ্যদ্বাণী বা নিশ্চিত ফল নয়।"
+  },
+  "aiReading": {
+    "title": "এআই জ্যোতিষ পাঠ",
+    "intro": "আপনার গণনা করা কুণ্ডলী থেকে লেখা একটি সংক্ষিপ্ত, সহজ ভাষার পাঠ। এতে শুধু আপনার কুণ্ডলীর প্রকৃত গ্রহ অবস্থান ব্যবহৃত হয়।",
+    "start": "আমার এআই পাঠ পান",
+    "loading": "আপনার কুণ্ডলী পড়া হচ্ছে…",
+    "retry": "আবার চেষ্টা করুন",
+    "career": "পেশা",
+    "relationships": "সম্পর্ক"
+  },
+  "ratna": {
+    "short": {
+      "title": "সংক্ষেপে আপনার রত্ন",
+      "summary": "আপনার জন্য প্রস্তাবিত রত্ন {{stone}}, যাকে ঐতিহ্য {{planet}}-এর সঙ্গে যুক্ত করে। এটি একটি ঐতিহ্যগত পরামর্শ, প্রতিকার বা নিশ্চয়তা নয়।",
+      "summaryWeekday": "আপনার জন্য প্রস্তাবিত রত্ন {{stone}}, যা {{planet}}-এর সঙ্গে যুক্ত। আপনার জন্মসময় অজানা বলে এটি শুধু আপনার জন্মবারের ({{weekday}}) উপর ভিত্তি করে, তাই এটি একটি সাধারণ পরামর্শ।",
+      "theme": "{{label}}: {{note}}",
+      "noCaution": "এই কুণ্ডলীর জন্য বিশেষ কোনো সতর্কতা পাওয়া যায়নি। তবুও রত্ন প্রচেষ্টা বা পরামর্শের বিকল্প নয়।",
+      "wear": "ঐতিহ্য অনুসারে এটি {{weekday}} দিনে, {{metal}}-এ বসিয়ে পরা হয়। আঙুল: {{finger}}।",
+      "sunrise": "সাধারণ সময় সূর্যোদয়। পরবর্তী সূর্যোদয় {{time}}।",
+      "consult": "রত্ন কেনা বা পরার আগে যোগ্য বৈদিক জ্যোতিষীর সঙ্গে পরামর্শ করুন। ঐতিহ্যভেদে রীতি আলাদা হয়।",
+      "advMethod": "ব্যবহৃত পদ্ধতি",
+      "advReason": "এই রত্ন কেন"
     }
   }
 }

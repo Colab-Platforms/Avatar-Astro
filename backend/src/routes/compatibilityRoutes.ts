@@ -6,6 +6,7 @@ import { TOOL_KEYS } from "../modules/payment/toolKeys.js";
 import { ApiError } from "../utils/ApiError.js";
 import { WrongLanguageError, generateInLanguage, languageRule, requestLanguage, tokenBudget } from "../utils/responseLanguage.js";
 import { logError } from "../utils/safeError.js";
+import { plainAstrologyRule } from "../utils/plainAstrology.js";
 
 class ProviderDown extends Error {}
 
@@ -87,7 +88,7 @@ Respond ONLY with valid JSON (no markdown, no explanation) in exactly this struc
         body: JSON.stringify({
           model: "google/gemma-4-31b-it:free",
           max_tokens: tokenBudget(1200, lang),
-          messages: [{ role: "user", content: prompt + languageRule(lang, "") + retryNote }],
+          messages: [{ role: "user", content: prompt + plainAstrologyRule() + languageRule(lang, "") + retryNote }],
         }),
       });
 

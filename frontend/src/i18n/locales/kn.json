@@ -652,6 +652,14 @@
       "inComparison": "ಹೋಲಿಕೆಯಲ್ಲಿ",
       "savedNote": "ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಮಾತ್ರ ಉಳಿಸಲಾಗಿದೆ. ಅವು ನಿಮ್ಮ Bhagya ಖಾತೆಗೆ ಜೋಡಿಸಲಾಗಿಲ್ಲ.",
       "disclaimer": "ಸಂಖ್ಯಾಶಾಸ್ತ್ರ ಒಂದು ಸಾಂಪ್ರದಾಯಿಕ ನಂಬಿಕೆ ಪದ್ಧತಿ; ವೈಜ್ಞಾನಿಕವಾಗಿ ಸಾಬೀತಾಗಿಲ್ಲ. ಒಂದು ಸಂಖ್ಯೆಯ ಸಾಂಪ್ರದಾಯಿಕ ಅರ್ಥ ನಿಮಗೆ ಅಥವಾ ನಿಮ್ಮ ವಾಹನಕ್ಕೆ ಒಳ್ಳೆಯ ಅಥವಾ ಕೆಟ್ಟ ಅದೃಷ್ಟದ ಖಾತರಿ ನೀಡುವುದಿಲ್ಲ; ನಿಮ್ಮ ಬಳಿ ಇರುವ ಸಂಖ್ಯೆಯ ಬಗ್ಗೆ ಚಿಂತಿಸಲು ಅದು ಎಂದಿಗೂ ಕಾರಣವಾಗಬಾರದು."
+    },
+    "short": {
+      "title": "ಸಂಕ್ಷಿಪ್ತವಾಗಿ ನಿಮ್ಮ ವಾಹನ ಸಂಖ್ಯೆ",
+      "summary": "ನಿಮ್ಮ ಜನ್ಮ ಸಂಖ್ಯೆ {{birth}} ({{birthKeywords}}) ಮತ್ತು ಜೀವನ ಪಥ ಸಂಖ್ಯೆ {{life}} ({{lifeKeywords}}). ವಾಹನ ಸಂಖ್ಯೆಗಳನ್ನು ಈ ಎರಡರೊಂದಿಗೆ ಹೋಲಿಸಿ ಅಳೆಯಲಾಗುತ್ತದೆ.",
+      "friendly": "ಅಂಕೆಗಳ ಮೊತ್ತ {{birthDigits}} (ನಿಮ್ಮ ಜನ್ಮ ಸಂಖ್ಯೆ {{birth}}ಕ್ಕೆ ಮಿತ್ರ) ಅಥವಾ {{lifeDigits}} (ನಿಮ್ಮ ಜೀವನ ಪಥ {{life}}ಕ್ಕೆ ಮಿತ್ರ) ಆಗುವ ಸಂಖ್ಯೆಗಳನ್ನು ಸಂಪ್ರದಾಯದಂತೆ ನಿಮಗೆ ಅತ್ಯಂತ ಅನುಕೂಲಕರವೆಂದು ಪರಿಗಣಿಸಲಾಗುತ್ತದೆ.",
+      "guide1": "ಅಂಕೆಗಳ ಮೊತ್ತ ನಿಮ್ಮ ಮಿತ್ರ ಸಂಖ್ಯೆಗಳಲ್ಲಿ ಒಂದಾಗುವ ಸಂಖ್ಯೆಯನ್ನು ಆರಿಸಿ.",
+      "guide2": "ದುಬಾರಿ 'ಫ್ಯಾನ್ಸಿ' ಸಂಖ್ಯೆಗಿಂತ ಓದಲು ಸುಲಭವಾದ, ದಿನನಿತ್ಯದ ಸಂಖ್ಯೆಯನ್ನು ಆರಿಸಿ.",
+      "guide3": "ಇದನ್ನು ಮಾರ್ಗದರ್ಶನಕ್ಕಾಗಿ ಸಾಂಪ್ರದಾಯಿಕ ಸಂಖ್ಯಾಶಾಸ್ತ್ರವೆಂದು ಪರಿಗಣಿಸಿ, ಅದೃಷ್ಟ ಅಥವಾ ಸುರಕ್ಷತೆಯ ಖಾತರಿಯಲ್ಲ."
     }
   },
   "muhurat": {
@@ -1349,6 +1357,24 @@
       },
       "heading": "Weekly Horoscope – {{sign}}",
       "thisWeek": "This week"
+    },
+    "basis": {
+      "hint": "ಈ ಓದು ಹೇಗೆ ರೂಪುಗೊಳ್ಳುತ್ತದೆ ಎಂದು ತಿಳಿಯಲು ಬಯಸುವವರಿಗಾಗಿ.",
+      "sunSign": {
+        "term": "ಸೂರ್ಯ ರಾಶಿ (ಪಾಶ್ಚಾತ್ಯ, ಸಾಯನ)",
+        "plain": "ಈ ಓದು ನಿಮ್ಮ ಸೂರ್ಯ ರಾಶಿಯಲ್ಲಿ ಜನಿಸಿದ ಎಲ್ಲರಿಗೂ ಅನ್ವಯಿಸುತ್ತದೆ.",
+        "detail": "ಇದು ಪಾಶ್ಚಾತ್ಯ ಸಾಯನ ರಾಶಿಚಕ್ರವನ್ನು ಬಳಸುತ್ತದೆ, ಆದ್ದರಿಂದ ಸಾಮಾನ್ಯವಾಗಿ ಒಂದು ರಾಶಿ ಮುಂಚಿತವಾಗಿರುವ ನಿಮ್ಮ ವೈದಿಕ (ನಿರಯನ) ರಾಶಿಗಿಂತ ಭಿನ್ನವಾಗಿರಬಹುದು."
+      },
+      "noTransits": {
+        "term": "ಗ್ರಹ ಸ್ಥಾನಗಳನ್ನು ಬಳಸಿಲ್ಲ",
+        "plain": "ಇಂದು ಗ್ರಹಗಳು ಎಲ್ಲಿವೆ ಎಂದು ತೋರಿಸುವುದಾಗಿ ಇದು ಹೇಳಿಕೊಳ್ಳುವುದಿಲ್ಲ.",
+        "detail": "ಇದಕ್ಕಾಗಿ ಗೋಚಾರ, ಚಂದ್ರ ಕಲೆಗಳು ಅಥವಾ ದಶೆಗಳನ್ನು ಲೆಕ್ಕ ಹಾಕಿಲ್ಲ. ಇದು ಚಿಂತನೆಗಾಗಿ ಸಾಮಾನ್ಯ ಮಾರ್ಗದರ್ಶನ."
+      },
+      "personal": {
+        "term": "ನಿಮ್ಮ ಜಾತಕಕ್ಕೆ ವೈಯಕ್ತಿಕವಲ್ಲ",
+        "plain": "ನಿಮ್ಮದೇ ಜನ್ಮ ಜಾತಕ ಹೆಚ್ಚು ವೈಯಕ್ತಿಕ ಚಿತ್ರಣ ನೀಡುತ್ತದೆ.",
+        "detail": "ನಿಮ್ಮ ನಿಖರ ಜನ್ಮ ವಿವರಗಳ ಆಧಾರದ ಓದಿಗಾಗಿ ನಿಮ್ಮ ಜನ್ಮ ಕುಂಡಲಿಯನ್ನು ತೆರೆಯಿರಿ."
+      }
     }
   },
   "kundali": {
@@ -2501,6 +2527,22 @@
         "nakshatra": "ನಕ್ಷತ್ರ",
         "dasha": "ನಡೆಯುತ್ತಿರುವ ವಿಂಶೋತ್ತರಿ ಅವಧಿ ({{asOf}} ಪ್ರಕಾರ): <b>{{mahadasha}}</b> ಮಹಾದಶಾ / <b>{{antardasha}}</b> ಅಂತರ್ದಶಾ, {{nakshatra}} ನಕ್ಷತ್ರದಲ್ಲಿರುವ ನಿಮ್ಮ ಚಂದ್ರನಿಂದ ಎಣಿಸಲಾಗಿದೆ."
       }
+    },
+    "summary": {
+      "title": "ಸಂಕ್ಷಿಪ್ತವಾಗಿ ನಿಮ್ಮ ಜಾತಕ",
+      "both": "ನಿಮ್ಮ ಲಗ್ನ (ಉದಯ ರಾಶಿ) {{lagna}} ಮತ್ತು ಚಂದ್ರ ರಾಶಿ {{moon}}. ಲಗ್ನ ನೀವು ಇತರರಿಗೆ ಹೇಗೆ ಕಾಣುತ್ತೀರಿ ಎಂಬುದನ್ನು, ಚಂದ್ರ ರಾಶಿ ನೀವು ಒಳಗೆ ಹೇಗೆ ಅನುಭವಿಸುತ್ತೀರಿ ಮತ್ತು ಯೋಚಿಸುತ್ತೀರಿ ಎಂಬುದನ್ನು ತೋರಿಸುತ್ತದೆ.",
+      "lagnaOnly": "ನಿಮ್ಮ ಲಗ್ನ (ಉದಯ ರಾಶಿ) {{lagna}}. ಇದು ನೀವು ಇತರರಿಗೆ ಹೇಗೆ ಕಾಣುತ್ತೀರಿ ಎಂಬುದನ್ನು ತೋರಿಸುತ್ತದೆ.",
+      "moonOnly": "ನಿಮ್ಮ ಚಂದ್ರ ರಾಶಿ {{moon}}. ಇದು ನೀವು ಒಳಗೆ ಹೇಗೆ ಅನುಭವಿಸುತ್ತೀರಿ ಮತ್ತು ಯೋಚಿಸುತ್ತೀರಿ ಎಂಬುದನ್ನು ತೋರಿಸುತ್ತದೆ. ಲಗ್ನಕ್ಕೆ ಜನ್ಮ ಸಮಯ ಬೇಕು.",
+      "insightLine": "{{title}}: {{meaning}}",
+      "noStrong": "ಯಾವ ಗ್ರಹವೂ ಶಾಸ್ತ್ರೀಯವಾಗಿ ಬಲವಾದ ರಾಶಿಯಲ್ಲಿ (ಸ್ವಕ್ಷೇತ್ರ ಅಥವಾ ಉಚ್ಚ) ಇಲ್ಲ. ಇದು ದೌರ್ಬಲ್ಯವಲ್ಲ: ನಿಮ್ಮ ಶಕ್ತಿಗಳು ಜಾತಕದ ಇತರ ಭಾಗಗಳಿಂದ ಬರುತ್ತವೆ.",
+      "noWeak": "ಯಾವ ಗ್ರಹವೂ ಶಾಸ್ತ್ರೀಯವಾಗಿ ದುರ್ಬಲ ರಾಶಿಯಲ್ಲಿ (ನೀಚ) ಇಲ್ಲ. ಇಲ್ಲಿ ಯಾವ ವಿಶೇಷ ಕಷ್ಟವೂ ಗುರುತಿಸಲ್ಪಟ್ಟಿಲ್ಲ.",
+      "guideLord": "ನಿಮ್ಮ ಲಗ್ನಾಧಿಪತಿ {{lord}} ಭಾವ {{house}} ({{topic}})ರಲ್ಲಿ ಇದ್ದಾನೆ. ಸಂಪ್ರದಾಯದಂತೆ ಈ ಕ್ಷೇತ್ರಕ್ಕೆ ಸಮಯ ಮತ್ತು ಕಾಳಜಿ ನೀಡುವುದು ನಿಮ್ಮ ಇಡೀ ಜಾತಕಕ್ಕೆ ಬೆಂಬಲ ನೀಡುತ್ತದೆ.",
+      "guideDasha": "ನೀವು {{end}} ವರೆಗೆ {{lord}} ಅವಧಿಯಲ್ಲಿ (ಮಹಾದಶಾ) ಇದ್ದೀರಿ. ಸಂಪ್ರದಾಯದಂತೆ ಈ ಅವಧಿ {{theme}}ಯನ್ನು ಮುಂದಕ್ಕೆ ತರುತ್ತದೆ, ಆದ್ದರಿಂದ ಅವುಗಳ ಮೇಲೆ ಕೆಲಸ ಮಾಡಲು ಇದು ಒಳ್ಳೆಯ ಸಮಯ.",
+      "guideWeak": "{{planet}} ಶಾಸ್ತ್ರೀಯವಾಗಿ ದುರ್ಬಲ ರಾಶಿಯಲ್ಲಿ, ಭಾವ {{house}} ({{topic}})ರಲ್ಲಿ ಇದೆ. ಸಂಪ್ರದಾಯದಂತೆ ಈ ಕ್ಷೇತ್ರದಲ್ಲಿ ಸ್ವಲ್ಪ ಹೆಚ್ಚು ಅರಿವಿನ ಪ್ರಯತ್ನ ಮತ್ತು ತಾಳ್ಮೆ ಬೇಕು.",
+      "guideNoTime": "ಭಾವ ಆಧಾರಿತ ಮಾರ್ಗದರ್ಶನಕ್ಕಾಗಿ ನಿಮ್ಮ ನಿಖರ ಜನ್ಮ ಸಮಯವನ್ನು ಸೇರಿಸಿ, ಏಕೆಂದರೆ ಭಾವಗಳು ಮತ್ತು ಲಗ್ನ ಅದರ ಮೇಲೆ ಅವಲಂಬಿತ.",
+      "advD1Term": "D1 ಮತ್ತು D9 ಜಾತಕಗಳು",
+      "advD1Plain": "D1 ನಿಮ್ಮ ಮುಖ್ಯ ಜನ್ಮ ಜಾತಕ. D9 (ನವಾಂಶ) ಆಂತರಿಕ ಶಕ್ತಿ ಮತ್ತು ಸಂಬಂಧಗಳನ್ನು ಹತ್ತಿರದಿಂದ ನೋಡುವ ವಿಧಾನ.",
+      "advD1Detail": "ಕೆಳಗಿನ ಜಾತಕಗಳಲ್ಲಿ ಯಾವುದೇ ಭಾವ ಅಥವಾ ಗ್ರಹದ ಮೇಲೆ ಕರ್ಸರ್ ಇಡಿ ಅಥವಾ ಟ್ಯಾಪ್ ಮಾಡಿ; ಈ ಜಾತಕಕ್ಕೆ ಅದರ ಅರ್ಥ, ಅಧಿಪತಿ ಮತ್ತು ದೃಷ್ಟಿಗಳು ಕಾಣುತ್ತವೆ."
     }
   },
   "birthChart": {
@@ -2832,88 +2874,159 @@
     },
     "houses": {
       "1": {
-        "name": "Self",
-        "areas": "Lagna, personality, physical constitution and self.",
-        "meaning": "The first house is the starting point of the whole chart. It describes how you present yourself, your temperament and your body."
+        "name": "ಸ್ವಯಂ",
+        "areas": "ಲಗ್ನ, ವ್ಯಕ್ತಿತ್ವ, ದೈಹಿಕ ರಚನೆ ಮತ್ತು ಸ್ವಯಂ.",
+        "meaning": "ಮೊದಲ ಭಾವ ಇಡೀ ಜಾತಕದ ಆರಂಭ ಬಿಂದು. ನೀವು ನಿಮ್ಮನ್ನು ಹೇಗೆ ಪ್ರಸ್ತುತಪಡಿಸುತ್ತೀರಿ, ನಿಮ್ಮ ಸ್ವಭಾವ ಮತ್ತು ದೇಹ ಹೇಗಿದೆ ಎಂಬುದನ್ನು ಇದು ವಿವರಿಸುತ್ತದೆ."
       },
       "2": {
-        "name": "Wealth & Family",
-        "areas": "Wealth, family, speech and accumulated resources.",
-        "meaning": "The second house shows what you gather and hold: savings, family ties, the way you speak and your values."
+        "name": "ಧನ ಮತ್ತು ಕುಟುಂಬ",
+        "areas": "ಧನ, ಕುಟುಂಬ, ಮಾತು ಮತ್ತು ಕೂಡಿಟ್ಟ ಸಂಪನ್ಮೂಲ.",
+        "meaning": "ಎರಡನೇ ಭಾವ ನೀವು ಏನನ್ನು ಕೂಡಿಡುತ್ತೀರಿ ಎಂಬುದನ್ನು ತೋರಿಸುತ್ತದೆ: ಉಳಿತಾಯ, ಕೌಟುಂಬಿಕ ಬಂಧ, ಮಾತನಾಡುವ ರೀತಿ ಮತ್ತು ನಿಮ್ಮ ಮೌಲ್ಯಗಳು."
       },
       "3": {
-        "name": "Courage & Effort",
-        "areas": "Courage, communication, siblings and effort.",
-        "meaning": "The third house shows initiative, skills, short journeys, how you communicate and your relationship with siblings."
+        "name": "ಧೈರ್ಯ ಮತ್ತು ಪ್ರಯತ್ನ",
+        "areas": "ಧೈರ್ಯ, ಸಂವಹನ, ಸಹೋದರ-ಸಹೋದರಿಯರು ಮತ್ತು ಪ್ರಯತ್ನ.",
+        "meaning": "ಮೂರನೇ ಭಾವ ಉಪಕ್ರಮ, ಕೌಶಲ್ಯ, ಸಣ್ಣ ಪ್ರಯಾಣ, ನೀವು ಸಂವಹನ ಮಾಡುವ ರೀತಿ ಮತ್ತು ಸಹೋದರರೊಂದಿಗಿನ ಸಂಬಂಧವನ್ನು ತೋರಿಸುತ್ತದೆ."
       },
       "4": {
-        "name": "Home & Heart",
-        "areas": "Mother, home, property, education and emotional foundations.",
-        "meaning": "The fourth house is your inner base: home, mother, property, early schooling and a sense of emotional security."
+        "name": "ಮನೆ ಮತ್ತು ಹೃದಯ",
+        "areas": "ತಾಯಿ, ಮನೆ, ಆಸ್ತಿ, ಶಿಕ್ಷಣ ಮತ್ತು ಭಾವನಾತ್ಮಕ ಅಡಿಪಾಯ.",
+        "meaning": "ನಾಲ್ಕನೇ ಭಾವ ನಿಮ್ಮ ಒಳಗಿನ ನೆಲೆ: ಮನೆ, ತಾಯಿ, ಆಸ್ತಿ, ಆರಂಭಿಕ ಶಿಕ್ಷಣ ಮತ್ತು ಭಾವನಾತ್ಮಕ ಭದ್ರತೆಯ ಅನುಭವ."
       },
       "5": {
-        "name": "Intelligence & Creativity",
-        "areas": "Intelligence, education, creativity, children and Purva Punya.",
-        "meaning": "The fifth house relates to intellect, learning, creative expression, children and merit carried from the past (Purva Punya)."
+        "name": "ಬುದ್ಧಿ ಮತ್ತು ಸೃಜನಶೀಲತೆ",
+        "areas": "ಬುದ್ಧಿ, ಶಿಕ್ಷಣ, ಸೃಜನಶೀಲತೆ, ಮಕ್ಕಳು ಮತ್ತು ಪೂರ್ವ ಪುಣ್ಯ.",
+        "meaning": "ಐದನೇ ಭಾವ ಬುದ್ಧಿ, ಕಲಿಕೆ, ಸೃಜನಶೀಲ ಅಭಿವ್ಯಕ್ತಿ, ಮಕ್ಕಳು ಮತ್ತು ಗತಕಾಲದಿಂದ ಬಂದ ಪುಣ್ಯ (ಪೂರ್ವ ಪುಣ್ಯ)ಕ್ಕೆ ಸಂಬಂಧಿಸಿದೆ."
       },
       "6": {
-        "name": "Health & Service",
-        "areas": "Health challenges, debts, enemies, competition and service.",
-        "meaning": "The sixth house shows daily struggles and effort: health routines, debts, rivals, competition and service to others."
+        "name": "ಆರೋಗ್ಯ ಮತ್ತು ಸೇವೆ",
+        "areas": "ಆರೋಗ್ಯ ಸವಾಲುಗಳು, ಸಾಲ, ಶತ್ರುಗಳು, ಸ್ಪರ್ಧೆ ಮತ್ತು ಸೇವೆ.",
+        "meaning": "ಆರನೇ ಭಾವ ದೈನಂದಿನ ಹೋರಾಟ ಮತ್ತು ಪ್ರಯತ್ನವನ್ನು ತೋರಿಸುತ್ತದೆ: ಆರೋಗ್ಯ ಅಭ್ಯಾಸಗಳು, ಸಾಲ, ಪ್ರತಿಸ್ಪರ್ಧಿಗಳು, ಸ್ಪರ್ಧೆ ಮತ್ತು ಇತರರ ಸೇವೆ."
       },
       "7": {
-        "name": "Partnerships",
-        "areas": "Marriage, partnerships and business relationships.",
-        "meaning": "The seventh house is about one-to-one relationships: marriage, committed partners and business partnerships."
+        "name": "ಪಾಲುದಾರಿಕೆ",
+        "areas": "ವಿವಾಹ, ಪಾಲುದಾರಿಕೆ ಮತ್ತು ವ್ಯಾಪಾರ ಸಂಬಂಧಗಳು.",
+        "meaning": "ಏಳನೇ ಭಾವ ಮುಖಾಮುಖಿ ಸಂಬಂಧಗಳಿಗೆ ಸಂಬಂಧಿಸಿದ್ದು: ವಿವಾಹ, ಜೀವನ ಸಂಗಾತಿ ಮತ್ತು ವ್ಯಾಪಾರ ಪಾಲುದಾರಿಕೆ."
       },
       "8": {
-        "name": "Transformation",
-        "areas": "Longevity, transformation, inheritance and hidden matters.",
-        "meaning": "The eighth house covers deep change: longevity, inheritance, shared resources and what is hidden or sudden."
+        "name": "ರೂಪಾಂತರ",
+        "areas": "ಆಯುಷ್ಯ, ರೂಪಾಂತರ, ಪಿತ್ರಾರ್ಜಿತ ಮತ್ತು ಗುಪ್ತ ವಿಷಯಗಳು.",
+        "meaning": "ಎಂಟನೇ ಭಾವ ಆಳವಾದ ಬದಲಾವಣೆಯನ್ನು ಸೂಚಿಸುತ್ತದೆ: ಆಯುಷ್ಯ, ಪಿತ್ರಾರ್ಜಿತ, ಹಂಚಿಕೊಂಡ ಸಂಪನ್ಮೂಲ ಮತ್ತು ಗುಪ್ತ ಅಥವಾ ಹಠಾತ್ತಾದವು."
       },
       "9": {
-        "name": "Dharma & Fortune",
-        "areas": "Dharma, fortune, higher education, teachers and spirituality.",
-        "meaning": "The ninth house shows beliefs and good fortune: dharma, higher learning, teachers, long journeys and spirituality."
+        "name": "ಧರ್ಮ ಮತ್ತು ಭಾಗ್ಯ",
+        "areas": "ಧರ್ಮ, ಭಾಗ್ಯ, ಉನ್ನತ ಶಿಕ್ಷಣ, ಗುರುಗಳು ಮತ್ತು ಆಧ್ಯಾತ್ಮಿಕತೆ.",
+        "meaning": "ಒಂಬತ್ತನೇ ಭಾವ ನಂಬಿಕೆ ಮತ್ತು ಅದೃಷ್ಟವನ್ನು ತೋರಿಸುತ್ತದೆ: ಧರ್ಮ, ಉನ್ನತ ಶಿಕ್ಷಣ, ಗುರುಗಳು, ದೂರ ಪ್ರಯಾಣ ಮತ್ತು ಆಧ್ಯಾತ್ಮಿಕತೆ."
       },
       "10": {
-        "name": "Career & Actions",
-        "areas": "Career, profession, public reputation and actions.",
-        "meaning": "The tenth house shows what you do in the world: career, profession, status and public reputation."
+        "name": "ವೃತ್ತಿ ಮತ್ತು ಕರ್ಮ",
+        "areas": "ವೃತ್ತಿ, ಉದ್ಯೋಗ, ಸಾರ್ವಜನಿಕ ಪ್ರತಿಷ್ಠೆ ಮತ್ತು ಕರ್ಮ.",
+        "meaning": "ಹತ್ತನೇ ಭಾವ ನೀವು ಲೋಕದಲ್ಲಿ ಏನು ಮಾಡುತ್ತೀರಿ ಎಂಬುದನ್ನು ತೋರಿಸುತ್ತದೆ: ವೃತ್ತಿ, ಉದ್ಯೋಗ, ಸ್ಥಾನಮಾನ ಮತ್ತು ಸಾರ್ವಜನಿಕ ಪ್ರತಿಷ್ಠೆ."
       },
       "11": {
-        "name": "Gains & Networks",
-        "areas": "Income, gains, networks and fulfilment of ambitions.",
-        "meaning": "The eleventh house relates to income and gains, friends and networks, and the fulfilment of ambitions."
+        "name": "ಲಾಭ ಮತ್ತು ಸಂಪರ್ಕ",
+        "areas": "ಆದಾಯ, ಲಾಭ, ಸಂಪರ್ಕಗಳು ಮತ್ತು ಆಕಾಂಕ್ಷೆಗಳ ಈಡೇರಿಕೆ.",
+        "meaning": "ಹನ್ನೊಂದನೇ ಭಾವ ಆದಾಯ ಮತ್ತು ಲಾಭ, ಸ್ನೇಹಿತರು ಮತ್ತು ಸಂಪರ್ಕಗಳು ಹಾಗೂ ಆಕಾಂಕ್ಷೆಗಳ ಈಡೇರಿಕೆಗೆ ಸಂಬಂಧಿಸಿದೆ."
       },
       "12": {
-        "name": "Expenses & Liberation",
-        "areas": "Expenses, foreign connections, isolation, sleep and liberation.",
-        "meaning": "The twelfth house covers what is let go: expenses, foreign lands, solitude, sleep and liberation (moksha)."
+        "name": "ಖರ್ಚು ಮತ್ತು ಮುಕ್ತಿ",
+        "areas": "ಖರ್ಚು, ವಿದೇಶಿ ಸಂಪರ್ಕ, ಏಕಾಂತ, ನಿದ್ರೆ ಮತ್ತು ಮುಕ್ತಿ.",
+        "meaning": "ಹನ್ನೆರಡನೇ ಭಾವ ಬಿಟ್ಟುಕೊಡುವುದನ್ನು ಸೂಚಿಸುತ್ತದೆ: ಖರ್ಚು, ವಿದೇಶ, ಏಕಾಂತ, ನಿದ್ರೆ ಮತ್ತು ಮುಕ್ತಿ (ಮೋಕ್ಷ)."
       }
     },
     "houseTip": {
-      "title": "House {{n}} – {{name}}",
-      "lifeAreas": "Life areas",
-      "sign": "Zodiac sign",
-      "lord": "House lord",
-      "lordIn": "{{lord}} – in house {{house}} ({{sign}})",
-      "occupants": "Planets in this house",
-      "none": "None",
-      "aspects": "Planetary aspects received",
-      "noAspects": "No planet casts an aspect on this house.",
-      "aspectLine": "{{planet}}, standing in house {{from}} (house-{{n}} aspect)",
-      "meaning": "Meaning",
-      "thisChart": "In this chart",
-      "summary": "House {{n}} is {{sign}}, ruled by {{lord}}, which stands in house {{lordHouse}}. {{occupants}} {{aspects}}",
-      "summaryOccupied": "It holds {{planets}}.",
-      "summaryEmpty": "No planet stands in it.",
-      "summaryAspected": "It receives aspects from {{planets}}.",
-      "summaryNoAspects": "No planet aspects it.",
-      "unavailable": "The house lord and aspects are not available for this chart.",
-      "close": "Close",
-      "hint": "Hover over, or tap, a house to see what it means in this chart.",
-      "convention": "Aspects follow Parashari graha drishti: every planet aspects the 7th house from where it stands; Mars also the 4th and 8th, Jupiter the 5th and 9th, Saturn the 3rd and 10th. Rahu and Ketu are shown in their houses but are not given aspects. Houses are whole-sign, counted from the Lagna."
+      "title": "ಭಾವ {{n}} – {{name}}",
+      "lifeAreas": "ಜೀವನದ ಕ್ಷೇತ್ರಗಳು",
+      "sign": "ರಾಶಿ",
+      "lord": "ಭಾವಾಧಿಪತಿ",
+      "lordIn": "{{lord}} – ಭಾವ {{house}}ರಲ್ಲಿ ({{sign}})",
+      "occupants": "ಈ ಭಾವದಲ್ಲಿರುವ ಗ್ರಹಗಳು",
+      "none": "ಯಾವುದೂ ಇಲ್ಲ",
+      "aspects": "ಪಡೆದ ಗ್ರಹ ದೃಷ್ಟಿಗಳು",
+      "noAspects": "ಯಾವ ಗ್ರಹವೂ ಈ ಭಾವದ ಮೇಲೆ ದೃಷ್ಟಿ ಬೀರುವುದಿಲ್ಲ.",
+      "aspectLine": "{{planet}}, ಭಾವ {{from}}ರಲ್ಲಿ ಇದೆ (ಭಾವ-{{n}} ದೃಷ್ಟಿ)",
+      "meaning": "ಅರ್ಥ",
+      "thisChart": "ಈ ಜಾತಕದಲ್ಲಿ",
+      "summary": "ಭಾವ {{n}} {{sign}} ರಾಶಿ, ಅದರ ಅಧಿಪತಿ {{lord}} ಭಾವ {{lordHouse}}ರಲ್ಲಿ ಇದ್ದಾನೆ. {{occupants}} {{aspects}}",
+      "summaryOccupied": "ಇದರಲ್ಲಿ {{planets}} ಇವೆ.",
+      "summaryEmpty": "ಇದರಲ್ಲಿ ಯಾವ ಗ್ರಹವೂ ಇಲ್ಲ.",
+      "summaryAspected": "ಇದರ ಮೇಲೆ {{planets}} ದೃಷ್ಟಿ ಇದೆ.",
+      "summaryNoAspects": "ಇದರ ಮೇಲೆ ಯಾವ ಗ್ರಹದ ದೃಷ್ಟಿಯೂ ಇಲ್ಲ.",
+      "unavailable": "ಈ ಜಾತಕಕ್ಕೆ ಭಾವಾಧಿಪತಿ ಮತ್ತು ದೃಷ್ಟಿಗಳು ಲಭ್ಯವಿಲ್ಲ.",
+      "close": "ಮುಚ್ಚಿ",
+      "hint": "ಈ ಜಾತಕದಲ್ಲಿ ಭಾವ ಅಥವಾ ಗ್ರಹದ ಅರ್ಥ ನೋಡಲು ಅದರ ಮೇಲೆ ಕರ್ಸರ್ ಇಡಿ ಅಥವಾ ಟ್ಯಾಪ್ ಮಾಡಿ.",
+      "convention": "ದೃಷ್ಟಿಗಳು ಪಾರಾಶರಿ ಗ್ರಹ ದೃಷ್ಟಿಯನ್ನು ಅನುಸರಿಸುತ್ತವೆ: ಪ್ರತಿ ಗ್ರಹವೂ ತಾನು ಇರುವ ಸ್ಥಾನದಿಂದ 7ನೇ ಭಾವವನ್ನು ನೋಡುತ್ತದೆ; ಮಂಗಳ 4 ಮತ್ತು 8ನ್ನೂ, ಗುರು 5 ಮತ್ತು 9ನ್ನೂ, ಶನಿ 3 ಮತ್ತು 10ನ್ನೂ ನೋಡುತ್ತಾರೆ. ರಾಹು ಮತ್ತು ಕೇತು ತಮ್ಮ ಭಾವಗಳಲ್ಲಿ ತೋರಿಸಲ್ಪಟ್ಟಿವೆ ಆದರೆ ಅವುಗಳಿಗೆ ದೃಷ್ಟಿ ನೀಡಿಲ್ಲ. ಭಾವಗಳು ರಾಶಿ ಆಧಾರಿತ, ಲಗ್ನದಿಂದ ಎಣಿಸಲಾಗುತ್ತದೆ."
+    },
+    "planetInfo": {
+      "Sun": {
+        "themes": "ಆತ್ಮವಿಶ್ವಾಸ, ಅಧಿಕಾರ, ತಂದೆ ಸಮಾನರು ಮತ್ತು ಜೀವಶಕ್ತಿ",
+        "everyday": "ಸೂರ್ಯ ನಿಮ್ಮ ಮೂಲ ಸ್ವರೂಪವನ್ನು ಸೂಚಿಸುತ್ತಾನೆ: ನೀವು ತೋರಿಸುವ ಆತ್ಮವಿಶ್ವಾಸ, ನೀವು ನಾಯಕತ್ವ ವಹಿಸುವ ರೀತಿ, ನಿಮ್ಮ ಶಕ್ತಿ ಮತ್ತು ಆರೋಗ್ಯ. ಇದನ್ನು ಜಾತಕದ 'ನಾನು' ಎಂದು ಭಾವಿಸಿ."
+      },
+      "Moon": {
+        "themes": "ಮನಸ್ಸು, ಭಾವನೆಗಳು, ತಾಯಿ ಮತ್ತು ಸಮಾಧಾನ",
+        "everyday": "ಚಂದ್ರ ನಿಮ್ಮ ಮನಸ್ಸು ಮತ್ತು ಭಾವನೆಗಳನ್ನು ಸೂಚಿಸುತ್ತಾನೆ: ನಿಮ್ಮ ಮನಸ್ಥಿತಿ, ಯಾವುದು ನಿಮಗೆ ಸುರಕ್ಷಿತ ಅನಿಸುತ್ತದೆ, ತಾಯಿ ಅಥವಾ ಮನೆಯೊಂದಿಗಿನ ಬಾಂಧವ್ಯ."
+      },
+      "Mars": {
+        "themes": "ಶಕ್ತಿ, ಧೈರ್ಯ, ಉತ್ಸಾಹ ಮತ್ತು ಸಂಘರ್ಷ",
+        "everyday": "ಮಂಗಳ ನಿಮ್ಮ ಉತ್ಸಾಹ: ಧೈರ್ಯ, ದೈಹಿಕ ಶಕ್ತಿ, ಮಹತ್ವಾಕಾಂಕ್ಷೆ ಮತ್ತು ಕೋಪ ಅಥವಾ ಸ್ಪರ್ಧೆಯನ್ನು ನೀವು ನಿಭಾಯಿಸುವ ರೀತಿ. ಸಹೋದರರು ಮತ್ತು ಆಸ್ತಿಯೂ ಇದಕ್ಕೆ ಸಂಬಂಧಿಸಿವೆ."
+      },
+      "Mercury": {
+        "themes": "ಆಲೋಚನೆ, ಮಾತು, ಕಲಿಕೆ ಮತ್ತು ವ್ಯಾಪಾರ",
+        "everyday": "ಬುಧ ನೀವು ಹೇಗೆ ಯೋಚಿಸುತ್ತೀರಿ ಮತ್ತು ಮಾತನಾಡುತ್ತೀರಿ ಎಂಬುದನ್ನು ಸೂಚಿಸುತ್ತಾನೆ: ಕಲಿಕೆ, ಬರವಣಿಗೆ, ತರ್ಕ, ಹಾಸ್ಯ, ವ್ಯಾಪಾರ ಮತ್ತು ದೈನಂದಿನ ಕೌಶಲ್ಯಗಳು."
+      },
+      "Jupiter": {
+        "themes": "ಜ್ಞಾನ, ಬೆಳವಣಿಗೆ, ಗುರುಗಳು ಮತ್ತು ಅದೃಷ್ಟ",
+        "everyday": "ಗುರು ಬೆಳವಣಿಗೆ ಮತ್ತು ಮಾರ್ಗದರ್ಶನದ ಗ್ರಹ: ಜ್ಞಾನ, ನೈತಿಕತೆ, ಶಿಕ್ಷಕರು, ಮಕ್ಕಳು, ಉಳಿತಾಯ ಮತ್ತು ಎಲ್ಲವೂ ಒಳ್ಳೆಯದಾಗುತ್ತದೆ ಎಂಬ ಭಾವನೆ."
+      },
+      "Venus": {
+        "themes": "ಪ್ರೀತಿ, ಸೌಂದರ್ಯ, ಸುಖ ಮತ್ತು ಸಂಬಂಧಗಳು",
+        "everyday": "ಶುಕ್ರ ನೀವು ಇಷ್ಟಪಡುವ ಮತ್ತು ಮೌಲ್ಯ ನೀಡುವ ವಿಷಯಗಳ ಬಗ್ಗೆ: ಪ್ರೀತಿ, ವಿವಾಹ, ಕಲೆ, ಸೌಂದರ್ಯ, ಸುಖ ಮತ್ತು ಜೀವನದ ಆನಂದಗಳು."
+      },
+      "Saturn": {
+        "themes": "ಶಿಸ್ತು, ಕಠಿಣ ಪರಿಶ್ರಮ, ತಾಳ್ಮೆ ಮತ್ತು ವಿಳಂಬ",
+        "everyday": "ಶನಿ ನಿಧಾನ ಗುರು: ಕರ್ತವ್ಯ, ಶಿಸ್ತು, ದೀರ್ಘಕಾಲದ ಕೆಲಸ ಮತ್ತು ಸಮಯ, ಪ್ರಯತ್ನ ಹಾಗೂ ತಾಳ್ಮೆಯ ಮೂಲಕ ಬರುವ ಪಾಠಗಳು."
+      },
+      "Rahu": {
+        "themes": "ಆಸೆ, ಮಹತ್ವಾಕಾಂಕ್ಷೆ, ಅಸಾಮಾನ್ಯ ಮತ್ತು ವಿದೇಶಿ",
+        "everyday": "ರಾಹು ಒಂದು ಛಾಯಾ ಬಿಂದು, ಭೌತಿಕ ಗ್ರಹವಲ್ಲ. ಇದು ತೀವ್ರ ಆಸೆಗಳು, ಮಹತ್ವಾಕಾಂಕ್ಷೆಗಳು ಮತ್ತು ಹೊಸ, ಅಸಾಮಾನ್ಯ ಅಥವಾ ವಿದೇಶಿ ವಿಷಯಗಳ ಆಕರ್ಷಣೆಯನ್ನು ತೋರಿಸುತ್ತದೆ."
+      },
+      "Ketu": {
+        "themes": "ವೈರಾಗ್ಯ, ಆಧ್ಯಾತ್ಮಿಕತೆ ಮತ್ತು ಹಿಂದಿನ ಕೌಶಲ್ಯಗಳು",
+        "everyday": "ಕೇತು ಒಂದು ಛಾಯಾ ಬಿಂದು, ಭೌತಿಕ ಗ್ರಹವಲ್ಲ. ನೀವು ಎಲ್ಲಿ ನಿರ್ಲಿಪ್ತರಾಗಿದ್ದೀರಿ ಅಥವಾ ಸಹಜವಾಗಿ ಕುಶಲರಾಗಿದ್ದೀರಿ ಎಂಬುದನ್ನು ತೋರಿಸಿ, ಆಧ್ಯಾತ್ಮಿಕ ಬೆಳವಣಿಗೆಯತ್ತ ಸೂಚಿಸುತ್ತದೆ."
+      }
+    },
+    "planetTip": {
+      "title": "{{name}} ({{english}})",
+      "meaning": "ಇದರ ಅರ್ಥ",
+      "everyday": "ಸರಳ ಭಾಷೆಯಲ್ಲಿ",
+      "placement": "ಈ ಜಾತಕದಲ್ಲಿ ಇದು ಎಲ್ಲಿದೆ",
+      "placementLine": "ಭಾವ {{house}} ({{houseName}}), {{sign}}ರಲ್ಲಿ",
+      "significance": "ಈ ಸ್ಥಾನ ಏನನ್ನು ಸೂಚಿಸುತ್ತದೆ",
+      "significanceText": "{{name}} ತನ್ನ ವಿಷಯಗಳನ್ನು ({{themes}}) ಭಾವ {{house}}ಕ್ಕೆ ತರುತ್ತದೆ, ಅದು ಇವುಗಳ ಭಾವ: {{areas}}",
+      "dignity_exalted": "{{sign}} ಸಂಪ್ರದಾಯದಂತೆ {{name}}ನ ಅತ್ಯಂತ ಬಲವಾದ ರಾಶಿ (ಉಚ್ಚ), ಆದ್ದರಿಂದ ಅದರ ಗುಣಗಳು ಸುಲಭವಾಗಿ ಪ್ರಕಟವಾಗುತ್ತವೆ ಎನ್ನಲಾಗುತ್ತದೆ.",
+      "dignity_debilitated": "{{sign}} ಸಂಪ್ರದಾಯದಂತೆ {{name}}ನ ಅತ್ಯಂತ ದುರ್ಬಲ ರಾಶಿ (ನೀಚ), ಆದ್ದರಿಂದ ಅದರ ವಿಷಯಗಳಿಗೆ ಹೆಚ್ಚು ಅರಿವಿನ ಪ್ರಯತ್ನ ಬೇಕಾಗಬಹುದು.",
+      "dignity_own": "{{sign}} {{name}} ಆಳುವ ರಾಶಿಗಳಲ್ಲಿ ಒಂದು (ಸ್ವಕ್ಷೇತ್ರ), ಇದು ಸಂಪ್ರದಾಯದಂತೆ ಸ್ಥಿರ, ಆರಾಮದಾಯಕ ಸ್ಥಾನ.",
+      "note": "ಇದು ಸಾಂಪ್ರದಾಯಿಕ ಜ್ಯೋತಿಷ್ಯ ವ್ಯಾಖ್ಯಾನ, ಖಾತರಿಯ ಫಲಿತಾಂಶವಲ್ಲ.",
+      "showAspects": "{{name}} ಎಲ್ಲಿ ನೋಡುತ್ತದೆ ಎಂದು ತೋರಿಸಿ (ದೃಷ್ಟಿಗಳು)",
+      "close": "ಮುಚ್ಚಿ"
+    },
+    "drishti": {
+      "heading": "ಗ್ರಹ ದೃಷ್ಟಿ: ಪ್ರತಿ ಗ್ರಹ ಯಾವ ಭಾವಗಳನ್ನು ನೋಡುತ್ತದೆ",
+      "chipLabel": "{{name}}ನ ದೃಷ್ಟಿಗಳನ್ನು ತೋರಿಸಿ",
+      "from": "{{name}} ಭಾವ {{house}}ರಲ್ಲಿ ಇದೆ ಮತ್ತು ಇವುಗಳನ್ನು ನೋಡುತ್ತದೆ:",
+      "targetTitle": "ಭಾವ {{house}} – {{houseName}}",
+      "kind_7": "7ನೇ ಭಾವದ ದೃಷ್ಟಿ (ಪ್ರತಿ ಗ್ರಹಕ್ಕೂ ಇರುತ್ತದೆ)",
+      "kind_special": "{{name}}ನ ವಿಶೇಷ {{n}}ನೇ ಭಾವದ ದೃಷ್ಟಿ",
+      "houseAspect": "ಭಾವ ದೃಷ್ಟಿ: {{name}} ತನ್ನ ವಿಷಯಗಳನ್ನು ({{themes}}) ಈ ಭಾವದ ಜೀವನ ಕ್ಷೇತ್ರಗಳಿಗೆ ಸೇರಿಸುತ್ತದೆ: {{areas}}",
+      "planetAspect": "ಗ್ರಹ ದೃಷ್ಟಿ: ಇದು ಈ ಭಾವದಲ್ಲಿರುವ {{planets}}ರನ್ನೂ ನೇರವಾಗಿ ಪ್ರಭಾವಿಸುತ್ತದೆ.",
+      "mutual": "{{planets}} ಕೂಡ {{name}}ನ್ನು ನೋಡುತ್ತದೆ, ಆದ್ದರಿಂದ ಇಬ್ಬರೂ ಪರಸ್ಪರ ಪ್ರಭಾವಿಸುತ್ತಾರೆ (ಪರಸ್ಪರ ದೃಷ್ಟಿ).",
+      "emptyHouse": "ಇಲ್ಲಿ ಯಾವ ಗ್ರಹವೂ ಇಲ್ಲ, ಆದ್ದರಿಂದ ಇದು ಕೇವಲ ಭಾವ ದೃಷ್ಟಿ.",
+      "none": "ಈ ಜಾತಕದಲ್ಲಿ ಬಳಸಿದ ನಿಯಮದಂತೆ {{name}} ಯಾವ ದೃಷ್ಟಿಯನ್ನೂ ಬೀರುವುದಿಲ್ಲ. ಆದರೂ ಅದು ತಾನಿರುವ ಭಾವವನ್ನು (ಭಾವ {{house}}) ಪ್ರಭಾವಿಸುತ್ತದೆ.",
+      "unavailable": "ಈ ಜಾತಕಕ್ಕೆ ದೃಷ್ಟಿ ಡೇಟಾ ಲಭ್ಯವಿಲ್ಲ, ಆದ್ದರಿಂದ ದೃಷ್ಟಿಗಳನ್ನು ತೋರಿಸಿಲ್ಲ.",
+      "difference": "ಭಾವ ದೃಷ್ಟಿ ಜೀವನದ ಒಂದು ಕ್ಷೇತ್ರವನ್ನು ಪ್ರಭಾವಿಸುತ್ತದೆ. ಗ್ರಹ ದೃಷ್ಟಿ ಎಂದರೆ ಆ ಭಾವದಲ್ಲಿರುವ ಇನ್ನೊಂದು ಗ್ರಹವನ್ನೂ ಅದು ಪ್ರಭಾವಿಸುತ್ತದೆ.",
+      "clear": "ದೃಷ್ಟಿಗಳನ್ನು ಮರೆಮಾಡಿ",
+      "legendSource": "ಗ್ರಹದ ಸ್ವಂತ ಭಾವ",
+      "legendTarget": "ಅದು ನೋಡುವ ಭಾವಗಳು"
     }
   },
   "chartAi": {
@@ -3141,7 +3254,9 @@
       "guidance": {
         "title": "ಪ್ರಾಯೋಗಿಕ ಮಾರ್ಗದರ್ಶನ",
         "ask": "ಇದರ ಬಗ್ಗೆ ನೀವು ಏನು ಮಾಡಬಹುದು?"
-      }
+      },
+      "shortHarmonious": "{{name1}} ಮತ್ತು {{name2}} ನಡುವೆ ಸಾಮರಸ್ಯದ ಬಂಧವಿದೆ: ಅವರ {{element1}} ಮತ್ತು {{element2}} ರಾಶಿಗಳು ಪರಸ್ಪರ ಬೆಂಬಲಿಸುತ್ತವೆ, ಮತ್ತು ಅವರ ರಾಶಿಗಳು {{aspect}} ಆಗಿ ಸಂಬಂಧಿಸಿವೆ. ಮೊದಲು ಶಕ್ತಿಗಳನ್ನು ಓದಿ, ನಂತರ ಕೆಳಗೆ ಸವಾಲುಗಳು ಮತ್ತು ಮಾರ್ಗದರ್ಶನ.",
+      "shortContrast": "{{name1}} ಮತ್ತು {{name2}} ನಡುವೆ ವಿರುದ್ಧ ಸ್ವಭಾವದ ಬಂಧವಿದೆ: ಅವರ {{element1}} ಮತ್ತು {{element2}} ರಾಶಿಗಳು ಸ್ವಭಾವದಲ್ಲಿ ಭಿನ್ನ, ಮತ್ತು ಅವರ ರಾಶಿಗಳು {{aspect}} ಆಗಿ ಸಂಬಂಧಿಸಿವೆ. ಇಬ್ಬರೂ ಪರಸ್ಪರ ಅರ್ಥ ಮಾಡಿಕೊಂಡರೆ ವೈರುಧ್ಯವು ಶಕ್ತಿಯಾಗಬಹುದು. ಕೆಳಗೆ ಸವಾಲುಗಳು ಮತ್ತು ಮಾರ್ಗದರ್ಶನ ನೋಡಿ."
     },
     "vedic": {
       "title": "ಸಾಂಪ್ರದಾಯಿಕ ವೈದಿಕ ಹೊಂದಾಣಿಕೆಯ ಬಗ್ಗೆ",
@@ -6137,6 +6252,39 @@
       "body": "Add it to your home screen for quick access.",
       "action": "Install",
       "dismiss": "Not now"
+    }
+  },
+  "reading": {
+    "inShort": "ಸಂಕ್ಷಿಪ್ತವಾಗಿ",
+    "meaning": "ಇದು ನಿಮಗೆ ಏನು ಅರ್ಥ",
+    "positives": "ಸಕಾರಾತ್ಮಕ ಸೂಚನೆಗಳು",
+    "challenges": "ಸಂಭವನೀಯ ಸವಾಲುಗಳು",
+    "guidance": "ಪ್ರಾಯೋಗಿಕ ಮಾರ್ಗದರ್ಶನ",
+    "advanced": "ಸುಧಾರಿತ ಜ್ಯೋತಿಷ್ಯ ವಿವರಗಳು",
+    "advancedHint": "ಜ್ಯೋತಿಷ್ಯ ತಿಳಿದ ಓದುಗರಿಗಾಗಿ: ಈ ಓದಿನ ಹಿಂದಿನ ಪದಗಳು ಮತ್ತು ಗ್ರಹ ಸ್ಥಿತಿಗಳು.",
+    "note": "ಇದು ಚಿಂತನೆಗಾಗಿ ಸಾಂಪ್ರದಾಯಿಕ ಜ್ಯೋತಿಷ್ಯ ವ್ಯಾಖ್ಯಾನ, ಭವಿಷ್ಯವಾಣಿ ಅಥವಾ ಖಾತರಿಯ ಫಲಿತಾಂಶವಲ್ಲ."
+  },
+  "aiReading": {
+    "title": "ಎಐ ಜ್ಯೋತಿಷ್ಯ ಓದು",
+    "intro": "ಲೆಕ್ಕ ಹಾಕಿದ ನಿಮ್ಮ ಜಾತಕದಿಂದ ಬರೆದ ಸಣ್ಣ, ಸರಳ ಭಾಷೆಯ ಓದು. ಇದು ನಿಮ್ಮ ಜಾತಕದ ನಿಜವಾದ ಗ್ರಹ ಸ್ಥಿತಿಗಳನ್ನು ಮಾತ್ರ ಬಳಸುತ್ತದೆ.",
+    "start": "ನನ್ನ ಎಐ ಓದು ಪಡೆಯಿರಿ",
+    "loading": "ನಿಮ್ಮ ಜಾತಕ ಓದಲಾಗುತ್ತಿದೆ…",
+    "retry": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
+    "career": "ವೃತ್ತಿ",
+    "relationships": "ಸಂಬಂಧಗಳು"
+  },
+  "ratna": {
+    "short": {
+      "title": "ಸಂಕ್ಷಿಪ್ತವಾಗಿ ನಿಮ್ಮ ರತ್ನ",
+      "summary": "ನಿಮಗೆ ಸೂಚಿಸಿದ ರತ್ನ {{stone}}, ಇದನ್ನು ಸಂಪ್ರದಾಯ {{planet}}ಗೆ ಜೋಡಿಸುತ್ತದೆ. ಇದು ಸಾಂಪ್ರದಾಯಿಕ ಸಲಹೆ, ಚಿಕಿತ್ಸೆ ಅಥವಾ ಖಾತರಿಯಲ್ಲ.",
+      "summaryWeekday": "ನಿಮಗೆ ಸೂಚಿಸಿದ ರತ್ನ {{stone}}, ಇದು {{planet}}ಗೆ ಸಂಬಂಧಿಸಿದೆ. ನಿಮ್ಮ ಜನ್ಮ ಸಮಯ ತಿಳಿದಿಲ್ಲದ ಕಾರಣ ಇದು ನಿಮ್ಮ ಜನ್ಮ ವಾರ ({{weekday}}) ಆಧಾರಿತ ಮಾತ್ರ, ಆದ್ದರಿಂದ ಇದು ಸಾಮಾನ್ಯ ಸಲಹೆ.",
+      "theme": "{{label}}: {{note}}",
+      "noCaution": "ಈ ಜಾತಕಕ್ಕೆ ಯಾವ ವಿಶೇಷ ಎಚ್ಚರಿಕೆಯೂ ಕಂಡುಬಂದಿಲ್ಲ. ಆದರೂ ರತ್ನ ಪ್ರಯತ್ನ ಅಥವಾ ಸಲಹೆಗೆ ಪರ್ಯಾಯವಲ್ಲ.",
+      "wear": "ಸಂಪ್ರದಾಯದಂತೆ ಇದನ್ನು {{weekday}} ದಿನ, {{metal}}ನಲ್ಲಿ ಕೂರಿಸಿ ಧರಿಸಲಾಗುತ್ತದೆ. ಬೆರಳು: {{finger}}.",
+      "sunrise": "ಸಾಮಾನ್ಯ ಸಮಯ ಸೂರ್ಯೋದಯ. ಮುಂದಿನ ಸೂರ್ಯೋದಯ {{time}}.",
+      "consult": "ರತ್ನ ಖರೀದಿಸುವ ಅಥವಾ ಧರಿಸುವ ಮುನ್ನ ಅರ್ಹ ವೈದಿಕ ಜ್ಯೋತಿಷಿಯನ್ನು ಸಂಪರ್ಕಿಸಿ. ಸಂಪ್ರದಾಯಗಳ ನಡುವೆ ಆಚರಣೆಗಳು ಭಿನ್ನವಾಗಿರುತ್ತವೆ.",
+      "advMethod": "ಬಳಸಿದ ವಿಧಾನ",
+      "advReason": "ಈ ರತ್ನ ಏಕೆ"
     }
   }
 }

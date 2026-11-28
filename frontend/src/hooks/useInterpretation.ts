@@ -13,7 +13,7 @@ async function failure(response: Response, fallbackKey: string): Promise<Error> 
   return new Error(i18n.t(fallbackKey));
 }
 
-interface HumanReadableInterpretation {
+export interface HumanReadableInterpretation {
   summary: string;
   personality: string;
   strengths: string[];
@@ -21,6 +21,9 @@ interface HumanReadableInterpretation {
   compatibility: string;
   careerGuidance: string;
   lifeAdvice: string;
+  /** Added later: older saved/cached replies do not have them. */
+  practicalGuidance?: string[];
+  advanced?: { term: string; plain?: string; detail?: string }[];
 }
 
 interface UseInterpretationState<T> {

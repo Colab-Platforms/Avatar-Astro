@@ -652,6 +652,14 @@
       "inComparison": "ਤੁਲਨਾ ਵਿੱਚ",
       "savedNote": "ਸਿਰਫ਼ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਸੁਰੱਖਿਅਤ ਹੈ। ਇਹ ਤੁਹਾਡੇ Bhagya ਖਾਤੇ ਨਾਲ ਜੁੜੇ ਨਹੀਂ ਹਨ।",
       "disclaimer": "ਅੰਕ ਵਿਗਿਆਨ ਇੱਕ ਪਰੰਪਰਾਗਤ ਵਿਸ਼ਵਾਸ ਪ੍ਰਣਾਲੀ ਹੈ; ਵਿਗਿਆਨਕ ਤੌਰ 'ਤੇ ਸਿੱਧ ਨਹੀਂ। ਕਿਸੇ ਨੰਬਰ ਦਾ ਪਰੰਪਰਾਗਤ ਅਰਥ ਤੁਹਾਨੂੰ ਜਾਂ ਤੁਹਾਡੇ ਵਾਹਨ ਨੂੰ ਚੰਗੀ ਜਾਂ ਮਾੜੀ ਕਿਸਮਤ ਦੀ ਗਾਰੰਟੀ ਨਹੀਂ ਦਿੰਦਾ; ਤੁਹਾਡੇ ਕੋਲ ਮੌਜੂਦ ਨੰਬਰ ਬਾਰੇ ਚਿੰਤਾ ਕਰਨ ਦਾ ਇਹ ਕਦੇ ਕਾਰਨ ਨਹੀਂ ਹੋਣਾ ਚਾਹੀਦਾ।"
+    },
+    "short": {
+      "title": "ਸੰਖੇਪ ਵਿੱਚ ਤੁਹਾਡਾ ਵਾਹਨ ਨੰਬਰ",
+      "summary": "ਤੁਹਾਡਾ ਜਨਮ ਅੰਕ {{birth}} ({{birthKeywords}}) ਹੈ ਅਤੇ ਜੀਵਨ ਪਥ ਅੰਕ {{life}} ({{lifeKeywords}}) ਹੈ। ਵਾਹਨ ਨੰਬਰਾਂ ਨੂੰ ਇਨ੍ਹਾਂ ਦੋਵਾਂ ਨਾਲ ਮਿਲਾ ਕੇ ਪਰਖਿਆ ਜਾਂਦਾ ਹੈ।",
+      "friendly": "ਜਿਨ੍ਹਾਂ ਨੰਬਰਾਂ ਦਾ ਜੋੜ {{birthDigits}} (ਤੁਹਾਡੇ ਜਨਮ ਅੰਕ {{birth}} ਦੇ ਮਿੱਤਰ) ਜਾਂ {{lifeDigits}} (ਤੁਹਾਡੇ ਜੀਵਨ ਪਥ {{life}} ਦੇ ਮਿੱਤਰ) ਬਣਦਾ ਹੈ, ਉਹ ਪਰੰਪਰਾ ਅਨੁਸਾਰ ਤੁਹਾਡੇ ਲਈ ਸਭ ਤੋਂ ਅਨੁਕੂਲ ਮੰਨੇ ਜਾਂਦੇ ਹਨ।",
+      "guide1": "ਅਜਿਹਾ ਨੰਬਰ ਚੁਣੋ ਜਿਸ ਦੇ ਅੰਕਾਂ ਦਾ ਜੋੜ ਤੁਹਾਡੇ ਮਿੱਤਰ ਅੰਕਾਂ ਵਿੱਚੋਂ ਇੱਕ ਹੋਵੇ।",
+      "guide2": "ਮਹਿੰਗੇ 'ਫੈਂਸੀ' ਨੰਬਰ ਦੀ ਥਾਂ ਪੜ੍ਹਨ ਵਿੱਚ ਆਸਾਨ, ਰੋਜ਼ਾਨਾ ਵਰਤੋਂ ਦਾ ਨੰਬਰ ਚੁਣੋ।",
+      "guide3": "ਇਸਨੂੰ ਮਾਰਗਦਰਸ਼ਨ ਲਈ ਪਰੰਪਰਾਗਤ ਅੰਕ ਜੋਤਿਸ਼ ਸਮਝੋ, ਕਿਸਮਤ ਜਾਂ ਸੁਰੱਖਿਆ ਦੀ ਗਾਰੰਟੀ ਨਹੀਂ।"
     }
   },
   "muhurat": {
@@ -2405,6 +2413,22 @@
         "nakshatra": "ਨਕਸ਼ਤਰ",
         "dasha": "ਚੱਲ ਰਹੀ ਵਿੰਸ਼ੋਤਰੀ ਦਸ਼ਾ ({{asOf}} ਤੱਕ): <b>{{mahadasha}}</b> ਮਹਾਦਸ਼ਾ / <b>{{antardasha}}</b> ਅੰਤਰਦਸ਼ਾ, ਤੁਹਾਡੇ {{nakshatra}} ਵਿੱਚ ਚੰਦਰਮਾ ਤੋਂ ਗਿਣੀ ਗਈ।"
       }
+    },
+    "summary": {
+      "title": "ਸੰਖੇਪ ਵਿੱਚ ਤੁਹਾਡੀ ਕੁੰਡਲੀ",
+      "both": "ਤੁਹਾਡਾ ਲਗਨ (ਉਦੈ ਰਾਸ਼ੀ) {{lagna}} ਹੈ ਅਤੇ ਤੁਹਾਡੀ ਚੰਦਰ ਰਾਸ਼ੀ {{moon}} ਹੈ। ਲਗਨ ਦੱਸਦਾ ਹੈ ਕਿ ਤੁਸੀਂ ਦੂਜਿਆਂ ਨੂੰ ਕਿਵੇਂ ਦਿਸਦੇ ਹੋ; ਚੰਦਰ ਰਾਸ਼ੀ ਦੱਸਦੀ ਹੈ ਕਿ ਤੁਸੀਂ ਅੰਦਰੋਂ ਕਿਵੇਂ ਮਹਿਸੂਸ ਕਰਦੇ ਅਤੇ ਸੋਚਦੇ ਹੋ।",
+      "lagnaOnly": "ਤੁਹਾਡਾ ਲਗਨ (ਉਦੈ ਰਾਸ਼ੀ) {{lagna}} ਹੈ। ਇਹ ਦੱਸਦਾ ਹੈ ਕਿ ਤੁਸੀਂ ਦੂਜਿਆਂ ਨੂੰ ਕਿਵੇਂ ਦਿਸਦੇ ਹੋ।",
+      "moonOnly": "ਤੁਹਾਡੀ ਚੰਦਰ ਰਾਸ਼ੀ {{moon}} ਹੈ। ਇਹ ਦੱਸਦੀ ਹੈ ਕਿ ਤੁਸੀਂ ਅੰਦਰੋਂ ਕਿਵੇਂ ਮਹਿਸੂਸ ਕਰਦੇ ਅਤੇ ਸੋਚਦੇ ਹੋ। ਲਗਨ ਲਈ ਜਨਮ ਸਮਾਂ ਚਾਹੀਦਾ ਹੈ।",
+      "insightLine": "{{title}}: {{meaning}}",
+      "noStrong": "ਕੋਈ ਗ੍ਰਹਿ ਸ਼ਾਸਤਰੀ ਤੌਰ 'ਤੇ ਤਾਕਤਵਰ ਰਾਸ਼ੀ (ਸਵੈ-ਰਾਸ਼ੀ ਜਾਂ ਉੱਚ) ਵਿੱਚ ਨਹੀਂ ਹੈ। ਇਹ ਕਮਜ਼ੋਰੀ ਨਹੀਂ ਹੈ: ਤੁਹਾਡੀਆਂ ਤਾਕਤਾਂ ਕੁੰਡਲੀ ਦੇ ਹੋਰ ਹਿੱਸਿਆਂ ਤੋਂ ਆਉਂਦੀਆਂ ਹਨ।",
+      "noWeak": "ਕੋਈ ਗ੍ਰਹਿ ਸ਼ਾਸਤਰੀ ਤੌਰ 'ਤੇ ਕਮਜ਼ੋਰ ਰਾਸ਼ੀ (ਨੀਚ) ਵਿੱਚ ਨਹੀਂ ਹੈ। ਇੱਥੇ ਕੋਈ ਖ਼ਾਸ ਮੁਸ਼ਕਲ ਚਿੰਨ੍ਹਿਤ ਨਹੀਂ ਹੈ।",
+      "guideLord": "ਤੁਹਾਡੇ ਲਗਨ ਦਾ ਸਵਾਮੀ {{lord}} ਭਾਵ {{house}} ({{topic}}) ਵਿੱਚ ਹੈ। ਪਰੰਪਰਾ ਅਨੁਸਾਰ ਇਸ ਖੇਤਰ ਨੂੰ ਸਮਾਂ ਅਤੇ ਧਿਆਨ ਦੇਣਾ ਤੁਹਾਡੀ ਪੂਰੀ ਕੁੰਡਲੀ ਨੂੰ ਸਹਾਰਾ ਦਿੰਦਾ ਹੈ।",
+      "guideDasha": "ਤੁਸੀਂ {{end}} ਤੱਕ {{lord}} ਦੇ ਸਮੇਂ (ਮਹਾਦਸ਼ਾ) ਵਿੱਚ ਹੋ। ਪਰੰਪਰਾ ਅਨੁਸਾਰ ਇਹ ਸਮਾਂ {{theme}} ਨੂੰ ਸਾਹਮਣੇ ਲਿਆਉਂਦਾ ਹੈ, ਇਸ ਲਈ ਇਨ੍ਹਾਂ 'ਤੇ ਕੰਮ ਕਰਨ ਦਾ ਚੰਗਾ ਸਮਾਂ ਹੈ।",
+      "guideWeak": "{{planet}} ਸ਼ਾਸਤਰੀ ਤੌਰ 'ਤੇ ਕਮਜ਼ੋਰ ਰਾਸ਼ੀ ਵਿੱਚ, ਭਾਵ {{house}} ({{topic}}) ਵਿੱਚ ਹੈ। ਪਰੰਪਰਾ ਅਨੁਸਾਰ ਇਸ ਖੇਤਰ ਵਿੱਚ ਥੋੜ੍ਹੀ ਵੱਧ ਸੁਚੇਤ ਕੋਸ਼ਿਸ਼ ਅਤੇ ਸਬਰ ਦੀ ਲੋੜ ਹੁੰਦੀ ਹੈ।",
+      "guideNoTime": "ਭਾਵ-ਆਧਾਰਿਤ ਮਾਰਗਦਰਸ਼ਨ ਲਈ ਆਪਣਾ ਸਹੀ ਜਨਮ ਸਮਾਂ ਜੋੜੋ, ਕਿਉਂਕਿ ਭਾਵ ਅਤੇ ਲਗਨ ਉਸ 'ਤੇ ਨਿਰਭਰ ਹਨ।",
+      "advD1Term": "D1 ਅਤੇ D9 ਕੁੰਡਲੀਆਂ",
+      "advD1Plain": "D1 ਤੁਹਾਡੀ ਮੁੱਖ ਜਨਮ ਕੁੰਡਲੀ ਹੈ। D9 (ਨਵਾਂਸ਼) ਅੰਦਰੂਨੀ ਤਾਕਤ ਅਤੇ ਰਿਸ਼ਤਿਆਂ ਨੂੰ ਨੇੜਿਓਂ ਵੇਖਣ ਦਾ ਢੰਗ ਹੈ।",
+      "advD1Detail": "ਹੇਠਾਂ ਦੀਆਂ ਕੁੰਡਲੀਆਂ ਵਿੱਚ ਕਿਸੇ ਵੀ ਭਾਵ ਜਾਂ ਗ੍ਰਹਿ 'ਤੇ ਕਰਸਰ ਲੈ ਜਾਓ ਜਾਂ ਟੈਪ ਕਰੋ; ਇਸ ਕੁੰਡਲੀ ਲਈ ਉਸ ਦਾ ਅਰਥ, ਸਵਾਮੀ ਅਤੇ ਦ੍ਰਿਸ਼ਟੀਆਂ ਦਿਖਣਗੀਆਂ।"
     }
   },
   "horoscope": {
@@ -2501,6 +2525,24 @@
       },
       "heading": "Weekly Horoscope – {{sign}}",
       "thisWeek": "This week"
+    },
+    "basis": {
+      "hint": "ਇਹ ਰੀਡਿੰਗ ਕਿਵੇਂ ਬਣਦੀ ਹੈ, ਜੋ ਜਾਣਨਾ ਚਾਹੁੰਦੇ ਹਨ ਉਨ੍ਹਾਂ ਲਈ।",
+      "sunSign": {
+        "term": "ਸੂਰਜ ਰਾਸ਼ੀ (ਪੱਛਮੀ, ਸਾਇਨ)",
+        "plain": "ਇਹ ਰੀਡਿੰਗ ਤੁਹਾਡੀ ਸੂਰਜ ਰਾਸ਼ੀ ਵਿੱਚ ਜਨਮੇ ਸਾਰਿਆਂ ਲਈ ਹੈ।",
+        "detail": "ਇਸ ਵਿੱਚ ਪੱਛਮੀ ਸਾਇਨ ਰਾਸ਼ੀ ਚੱਕਰ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ, ਇਸ ਲਈ ਇਹ ਤੁਹਾਡੀ ਵੈਦਿਕ (ਨਿਰਯਨ) ਰਾਸ਼ੀ ਤੋਂ ਵੱਖਰੀ ਹੋ ਸਕਦੀ ਹੈ, ਜੋ ਆਮ ਤੌਰ 'ਤੇ ਇੱਕ ਰਾਸ਼ੀ ਪਹਿਲਾਂ ਹੁੰਦੀ ਹੈ।"
+      },
+      "noTransits": {
+        "term": "ਗ੍ਰਹਿਆਂ ਦੀ ਸਥਿਤੀ ਨਹੀਂ ਵਰਤੀ ਗਈ",
+        "plain": "ਇਹ ਇਹ ਦਾਅਵਾ ਨਹੀਂ ਕਰਦੀ ਕਿ ਅੱਜ ਗ੍ਰਹਿ ਕਿੱਥੇ ਹਨ।",
+        "detail": "ਇਸ ਲਈ ਗੋਚਰ, ਚੰਦਰ ਕਲਾ ਜਾਂ ਦਸ਼ਾਵਾਂ ਦੀ ਗਣਨਾ ਨਹੀਂ ਕੀਤੀ ਗਈ। ਇਹ ਚਿੰਤਨ ਲਈ ਆਮ ਮਾਰਗਦਰਸ਼ਨ ਹੈ।"
+      },
+      "personal": {
+        "term": "ਤੁਹਾਡੀ ਕੁੰਡਲੀ ਅਨੁਸਾਰ ਨਿੱਜੀ ਨਹੀਂ",
+        "plain": "ਤੁਹਾਡੀ ਆਪਣੀ ਜਨਮ ਕੁੰਡਲੀ ਵਧੇਰੇ ਨਿੱਜੀ ਤਸਵੀਰ ਦੇਵੇਗੀ।",
+        "detail": "ਆਪਣੇ ਸਹੀ ਜਨਮ ਵੇਰਵਿਆਂ 'ਤੇ ਆਧਾਰਿਤ ਰੀਡਿੰਗ ਲਈ ਆਪਣੀ ਜਨਮ ਕੁੰਡਲੀ ਖੋਲ੍ਹੋ।"
+      }
     }
   },
   "birthChart": {
@@ -2832,88 +2874,159 @@
     },
     "houses": {
       "1": {
-        "name": "Self",
-        "areas": "Lagna, personality, physical constitution and self.",
-        "meaning": "The first house is the starting point of the whole chart. It describes how you present yourself, your temperament and your body."
+        "name": "ਸਵੈ",
+        "areas": "ਲਗਨ, ਸ਼ਖ਼ਸੀਅਤ, ਸਰੀਰਕ ਬਣਤਰ ਅਤੇ ਸਵੈ।",
+        "meaning": "ਪਹਿਲਾ ਭਾਵ ਪੂਰੀ ਕੁੰਡਲੀ ਦਾ ਸ਼ੁਰੂਆਤੀ ਬਿੰਦੂ ਹੈ। ਇਹ ਦੱਸਦਾ ਹੈ ਕਿ ਤੁਸੀਂ ਆਪਣੇ ਆਪ ਨੂੰ ਕਿਵੇਂ ਪੇਸ਼ ਕਰਦੇ ਹੋ, ਤੁਹਾਡਾ ਸੁਭਾਅ ਅਤੇ ਸਰੀਰ ਕਿਹੋ ਜਿਹਾ ਹੈ।"
       },
       "2": {
-        "name": "Wealth & Family",
-        "areas": "Wealth, family, speech and accumulated resources.",
-        "meaning": "The second house shows what you gather and hold: savings, family ties, the way you speak and your values."
+        "name": "ਧਨ ਅਤੇ ਪਰਿਵਾਰ",
+        "areas": "ਧਨ, ਪਰਿਵਾਰ, ਬੋਲ-ਬਾਣੀ ਅਤੇ ਜਮ੍ਹਾ ਕੀਤੇ ਸਰੋਤ।",
+        "meaning": "ਦੂਜਾ ਭਾਵ ਦਿਖਾਉਂਦਾ ਹੈ ਕਿ ਤੁਸੀਂ ਕੀ ਜੋੜਦੇ ਅਤੇ ਸੰਭਾਲਦੇ ਹੋ: ਬੱਚਤ, ਪਰਿਵਾਰਕ ਰਿਸ਼ਤੇ, ਬੋਲਣ ਦਾ ਢੰਗ ਅਤੇ ਤੁਹਾਡੇ ਮੁੱਲ।"
       },
       "3": {
-        "name": "Courage & Effort",
-        "areas": "Courage, communication, siblings and effort.",
-        "meaning": "The third house shows initiative, skills, short journeys, how you communicate and your relationship with siblings."
+        "name": "ਹਿੰਮਤ ਅਤੇ ਕੋਸ਼ਿਸ਼",
+        "areas": "ਹਿੰਮਤ, ਸੰਚਾਰ, ਭੈਣ-ਭਰਾ ਅਤੇ ਕੋਸ਼ਿਸ਼।",
+        "meaning": "ਤੀਜਾ ਭਾਵ ਪਹਿਲ, ਹੁਨਰ, ਛੋਟੀਆਂ ਯਾਤਰਾਵਾਂ, ਤੁਹਾਡੇ ਸੰਚਾਰ ਕਰਨ ਦਾ ਢੰਗ ਅਤੇ ਭੈਣ-ਭਰਾਵਾਂ ਨਾਲ ਰਿਸ਼ਤਾ ਦਿਖਾਉਂਦਾ ਹੈ।"
       },
       "4": {
-        "name": "Home & Heart",
-        "areas": "Mother, home, property, education and emotional foundations.",
-        "meaning": "The fourth house is your inner base: home, mother, property, early schooling and a sense of emotional security."
+        "name": "ਘਰ ਅਤੇ ਦਿਲ",
+        "areas": "ਮਾਂ, ਘਰ, ਜਾਇਦਾਦ, ਸਿੱਖਿਆ ਅਤੇ ਭਾਵਨਾਤਮਕ ਨੀਂਹ।",
+        "meaning": "ਚੌਥਾ ਭਾਵ ਤੁਹਾਡਾ ਅੰਦਰੂਨੀ ਆਧਾਰ ਹੈ: ਘਰ, ਮਾਂ, ਜਾਇਦਾਦ, ਮੁੱਢਲੀ ਸਿੱਖਿਆ ਅਤੇ ਭਾਵਨਾਤਮਕ ਸੁਰੱਖਿਆ ਦਾ ਅਹਿਸਾਸ।"
       },
       "5": {
-        "name": "Intelligence & Creativity",
-        "areas": "Intelligence, education, creativity, children and Purva Punya.",
-        "meaning": "The fifth house relates to intellect, learning, creative expression, children and merit carried from the past (Purva Punya)."
+        "name": "ਬੁੱਧੀ ਅਤੇ ਰਚਨਾਤਮਕਤਾ",
+        "areas": "ਬੁੱਧੀ, ਸਿੱਖਿਆ, ਰਚਨਾਤਮਕਤਾ, ਸੰਤਾਨ ਅਤੇ ਪੂਰਵ ਪੁੰਨ।",
+        "meaning": "ਪੰਜਵਾਂ ਭਾਵ ਬੁੱਧੀ, ਸਿੱਖਣ, ਰਚਨਾਤਮਕ ਪ੍ਰਗਟਾਵੇ, ਸੰਤਾਨ ਅਤੇ ਅਤੀਤ ਤੋਂ ਮਿਲੇ ਪੁੰਨ (ਪੂਰਵ ਪੁੰਨ) ਨਾਲ ਜੁੜਿਆ ਹੈ।"
       },
       "6": {
-        "name": "Health & Service",
-        "areas": "Health challenges, debts, enemies, competition and service.",
-        "meaning": "The sixth house shows daily struggles and effort: health routines, debts, rivals, competition and service to others."
+        "name": "ਸਿਹਤ ਅਤੇ ਸੇਵਾ",
+        "areas": "ਸਿਹਤ ਦੀਆਂ ਚੁਣੌਤੀਆਂ, ਕਰਜ਼ੇ, ਦੁਸ਼ਮਣ, ਮੁਕਾਬਲਾ ਅਤੇ ਸੇਵਾ।",
+        "meaning": "ਛੇਵਾਂ ਭਾਵ ਰੋਜ਼ਾਨਾ ਸੰਘਰਸ਼ ਅਤੇ ਕੋਸ਼ਿਸ਼ ਦਿਖਾਉਂਦਾ ਹੈ: ਸਿਹਤ ਦੀਆਂ ਆਦਤਾਂ, ਕਰਜ਼ੇ, ਵਿਰੋਧੀ, ਮੁਕਾਬਲਾ ਅਤੇ ਦੂਜਿਆਂ ਦੀ ਸੇਵਾ।"
       },
       "7": {
-        "name": "Partnerships",
-        "areas": "Marriage, partnerships and business relationships.",
-        "meaning": "The seventh house is about one-to-one relationships: marriage, committed partners and business partnerships."
+        "name": "ਭਾਈਵਾਲੀ",
+        "areas": "ਵਿਆਹ, ਭਾਈਵਾਲੀ ਅਤੇ ਵਪਾਰਕ ਰਿਸ਼ਤੇ।",
+        "meaning": "ਸੱਤਵਾਂ ਭਾਵ ਆਹਮੋ-ਸਾਹਮਣੇ ਦੇ ਰਿਸ਼ਤਿਆਂ ਬਾਰੇ ਹੈ: ਵਿਆਹ, ਜੀਵਨ ਸਾਥੀ ਅਤੇ ਵਪਾਰਕ ਭਾਈਵਾਲੀ।"
       },
       "8": {
-        "name": "Transformation",
-        "areas": "Longevity, transformation, inheritance and hidden matters.",
-        "meaning": "The eighth house covers deep change: longevity, inheritance, shared resources and what is hidden or sudden."
+        "name": "ਪਰਿਵਰਤਨ",
+        "areas": "ਉਮਰ, ਪਰਿਵਰਤਨ, ਵਿਰਾਸਤ ਅਤੇ ਲੁਕੀਆਂ ਗੱਲਾਂ।",
+        "meaning": "ਅੱਠਵਾਂ ਭਾਵ ਡੂੰਘੀ ਤਬਦੀਲੀ ਨੂੰ ਦਰਸਾਉਂਦਾ ਹੈ: ਉਮਰ, ਵਿਰਾਸਤ, ਸਾਂਝੇ ਸਰੋਤ ਅਤੇ ਜੋ ਲੁਕਿਆ ਜਾਂ ਅਚਾਨਕ ਹੋਵੇ।"
       },
       "9": {
-        "name": "Dharma & Fortune",
-        "areas": "Dharma, fortune, higher education, teachers and spirituality.",
-        "meaning": "The ninth house shows beliefs and good fortune: dharma, higher learning, teachers, long journeys and spirituality."
+        "name": "ਧਰਮ ਅਤੇ ਭਾਗ",
+        "areas": "ਧਰਮ, ਭਾਗ, ਉੱਚ ਸਿੱਖਿਆ, ਗੁਰੂ ਅਤੇ ਅਧਿਆਤਮਿਕਤਾ।",
+        "meaning": "ਨੌਵਾਂ ਭਾਵ ਵਿਸ਼ਵਾਸ ਅਤੇ ਚੰਗੀ ਕਿਸਮਤ ਦਿਖਾਉਂਦਾ ਹੈ: ਧਰਮ, ਉੱਚ ਸਿੱਖਿਆ, ਗੁਰੂ, ਲੰਮੀਆਂ ਯਾਤਰਾਵਾਂ ਅਤੇ ਅਧਿਆਤਮਿਕਤਾ।"
       },
       "10": {
-        "name": "Career & Actions",
-        "areas": "Career, profession, public reputation and actions.",
-        "meaning": "The tenth house shows what you do in the world: career, profession, status and public reputation."
+        "name": "ਕਰੀਅਰ ਅਤੇ ਕਰਮ",
+        "areas": "ਕਰੀਅਰ, ਪੇਸ਼ਾ, ਜਨਤਕ ਸਾਖ ਅਤੇ ਕਰਮ।",
+        "meaning": "ਦਸਵਾਂ ਭਾਵ ਦਿਖਾਉਂਦਾ ਹੈ ਕਿ ਤੁਸੀਂ ਦੁਨੀਆ ਵਿੱਚ ਕੀ ਕਰਦੇ ਹੋ: ਕਰੀਅਰ, ਪੇਸ਼ਾ, ਰੁਤਬਾ ਅਤੇ ਜਨਤਕ ਸਾਖ।"
       },
       "11": {
-        "name": "Gains & Networks",
-        "areas": "Income, gains, networks and fulfilment of ambitions.",
-        "meaning": "The eleventh house relates to income and gains, friends and networks, and the fulfilment of ambitions."
+        "name": "ਲਾਭ ਅਤੇ ਸੰਪਰਕ",
+        "areas": "ਆਮਦਨ, ਲਾਭ, ਸੰਪਰਕ ਅਤੇ ਇੱਛਾਵਾਂ ਦੀ ਪੂਰਤੀ।",
+        "meaning": "ਗਿਆਰਵਾਂ ਭਾਵ ਆਮਦਨ ਅਤੇ ਲਾਭ, ਮਿੱਤਰਾਂ ਅਤੇ ਸੰਪਰਕਾਂ ਅਤੇ ਇੱਛਾਵਾਂ ਦੀ ਪੂਰਤੀ ਨਾਲ ਜੁੜਿਆ ਹੈ।"
       },
       "12": {
-        "name": "Expenses & Liberation",
-        "areas": "Expenses, foreign connections, isolation, sleep and liberation.",
-        "meaning": "The twelfth house covers what is let go: expenses, foreign lands, solitude, sleep and liberation (moksha)."
+        "name": "ਖਰਚ ਅਤੇ ਮੁਕਤੀ",
+        "areas": "ਖਰਚ, ਵਿਦੇਸ਼ੀ ਸੰਬੰਧ, ਇਕਾਂਤ, ਨੀਂਦ ਅਤੇ ਮੁਕਤੀ।",
+        "meaning": "ਬਾਰਵਾਂ ਭਾਵ ਉਸ ਨੂੰ ਦਰਸਾਉਂਦਾ ਹੈ ਜੋ ਛੱਡਿਆ ਜਾਂਦਾ ਹੈ: ਖਰਚ, ਵਿਦੇਸ਼, ਇਕਾਂਤ, ਨੀਂਦ ਅਤੇ ਮੁਕਤੀ (ਮੋਕਸ਼)।"
       }
     },
     "houseTip": {
-      "title": "House {{n}} – {{name}}",
-      "lifeAreas": "Life areas",
-      "sign": "Zodiac sign",
-      "lord": "House lord",
-      "lordIn": "{{lord}} – in house {{house}} ({{sign}})",
-      "occupants": "Planets in this house",
-      "none": "None",
-      "aspects": "Planetary aspects received",
-      "noAspects": "No planet casts an aspect on this house.",
-      "aspectLine": "{{planet}}, standing in house {{from}} (house-{{n}} aspect)",
-      "meaning": "Meaning",
-      "thisChart": "In this chart",
-      "summary": "House {{n}} is {{sign}}, ruled by {{lord}}, which stands in house {{lordHouse}}. {{occupants}} {{aspects}}",
-      "summaryOccupied": "It holds {{planets}}.",
-      "summaryEmpty": "No planet stands in it.",
-      "summaryAspected": "It receives aspects from {{planets}}.",
-      "summaryNoAspects": "No planet aspects it.",
-      "unavailable": "The house lord and aspects are not available for this chart.",
-      "close": "Close",
-      "hint": "Hover over, or tap, a house to see what it means in this chart.",
-      "convention": "Aspects follow Parashari graha drishti: every planet aspects the 7th house from where it stands; Mars also the 4th and 8th, Jupiter the 5th and 9th, Saturn the 3rd and 10th. Rahu and Ketu are shown in their houses but are not given aspects. Houses are whole-sign, counted from the Lagna."
+      "title": "ਭਾਵ {{n}} – {{name}}",
+      "lifeAreas": "ਜੀਵਨ ਦੇ ਖੇਤਰ",
+      "sign": "ਰਾਸ਼ੀ",
+      "lord": "ਭਾਵ ਸਵਾਮੀ",
+      "lordIn": "{{lord}} – ਭਾਵ {{house}} ਵਿੱਚ ({{sign}})",
+      "occupants": "ਇਸ ਭਾਵ ਵਿੱਚ ਗ੍ਰਹਿ",
+      "none": "ਕੋਈ ਨਹੀਂ",
+      "aspects": "ਮਿਲੀਆਂ ਗ੍ਰਹਿ ਦ੍ਰਿਸ਼ਟੀਆਂ",
+      "noAspects": "ਕੋਈ ਗ੍ਰਹਿ ਇਸ ਭਾਵ 'ਤੇ ਦ੍ਰਿਸ਼ਟੀ ਨਹੀਂ ਪਾਉਂਦਾ।",
+      "aspectLine": "{{planet}}, ਭਾਵ {{from}} ਵਿੱਚ ਸਥਿਤ (ਭਾਵ-{{n}} ਦ੍ਰਿਸ਼ਟੀ)",
+      "meaning": "ਅਰਥ",
+      "thisChart": "ਇਸ ਕੁੰਡਲੀ ਵਿੱਚ",
+      "summary": "ਭਾਵ {{n}} {{sign}} ਹੈ, ਜਿਸ ਦਾ ਸਵਾਮੀ {{lord}} ਭਾਵ {{lordHouse}} ਵਿੱਚ ਹੈ। {{occupants}} {{aspects}}",
+      "summaryOccupied": "ਇਸ ਵਿੱਚ {{planets}} ਹਨ।",
+      "summaryEmpty": "ਇਸ ਵਿੱਚ ਕੋਈ ਗ੍ਰਹਿ ਨਹੀਂ ਹੈ।",
+      "summaryAspected": "ਇਸ 'ਤੇ {{planets}} ਦੀ ਦ੍ਰਿਸ਼ਟੀ ਹੈ।",
+      "summaryNoAspects": "ਇਸ 'ਤੇ ਕਿਸੇ ਗ੍ਰਹਿ ਦੀ ਦ੍ਰਿਸ਼ਟੀ ਨਹੀਂ ਹੈ।",
+      "unavailable": "ਇਸ ਕੁੰਡਲੀ ਲਈ ਭਾਵ ਸਵਾਮੀ ਅਤੇ ਦ੍ਰਿਸ਼ਟੀਆਂ ਉਪਲਬਧ ਨਹੀਂ ਹਨ।",
+      "close": "ਬੰਦ ਕਰੋ",
+      "hint": "ਇਸ ਕੁੰਡਲੀ ਵਿੱਚ ਕਿਸੇ ਭਾਵ ਜਾਂ ਗ੍ਰਹਿ ਦਾ ਅਰਥ ਵੇਖਣ ਲਈ ਉਸ 'ਤੇ ਕਰਸਰ ਲੈ ਜਾਓ ਜਾਂ ਟੈਪ ਕਰੋ।",
+      "convention": "ਦ੍ਰਿਸ਼ਟੀਆਂ ਪਰਾਸ਼ਰੀ ਗ੍ਰਹਿ ਦ੍ਰਿਸ਼ਟੀ ਅਨੁਸਾਰ ਹਨ: ਹਰ ਗ੍ਰਹਿ ਆਪਣੀ ਥਾਂ ਤੋਂ ਸੱਤਵੇਂ ਭਾਵ ਨੂੰ ਵੇਖਦਾ ਹੈ; ਮੰਗਲ ਚੌਥੇ ਅਤੇ ਅੱਠਵੇਂ ਨੂੰ ਵੀ, ਗੁਰੂ ਪੰਜਵੇਂ ਅਤੇ ਨੌਵੇਂ ਨੂੰ ਵੀ, ਸ਼ਨੀ ਤੀਜੇ ਅਤੇ ਦਸਵੇਂ ਨੂੰ ਵੀ। ਰਾਹੂ ਅਤੇ ਕੇਤੂ ਆਪਣੇ ਭਾਵਾਂ ਵਿੱਚ ਦਿਖਾਏ ਗਏ ਹਨ, ਪਰ ਉਨ੍ਹਾਂ ਨੂੰ ਦ੍ਰਿਸ਼ਟੀ ਨਹੀਂ ਦਿੱਤੀ ਗਈ। ਭਾਵ ਰਾਸ਼ੀ ਅਧਾਰਿਤ ਹਨ ਅਤੇ ਲਗਨ ਤੋਂ ਗਿਣੇ ਜਾਂਦੇ ਹਨ।"
+    },
+    "planetInfo": {
+      "Sun": {
+        "themes": "ਆਤਮ-ਵਿਸ਼ਵਾਸ, ਅਧਿਕਾਰ, ਪਿਤਾ ਵਰਗੇ ਲੋਕ ਅਤੇ ਜੀਵਨ ਸ਼ਕਤੀ",
+        "everyday": "ਸੂਰਜ ਤੁਹਾਡੇ ਮੂਲ ਸਰੂਪ ਦਾ ਪ੍ਰਤੀਕ ਹੈ: ਤੁਹਾਡਾ ਆਤਮ-ਵਿਸ਼ਵਾਸ, ਤੁਸੀਂ ਅਗਵਾਈ ਕਿਵੇਂ ਕਰਦੇ ਹੋ, ਅਤੇ ਤੁਹਾਡੀ ਊਰਜਾ ਤੇ ਸਿਹਤ। ਇਸਨੂੰ ਕੁੰਡਲੀ ਦਾ 'ਮੈਂ ਹਾਂ' ਸਮਝੋ।"
+      },
+      "Moon": {
+        "themes": "ਮਨ, ਭਾਵਨਾਵਾਂ, ਮਾਂ ਅਤੇ ਸਕੂਨ",
+        "everyday": "ਚੰਦਰਮਾ ਤੁਹਾਡੇ ਮਨ ਅਤੇ ਭਾਵਨਾਵਾਂ ਦਾ ਪ੍ਰਤੀਕ ਹੈ: ਤੁਹਾਡੇ ਮੂਡ, ਕਿਸ ਚੀਜ਼ ਨਾਲ ਤੁਸੀਂ ਸੁਰੱਖਿਅਤ ਮਹਿਸੂਸ ਕਰਦੇ ਹੋ, ਅਤੇ ਮਾਂ ਜਾਂ ਘਰ ਨਾਲ ਤੁਹਾਡਾ ਲਗਾਅ।"
+      },
+      "Mars": {
+        "themes": "ਊਰਜਾ, ਹਿੰਮਤ, ਜੋਸ਼ ਅਤੇ ਟਕਰਾਅ",
+        "everyday": "ਮੰਗਲ ਤੁਹਾਡਾ ਜੋਸ਼ ਹੈ: ਹਿੰਮਤ, ਸਰੀਰਕ ਊਰਜਾ, ਇੱਛਾ ਅਤੇ ਗੁੱਸੇ ਜਾਂ ਮੁਕਾਬਲੇ ਨੂੰ ਸੰਭਾਲਣ ਦਾ ਢੰਗ। ਭੈਣ-ਭਰਾ ਅਤੇ ਜਾਇਦਾਦ ਵੀ ਇਸ ਨਾਲ ਜੁੜੇ ਹਨ।"
+      },
+      "Mercury": {
+        "themes": "ਸੋਚ, ਬੋਲ-ਬਾਣੀ, ਸਿੱਖਣਾ ਅਤੇ ਵਪਾਰ",
+        "everyday": "ਬੁੱਧ ਦੱਸਦਾ ਹੈ ਕਿ ਤੁਸੀਂ ਕਿਵੇਂ ਸੋਚਦੇ ਅਤੇ ਬੋਲਦੇ ਹੋ: ਸਿੱਖਣਾ, ਲਿਖਣਾ, ਤਰਕ, ਹਾਸਾ, ਵਪਾਰ ਅਤੇ ਰੋਜ਼ਾਨਾ ਹੁਨਰ।"
+      },
+      "Jupiter": {
+        "themes": "ਗਿਆਨ, ਵਿਕਾਸ, ਗੁਰੂ ਅਤੇ ਚੰਗੀ ਕਿਸਮਤ",
+        "everyday": "ਗੁਰੂ ਵਿਕਾਸ ਅਤੇ ਮਾਰਗਦਰਸ਼ਨ ਦਾ ਗ੍ਰਹਿ ਹੈ: ਗਿਆਨ, ਨੈਤਿਕਤਾ, ਅਧਿਆਪਕ, ਸੰਤਾਨ, ਬੱਚਤ ਅਤੇ ਇਹ ਅਹਿਸਾਸ ਕਿ ਸਭ ਕੁਝ ਠੀਕ ਹੋਵੇਗਾ।"
+      },
+      "Venus": {
+        "themes": "ਪਿਆਰ, ਸੁੰਦਰਤਾ, ਸੁੱਖ-ਸਹੂਲਤ ਅਤੇ ਰਿਸ਼ਤੇ",
+        "everyday": "ਸ਼ੁੱਕਰ ਉਸ ਬਾਰੇ ਹੈ ਜੋ ਤੁਹਾਨੂੰ ਪਸੰਦ ਹੈ ਅਤੇ ਜਿਸ ਦੀ ਤੁਸੀਂ ਕਦਰ ਕਰਦੇ ਹੋ: ਪਿਆਰ, ਵਿਆਹ, ਕਲਾ, ਸੁੰਦਰਤਾ, ਸੁੱਖ-ਸਹੂਲਤ ਅਤੇ ਜੀਵਨ ਦੇ ਆਨੰਦ।"
+      },
+      "Saturn": {
+        "themes": "ਅਨੁਸ਼ਾਸਨ, ਸਖ਼ਤ ਮਿਹਨਤ, ਸਬਰ ਅਤੇ ਦੇਰੀ",
+        "everyday": "ਸ਼ਨੀ ਹੌਲੀ ਸਿਖਾਉਣ ਵਾਲਾ ਹੈ: ਫ਼ਰਜ਼, ਅਨੁਸ਼ਾਸਨ, ਲੰਮੇ ਸਮੇਂ ਦਾ ਕੰਮ ਅਤੇ ਸਮੇਂ, ਮਿਹਨਤ ਤੇ ਸਬਰ ਨਾਲ ਮਿਲਣ ਵਾਲੇ ਸਬਕ।"
+      },
+      "Rahu": {
+        "themes": "ਇੱਛਾ, ਅਭਿਲਾਸ਼ਾ, ਅਸਾਧਾਰਨ ਅਤੇ ਵਿਦੇਸ਼ੀ",
+        "everyday": "ਰਾਹੂ ਇੱਕ ਪਰਛਾਵਾਂ ਬਿੰਦੂ ਹੈ, ਭੌਤਿਕ ਗ੍ਰਹਿ ਨਹੀਂ। ਇਹ ਤੀਬਰ ਇੱਛਾਵਾਂ ਅਤੇ ਅਭਿਲਾਸ਼ਾਵਾਂ ਅਤੇ ਨਵੀਆਂ, ਅਸਾਧਾਰਨ ਜਾਂ ਵਿਦੇਸ਼ੀ ਚੀਜ਼ਾਂ ਦੀ ਖਿੱਚ ਦਿਖਾਉਂਦਾ ਹੈ।"
+      },
+      "Ketu": {
+        "themes": "ਵੈਰਾਗ, ਅਧਿਆਤਮਿਕਤਾ ਅਤੇ ਪੁਰਾਣੇ ਹੁਨਰ",
+        "everyday": "ਕੇਤੂ ਇੱਕ ਪਰਛਾਵਾਂ ਬਿੰਦੂ ਹੈ, ਭੌਤਿਕ ਗ੍ਰਹਿ ਨਹੀਂ। ਇਹ ਦਿਖਾਉਂਦਾ ਹੈ ਕਿ ਤੁਸੀਂ ਕਿੱਥੇ ਨਿਰਲੇਪ ਹੋ ਜਾਂ ਸੁਭਾਵਿਕ ਤੌਰ 'ਤੇ ਨਿਪੁੰਨ ਹੋ, ਅਤੇ ਅਧਿਆਤਮਿਕ ਵਿਕਾਸ ਵੱਲ ਇਸ਼ਾਰਾ ਕਰਦਾ ਹੈ।"
+      }
+    },
+    "planetTip": {
+      "title": "{{name}} ({{english}})",
+      "meaning": "ਇਸ ਦਾ ਅਰਥ",
+      "everyday": "ਸੌਖੀ ਭਾਸ਼ਾ ਵਿੱਚ",
+      "placement": "ਇਸ ਕੁੰਡਲੀ ਵਿੱਚ ਇਹ ਕਿੱਥੇ ਹੈ",
+      "placementLine": "ਭਾਵ {{house}} ({{houseName}}), {{sign}} ਵਿੱਚ",
+      "significance": "ਇਹ ਸਥਿਤੀ ਕੀ ਸੰਕੇਤ ਦਿੰਦੀ ਹੈ",
+      "significanceText": "{{name}} ਆਪਣੇ ਵਿਸ਼ੇ ({{themes}}) ਭਾਵ {{house}} ਵਿੱਚ ਲਿਆਉਂਦਾ ਹੈ, ਜੋ ਇਨ੍ਹਾਂ ਖੇਤਰਾਂ ਦਾ ਭਾਵ ਹੈ: {{areas}}",
+      "dignity_exalted": "{{sign}} ਪਰੰਪਰਾ ਅਨੁਸਾਰ {{name}} ਦੀ ਸਭ ਤੋਂ ਤਾਕਤਵਰ ਰਾਸ਼ੀ (ਉੱਚ) ਹੈ, ਇਸ ਲਈ ਮੰਨਿਆ ਜਾਂਦਾ ਹੈ ਕਿ ਇਸ ਦੇ ਗੁਣ ਆਸਾਨੀ ਨਾਲ ਪ੍ਰਗਟ ਹੁੰਦੇ ਹਨ।",
+      "dignity_debilitated": "{{sign}} ਪਰੰਪਰਾ ਅਨੁਸਾਰ {{name}} ਦੀ ਸਭ ਤੋਂ ਕਮਜ਼ੋਰ ਰਾਸ਼ੀ (ਨੀਚ) ਹੈ, ਇਸ ਲਈ ਇਸ ਦੇ ਵਿਸ਼ਿਆਂ ਲਈ ਵਧੇਰੇ ਸੁਚੇਤ ਕੋਸ਼ਿਸ਼ ਦੀ ਲੋੜ ਪੈ ਸਕਦੀ ਹੈ।",
+      "dignity_own": "{{sign}} ਉਨ੍ਹਾਂ ਰਾਸ਼ੀਆਂ ਵਿੱਚੋਂ ਇੱਕ ਹੈ ਜਿਨ੍ਹਾਂ ਦਾ ਸਵਾਮੀ {{name}} ਹੈ (ਸਵੈ-ਰਾਸ਼ੀ), ਜੋ ਪਰੰਪਰਾ ਅਨੁਸਾਰ ਸਥਿਰ ਅਤੇ ਆਰਾਮਦਾਇਕ ਸਥਿਤੀ ਹੈ।",
+      "note": "ਇਹ ਪਰੰਪਰਾਗਤ ਜੋਤਿਸ਼ੀ ਵਿਆਖਿਆ ਹੈ, ਗਾਰੰਟੀਸ਼ੁਦਾ ਨਤੀਜਾ ਨਹੀਂ।",
+      "showAspects": "ਵੇਖੋ {{name}} ਕਿੱਥੇ ਵੇਖਦਾ ਹੈ (ਦ੍ਰਿਸ਼ਟੀਆਂ)",
+      "close": "ਬੰਦ ਕਰੋ"
+    },
+    "drishti": {
+      "heading": "ਗ੍ਰਹਿ ਦ੍ਰਿਸ਼ਟੀ: ਹਰ ਗ੍ਰਹਿ ਕਿਨ੍ਹਾਂ ਭਾਵਾਂ ਨੂੰ ਵੇਖਦਾ ਹੈ",
+      "chipLabel": "{{name}} ਦੀਆਂ ਦ੍ਰਿਸ਼ਟੀਆਂ ਦਿਖਾਓ",
+      "from": "{{name}} ਭਾਵ {{house}} ਵਿੱਚ ਹੈ ਅਤੇ ਇਨ੍ਹਾਂ ਨੂੰ ਵੇਖਦਾ ਹੈ:",
+      "targetTitle": "ਭਾਵ {{house}} – {{houseName}}",
+      "kind_7": "ਸੱਤਵੇਂ ਭਾਵ ਦੀ ਦ੍ਰਿਸ਼ਟੀ (ਹਰ ਗ੍ਰਹਿ ਦੀ ਹੁੰਦੀ ਹੈ)",
+      "kind_special": "{{name}} ਦੀ ਵਿਸ਼ੇਸ਼ {{n}} ਭਾਵ ਦੀ ਦ੍ਰਿਸ਼ਟੀ",
+      "houseAspect": "ਭਾਵ ਦ੍ਰਿਸ਼ਟੀ: {{name}} ਆਪਣੇ ਵਿਸ਼ੇ ({{themes}}) ਇਸ ਭਾਵ ਦੇ ਜੀਵਨ ਖੇਤਰਾਂ ਵਿੱਚ ਜੋੜਦਾ ਹੈ: {{areas}}",
+      "planetAspect": "ਗ੍ਰਹਿ ਦ੍ਰਿਸ਼ਟੀ: ਇਹ ਇਸ ਭਾਵ ਵਿੱਚ ਬੈਠੇ {{planets}} ਨੂੰ ਵੀ ਸਿੱਧਾ ਪ੍ਰਭਾਵਿਤ ਕਰਦਾ ਹੈ।",
+      "mutual": "{{planets}} ਵੀ {{name}} ਨੂੰ ਵੇਖਦਾ ਹੈ, ਇਸ ਲਈ ਦੋਵੇਂ ਇੱਕ-ਦੂਜੇ ਨੂੰ ਪ੍ਰਭਾਵਿਤ ਕਰਦੇ ਹਨ (ਆਪਸੀ ਦ੍ਰਿਸ਼ਟੀ)।",
+      "emptyHouse": "ਇੱਥੇ ਕੋਈ ਗ੍ਰਹਿ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਇਹ ਸਿਰਫ਼ ਭਾਵ ਦ੍ਰਿਸ਼ਟੀ ਹੈ।",
+      "none": "ਇਸ ਕੁੰਡਲੀ ਵਿੱਚ ਵਰਤੇ ਨਿਯਮ ਅਨੁਸਾਰ {{name}} ਕੋਈ ਦ੍ਰਿਸ਼ਟੀ ਨਹੀਂ ਪਾਉਂਦਾ। ਫਿਰ ਵੀ ਇਹ ਆਪਣੇ ਭਾਵ (ਭਾਵ {{house}}) ਨੂੰ ਪ੍ਰਭਾਵਿਤ ਕਰਦਾ ਹੈ।",
+      "unavailable": "ਇਸ ਕੁੰਡਲੀ ਲਈ ਦ੍ਰਿਸ਼ਟੀ ਦਾ ਡੇਟਾ ਉਪਲਬਧ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਕੋਈ ਦ੍ਰਿਸ਼ਟੀ ਨਹੀਂ ਦਿਖਾਈ ਗਈ।",
+      "difference": "ਭਾਵ ਦ੍ਰਿਸ਼ਟੀ ਜੀਵਨ ਦੇ ਇੱਕ ਖੇਤਰ ਨੂੰ ਪ੍ਰਭਾਵਿਤ ਕਰਦੀ ਹੈ। ਗ੍ਰਹਿ ਦ੍ਰਿਸ਼ਟੀ ਦਾ ਮਤਲਬ ਹੈ ਕਿ ਗ੍ਰਹਿ ਉਸ ਭਾਵ ਵਿੱਚ ਬੈਠੇ ਦੂਜੇ ਗ੍ਰਹਿ ਨੂੰ ਵੀ ਪ੍ਰਭਾਵਿਤ ਕਰਦਾ ਹੈ।",
+      "clear": "ਦ੍ਰਿਸ਼ਟੀਆਂ ਲੁਕਾਓ",
+      "legendSource": "ਗ੍ਰਹਿ ਦਾ ਆਪਣਾ ਭਾਵ",
+      "legendTarget": "ਜਿਨ੍ਹਾਂ ਭਾਵਾਂ ਨੂੰ ਉਹ ਵੇਖਦਾ ਹੈ"
     }
   },
   "chartAi": {
@@ -3141,7 +3254,9 @@
       "guidance": {
         "title": "ਵਿਹਾਰਕ ਸੇਧ",
         "ask": "ਤੁਸੀਂ ਇਸ ਬਾਰੇ ਕੀ ਕਰ ਸਕਦੇ ਹੋ?"
-      }
+      },
+      "shortHarmonious": "{{name1}} ਅਤੇ {{name2}} ਦਾ ਰਿਸ਼ਤਾ ਸੁਮੇਲ ਵਾਲਾ ਹੈ: ਉਨ੍ਹਾਂ ਦੀਆਂ {{element1}} ਅਤੇ {{element2}} ਰਾਸ਼ੀਆਂ ਇੱਕ-ਦੂਜੇ ਦਾ ਸਾਥ ਦਿੰਦੀਆਂ ਹਨ, ਅਤੇ ਉਨ੍ਹਾਂ ਦੀਆਂ ਰਾਸ਼ੀਆਂ {{aspect}} ਵਜੋਂ ਜੁੜੀਆਂ ਹਨ। ਪਹਿਲਾਂ ਤਾਕਤਾਂ ਪੜ੍ਹੋ, ਫਿਰ ਹੇਠਾਂ ਚੁਣੌਤੀਆਂ ਅਤੇ ਮਾਰਗਦਰਸ਼ਨ।",
+      "shortContrast": "{{name1}} ਅਤੇ {{name2}} ਦਾ ਰਿਸ਼ਤਾ ਵਿਪਰੀਤ ਸੁਭਾਅ ਵਾਲਾ ਹੈ: ਉਨ੍ਹਾਂ ਦੀਆਂ {{element1}} ਅਤੇ {{element2}} ਰਾਸ਼ੀਆਂ ਸੁਭਾਅ ਵਿੱਚ ਵੱਖਰੀਆਂ ਹਨ, ਅਤੇ ਉਨ੍ਹਾਂ ਦੀਆਂ ਰਾਸ਼ੀਆਂ {{aspect}} ਵਜੋਂ ਜੁੜੀਆਂ ਹਨ। ਜਦੋਂ ਦੋਵੇਂ ਇੱਕ-ਦੂਜੇ ਨੂੰ ਸਮਝਣ ਤਾਂ ਵਿਪਰੀਤਤਾ ਤਾਕਤ ਬਣ ਸਕਦੀ ਹੈ। ਹੇਠਾਂ ਚੁਣੌਤੀਆਂ ਅਤੇ ਮਾਰਗਦਰਸ਼ਨ ਵੇਖੋ।"
     },
     "vedic": {
       "title": "ਰਵਾਇਤੀ ਵੈਦਿਕ ਮਿਲਾਨ ਬਾਰੇ",
@@ -6137,6 +6252,39 @@
       "body": "Add it to your home screen for quick access.",
       "action": "Install",
       "dismiss": "Not now"
+    }
+  },
+  "reading": {
+    "inShort": "ਸੰਖੇਪ ਵਿੱਚ",
+    "meaning": "ਇਸ ਦਾ ਤੁਹਾਡੇ ਲਈ ਕੀ ਅਰਥ ਹੈ",
+    "positives": "ਸਕਾਰਾਤਮਕ ਸੰਕੇਤ",
+    "challenges": "ਸੰਭਾਵੀ ਚੁਣੌਤੀਆਂ",
+    "guidance": "ਵਿਹਾਰਕ ਮਾਰਗਦਰਸ਼ਨ",
+    "advanced": "ਉੱਨਤ ਜੋਤਿਸ਼ ਵੇਰਵੇ",
+    "advancedHint": "ਜੋਤਿਸ਼ ਜਾਣਨ ਵਾਲੇ ਪਾਠਕਾਂ ਲਈ: ਇਸ ਰੀਡਿੰਗ ਪਿੱਛੇ ਦੇ ਸ਼ਬਦ ਅਤੇ ਗ੍ਰਹਿ ਸਥਿਤੀਆਂ।",
+    "note": "ਇਹ ਚਿੰਤਨ ਲਈ ਪਰੰਪਰਾਗਤ ਜੋਤਿਸ਼ੀ ਵਿਆਖਿਆ ਹੈ, ਭਵਿੱਖਬਾਣੀ ਜਾਂ ਗਾਰੰਟੀਸ਼ੁਦਾ ਨਤੀਜਾ ਨਹੀਂ।"
+  },
+  "aiReading": {
+    "title": "ਏਆਈ ਜੋਤਿਸ਼ ਰੀਡਿੰਗ",
+    "intro": "ਤੁਹਾਡੀ ਗਣਨਾ ਕੀਤੀ ਕੁੰਡਲੀ ਤੋਂ ਲਿਖੀ ਇੱਕ ਛੋਟੀ, ਸਰਲ ਭਾਸ਼ਾ ਦੀ ਰੀਡਿੰਗ। ਇਸ ਵਿੱਚ ਸਿਰਫ਼ ਤੁਹਾਡੀ ਕੁੰਡਲੀ ਦੀਆਂ ਅਸਲ ਗ੍ਰਹਿ ਸਥਿਤੀਆਂ ਵਰਤੀਆਂ ਜਾਂਦੀਆਂ ਹਨ।",
+    "start": "ਮੇਰੀ ਏਆਈ ਰੀਡਿੰਗ ਲਓ",
+    "loading": "ਤੁਹਾਡੀ ਕੁੰਡਲੀ ਪੜ੍ਹੀ ਜਾ ਰਹੀ ਹੈ…",
+    "retry": "ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ",
+    "career": "ਕਰੀਅਰ",
+    "relationships": "ਰਿਸ਼ਤੇ"
+  },
+  "ratna": {
+    "short": {
+      "title": "ਸੰਖੇਪ ਵਿੱਚ ਤੁਹਾਡਾ ਰਤਨ",
+      "summary": "ਤੁਹਾਡੇ ਲਈ ਸੁਝਾਇਆ ਰਤਨ {{stone}} ਹੈ, ਜਿਸਨੂੰ ਪਰੰਪਰਾ {{planet}} ਨਾਲ ਜੋੜਦੀ ਹੈ। ਇਹ ਪਰੰਪਰਾਗਤ ਸੁਝਾਅ ਹੈ, ਇਲਾਜ ਜਾਂ ਗਾਰੰਟੀ ਨਹੀਂ।",
+      "summaryWeekday": "ਤੁਹਾਡੇ ਲਈ ਸੁਝਾਇਆ ਰਤਨ {{stone}} ਹੈ, ਜੋ {{planet}} ਨਾਲ ਜੁੜਿਆ ਹੈ। ਤੁਹਾਡਾ ਜਨਮ ਸਮਾਂ ਪਤਾ ਨਾ ਹੋਣ ਕਰਕੇ ਇਹ ਸਿਰਫ਼ ਤੁਹਾਡੇ ਜਨਮ ਦੇ ਦਿਨ ({{weekday}}) 'ਤੇ ਆਧਾਰਿਤ ਹੈ, ਇਸ ਲਈ ਇਹ ਆਮ ਸੁਝਾਅ ਹੈ।",
+      "theme": "{{label}}: {{note}}",
+      "noCaution": "ਇਸ ਕੁੰਡਲੀ ਲਈ ਕੋਈ ਖ਼ਾਸ ਸਾਵਧਾਨੀ ਨਹੀਂ ਮਿਲੀ। ਫਿਰ ਵੀ ਰਤਨ ਕੋਸ਼ਿਸ਼ ਜਾਂ ਸਲਾਹ ਦਾ ਬਦਲ ਨਹੀਂ ਹੈ।",
+      "wear": "ਪਰੰਪਰਾ ਅਨੁਸਾਰ ਇਸਨੂੰ {{weekday}} ਨੂੰ, {{metal}} ਵਿੱਚ ਜੜ ਕੇ ਪਹਿਨਿਆ ਜਾਂਦਾ ਹੈ। ਉਂਗਲ: {{finger}}।",
+      "sunrise": "ਆਮ ਸਮਾਂ ਸੂਰਜ ਚੜ੍ਹਨ ਦਾ ਹੈ। ਅਗਲਾ ਸੂਰਜ ਚੜ੍ਹਨਾ {{time}} 'ਤੇ ਹੈ।",
+      "consult": "ਰਤਨ ਖਰੀਦਣ ਜਾਂ ਪਹਿਨਣ ਤੋਂ ਪਹਿਲਾਂ ਕਿਸੇ ਯੋਗ ਵੈਦਿਕ ਜੋਤਸ਼ੀ ਨਾਲ ਸਲਾਹ ਕਰੋ। ਪਰੰਪਰਾਵਾਂ ਵਿੱਚ ਰੀਤੀ-ਰਿਵਾਜ ਵੱਖ-ਵੱਖ ਹੁੰਦੇ ਹਨ।",
+      "advMethod": "ਵਰਤੀ ਗਈ ਵਿਧੀ",
+      "advReason": "ਇਹ ਰਤਨ ਕਿਉਂ"
     }
   }
 }

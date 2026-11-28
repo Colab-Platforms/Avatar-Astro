@@ -10,6 +10,7 @@ import axios from "axios";
 import prisma from "@root/prisma.js";
 import { OPENROUTER_MODEL } from "../config/aiModels.js";
 import { DAILY_CHAT_TIMEZONE } from "../config/dailyChatLimit.js";
+import { plainAstrologyRule } from "../utils/plainAstrology.js";
 
 export const HOROSCOPE_TIMEZONE = DAILY_CHAT_TIMEZONE; // Asia/Kolkata: the same product-wide "today" as the daily chat limit
 export const SIGNS = ["aries", "taurus", "gemini", "cancer", "leo", "virgo", "libra", "scorpio", "sagittarius", "capricorn", "aquarius", "pisces"] as const;
@@ -85,7 +86,7 @@ async function generate(sign: Sign, dateKey: string): Promise<{ sections: Horosc
     const res = await axios.post(
       OPENROUTER_URL,
       { model: OPENROUTER_MODEL, temperature: 0.4, max_tokens: 900, messages: [
-        { role: "system", content: "You write short, safe, plain-English daily horoscopes as reflective guidance." },
+        { role: "system", content: `You write short, safe, plain-English daily horoscopes as reflective guidance.${plainAstrologyRule()}` },
         { role: "user", content: buildPrompt(sign, dateKey) },
       ] },
       { headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", "X-Title": "Astrology App" }, timeout: 45_000 },

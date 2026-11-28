@@ -12,6 +12,7 @@ import TarotCardBack from "@/components/tarot/TarotCardBack";
 import HoroscopeStreakPanel from "@/features/horoscopeStreak/HoroscopeStreakPanel";
 import HoroscopeTabs, { type HoroscopeTab } from "@/features/horoscope/HoroscopeTabs";
 import WeeklyHoroscopePanel from "@/features/horoscope/WeeklyHoroscopePanel";
+import HoroscopeBasis from "@/features/horoscope/HoroscopeBasis";
 import { fetchDailyHoroscope, formatDateLabel, HoroscopeError, msUntilNextDay, todayKey, type DailyHoroscope } from "@/lib/dailyHoroscope";
 
 // Daily horoscope experience for one Sun sign, shown at the top of /zodiac/:sign. Order on the page:
@@ -191,6 +192,7 @@ const Reading = ({ data, sign }: { data: DailyHoroscope; sign: ZodiacSign }) => 
           </article>
         )}
       </div>
+      <div className="mt-5"><HoroscopeBasis testId="daily-basis" /></div>
     </section>
   );
 };

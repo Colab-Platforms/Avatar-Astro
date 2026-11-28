@@ -13,6 +13,7 @@ import { SQUARE_PALM_MIN, LONG_FINGERS_MIN } from "@/lib/palmAnalysis/lineEstima
 import { ScanSequence } from "@/components/palm/ScanSequence";
 import PalmEducation from "@/components/palm/PalmEducation";
 import { authedFetch, requireSignIn, SignInRequiredError } from "@/lib/authedFetch";
+import { AdvancedDetails } from "@/components/astrology/SimpleReading";
 import { AUTH_API_BASE_URL } from "@/lib/authClient";
 
 // Upload limits (checked before anything is read or analysed).
@@ -814,11 +815,12 @@ export default function PalmReading() {
                 <div style={box}><div style={lab}>{t("palm.sections.career")}</div><p style={body}>{hl(g.handType, "career", sec.career)}</p></div>
                 <div style={box}><div style={lab}>{t("palm.sections.relationships")}</div><p style={body}>{hl(g.handType, "relationships", sec.relationships)}</p></div>
               </div>
-              <div style={{ ...card, marginTop: 16 }}>
-                <div style={lab}>{t("palm.sections.termsTitle")}</div>
+              <div style={{ marginTop: 16 }} data-testid="palm-terms">
+                <AdvancedDetails hint={t("palm.sections.termsTitle")}>
                 <dl style={{ display: "grid", gap: 10, gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))", margin: 0 }}>
                   {PALM_TERMS.map(([term, d], ti) => <div key={term}><dt style={{ fontWeight: 700, color: "#301607" }}>{t(`palm.terms.${ti}.term`, { defaultValue: term })}</dt><dd style={{ margin: 0, fontSize: 15, lineHeight: 1.6, color: "#4A2E1F" }}>{t(`palm.terms.${ti}.desc`, { defaultValue: d })}</dd></div>)}
                 </dl>
+                </AdvancedDetails>
               </div>
             </section>
           );

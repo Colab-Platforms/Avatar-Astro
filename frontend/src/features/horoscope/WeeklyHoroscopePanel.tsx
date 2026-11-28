@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { intlTag } from "@/features/muhurat/format";
 import { useWeeklyHoroscope, type WeeklySections } from "./useWeeklyHoroscope";
 import { currentWeek, formatWeekRange } from "./week";
+import HoroscopeBasis from "./HoroscopeBasis";
 
 type Key = keyof Omit<WeeklySections, "lucky">;
 const CARDS: { key: Key; label: string; Icon: LucideIcon }[] = [
@@ -136,6 +137,7 @@ export default function WeeklyHoroscopePanel({ sign }: { sign: string | null }) 
           </section>
 
           <p className="text-center text-xs leading-relaxed text-[#6B4A37]">{t("horoscope.weekly.basis")}</p>
+          <HoroscopeBasis testId="weekly-basis" />
         </div>
       )}
     </div>

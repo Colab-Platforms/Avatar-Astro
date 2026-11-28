@@ -25,7 +25,7 @@ describe("interactive house chart", () => {
   it("has twelve focusable house buttons and keeps the chart layout (lines and labels unchanged)", () => {
     const { container } = render(<BirthChartDiagram title="Rashi chart (D1)" lagnaSign="Taurus" grahas={grahas} houses={d1} />);
     expect(container.querySelectorAll("polygon[role='button']")).toHaveLength(12);
-    expect(container.querySelectorAll("path")).toHaveLength(1);
+    expect(container.querySelectorAll("svg[role='group'] path")).toHaveLength(1); // the chart lines (icons outside the chart have their own paths)
     const texts = Array.from(container.querySelectorAll("text")).map((t) => t.textContent);
     expect(texts[0]).toBe("2"); // Taurus is sign 2, house 1
     expect(texts).toContain("Surya");
