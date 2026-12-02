@@ -1,0 +1,167 @@
+# MyBhagya Astrology Engine Research — Task Tracker
+
+> **Purpose.** Persistent, resumable tracker for the research checkpoint defined in
+> `docs/research/ASTROLOGY_RESEARCH_MASTER_PROMPT.md`. Any agent can read this file plus
+> the deliverables in this directory and continue without repeating work.
+>
+> **Hard boundary (from master prompt §17):** research only. Do NOT modify production code,
+> DB schema, migrations, payments, wallet, auth, or consultation. No deploy. No commit/push
+> without approval. No purchased licences/APIs. No fabricated findings.
+
+**Last updated:** 2026-12-02 (ASTRO-CP0 complete)
+**Status:** Initial research (00–10 + matrix + benchmarks) ✅. **ASTRO-CP0 validation checkpoint ✅ COMPLETE.**
+Awaiting user approval to begin **ASTRO-CP1** (production benchmark CI). No production code changed.
+
+> **ASTRO-CP0 results (2026-12-02):**
+> - **C (audits)** ✅ all 15 features traced to source; Muhurat ranking, chart-chat, Groq AI-proxy, scripture
+>   guards, shloka/baby-name provenance confirmed (`01` §6). Numerology FE letter-table spot-check carried to CP-later.
+> - **E (AI integrity trace)** ✅ `06` CP0-E: sun-sign AI-% endpoint is **dead on the frontend** (safe remove);
+>   mock-fallback chart interp is **live** (Kundali reading) but **not charged** today (prices inactive);
+>   failures release reservations; mock is the only "fake-as-real" path. Historical-usage SQL noted (not run — no Neon).
+> - **B (production benchmark)** ✅ `benchmarks/prod/` imports REAL production TS via tsx; golden gate
+>   12/12 profiles, 249/249 invariants; Swiss-Eph ≤0.6′ from production code; Moshier-vs-.se1 documented;
+>   component tolerances; tz/boundary tests. Limitation: ascendant-vs-SwissEph not yet wired.
+> - **A (competitors)** ✅/⚠️ Drik Panchang 2024-01-15 near-exact match (`02` §3a); positions validated via
+>   Swiss-Eph proxy (competitors use Swiss Eph). Blockers (NOT bypassed): Drik reCAPTCHA on historical date;
+>   AstroSage/Prokerala need POST/API-key; JHora GUI-only; PyJHora AGPL/Python not installed.
+> - **D (deterministic interpretation)** ✅ `04` CP0-D: classical rule+template engine spec (→ ASTRO-CP7).
+> - **F (roadmap)** ✅ `09` rewritten to ASTRO-CP0..CP11 with acceptance/tests/compat/rollback.
+>
+> **User decisions recorded (2026-12-02):** retain astronomy-engine; Swiss Eph = validation reference only
+> (no prod dep, no CHF 700 now); retain current Lahiri anchor, geocentric, mean node, whole-sign; retain
+> current dasha/varga/gemstone conventions pending research+🔬; datasets must be public-domain/permissive/
+> in-house (no purchases without approval); palmistry → genuine CV long-term, keep dormant until validated;
+> AI for interpretation/translation/chat only, never facts; AI integrity fixes approved **in direction** but
+> land in **ASTRO-CP2** (not yet). Do NOT start ASTRO-CP1+ without explicit approval.
+
+> **KEY REASSESSMENT (2026-12-02):** The premise "codebase made without proper research" is NOT
+> supported. The deterministic core (`modules/gemstone/*`, `modules/muhurat/*`) is a careful,
+> honest, astronomy-engine-based engine that already separates calculation from AI interpretation.
+> Real gaps are *precision* (mean-Lahiri ayanamsa, geocentric Moon, mean node), the palmistry
+> grounding gap, and an external horoscope API — NOT a naive AI build. See audit §Headline + §4.
+
+> **KEY REASSESSMENT (2026-12-02):** The premise "codebase made without proper research" is NOT
+> supported. The deterministic core (`modules/gemstone/*`, `modules/muhurat/*`) is a careful,
+> honest, astronomy-engine-based engine that already separates calculation from AI interpretation.
+> Real gaps are *precision* (mean-Lahiri ayanamsa, geocentric Moon, mean node), the palmistry
+> grounding gap, and an external horoscope API — NOT a naive AI build. See audit §Headline + §4.
+
+---
+
+## Deliverable status
+
+| # | Deliverable | File | Status |
+|---|-------------|------|--------|
+| — | Task tracker (this file) | `00_TASK_TRACKER.md` | ✅ created |
+| 00 | Executive summary + 15-feature matrix | `00_EXECUTIVE_SUMMARY.md` | ✅ done |
+| 01 | Current implementation audit | `01_CURRENT_IMPLEMENTATION_AUDIT.md` | ✅ done (incl. 2nd-pass corrections) |
+| 02 | Competitor reverse engineering | `02_COMPETITOR_REVERSE_ENGINEERING.md` | 🟡 in progress |
+| 03 | Library & API research | `03_LIBRARY_AND_API_RESEARCH.md` | ✅ done |
+| 04 | Feature calculation specs | `04_FEATURE_CALCULATION_SPECIFICATIONS.md` | ✅ done |
+| 05 | Accuracy benchmarks | `05_ACCURACY_BENCHMARKS.md` | ✅ done (first-party Swiss Eph) |
+| 06 | AI dependency analysis | `06_AI_DEPENDENCY_ANALYSIS.md` | ✅ done |
+| 07 | Licensing & cost analysis | `07_LICENSING_AND_COST_ANALYSIS.md` | ✅ done |
+| 08 | Recommended architecture | `08_RECOMMENDED_ARCHITECTURE.md` | ✅ done |
+| 09 | Implementation roadmap | `09_IMPLEMENTATION_ROADMAP.md` | ✅ done |
+| 10 | Research sources | `10_RESEARCH_SOURCES.md` | ✅ done |
+| — | Final feature comparison matrix (§15) | in `00_EXECUTIVE_SUMMARY.md` | ✅ done |
+
+**ALL 11 deliverables + matrix + benchmark harness complete (2026-12-02).** Remaining work is optional
+depth (noted in each doc's "open items"): competitor output-comparison runs, varga/Shadbala validation vs
+PyJHora, Muhurat `search.ts` deep read, scripture/name dataset licensing decisions — all gated on the
+approval decisions in `00_EXECUTIVE_SUMMARY.md`.
+
+**Benchmark harness complete** (`benchmarks/`): run.mjs, engine.mjs, ref.mjs, compare.mjs, profiles.json,
+results.json, swisseph-compare.json. Headline: astronomy-engine vs Swiss Eph ≤0.6′; ayanamsa constant
+14.5″ (convention); tithi ayanamsa-invariant (proven); geo-vs-topo Moon up to 52′ (convention).
+
+---
+
+## Phase checklist (master prompt §4–§13)
+
+- ✅ **Phase A — Audit current implementation.** `01_...` (incl. 2nd-pass corrections).
+- ✅ **Phase B — Competitor reverse engineering.** `02_...` (documented + output-comparison; REA note included).
+- ✅ **Phase C — Astronomical library research.** `03_...`.
+- ✅ **Phase D — Feature-specific calculation research** (15 features). `04_...`.
+- ✅ **Phase E — Experimental benchmarking.** `05_...` + `benchmarks/` (first-party Swiss Eph).
+- ✅ **Phase F — AI-dependency elimination analysis.** `06_...`.
+- ✅ **Phase G — Architecture alternatives.** `08_...`.
+- ✅ **Phase H — Licensing & financial feasibility.** `07_...`.
+- ✅ **Phase I — Proposed calculation standards.** `08_... §3`.
+- 🟡 **Phase J — Proof of concept.** Benchmark harness in `benchmarks/` serves as the PoC (planetary calc,
+  Swiss-Eph comparison, tithi-invariance, geo/topo). Further PoCs (Ashtakoota/numerology/muhurat sandboxes)
+  optional, gated on approval; NOT built into production.
+
+---
+
+## Feature inventory (15) — audit progress
+
+Source of truth being mapped: `backend/src/modules/gemstone/*`, `backend/src/modules/muhurat/*`,
+`backend/src/routes/*`, `backend/src/services/*`, `backend/src/controllers/*`.
+
+| # | Feature | Primary code located | Deterministic? | Audited |
+|---|---------|---------------------|----------------|---------|
+| 1 | Tarot Prediction | `routes/tarotRoutes.ts` | FE draw + AI-interp (cards validated, never from model) | ✅ |
+| 2 | Daily Horoscope | `services/dailyHoroscopeService.ts` (OpenRouter, cached) + `astroApiService` (EXT) | AI-generative generic sun-sign; 2 paths | ✅ |
+| 3 | Janma Kundali | `modules/gemstone/kundali.ts`, `chart.engine.ts`, `analysis.ts` | ✅ deterministic (astronomy-engine) | ✅ |
+| 4 | Love Compatibility | `modules/gemstone/ashtakoota.ts`, `match.ts` | ✅ deterministic 36-pt Ashtakoota | ✅ |
+| 5 | Hasta Rekha (Palmistry) | NONE in backend (config/billing only) | ⚠️ no CV/deterministic backend — grounding gap | ✅ (neg) |
+| 6 | Ratna Jyotish (Gemstone) | `modules/gemstone/gemstone.service.ts`, `recommendation.ts` | ✅ det. rule engine + AI explanation | ✅ |
+| 7 | Namank Jyotish (Lucky Name) | FE `NameDestinyReport/*`; backend route is legacy shim | ✅ det. (frontend numerology) | 🟡 (verify FE maps) |
+| 8 | Baby Name Jyotish | `modules/gemstone/babyName.ts` + FE `features/babyName/*` | ✅ det. Panchang + FE dataset | ✅ |
+| 9 | Lucky Vehicle Number | `modules/gemstone/vehicleNumber.ts` | ✅ det.; refuses to invent rule | ✅ |
+| 10 | Muhurat Finder | `modules/muhurat/search.ts`, `rules.ts` | ✅ det. (deep read pending) | 🟡 |
+| 11 | Know Your Karma | FE `components/karma/KarmaBot.tsx`; backend TBD | TBD | ⬜ |
+| 12 | Divya Margdarshak / AI Guru | `routes/innerVoiceRoutes.ts` | AI-interp grounded in birth+today Panchang (RAG-like) | 🟡 |
+| 13 | Karma Sankhya | TBD (locate) | TBD | ⬜ |
+| 14 | Bhavishya Marg | TBD (locate) | TBD | ⬜ |
+| 15 | Divya Shloka | FE `data/shlokaCatalog.ts` | curated catalog (verify provenance/copyright) | 🟡 |
+
+---
+
+## Confirmed facts so far (with evidence)
+
+- **Backend stack:** Express + TypeScript (ESM), Prisma 7 + `@prisma/adapter-pg` (Neon PG),
+  Razorpay, Socket.io, Sentry. `backend/package.json`. No Python anywhere in repo
+  (`find` for requirements/pyproject/Pipfile → none).
+- **Astronomical engine in use:** `astronomy-engine` ^2.1.19 (pure JS/TS, VSOP87-class analytical).
+  Used only inside `modules/gemstone/*` and `modules/muhurat/festivals.ts`.
+  **No Swiss Ephemeris anywhere.**
+- **Kundali/chart conventions (`chart.engine.ts`):**
+  - Sidereal (Nirayana), **Lahiri** ayanamsa, J2000=23.85306°, advanced by IAU general
+    precession in longitude `(5028.796195·T + 1.1054348·T²)/3600`. This is a **mean/precession
+    approximation of Lahiri**, NOT the ICRC/Swiss-Eph SIDM_LAHIRI definition → accuracy delta to verify.
+  - **Rahu/Ketu = MEAN node** (Meeus ch.47), Ketu opposite.
+  - **Houses = whole sign only.**
+  - Planets **geocentric** (not topocentric); Moon parallax up to ~1° unhandled on boundaries.
+  - Latitudes beyond ±66° rejected.
+  - Navamsa via continuous `floor(lon·9/30)%12` mapping (needs validation vs standard varga rules).
+  - Only D1 + D9; no other vargas, no Shadbala, no Ashtakavarga.
+- **AI providers:** OpenRouter / OpenAI-style, configured in `config/aiModels.ts`, `aiPricing.ts`.
+  Wallet/coin tool-billing wraps AI feature calls. (details pending audit)
+
+## Open questions / to verify
+
+- Exact numeric delta between the code's "mean Lahiri" and true Lahiri (benchmark in Phase E).
+- Where each AI-driven feature gets its *structured* data vs free AI generation.
+- `astroApiService.ts` — does it call an external astrology API? (209 lines, not yet read)
+- Palmistry, Know Your Karma, Karma Sankhya, Bhavishya Marg, Divya Shloka, Divya Margdarshak — locate code.
+
+## User direction (2026-12-02) — DECIDED
+
+- **Priority = ACCURACY-FIRST.** Do Phase C (Swiss Ephemeris + library research) + Phase E
+  (benchmark harness: mean-Lahiri vs true Lahiri, geocentric vs topocentric Moon) now.
+- **Competitors (Phase B) = may include public JS/network inspection** via REA browser tools where
+  competitor ToS permits (plus official/API docs + output comparison). Deferred until after accuracy track.
+
+### Phase C/E work log
+- Sandbox benchmark harness lives in `docs/research/astrology-engine/benchmarks/` (standalone Node
+  scripts importing the already-installed `backend/node_modules/astronomy-engine`; NO new prod deps,
+  NO manifest change). Node v24.13.1, astronomy-engine 2.1.19 confirmed available.
+
+## Resume instructions
+
+1. Read this tracker + `01_CURRENT_IMPLEMENTATION_AUDIT.md`.
+2. Continue reading unaudited feature files listed above.
+3. Then proceed Phase B/C using WebSearch/WebFetch + REA browser tools for public competitor JS/network.
+4. Update this tracker's tables after each work block.
