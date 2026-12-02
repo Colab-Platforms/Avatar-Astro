@@ -1,0 +1,1063 @@
+{
+  "generatedAt": "2026-12-02T10:22:51.720Z",
+  "referenceNow": "2026-01-01T00:00:00.000Z",
+  "partnerMoon": 100,
+  "rows": [
+    {
+      "id": "P01-delhi-noon",
+      "resolvedUtc": "1990-08-15T07:00:00.000Z",
+      "offsetMinutes": 330,
+      "ayanamsa": 23.722028,
+      "ascendant": {
+        "lon": 204.603976,
+        "sign": "Libra",
+        "deg": 24.603976,
+        "nak": "Vishakha",
+        "pada": 2
+      },
+      "planets": {
+        "Sun": {
+          "lon": 118.483126,
+          "sign": "Cancer",
+          "deg": 28.483126,
+          "nak": "Ashlesha",
+          "pada": 4
+        },
+        "Moon": {
+          "lon": 50.126723,
+          "sign": "Taurus",
+          "deg": 20.126723,
+          "nak": "Rohini",
+          "pada": 4
+        },
+        "Mars": {
+          "lon": 27.542815,
+          "sign": "Aries",
+          "deg": 27.542815,
+          "nak": "Krittika",
+          "pada": 1
+        },
+        "Mercury": {
+          "lon": 145.518601,
+          "sign": "Leo",
+          "deg": 25.518601,
+          "nak": "Purva Phalguni",
+          "pada": 4
+        },
+        "Jupiter": {
+          "lon": 95.632479,
+          "sign": "Cancer",
+          "deg": 5.632479,
+          "nak": "Pushya",
+          "pada": 1
+        },
+        "Venus": {
+          "lon": 97.95232,
+          "sign": "Cancer",
+          "deg": 7.95232,
+          "nak": "Pushya",
+          "pada": 2
+        },
+        "Saturn": {
+          "lon": 266.151165,
+          "sign": "Sagittarius",
+          "deg": 26.151165,
+          "nak": "Purva Ashadha",
+          "pada": 4
+        },
+        "Rahu": {
+          "lon": 282.753136,
+          "sign": "Capricorn",
+          "deg": 12.753136,
+          "nak": "Shravana",
+          "pada": 1
+        },
+        "Ketu": {
+          "lon": 102.753136,
+          "sign": "Cancer",
+          "deg": 12.753136,
+          "nak": "Pushya",
+          "pada": 3
+        }
+      },
+      "tithi": 25,
+      "paksha": "krishna",
+      "moonNakshatra": "Rohini",
+      "moonPada": 4,
+      "dasha": {
+        "maha": "Jupiter",
+        "antar": "Venus",
+        "mahaStart": "2018-01-09"
+      },
+      "ashtakootaTotal": 25
+    },
+    {
+      "id": "P02-mumbai-sunrise",
+      "resolvedUtc": "1985-03-21T00:55:00.000Z",
+      "offsetMinutes": 330,
+      "ayanamsa": 23.646566,
+      "ascendant": {
+        "lon": 330.101462,
+        "sign": "Pisces",
+        "deg": 0.101462,
+        "nak": "Purva Bhadrapada",
+        "pada": 4
+      },
+      "planets": {
+        "Sun": {
+          "lon": 336.712983,
+          "sign": "Pisces",
+          "deg": 6.712983,
+          "nak": "Uttara Bhadrapada",
+          "pada": 2
+        },
+        "Moon": {
+          "lon": 331.655842,
+          "sign": "Pisces",
+          "deg": 1.655842,
+          "nak": "Purva Bhadrapada",
+          "pada": 4
+        },
+        "Mars": {
+          "lon": 10.576754,
+          "sign": "Aries",
+          "deg": 10.576754,
+          "nak": "Ashwini",
+          "pada": 4
+        },
+        "Mercury": {
+          "lon": 354.083424,
+          "sign": "Pisces",
+          "deg": 24.083424,
+          "nak": "Revati",
+          "pada": 3
+        },
+        "Jupiter": {
+          "lon": 285.336387,
+          "sign": "Capricorn",
+          "deg": 15.336387,
+          "nak": "Shravana",
+          "pada": 2
+        },
+        "Venus": {
+          "lon": 357.564772,
+          "sign": "Pisces",
+          "deg": 27.564772,
+          "nak": "Revati",
+          "pada": 4
+        },
+        "Saturn": {
+          "lon": 214.32683,
+          "sign": "Scorpio",
+          "deg": 4.32683,
+          "nak": "Anuradha",
+          "pada": 1
+        },
+        "Rahu": {
+          "lon": 27.319829,
+          "sign": "Aries",
+          "deg": 27.319829,
+          "nak": "Krittika",
+          "pada": 1
+        },
+        "Ketu": {
+          "lon": 207.319829,
+          "sign": "Libra",
+          "deg": 27.319829,
+          "nak": "Vishakha",
+          "pada": 3
+        }
+      },
+      "tithi": 30,
+      "paksha": "krishna",
+      "moonNakshatra": "Purva Bhadrapada",
+      "moonPada": 4,
+      "dasha": {
+        "maha": "Ketu",
+        "antar": "Mars",
+        "mahaStart": "2023-03-26"
+      },
+      "ashtakootaTotal": 24
+    },
+    {
+      "id": "P03-chennai-midnight",
+      "resolvedUtc": "2001-11-29T18:35:00.000Z",
+      "offsetMinutes": 330,
+      "ayanamsa": 23.879765,
+      "ascendant": {
+        "lon": 134.193103,
+        "sign": "Leo",
+        "deg": 14.193103,
+        "nak": "Purva Phalguni",
+        "pada": 1
+      },
+      "planets": {
+        "Sun": {
+          "lon": 223.730977,
+          "sign": "Scorpio",
+          "deg": 13.730977,
+          "nak": "Anuradha",
+          "pada": 4
+        },
+        "Moon": {
+          "lon": 30.388876,
+          "sign": "Taurus",
+          "deg": 0.388876,
+          "nak": "Krittika",
+          "pada": 2
+        },
+        "Mars": {
+          "lon": 299.486468,
+          "sign": "Capricorn",
+          "deg": 29.486468,
+          "nak": "Dhanishta",
+          "pada": 2
+        },
+        "Mercury": {
+          "lon": 220.867971,
+          "sign": "Scorpio",
+          "deg": 10.867971,
+          "nak": "Anuradha",
+          "pada": 3
+        },
+        "Jupiter": {
+          "lon": 80.605342,
+          "sign": "Gemini",
+          "deg": 20.605342,
+          "nak": "Punarvasu",
+          "pada": 1
+        },
+        "Venus": {
+          "lon": 212.737173,
+          "sign": "Scorpio",
+          "deg": 2.737173,
+          "nak": "Vishakha",
+          "pada": 4
+        },
+        "Saturn": {
+          "lon": 47.916777,
+          "sign": "Taurus",
+          "deg": 17.916777,
+          "nak": "Rohini",
+          "pada": 3
+        },
+        "Rahu": {
+          "lon": 64.18849,
+          "sign": "Gemini",
+          "deg": 4.18849,
+          "nak": "Mrigashira",
+          "pada": 4
+        },
+        "Ketu": {
+          "lon": 244.18849,
+          "sign": "Sagittarius",
+          "deg": 4.18849,
+          "nak": "Mula",
+          "pada": 2
+        }
+      },
+      "tithi": 14,
+      "paksha": "shukla",
+      "moonNakshatra": "Krittika",
+      "moonPada": 2,
+      "dasha": {
+        "maha": "Rahu",
+        "antar": "Jupiter",
+        "mahaStart": "2023-03-28"
+      },
+      "ashtakootaTotal": 22
+    },
+    {
+      "id": "P04-kolkata-presdst-1942",
+      "resolvedUtc": "1942-10-01T07:30:00.000Z",
+      "offsetMinutes": 390,
+      "ayanamsa": 23.053418,
+      "ascendant": {
+        "lon": 265.923721,
+        "sign": "Sagittarius",
+        "deg": 25.923721,
+        "nak": "Purva Ashadha",
+        "pada": 4
+      },
+      "planets": {
+        "Sun": {
+          "lon": 164.435698,
+          "sign": "Virgo",
+          "deg": 14.435698,
+          "nak": "Hasta",
+          "pada": 2
+        },
+        "Moon": {
+          "lon": 62.219314,
+          "sign": "Gemini",
+          "deg": 2.219314,
+          "nak": "Mrigashira",
+          "pada": 3
+        },
+        "Mars": {
+          "lon": 165.981328,
+          "sign": "Virgo",
+          "deg": 15.981328,
+          "nak": "Hasta",
+          "pada": 2
+        },
+        "Mercury": {
+          "lon": 182.534949,
+          "sign": "Libra",
+          "deg": 2.534949,
+          "nak": "Chitra",
+          "pada": 3
+        },
+        "Jupiter": {
+          "lon": 89.41746,
+          "sign": "Gemini",
+          "deg": 29.41746,
+          "nak": "Punarvasu",
+          "pada": 3
+        },
+        "Venus": {
+          "lon": 152.613532,
+          "sign": "Virgo",
+          "deg": 2.613532,
+          "nak": "Uttara Phalguni",
+          "pada": 2
+        },
+        "Saturn": {
+          "lon": 49.436386,
+          "sign": "Taurus",
+          "deg": 19.436386,
+          "nak": "Rohini",
+          "pada": 3
+        },
+        "Rahu": {
+          "lon": 129.317915,
+          "sign": "Leo",
+          "deg": 9.317915,
+          "nak": "Magha",
+          "pada": 3
+        },
+        "Ketu": {
+          "lon": 309.317915,
+          "sign": "Aquarius",
+          "deg": 9.317915,
+          "nak": "Shatabhisha",
+          "pada": 1
+        }
+      },
+      "tithi": 22,
+      "paksha": "krishna",
+      "moonNakshatra": "Mrigashira",
+      "moonPada": 3,
+      "dasha": {
+        "maha": "Venus",
+        "antar": "Sun",
+        "mahaStart": "2022-01-31"
+      },
+      "ashtakootaTotal": 12
+    },
+    {
+      "id": "P05-delhi-pre1955-bombaytime",
+      "resolvedUtc": "1948-01-10T03:45:00.000Z",
+      "offsetMinutes": 330,
+      "ayanamsa": 23.127092,
+      "ascendant": {
+        "lon": 298.564247,
+        "sign": "Capricorn",
+        "deg": 28.564247,
+        "nak": "Dhanishta",
+        "pada": 2
+      },
+      "planets": {
+        "Sun": {
+          "lon": 265.685563,
+          "sign": "Sagittarius",
+          "deg": 25.685563,
+          "nak": "Purva Ashadha",
+          "pada": 4
+        },
+        "Moon": {
+          "lon": 252.921572,
+          "sign": "Sagittarius",
+          "deg": 12.921572,
+          "nak": "Mula",
+          "pada": 4
+        },
+        "Mars": {
+          "lon": 134.467102,
+          "sign": "Leo",
+          "deg": 14.467102,
+          "nak": "Purva Phalguni",
+          "pada": 1
+        },
+        "Mercury": {
+          "lon": 269.750255,
+          "sign": "Sagittarius",
+          "deg": 29.750255,
+          "nak": "Uttara Ashadha",
+          "pada": 1
+        },
+        "Jupiter": {
+          "lon": 233.946436,
+          "sign": "Scorpio",
+          "deg": 23.946436,
+          "nak": "Jyeshtha",
+          "pada": 3
+        },
+        "Venus": {
+          "lon": 297.106787,
+          "sign": "Capricorn",
+          "deg": 27.106787,
+          "nak": "Dhanishta",
+          "pada": 2
+        },
+        "Saturn": {
+          "lon": 118.353854,
+          "sign": "Cancer",
+          "deg": 28.353854,
+          "nak": "Ashlesha",
+          "pada": 4
+        },
+        "Rahu": {
+          "lon": 27.210488,
+          "sign": "Aries",
+          "deg": 27.210488,
+          "nak": "Krittika",
+          "pada": 1
+        },
+        "Ketu": {
+          "lon": 207.210488,
+          "sign": "Libra",
+          "deg": 27.210488,
+          "nak": "Vishakha",
+          "pada": 3
+        }
+      },
+      "tithi": 29,
+      "paksha": "krishna",
+      "moonNakshatra": "Mula",
+      "moonPada": 4,
+      "dasha": {
+        "maha": "Saturn",
+        "antar": "Saturn",
+        "mahaStart": "2025-03-29"
+      },
+      "ashtakootaTotal": 16
+    },
+    {
+      "id": "P06-london-bst",
+      "resolvedUtc": "1979-06-15T14:45:00.000Z",
+      "offsetMinutes": 60,
+      "ayanamsa": 23.566051,
+      "ascendant": {
+        "lon": 180.63946,
+        "sign": "Libra",
+        "deg": 0.63946,
+        "nak": "Chitra",
+        "pada": 3
+      },
+      "planets": {
+        "Sun": {
+          "lon": 60.340207,
+          "sign": "Gemini",
+          "deg": 0.340207,
+          "nak": "Mrigashira",
+          "pada": 3
+        },
+        "Moon": {
+          "lon": 309.306349,
+          "sign": "Aquarius",
+          "deg": 9.306349,
+          "nak": "Shatabhisha",
+          "pada": 1
+        },
+        "Mars": {
+          "lon": 28.90914,
+          "sign": "Aries",
+          "deg": 28.90914,
+          "nak": "Krittika",
+          "pada": 1
+        },
+        "Mercury": {
+          "lon": 78.442049,
+          "sign": "Gemini",
+          "deg": 18.442049,
+          "nak": "Ardra",
+          "pada": 4
+        },
+        "Jupiter": {
+          "lon": 104.221215,
+          "sign": "Cancer",
+          "deg": 14.221215,
+          "nak": "Pushya",
+          "pada": 4
+        },
+        "Venus": {
+          "lon": 41.120736,
+          "sign": "Taurus",
+          "deg": 11.120736,
+          "nak": "Rohini",
+          "pada": 1
+        },
+        "Saturn": {
+          "lon": 134.668733,
+          "sign": "Leo",
+          "deg": 14.668733,
+          "nak": "Purva Phalguni",
+          "pada": 1
+        },
+        "Rahu": {
+          "lon": 138.890497,
+          "sign": "Leo",
+          "deg": 18.890497,
+          "nak": "Purva Phalguni",
+          "pada": 2
+        },
+        "Ketu": {
+          "lon": 318.890497,
+          "sign": "Aquarius",
+          "deg": 18.890497,
+          "nak": "Shatabhisha",
+          "pada": 4
+        }
+      },
+      "tithi": 21,
+      "paksha": "krishna",
+      "moonNakshatra": "Shatabhisha",
+      "moonPada": 1,
+      "dasha": {
+        "maha": "Saturn",
+        "antar": "Rahu",
+        "mahaStart": "2009-11-21"
+      },
+      "ashtakootaTotal": 13.5
+    },
+    {
+      "id": "P07-london-dst-gap",
+      "resolvedUtc": "1980-03-16T01:30:00.000Z",
+      "offsetMinutes": 0,
+      "ayanamsa": 23.576546,
+      "ascendant": {
+        "lon": 232.128288,
+        "sign": "Scorpio",
+        "deg": 22.128288,
+        "nak": "Jyeshtha",
+        "pada": 2
+      },
+      "planets": {
+        "Sun": {
+          "lon": 332.043827,
+          "sign": "Pisces",
+          "deg": 2.043827,
+          "nak": "Purva Bhadrapada",
+          "pada": 4
+        },
+        "Moon": {
+          "lon": 321.705867,
+          "sign": "Aquarius",
+          "deg": 21.705867,
+          "nak": "Purva Bhadrapada",
+          "pada": 1
+        },
+        "Mars": {
+          "lon": 125.189179,
+          "sign": "Leo",
+          "deg": 5.189179,
+          "nak": "Magha",
+          "pada": 2
+        },
+        "Mercury": {
+          "lon": 314.466674,
+          "sign": "Aquarius",
+          "deg": 14.466674,
+          "nak": "Shatabhisha",
+          "pada": 3
+        },
+        "Jupiter": {
+          "lon": 129.171452,
+          "sign": "Leo",
+          "deg": 9.171452,
+          "nak": "Magha",
+          "pada": 3
+        },
+        "Venus": {
+          "lon": 16.740158,
+          "sign": "Aries",
+          "deg": 16.740158,
+          "nak": "Bharani",
+          "pada": 2
+        },
+        "Saturn": {
+          "lon": 149.914506,
+          "sign": "Leo",
+          "deg": 29.914506,
+          "nak": "Uttara Phalguni",
+          "pada": 1
+        },
+        "Rahu": {
+          "lon": 124.346945,
+          "sign": "Leo",
+          "deg": 4.346945,
+          "nak": "Magha",
+          "pada": 2
+        },
+        "Ketu": {
+          "lon": 304.346945,
+          "sign": "Aquarius",
+          "deg": 4.346945,
+          "nak": "Dhanishta",
+          "pada": 4
+        }
+      },
+      "tithi": 30,
+      "paksha": "krishna",
+      "moonNakshatra": "Purva Bhadrapada",
+      "moonPada": 1,
+      "dasha": {
+        "maha": "Mercury",
+        "antar": "Jupiter",
+        "mahaStart": "2013-02-27"
+      },
+      "ashtakootaTotal": 19
+    },
+    {
+      "id": "P08-nyc-est",
+      "resolvedUtc": "1995-12-22T04:50:00.000Z",
+      "offsetMinutes": -300,
+      "ayanamsa": 23.796791,
+      "ascendant": {
+        "lon": 155.23063,
+        "sign": "Virgo",
+        "deg": 5.23063,
+        "nak": "Uttara Phalguni",
+        "pada": 3
+      },
+      "planets": {
+        "Sun": {
+          "lon": 246.056821,
+          "sign": "Sagittarius",
+          "deg": 6.056821,
+          "nak": "Mula",
+          "pada": 2
+        },
+        "Moon": {
+          "lon": 247.524877,
+          "sign": "Sagittarius",
+          "deg": 7.524877,
+          "nak": "Mula",
+          "pada": 3
+        },
+        "Mars": {
+          "lon": 262.760224,
+          "sign": "Sagittarius",
+          "deg": 22.760224,
+          "nak": "Purva Ashadha",
+          "pada": 3
+        },
+        "Mercury": {
+          "lon": 261.764009,
+          "sign": "Sagittarius",
+          "deg": 21.764009,
+          "nak": "Purva Ashadha",
+          "pada": 3
+        },
+        "Jupiter": {
+          "lon": 243.452516,
+          "sign": "Sagittarius",
+          "deg": 3.452516,
+          "nak": "Mula",
+          "pada": 2
+        },
+        "Venus": {
+          "lon": 276.741163,
+          "sign": "Capricorn",
+          "deg": 6.741163,
+          "nak": "Uttara Ashadha",
+          "pada": 4
+        },
+        "Saturn": {
+          "lon": 325.00926,
+          "sign": "Aquarius",
+          "deg": 25.00926,
+          "nak": "Purva Bhadrapada",
+          "pada": 2
+        },
+        "Rahu": {
+          "lon": 179.158524,
+          "sign": "Virgo",
+          "deg": 29.158524,
+          "nak": "Chitra",
+          "pada": 2
+        },
+        "Ketu": {
+          "lon": 359.158524,
+          "sign": "Pisces",
+          "deg": 29.158524,
+          "nak": "Revati",
+          "pada": 4
+        }
+      },
+      "tithi": 1,
+      "paksha": "shukla",
+      "moonNakshatra": "Mula",
+      "moonPada": 3,
+      "dasha": {
+        "maha": "Moon",
+        "antar": "Mars",
+        "mahaStart": "2025-01-08"
+      },
+      "ashtakootaTotal": 16
+    },
+    {
+      "id": "P09-sydney-south",
+      "resolvedUtc": "1988-07-03T22:00:00.000Z",
+      "offsetMinutes": 600,
+      "ayanamsa": 23.692491,
+      "ascendant": {
+        "lon": 92.819206,
+        "sign": "Cancer",
+        "deg": 2.819206,
+        "nak": "Punarvasu",
+        "pada": 4
+      },
+      "planets": {
+        "Sun": {
+          "lon": 78.465675,
+          "sign": "Gemini",
+          "deg": 18.465675,
+          "nak": "Ardra",
+          "pada": 4
+        },
+        "Moon": {
+          "lon": 314.450967,
+          "sign": "Aquarius",
+          "deg": 14.450967,
+          "nak": "Shatabhisha",
+          "pada": 3
+        },
+        "Mars": {
+          "lon": 331.441775,
+          "sign": "Pisces",
+          "deg": 1.441775,
+          "nak": "Purva Bhadrapada",
+          "pada": 4
+        },
+        "Mercury": {
+          "lon": 57.672883,
+          "sign": "Taurus",
+          "deg": 27.672883,
+          "nak": "Mrigashira",
+          "pada": 2
+        },
+        "Jupiter": {
+          "lon": 32.945625,
+          "sign": "Taurus",
+          "deg": 2.945625,
+          "nak": "Krittika",
+          "pada": 2
+        },
+        "Venus": {
+          "lon": 50.241794,
+          "sign": "Taurus",
+          "deg": 20.241794,
+          "nak": "Rohini",
+          "pada": 4
+        },
+        "Saturn": {
+          "lon": 244.579218,
+          "sign": "Sagittarius",
+          "deg": 4.579218,
+          "nak": "Mula",
+          "pada": 2
+        },
+        "Rahu": {
+          "lon": 323.682848,
+          "sign": "Aquarius",
+          "deg": 23.682848,
+          "nak": "Purva Bhadrapada",
+          "pada": 2
+        },
+        "Ketu": {
+          "lon": 143.682848,
+          "sign": "Leo",
+          "deg": 23.682848,
+          "nak": "Purva Phalguni",
+          "pada": 4
+        }
+      },
+      "tithi": 20,
+      "paksha": "krishna",
+      "moonNakshatra": "Shatabhisha",
+      "moonPada": 3,
+      "dasha": {
+        "maha": "Saturn",
+        "antar": "Rahu",
+        "mahaStart": "2011-12-31"
+      },
+      "ashtakootaTotal": 13.5
+    },
+    {
+      "id": "P10-reykjavik-highlat",
+      "resolvedUtc": "2000-06-21T04:30:00.000Z",
+      "offsetMinutes": 0,
+      "ayanamsa": 23.859626,
+      "ascendant": {
+        "lon": 79.968799,
+        "sign": "Gemini",
+        "deg": 19.968799,
+        "nak": "Ardra",
+        "pada": 4
+      },
+      "planets": {
+        "Sun": {
+          "lon": 66.247833,
+          "sign": "Gemini",
+          "deg": 6.247833,
+          "nak": "Mrigashira",
+          "pada": 4
+        },
+        "Moon": {
+          "lon": 292.465683,
+          "sign": "Capricorn",
+          "deg": 22.465683,
+          "nak": "Shravana",
+          "pada": 4
+        },
+        "Mars": {
+          "lon": 69.266868,
+          "sign": "Gemini",
+          "deg": 9.266868,
+          "nak": "Ardra",
+          "pada": 1
+        },
+        "Mercury": {
+          "lon": 85.921797,
+          "sign": "Gemini",
+          "deg": 25.921797,
+          "nak": "Punarvasu",
+          "pada": 2
+        },
+        "Jupiter": {
+          "lon": 34.190302,
+          "sign": "Taurus",
+          "deg": 4.190302,
+          "nak": "Krittika",
+          "pada": 3
+        },
+        "Venus": {
+          "lon": 68.917467,
+          "sign": "Gemini",
+          "deg": 8.917467,
+          "nak": "Ardra",
+          "pada": 1
+        },
+        "Saturn": {
+          "lon": 31.703615,
+          "sign": "Taurus",
+          "deg": 1.703615,
+          "nak": "Krittika",
+          "pada": 2
+        },
+        "Rahu": {
+          "lon": 92.093383,
+          "sign": "Cancer",
+          "deg": 2.093383,
+          "nak": "Punarvasu",
+          "pada": 4
+        },
+        "Ketu": {
+          "lon": 272.093383,
+          "sign": "Capricorn",
+          "deg": 2.093383,
+          "nak": "Uttara Ashadha",
+          "pada": 2
+        }
+      },
+      "tithi": 19,
+      "paksha": "krishna",
+      "moonNakshatra": "Shravana",
+      "moonPada": 4,
+      "dasha": {
+        "maha": "Rahu",
+        "antar": "Mars",
+        "mahaStart": "2008-02-14"
+      },
+      "ashtakootaTotal": 25
+    },
+    {
+      "id": "P11-varanasi-sankranti",
+      "resolvedUtc": "1975-01-14T05:30:00.000Z",
+      "offsetMinutes": 330,
+      "ayanamsa": 23.504354,
+      "ascendant": {
+        "lon": 348.162764,
+        "sign": "Pisces",
+        "deg": 18.162764,
+        "nak": "Revati",
+        "pada": 1
+      },
+      "planets": {
+        "Sun": {
+          "lon": 269.914163,
+          "sign": "Sagittarius",
+          "deg": 29.914163,
+          "nak": "Uttara Ashadha",
+          "pada": 1
+        },
+        "Moon": {
+          "lon": 289.704884,
+          "sign": "Capricorn",
+          "deg": 19.704884,
+          "nak": "Shravana",
+          "pada": 3
+        },
+        "Mars": {
+          "lon": 240.996715,
+          "sign": "Sagittarius",
+          "deg": 0.996715,
+          "nak": "Mula",
+          "pada": 1
+        },
+        "Mercury": {
+          "lon": 285.08231,
+          "sign": "Capricorn",
+          "deg": 15.08231,
+          "nak": "Shravana",
+          "pada": 2
+        },
+        "Jupiter": {
+          "lon": 322.195663,
+          "sign": "Aquarius",
+          "deg": 22.195663,
+          "nak": "Purva Bhadrapada",
+          "pada": 1
+        },
+        "Venus": {
+          "lon": 286.462622,
+          "sign": "Capricorn",
+          "deg": 16.462622,
+          "nak": "Shravana",
+          "pada": 2
+        },
+        "Saturn": {
+          "lon": 81.277704,
+          "sign": "Gemini",
+          "deg": 21.277704,
+          "nak": "Punarvasu",
+          "pada": 1
+        },
+        "Rahu": {
+          "lon": 224.387072,
+          "sign": "Scorpio",
+          "deg": 14.387072,
+          "nak": "Anuradha",
+          "pada": 4
+        },
+        "Ketu": {
+          "lon": 44.387072,
+          "sign": "Taurus",
+          "deg": 14.387072,
+          "nak": "Rohini",
+          "pada": 2
+        }
+      },
+      "tithi": 2,
+      "paksha": "shukla",
+      "moonNakshatra": "Shravana",
+      "moonPada": 3,
+      "dasha": {
+        "maha": "Saturn",
+        "antar": "Venus",
+        "mahaStart": "2018-10-04"
+      },
+      "ashtakootaTotal": 25
+    },
+    {
+      "id": "P12-bengaluru-newmoon",
+      "resolvedUtc": "2009-07-21T21:30:00.000Z",
+      "offsetMinutes": 330,
+      "ayanamsa": 23.986514,
+      "ascendant": {
+        "lon": 52.590699,
+        "sign": "Taurus",
+        "deg": 22.590699,
+        "nak": "Rohini",
+        "pada": 4
+      },
+      "planets": {
+        "Sun": {
+          "lon": 95.253187,
+          "sign": "Cancer",
+          "deg": 5.253187,
+          "nak": "Pushya",
+          "pada": 1
+        },
+        "Moon": {
+          "lon": 92.244392,
+          "sign": "Cancer",
+          "deg": 2.244392,
+          "nak": "Punarvasu",
+          "pada": 4
+        },
+        "Mars": {
+          "lon": 42.837037,
+          "sign": "Taurus",
+          "deg": 12.837037,
+          "nak": "Rohini",
+          "pada": 1
+        },
+        "Mercury": {
+          "lon": 104.035718,
+          "sign": "Cancer",
+          "deg": 14.035718,
+          "nak": "Pushya",
+          "pada": 4
+        },
+        "Jupiter": {
+          "lon": 300.989035,
+          "sign": "Aquarius",
+          "deg": 0.989035,
+          "nak": "Dhanishta",
+          "pada": 3
+        },
+        "Venus": {
+          "lon": 54.415189,
+          "sign": "Taurus",
+          "deg": 24.415189,
+          "nak": "Mrigashira",
+          "pada": 1
+        },
+        "Saturn": {
+          "lon": 144.352832,
+          "sign": "Leo",
+          "deg": 24.352832,
+          "nak": "Purva Phalguni",
+          "pada": 4
+        },
+        "Rahu": {
+          "lon": 276.281363,
+          "sign": "Capricorn",
+          "deg": 6.281363,
+          "nak": "Uttara Ashadha",
+          "pada": 3
+        },
+        "Ketu": {
+          "lon": 96.281363,
+          "sign": "Cancer",
+          "deg": 6.281363,
+          "nak": "Pushya",
+          "pada": 1
+        }
+      },
+      "tithi": 30,
+      "paksha": "krishna",
+      "moonNakshatra": "Punarvasu",
+      "moonPada": 4,
+      "dasha": {
+        "maha": "Saturn",
+        "antar": "Rahu",
+        "mahaStart": "2010-11-11"
+      },
+      "ashtakootaTotal": 34
+    }
+  ]
+}
