@@ -1,8 +1,5 @@
 import { Request, Response } from 'express';
-import {
-  generateHumanReadableInterpretation,
-  generateCompatibilityAnalysis
-} from '../services/chatgptService.js';
+import { generateHumanReadableInterpretation } from '../services/chatgptService.js';
 import { WrongLanguageError, requestLanguage } from '../utils/responseLanguage.js';
 import { getWeeklyHoroscope, WeeklyInvalidResponseError } from '../services/weeklyHoroscopeService.js';
 import { getDailyHoroscope, parseSign, toPlainText, HoroscopeUnavailableError } from '../services/dailyHoroscopeService.js';
@@ -34,12 +31,9 @@ export const interpretBirthChart = async (req: Request, res: Response) => {
       }
     }
 
-    // NOTE: generateHumanReadableInterpretation silently returns mock data on an OpenRouter 402
-    // (payment-required) instead of throwing — it has no way to tell this caller whether the
-    // result was real AI output or the mock fallback. Until that function is refactored to expose
-    // its source explicitly, a 402-triggered mock reading is settled as if it were real AI output.
-    // Low risk today since this toolKey has no active price yet; flagged for a fast-follow once
-    // pricing for this operation is actually approved and activated.
+    // ASTRO-CP2 (Issue B): the 402->mock fallback was removed from generateHumanReadableInterpretation.
+    // Any provider failure now throws, so the catch below releases the wallet reservation (no charge) and the
+    // user gets a real error instead of fabricated text settled as a genuine reading.
     const interpretation = await generateHumanReadableInterpretation(birthData, requestLanguage(req));
 
     if (userId && billed && !billed.skip) await settleToolExecution(executionId, interpretation);
@@ -108,46 +102,6 @@ export const generateAIWeeklyHoroscope = async (req: Request, res: Response) => 
   }
 };
 
-// Generate AI-powered compatibility analysis
-export const generateAICompatibility = async (req: Request, res: Response) => {
-  const userId = req.user?.id;
-  const executionId = getExecutionId(req);
-  let billed: Awaited<ReturnType<typeof reserveToolExecution>> | null = null;
-
-  try {
-    const { sign1, sign2 } = req.query;
-
-    if (!sign1 || !sign2) {
-      return res.status(400).json({
-        success: false,
-        error: 'Both zodiac signs are required'
-      });
-    }
-
-    if (userId) {
-      billed = await reserveToolExecution(userId, TOOL_KEYS.INTERP_COMPAT, executionId);
-      if (billed.alreadySettled) {
-        return res.json({ success: true, data: billed.execution!.resultPayload });
-      }
-    }
-
-    const analysis = await generateCompatibilityAnalysis(
-      sign1 as string,
-      sign2 as string,
-      requestLanguage(req)
-    );
-    const data = { sign1, sign2, analysis };
-
-    if (userId && billed && !billed.skip) await settleToolExecution(executionId, data);
-    res.json({ success: true, data });
-  } catch (error: any) {
-    if (userId && billed && !billed.skip) await releaseToolExecution(executionId, "FAILED").catch(() => {});
-    if (error instanceof ApiError) return res.status(error.statusCode).json({ success: false, error: error.message });
-    if (error instanceof WrongLanguageError) return res.status(502).json({ success: false, error: error.message, code: error.code, language: error.language });
-    logError('Compatibility Analysis Error:', error);
-    res.status(500).json({
-      success: false,
-      error: error.message || 'Failed to generate compatibility analysis'
-    });
-  }
-};
+// ASTRO-CP2 (Issue A): generateAICompatibility (GET /api/interpretation/compatibility) was removed. It
+// billed INTERP_COMPAT and returned an AI-invented compatibility "percentage" from two Sun signs. It had no
+// live frontend caller; the Love Compatibility feature uses the deterministic Ashtakoota (/api/compatibility).

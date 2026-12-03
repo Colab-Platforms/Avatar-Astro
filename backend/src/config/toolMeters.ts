@@ -33,7 +33,6 @@ export const METERED: Record<string, MeteredRoute[]> = {
   interpretation: [
     { method: "GET", path: /^\/api\/interpretation\/horoscope\/[^/]+$/, label: "GET /api/interpretation/horoscope/:sign" },
     { method: "POST", path: /^\/api\/interpretation\/birth-chart$/, label: "POST /api/interpretation/birth-chart" },
-    { method: "GET", path: /^\/api\/interpretation\/compatibility$/, label: "GET /api/interpretation/compatibility" },
     { method: "POST", path: /^\/api\/interpretation\/chart-chat$/, label: "POST /api/interpretation/chart-chat" },
   ],
   // The AI-vision POST /api/palm-reading route was removed (never called by the live page, which
