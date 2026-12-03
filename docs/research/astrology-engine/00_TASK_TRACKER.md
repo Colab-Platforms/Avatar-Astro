@@ -8,9 +8,21 @@
 > DB schema, migrations, payments, wallet, auth, or consultation. No deploy. No commit/push
 > without approval. No purchased licences/APIs. No fabricated findings.
 
-**Last updated:** 2026-12-02 (ASTRO-CP0 complete)
-**Status:** Initial research (00–10 + matrix + benchmarks) ✅. **ASTRO-CP0 validation checkpoint ✅ COMPLETE.**
-Awaiting user approval to begin **ASTRO-CP1** (production benchmark CI). No production code changed.
+**Last updated:** 2026-12-02 (Palmistry-priority re-plan; CP1–CP3 approved)
+**Status:** ASTRO-CP0 ✅ COMPLETE (committed + merged, PR #46). **Roadmap re-sequenced to Palmistry-priority
+order (ASTRO-CP0..CP14, Palmistry = CP3–CP6) per `docs/research/PALMISTRY_PRIORITY_IMPLEMENTATION.md`.**
+User pre-approved **CP1 → CP2 → CP3** to run sequentially; **STOP after CP3** for Palmistry architecture approval.
+
+> **CP1/CP2 now permit production-code changes** (CP0 was research-only). Boundaries still: no Neon data, no
+> Razorpay/wallet-logic/auth/consultation changes, no migration repair, no paid deps/datasets without approval,
+> no deploy/push without approval, no activating unvalidated Palmistry. Commits organised per checkpoint; no push.
+
+### Current execution state (resumable)
+- [x] Housekeeping: roadmap `09` rewritten to CP0..CP14; tracker reconciled; `docs/research.zip` untracked (kept on disk) + gitignored.
+- [ ] ASTRO-CP1 — production benchmark + CI harness (in progress).
+- [ ] ASTRO-CP2 — AI integrity fixes + reusable validation.
+- [ ] ASTRO-CP3 — Palmistry research/feasibility (docs under `astrology-engine/palmistry/`).
+- Palmistry build CP4–CP6 and astrology CP7–CP14: NOT started (gated).
 
 > **ASTRO-CP0 results (2026-12-02):**
 > - **C (audits)** ✅ all 15 features traced to source; Muhurat ranking, chart-chat, Groq AI-proxy, scripture

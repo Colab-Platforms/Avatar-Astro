@@ -26,3 +26,6 @@ Thumbs.db
 .vscode/
 .idea/
 
+
+# research bundle (kept locally, not tracked)
+docs/research.zip

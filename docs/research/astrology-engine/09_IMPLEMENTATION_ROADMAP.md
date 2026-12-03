@@ -1,156 +1,121 @@
-# 09 — Implementation Roadmap (ASTRO-CP series)
+# 09 — Implementation Roadmap (ASTRO-CP series) — Palmistry-priority order
 
-Approved checkpoint naming/order (user decision 2026-12-02). **Proposal only — no implementation begins
-until explicit approval of each checkpoint.** Boundaries (§17): no production-code/schema/payment/wallet/
-auth/consultation changes without sign-off; no Neon data; no commit/push/deploy; no purchases; no prod deps.
+**Supersedes the earlier CP0..CP11 order** per `docs/research/PALMISTRY_PRIORITY_IMPLEMENTATION.md`
+(business priority: Hasta Rekha / Palmistry must ship as early as possible, by **ASTRO-CP6**).
 
-Each checkpoint: **Goal · Depends on · Acceptance criteria · Automated tests · Compatibility · Rollback.**
-🔬 = needs qualified-astrologer sign-off · ⚖️ = needs legal/licensing review.
+**Approval state (user, 2026-12-02):** CP0 accepted. **CP1 → CP2 → CP3 pre-approved to run sequentially**
+without per-task approval. **STOP after CP3** to present Palmistry feasibility + architecture; Palmistry
+production CV (CP4+) needs explicit architecture approval first. Boundaries (§11 of the directive) apply:
+no Neon data; no Razorpay/wallet-logic/auth/consultation changes; no migration repair; no paid deps/datasets
+without approval; no deploy/push without approval; no activating an unvalidated Palmistry feature.
 
-> **Dependency adjustments from the earlier draft (documented):** benchmark/CI (now **CP1**) is sequenced
-> **before** everything else as the safety net; AI-integrity fixes (now **CP2**) are **before** the
-> BirthProfile refactor (now **CP3**) because they are small, high-value, and independent of it (they only
-> remove/validate AI paths, touching no calculation). Standards/metadata (**CP4**) follows BirthProfile so
-> metadata is emitted from one place. Everything else matches the prior CP4–CP9 content, renumbered.
+Each checkpoint: **Goal · Depends on · Acceptance · Automated tests · Compatibility · Rollback.**
+🔬 = astrologer sign-off · ⚖️ = legal/licensing · 👁️ = palmistry-expert sign-off.
+
+> **Approved architectural decisions (unchanged):** retain astronomy-engine (no Swiss Eph prod dep); retain
+> current Lahiri anchor, geocentric, mean node, whole-sign; retain traditional conventions pending validation;
+> AI never invents facts (only interpretation/translation/chat); preserve visual theme + app architecture; no
+> unnecessary rewrites. **A Python CV microservice is NOT pre-approved** — it may be *recommended* for Palmistry
+> only if CP3 feasibility shows it is the most suitable option, after comparing alternatives.
 
 ---
 
-## ASTRO-CP0 — Research completion & competitor validation ✅ (this checkpoint)
-- **Goal:** finish audits, build a production-bound benchmark, validate vs Swiss Eph + a competitor, trace the
-  AI issues, research deterministic interpretation, revise this roadmap.
-- **Status:** **COMPLETE.** Deliverables 00–10 updated; `benchmarks/prod/` production harness
-  (12/12 profiles, 249/249 invariants, golden snapshot); Swiss-Eph ≤0.6′; Drik Panchang 2024-01-15 near-exact;
-  AI-issue trace (`06` CP0-E); deterministic-interpretation spec (`04` CP0-D). Open items carried forward below.
-- **Acceptance:** all CP0 sub-tasks A–F documented with evidence + honest blockers. **Met.**
-- **Gate to CP1:** user approval.
+## ASTRO-CP0 — Research & competitor validation ✅ COMPLETE (committed, PR #46)
+Deliverables 00–10 + 15-feature matrix + `benchmarks/` + production-bound harness + Drik Panchang match +
+AI-integrity trace + deterministic-interpretation spec. See `00_EXECUTIVE_SUMMARY.md`.
 
-## ASTRO-CP1 — Production-code benchmark & CI regression harness
-- **Goal:** productionise `benchmarks/prod/` as a CI gate; broaden profile set; wire the Swiss-Eph reference as
-  a dev-only job; resolve the ascendant cross-check limitation.
+## ASTRO-CP1 — Production-code benchmark & CI regression harness  ← in progress
+- **Goal:** harden `benchmarks/prod/` (runs REAL production TS via `tsx`) into a CI regression gate; add the
+  Swiss-Eph reference comparison (Moon/node/ascendant/ayanamsa) with tolerance-fail; keep Swiss Eph isolated.
 - **Depends on:** CP0.
-- **Acceptance:** `run-prod.mts` golden gate runs in CI and fails on any calc regression > epsilon or invariant
-  break; profile set expanded (add more boundary/historical/international + South-hemisphere + high-lat);
-  ascendant compared to a Swiss-Eph houses API within tolerance; Moshier-vs-datafile documented.
-- **Automated tests:** the harness itself is the test; add it to CI (dev-only; Swiss Eph never shipped).
-- **Compatibility:** zero production-code change (research/CI dir only); Swiss Eph isolated via `$SWISSEPH_WASM`.
-- **Rollback:** CI-only; disable the job. No runtime impact.
+- **Acceptance:** (a) executes production calc functions; (b) detects missing/unexpected/**duplicate** profiles;
+  (c) fails on calc error OR skipped profile OR missing golden; (d) golden update only via explicit flag;
+  (e) CI independent of Neon/credentials; (f) Swiss Eph never a production dep; (g) *enabled* reference
+  comparison fails on tolerance breach and is clearly distinguished from the golden snapshot; (h) boundary
+  assertions (sign/nakshatra/pada edges, tithi range, tz offsets); (i) existing financial/security/backend CI
+  preserved; (j) reproducible; (k) results + remaining limitations documented. Deferred reference comparisons
+  explicitly listed & scheduled before the relevant feature is modified — never silently "passed."
+- **Automated tests:** the harness is the test; add a CI workflow invoking the golden gate (no external deps);
+  reference job runs only when explicitly enabled (Swiss Eph present).
+- **Compatibility:** research/CI dir + a new workflow file only; **no production source change.**
+- **Rollback:** disable/remove the workflow; harness is self-contained.
+- **Scope guard:** do NOT expand into advanced-astrology benchmarking that would delay Palmistry.
 
-## ASTRO-CP2 — AI integrity fixes & structured output validation
-- **Goal:** (a) remove the OpenRouter **402→mock** chart-interpretation branch (`chatgptService.ts:108-129`),
-  fail loudly like Tarot/Horoscope; (b) remove the dead AI **sun-sign "compatibility %"**
-  (`generateCompatibilityAnalysis` + route + unused `useAICompatibility`); (c) apply structured field
-  validation to chart interpretation; (d) delete confirmed dead code (`astroApiService`, `horoscopeController`,
-  `chatgptService.generateDailyHoroscope`).
-- **Depends on:** CP0 (trace done in `06` CP0-E). Independent of CP3.
-- **Acceptance:** no endpoint returns AI-invented scores or mock text as real; 402/any provider error →
-  `releaseToolExecution("FAILED")` (no charge, no stored mock); live Kundali AI reading shows a real error on
-  provider failure; deterministic Ashtakoota (`/api/compatibility`) + Kundali (`/api/birthchart`) unaffected.
-- **Automated tests:** unit tests — mock branch removed; 402 path releases reservation & returns error;
-  removed route returns 404; validation rejects malformed AI output.
-- **Compatibility:** wallet/tool-billing untouched (prices already inactive; reservation release path unchanged);
-  no schema change; frontend only loses an unused hook + gains a proper error state on the Kundali reading.
-- **Rollback:** per-route feature flag; revert commit.
-- **Pre-req check (operator, read-only):** run the `tool_executions` query in `06` CP0-E to quantify any
-  historical mock settlements before deploying.
+## ASTRO-CP2 — AI integrity fixes & reusable structured-output validation
+- **Goal:** fix the two integrity issues and build the *minimal* shared validation infra Palmistry needs.
+- **Depends on:** CP0 (trace in `06` CP0-E). Independent of CP7 BirthProfile.
+- **Issue A — AI compatibility %:** verify all refs to the unused AI compatibility endpoint; remove the endpoint
+  + dead frontend code if confirmed safe; preserve deterministic Ashtakoota (`/api/compatibility`); verify no
+  active feature depends on it.
+- **Issue B — 402→mock interpretation:** remove the mock fallback; return a controlled error (or clearly
+  labelled deterministic fallback); never present mock as genuine; ensure failed executions **release wallet
+  reservations**; ensure no charge for failed/fabricated analysis; preserve the authoritative billing service.
+- **Reusable Palmistry foundations (only what Palmistry needs):** structured analysis-result schema; runtime
+  response validation; confidence/uncertainty representation; explicit failure states; analysis version
+  metadata; AI-interpretation boundaries + guard against AI changing authoritative fields; safe tool-execution
+  failure handling. **Reuse** existing patterns (`plainAstrology`, `panchang.birth.ts` guards, tarot
+  `sanitizeReading`, `toolBilling.service`). No oversized generic framework.
+- **Acceptance:** no endpoint returns AI-invented scores or mock-as-real; 402/error path releases reservation
+  and charges nothing; deterministic Ashtakoota + Kundali unaffected; reusable validation module exists with
+  tests and is documented for Palmistry reuse.
+- **Automated tests:** unit tests — removed route 404s; mock branch gone; 402 releases reservation; validation
+  accepts valid / rejects malformed; AI-boundary guard rejects field overwrite.
+- **Compatibility:** **no change** to core wallet/payment/auth/consultation; billing prices untouched
+  (interp tool prices already inactive); only dead/again-guarded AI paths change.
+- **Rollback:** per-change feature flag / revert commit.
 
-## ASTRO-CP3 — Shared BirthProfile calculation service
-- **Goal:** one cached `computeBirthProfile(date,time,place,options)` returning positions, ascendant, D1, D9,
-  nakshatra/pada, dignity, retro/combust, Vimshottari, Panchang; every chart feature calls it (no recompute).
-- **Depends on:** CP1 (golden gate must exist first).
-- **Acceptance:** kundali/compat/gemstone/baby-name/vehicle produce **byte-identical** output to today
-  (golden files) while sharing one path.
-- **Automated tests:** existing module tests + golden snapshots unchanged; new BirthProfile unit tests.
-- **Compatibility:** pure internal refactor behind a flag; no API/schema/billing change.
-- **Rollback:** flag back to per-feature calls.
+## ASTRO-CP3 — Palmistry research, CV feasibility & architecture  🎯 immediate priority
+- **Goal:** audit existing Hasta Rekha; REA competitor research; CV library/model + dataset/licensing research;
+  palm-line detection algorithm research; compare 4 architectures (A browser-first, B Node backend, C Python CV
+  service, D hybrid); build **isolated PoCs** and measure real detection honestly; recommend the fastest
+  *reliable* approach. Produce `palmistry/01-08` docs. **STOP** and present for architecture approval.
+- **Depends on:** CP1/CP2 running; **independent of BirthProfile/Panchang/Kundali** (Palmistry must not be
+  coupled to unrelated astrology). May proceed in parallel with CP1 CI runs.
+- **Acceptance:** honest feasibility verdict — what detection actually works, failure cases, no fabricated
+  accuracy; recommended architecture with cost/hosting/privacy/licensing; explicit staged-release proposal if
+  full palm-line detection is not yet reliable; CP4–CP6 plan. ⚖️ dataset/model licensing surfaced; 👁️ rule
+  sources identified.
+- **Automated tests:** PoC scripts reproducible on synthetic/licensed test images.
+- **Compatibility:** research-dir + isolated sandbox only; **no production change, no feature activation.**
+- **Rollback:** n/a (research).
 
-## ASTRO-CP4 — Calculation standards, versioning & metadata
-- **Goal:** configurable ayanamsa anchor (ICRC-official default vs Swiss-Eph parity), node type (mean default +
-  true option), frame (geocentric default + topo option), house system, dasha-year; emit a metadata block on
-  every result (`{engine, version, ayanamsaModel/Deg, nodeType, houseSystem, frame, dashaYearDays, computedAtUtc}`).
-  Defaults unchanged (per user decision) pending 🔬.
-- **Depends on:** CP3.
-- **Acceptance:** switching a setting changes output predictably; metadata matches settings; **defaults identical
-  to today** unless an astrologer approves a change.
-- **Automated tests:** snapshot per setting; default path matches golden.
-- **Compatibility:** additive response field; UI "calculation details" can surface it; no schema change.
-- **Rollback:** config default = current behaviour.
+---
+## Palmistry build (gated on CP3 architecture approval)
+## ASTRO-CP4 — Palmistry CV & image-processing engine
+Image validation; hand landmarks + measurements; palm-line analysis (DETECTED/LOW_CONFIDENCE/NOT_VISIBLE/
+NOT_SUPPORTED); overlays from real coordinates; mounts only if validated; versioned `PalmAnalysisResult`
+(authoritative, AI cannot overwrite). 👁️/⚖️. Feature stays OFF. Acceptance/tests/compat/rollback per directive §7.
 
-## ASTRO-CP5 — Compatibility, Manglik & gemstone improvements
-- **Goal:** add Manglik/Mangal-dosha matching (+ cancellations) and optional Navamsa compatibility to the
-  36-pt engine; version the gemstone ruleset + expose the school. 🔬
-- **Depends on:** CP3, CP4.
-- **Acceptance:** Manglik detection matches a documented ruleset on test charts; gemstone output cites ruleset version.
-- **Automated tests:** reference charts with known Manglik status; gemstone rule unit tests.
-- **Compatibility:** additive to existing compatibility/gemstone responses; existing fields unchanged.
-- **Rollback:** feature flag.
+## ASTRO-CP5 — Palmistry traditional interpretation & report engine
+Deterministic rule+template layer over `PalmAnalysisResult`; every interpretation linked to a detected feature;
+no invented interpretations for missing features; basic report with NO LLM; optional AI phrasing only; 👁️
+expert review; Life Line never = lifespan; no un-labelled numeric scores. Per directive §8.
 
-## ASTRO-CP6 — Advanced Kundali: Vargas, Shadbala, Ashtakavarga, Yogas & Doshas
-- **Goal:** D2,D3,D7,D10,D12,D16,D24,D30,D60 (classical varga sequence, test-backed); Shadbala; Ashtakavarga;
-  Yoga/Dosha detection. 🔬 validate vs Jagannatha Hora / PyJHora reference values (AGPL → reference-only).
-- **Depends on:** CP1 (golden), CP3.
-- **Acceptance:** vargas/Shadbala/Ashtakavarga match reference within documented tolerance on test profiles;
-  D9 confirmed against classical varga sign-sequence rules.
-- **Automated tests:** per-varga unit tests vs reference; golden snapshots.
-- **Compatibility:** additive chart data; existing D1/D9 output unchanged.
-- **Rollback:** flag; additive only.
+## ASTRO-CP6 — Complete Palmistry product integration (target: Palmistry live)
+Frontend (preserve theme) upload/camera/overlay/report; backend integration (+ internal auth if a CV service);
+privacy (consent, private storage, EXIF strip, retention, no training w/o consent, no biometric ID); billing
+reuse (no charge for rejected/failed/mock/sub-minimum; exactly-once; existing reservation release); full tests;
+release-readiness gate; feature flag until validated; honest staged release if line detection limited. Per §9.
 
-## ASTRO-CP7 — Verified knowledge DBs & deterministic interpretation engine
-- **Goal:** build the rule+template interpretation engine (§04 CP0-D) producing complete reports **with zero
-  AI**; fixed knowledge DBs — tarot (full 78 + reversed), scripture (public-domain Sanskrit + licensed
-  translation, chapter/verse keyed), baby-name+meaning (licensed), gemstone catalog; AI optional phrasing with
-  citation verification. ⚖️ dataset/translation licensing.
-- **Depends on:** CP3 (facts), CP4 (metadata). Licensing decisions (§07).
-- **Acceptance:** a complete basic report renders with AI disabled; every verse/card/name resolves to a DB row;
-  AI layer cannot add/change facts (validator-enforced).
-- **Automated tests:** render reports with AI off; citation-resolution tests; validator rejects fact drift.
-- **Compatibility:** multilingual via existing i18n; additive; no schema change beyond additive knowledge tables ⚖️.
-- **Rollback:** AI-phrasing flag; rule engine is the stable base.
+---
+## Remaining astrology checkpoints (resume after Palmistry release-ready)
+## ASTRO-CP7 — Shared BirthProfile calculation service
+## ASTRO-CP8 — Calculation standards, versioning & metadata (defaults unchanged; 🔬 for changes)
+## ASTRO-CP9 — Compatibility, Manglik & gemstone improvements (🔬)
+## ASTRO-CP10 — Advanced Kundali: Vargas, Shadbala, Ashtakavarga, Yogas, Doshas (🔬)
+## ASTRO-CP11 — Verified knowledge DBs & deterministic interpretation engine (remaining features) (⚖️)
+## ASTRO-CP12 — Personalised daily horoscope & Bhavishya Marg
+## ASTRO-CP13 — Divya Margdarshak & spiritual RAG
+## ASTRO-CP14 — Complete platform regression & production readiness
 
-## ASTRO-CP8 — Personalised daily horoscope & Bhavishya Marg
-- **Goal:** deterministic transit + dasha event timeline (ingress/retro via longitude root-finding, reusing the
-  Panchang crossing search); personalised daily horoscope over BirthProfile + transits; AI phrasing only.
-- **Depends on:** CP3, CP7 (templates).
-- **Acceptance:** computed transit/ingress dates match Swiss-Eph reference within tolerance; generic sun-sign
-  horoscope remains available; AI text only describes computed events.
-- **Automated tests:** transit-date tests vs reference; horoscope renders with AI off.
-- **Compatibility:** additive personalised variant; existing cached generic horoscope unchanged.
-- **Rollback:** flag.
-
-## ASTRO-CP9 — Divya Margdarshak & spiritual RAG
-- **Goal:** retrieval over the CP7 knowledge DB (pgvector or keyword) with strict citation verification; keep
-  screening + daily limits; `contradictsFacts`/`citesScripture` become hard rejects.
-- **Depends on:** CP7.
-- **Acceptance:** every scriptural claim cites a real DB row; uncited scriptural claims rejected; screening/limits intact.
-- **Automated tests:** citation-verification tests; injection/off-topic screening tests.
-- **Compatibility:** builds on existing `innerVoiceRoutes`/AI-proxy; billing unchanged.
-- **Rollback:** flag back to current grounded-chat behaviour.
-
-## ASTRO-CP10 — Palmistry computer vision
-- **Goal:** implement the chosen §04 7.4 scope — education-only / deterministic hand-metrics (MediaPipe
-  landmarks → shape/proportion/mounts) / full trained principal-line model. Keep feature **dormant** until
-  validated. 🔬 dataset/model licensing ⚖️.
-- **Depends on:** scope + licensing decisions; independent of the calc track.
-- **Acceptance:** honest separation of *measured* vs *interpreted*; no claim the CV did not produce; accuracy
-  validated on a labelled test set before activation.
-- **Automated tests:** CV unit tests on fixture images; measurement-vs-claim audit.
-- **Compatibility:** net-new; feature stays off (`palm.reading` remains inactive) until sign-off.
-- **Rollback:** feature flag (default off).
-
-## ASTRO-CP11 — Full regression & production readiness
-- **Goal:** end-to-end regression across all features; broaden benchmark profiles; load/perf check; metadata &
-  audit review; staged rollout plan.
-- **Depends on:** CP1–CP10 (as adopted).
-- **Acceptance:** full golden + reference suite green; perf within budget; every result carries metadata; no AI
-  on any factual path; wallet/auth/consultation untouched.
-- **Automated tests:** full CI suite incl. the benchmark gate + feature tests.
-- **Compatibility:** final verification that payment/wallet/auth/consultation/schema are unchanged.
-- **Rollback:** staged feature flags; per-checkpoint revert.
+Reuse Palmistry's validation/versioning/localization/rule-engine infra where appropriate; do NOT force
+astrology features to depend on computer vision.
 
 ## Dependency graph
-`CP0 ✅ → CP1 → {CP2, CP3} ; CP3 → CP4 → {CP5, CP6} ; CP7 → {CP8, CP9} (CP7 needs CP3/CP4) ; CP10 independent ; CP11 last`
+`CP0 ✅ → CP1 → CP2 → CP3 (⏹ approval gate) → CP4 → CP5 → CP6 → CP7 → CP8 → {CP9, CP10} ; CP11 → {CP12, CP13} ; CP14 last`
+CP3 may overlap CP1/CP2 (independent). Palmistry (CP3–CP6) is deliberately decoupled from CP7+ astrology work.
 
 ## Cross-cutting rules
-- Every CP behind a **feature flag**; the CP1 golden + Swiss-Eph CI gate guards every calc change.
-- Staging → compare golden → enable per feature. Rollback = disable flag / revert.
-- **No schema change in CP1–CP4;** CP7 may add *additive, reversible* knowledge tables (approval required).
-- **Payment, wallet, auth, consultation, Prisma migrations, Neon data — untouched throughout.**
+- Every production CP behind a feature flag; CP1 golden + reference gate guards calc changes.
+- **No schema change** without documented approval (disposable local Postgres for DB-backed tests; never Neon).
+- Payment/wallet/auth/consultation/Razorpay/migrations — untouched. No deploy/push without approval.
