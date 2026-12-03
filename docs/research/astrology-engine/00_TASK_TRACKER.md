@@ -18,11 +18,23 @@ User pre-approved **CP1 → CP2 → CP3** to run sequentially; **STOP after CP3*
 > no deploy/push without approval, no activating unvalidated Palmistry. Commits organised per checkpoint; no push.
 
 ### Current execution state (resumable)
-- [x] Housekeeping: roadmap `09` rewritten to CP0..CP14; tracker reconciled; `docs/research.zip` untracked (kept on disk) + gitignored.
-- [ ] ASTRO-CP1 — production benchmark + CI harness (in progress).
-- [ ] ASTRO-CP2 — AI integrity fixes + reusable validation.
-- [ ] ASTRO-CP3 — Palmistry research/feasibility (docs under `astrology-engine/palmistry/`).
-- Palmistry build CP4–CP6 and astrology CP7–CP14: NOT started (gated).
+- [x] Housekeeping: roadmap `09` → CP0..CP14; tracker reconciled; `docs/research.zip` untracked + gitignored. (commit 6c5c60a)
+- [x] **ASTRO-CP1 — production benchmark + CI harness.** `benchmarks/prod/` runs real production TS (golden
+  gate: 11 resolved +1 expected DST-reject, 346 invariants; Swiss-Eph ref: Moon/node/ascendant/ayanamsa all
+  within tolerance). `.github/workflows/astro-benchmark.yml` added (DB-free golden gate + isolated swisseph-ref).
+  (commit 7edab2f)
+- [x] **ASTRO-CP2 — AI integrity fixes + reusable validation.** Removed dead AI sun-sign compat path (route/
+  controller/service/hook/meter/cost/key) + the 402→mock chart-interp fallback; added `backend/src/utils/
+  analysisResult.ts` (+tests). Typecheck + unit tests pass. DB-backed route tests repointed; run in backend-ci.
+  (commit 98dc828)
+- [x] **ASTRO-CP3 — Palmistry research/feasibility.** 8 docs in `astrology-engine/palmistry/` + `poc/`
+  classical crease PoC (run). Verdict: existing pipeline is REAL hand-detection+measurements but TEMPLATED
+  lines; real line detection needs a trained U-Net + a compliant dataset (blocker) → staged release proposed.
+  **STOP here for architecture approval (per directive §12).**
+- Palmistry build CP4–CP6 and astrology CP7–CP14: NOT started (gated on approval).
+
+**AWAITING USER APPROVAL** of: Palmistry two-stage scope + browser-first architecture + dataset path +
+palmistry-expert engagement (see `palmistry/07_...` §Decisions). No production CV implementation until then.
 
 > **ASTRO-CP0 results (2026-12-02):**
 > - **C (audits)** ✅ all 15 features traced to source; Muhurat ranking, chart-chat, Groq AI-proxy, scripture
