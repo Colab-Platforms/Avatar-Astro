@@ -46,8 +46,7 @@ export function PalmTraceEditor({ photo, lines, busy, reportError, onLine, onSub
   const detectedCount = PALM_LINES.filter((id) => lines[id]?.status === "DETECTED").length;
   const dirty = PALM_LINES.some((id) => !!drafts[id]?.length);
 
-  const paths = { ...Object.fromEntries(PALM_LINES.map((id) => [id, lines[id]?.path])), ...drafts };
-  if (drafts[active]?.length === 0 && savedLine?.path) paths[active] = savedLine.path;
+  const paths = Object.fromEntries(PALM_LINES.map((id) => [id, drafts[id]?.length ? drafts[id] : lines[id]?.path]));
 
   const append = (p: TracePoint, showOutsideError = false) => {
     if (busy) return;
@@ -58,7 +57,7 @@ export function PalmTraceEditor({ photo, lines, busy, reportError, onLine, onSub
     setError(null);
     setDrafts((prev) => {
       const points = prev[active] ?? [];
-      const last = points.at(-1);
+      const last = points[points.length - 1];
       if (points.length >= TRACE.MAX_POINTS || (last && Math.hypot(last.u - p.u, last.v - p.v) < 0.006)) return prev;
       return { ...prev, [active]: [...points, p] };
     });
@@ -118,6 +117,9 @@ export function PalmTraceEditor({ photo, lines, busy, reportError, onLine, onSub
     } catch {
       setError(t("palm.standard.traceInvalid"));
     }
+  };
+  const amend = (fields: Confirmed) => {
+    if (savedLine?.path) confirm(savedLine.path, { ...confirmations, ...fields });
   };
 
   const mark = (status: "UNCERTAIN" | "NOT_VISIBLE") => {
@@ -185,12 +187,17 @@ export function PalmTraceEditor({ photo, lines, busy, reportError, onLine, onSub
             <Button type="button" variant="secondary" disabled={busy} onClick={() => mark("UNCERTAIN")}>{t("palm.standard.markUncertain")}</Button>
           </div>
           {saved && savedLine.path && <div className="space-y-2">
+            {correctionSelect(t("palm.standard.continuity"), ["continuous"], confirmations?.continuity,
+              (value) => amend({ continuity: value === "continuous" ? value : undefined }))}
             {active === "heart" && correctionSelect(t("palm.standard.heartEnd"), ["Jupiter", "Saturn", "between", "other"], confirmations?.terminationRegion,
-              (value) => confirm(savedLine.path!, { terminationRegion: (value || undefined) as TracedLineObservation["characteristics"]["terminationRegion"] }))}
+              (value) => amend({ terminationRegion: (value || undefined) as TracedLineObservation["characteristics"]["terminationRegion"] }))}
             {active === "head" && lines.life?.status === "DETECTED" && correctionSelect(t("palm.standard.headOrigin"), ["joined", "separated"], confirmations?.originWithLife,
-              (value) => confirm(savedLine.path!, { originWithLife: (value || undefined) as TracedLineObservation["characteristics"]["originWithLife"] }))}
+              (value) => amend({ originWithLife: (value || undefined) as TracedLineObservation["characteristics"]["originWithLife"] }))}
             {active === "life" && correctionSelect(t("palm.standard.lifeSweep"), ["narrow", "moderate", "wide"], confirmations?.sweep,
-              (value) => confirm(savedLine.path!, { sweep: (value || undefined) as TracedLineObservation["characteristics"]["sweep"] }))}
+              (value) => amend({ sweep: (value || undefined) as TracedLineObservation["characteristics"]["sweep"] }))}
+            {active === "fate" && correctionSelect(t("palm.standard.fateOrigin"),
+              ["wrist", "moon", "other", ...(lines.life?.status === "DETECTED" ? ["life"] : [])],
+              confirmations?.originRegion, (value) => amend({ originRegion: (value || undefined) as TracedLineObservation["characteristics"]["originRegion"] }))}
           </div>}
         </div>
       </div>

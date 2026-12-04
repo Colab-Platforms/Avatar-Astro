@@ -85,7 +85,7 @@ export function PalmStandardReport({ report, photo, observation, onRetake, onEdi
         {report.sections.length === 0 && <p>{t("palm.standard.noRules")}</p>}
         {report.sections.map(({ category, items }) => (
           <section key={category} className="space-y-2">
-            <h3 className="font-semibold">{t(`palm.standard.categories.${category}`, { defaultValue: category.replaceAll("-", " ") })}</h3>
+            <h3 className="font-semibold">{t(`palm.standard.categories.${category}`, { defaultValue: category.replace(/-/g, " ") })}</h3>
             <ul className="space-y-3">
               {items.map((item) => {
                 const hindi = (item as typeof item & { textHi?: string }).textHi;

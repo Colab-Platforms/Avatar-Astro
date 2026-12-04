@@ -35,9 +35,21 @@ export interface TraceMeasurement {
 }
 export interface TracedLineObservation {
   status: "DETECTED"; provenance: "USER_TRACED";
-  characteristics: { length: TraceMeasurement["length"]; shape: TraceMeasurement["shape"]; direction?: TraceMeasurement["direction"]; originWithLife?: "joined" | "separated"; terminationRegion?: "Jupiter" | "Saturn" | "between" | "Mars" | "other"; sweep?: "narrow" | "moderate" | "wide" };
+  characteristics: {
+    length: TraceMeasurement["length"];
+    shape: TraceMeasurement["shape"];
+    direction?: TraceMeasurement["direction"];
+  } & TraceConfirmation;
   path: TracePoint[];
 }
+
+type TraceConfirmation = {
+  originWithLife?: "joined" | "separated";
+  terminationRegion?: "Jupiter" | "Saturn" | "between" | "Mars" | "other";
+  originRegion?: "wrist" | "life" | "moon" | "other";
+  sweep?: "narrow" | "moderate" | "wide";
+  continuity?: "continuous" | "broken" | "chained";
+};
 
 export class TraceError extends Error {}
 
@@ -92,15 +104,17 @@ export function measureTrace(rawPoints: TracePoint[], palmAspect = 1): TraceMeas
 export function traceToObservation(
   line: TracedLineId,
   points: TracePoint[],
-  opts: { palmAspect?: number; confirmed?: { originWithLife?: "joined" | "separated"; terminationRegion?: TracedLineObservation["characteristics"]["terminationRegion"]; sweep?: "narrow" | "moderate" | "wide" } } = {},
+  opts: { palmAspect?: number; confirmed?: TraceConfirmation } = {},
 ): TracedLineObservation {
   const m = measureTrace(points, opts.palmAspect ?? 1);
   const measured: TracedLineObservation["characteristics"] = { length: m.length, shape: m.shape };
   if (line === "head") measured.direction = m.direction; // direction is only interpreted for the head line
   // confirmed discrete facts are additive and only for fields NOT produced by geometric measurement:
   const c = opts.confirmed ?? {};
-  if (c.originWithLife) measured.originWithLife = c.originWithLife;
-  if (c.terminationRegion) measured.terminationRegion = c.terminationRegion;
+  if (line === "head" && c.originWithLife) measured.originWithLife = c.originWithLife;
+  if (line === "heart" && c.terminationRegion) measured.terminationRegion = c.terminationRegion;
+  if (line === "fate" && c.originRegion) measured.originRegion = c.originRegion;
   if (line === "life" && c.sweep) measured.sweep = c.sweep;
+  if (c.continuity === "continuous") measured.continuity = c.continuity;
   return { status: "DETECTED", provenance: "USER_TRACED", characteristics: measured, path: sanitizeTrace(points, opts.palmAspect ?? 1) };
 }
