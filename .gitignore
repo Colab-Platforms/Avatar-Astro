@@ -30,3 +30,6 @@ Thumbs.db
 # research bundle (kept locally, not tracked)
 docs/research.zip
 docs/research/*.zip
+
+# Original Palmistry books are local research inputs only.
+/docs/research/astrology-engine/palmistry/books/

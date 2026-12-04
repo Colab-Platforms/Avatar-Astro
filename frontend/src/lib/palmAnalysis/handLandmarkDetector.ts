@@ -1,8 +1,7 @@
 // ─── Real hand landmark detection via MediaPipe Hands (Tasks Vision) ─────────
 // This is the one genuinely-AI-detected part of the pipeline: 21 real hand
 // keypoints (wrist, finger joints, fingertips) run client-side via WASM.
-// Everything downstream (palm lines, mounts, shape) is geometry derived from
-// these real points — see lineEstimator.ts.
+// Palm-line geometry comes from a separate observation source.
 //
 // The MediaPipe module + model asset are large (~10MB combined), so they're
 // dynamically imported and only fetched the first time detection is needed,
@@ -27,16 +26,19 @@ async function loadLandmarker(onProgress?: (pct: number) => void): Promise<MPHan
   onProgress?.(35);
   const vision = await FilesetResolver.forVisionTasks(WASM_BASE);
   onProgress?.(60);
-  const handLandmarker = await HandLandmarker.createFromOptions(vision, {
+  const options = {
     baseOptions: {
       modelAssetPath: MODEL_URL,
-      delegate: "GPU",
+      delegate: "GPU" as const,
     },
-    runningMode: "IMAGE",
-    numHands: 1,
+    runningMode: "IMAGE" as const,
+    numHands: 2,
     minHandDetectionConfidence: 0.5,
     minHandPresenceConfidence: 0.5,
-  });
+  };
+  const handLandmarker = await HandLandmarker.createFromOptions(vision, options).catch(() =>
+    HandLandmarker.createFromOptions(vision, { ...options, baseOptions: { modelAssetPath: MODEL_URL, delegate: "CPU" } }),
+  );
   onProgress?.(100);
   return handLandmarker;
 }
@@ -48,8 +50,6 @@ export function ensureHandLandmarker(onProgress?: (pct: number) => void): Promis
       landmarkerPromise = null; // allow retry on next call
       throw err;
     });
-  } else {
-    onProgress?.(100);
   }
   return landmarkerPromise;
 }
@@ -83,22 +83,19 @@ export function handednessFromGeometry(lm: Array<{ x: number; y: number }>): { h
 }
 
 /**
- * Runs real detection on an image/canvas and returns the first detected
- * hand's 21 landmarks in our shape, or null if no hand was found.
+ * Returns up to two hands so callers can reject ambiguous captures.
  */
 export async function detectHandLandmarks(
   source: HTMLImageElement | HTMLCanvasElement,
   onProgress?: (pct: number) => void,
-): Promise<HandLandmarks | null> {
+): Promise<HandLandmarks[]> {
   const landmarker = await ensureHandLandmarker(onProgress);
   const result = landmarker.detect(source);
-  if (!result?.landmarks?.length) return null;
-
-  const lm = result.landmarks[0] as Array<{ x: number; y: number }>;
-  const geo = handednessFromGeometry(lm);
-  const confidence: number = result.handedness?.[0]?.[0]?.score ?? 0.75;
-
-  return {
+  const landmarks: Array<Point[]> = result?.landmarks ?? [];
+  return landmarks.map((lm, index) => {
+    const geo = handednessFromGeometry(lm);
+    const handednessScore: number | undefined = result.handedness?.[index]?.[0]?.score;
+    return {
     wrist: toPoint(lm[LANDMARK_INDEX.wrist]),
     thumb: LANDMARK_INDEX.thumb.map((i) => toPoint(lm[i])) as HandLandmarks["thumb"],
     index: LANDMARK_INDEX.index.map((i) => toPoint(lm[i])) as HandLandmarks["index"],
@@ -107,6 +104,7 @@ export async function detectHandLandmarks(
     pinky: LANDMARK_INDEX.pinky.map((i) => toPoint(lm[i])) as HandLandmarks["pinky"],
     handedness: geo.hand,
     handednessCertain: geo.strength >= 0.25,
-    confidence,
-  };
+      confidence: handednessScore,
+    };
+  });
 }

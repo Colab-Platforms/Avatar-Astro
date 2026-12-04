@@ -52,9 +52,42 @@ no Python/new-service/RAG). Ran CP4A/B/C in parallel.
 - **Final architecture** (`palmistry/06_...`): 3 engines (A observation ONNX+tracing / B deterministic rules /
   C premium AI), browser-first, $0 extra infra, no Python/service/RAG. Roadmap → CP5A/5B/5C/6/6A (`09_...`).
 
-**STOP — AWAITING ARCHITECTURE APPROVAL** before CP5A production implementation. Remaining blockers (gated):
-⚖️ verify `palm-line-reader` weight/data commercial rights; real-image benchmark before claiming auto-detection
-ready; 👁️ palmistry-expert rule review. Until then, **user-assisted tracing (Approach D) is the shippable line path.**
+CP4A/B/C approved (ASTRO-CP5 master requirements). 3-engine architecture approved.
+
+### ASTRO-CP5A + CP5B — IMPLEMENTED (2026-12-02, UNCOMMITTED for review per directive §17)
+Production code (feature flag-OFF, route unmounted, no push). Full detail: `palmistry/12_...`.
+- **Engine A contract + validation** ✅ `backend/src/modules/palmistry/observation.ts` (provenance≠confidence,
+  handedness≠dominance, mountsSupported:false, client-data re-validation).
+- **Engine B** ✅ `rules.ts` (13 rules; 10 production-eligible [8 source-grounded Cheiro Ch II/III + 2 life +
+  3 heart consensus + 1 Indian]; combo.simian → inactive-unsupported; illustrative excluded), `engine.ts`
+  (evidence gating, executable exceptions/modifiers, STABLE conflict resolution, school filtering, versioning),
+  `report.ts` (deterministic, **zero-LLM**, source-traceable), `sources.ts`, `detector.ts` (replaceable
+  interface + **gated** ONNX adapter), `__tests__/palmistry.node-test.ts` (**11/11**).
+- **CP5A.1 production tracing** ✅ `frontend/src/lib/palmAnalysis/tracing.ts` (validation, aspect-ratio scale,
+  curvature≠direction, no field-override, confirmation≠confidence) + `tracing.node-test.mts` (**5/5**).
+- **Template lines isolated** ✅ `lineEstimator.ts` deprecation header (full UI rewire = CP6).
+- **CP5A.2 model licence** ✅ palm-line-reader = MIT code/weights BUT training data scraped r/PalmReading,
+  **no consent → production BLOCKED** pending legal + benchmark. I/O recorded in `detector.ts`.
+- **Verification:** backend `tsc` 0 errors; **21/21** tests (11 palmistry + 5 tracing + 5 CP2 regression);
+  CP1 golden gate still PASS (no astrology regression). Real-image benchmark BLOCKED (no consented images).
+
+### ASTRO-CP5R + CP6A — IMPLEMENTED (2026-12-02, UNCOMMITTED for review). Detail: `palmistry/12_...` top banner.
+- **CP5R.1** strict runtime validation (no cast; constructs allow-listed object; recomputes path chars; never
+  throws) `observation.ts` + `measure.ts`. **CP5R.2** evidence-gated exceptions/modifiers `engine.ts` +
+  multi-dim rule status + programmatic `catalogueStats()` `rules.ts`. **CP5R.3** Fate-line + general-Heart
+  source-grounded rules added (Cheiro Ch V, Benham Ch V read); heart-termination + Indian rules downgraded to
+  sourceVerified:false (internal-only).
+- **Stats (generated):** 17 rules; 15 production; sourceVerified 12 / pending 5; expertReviewed 0;
+  observationSupported 16; **internalEligible 15 · publicEligible 0** (expert review pending).
+- **CP6A** `POST /api/palm-reading/standard-report` (validate→Engine B→deterministic report; no LLM/upload/
+  billing; `feature()`-gated internal) in `palmReadingRoutes.ts`.
+- **Verify:** backend tsc 0 err; **24/24** unit tests; CP1 gate PASS. NOT run: Vite build, DB suite, browser
+  E2E, real-image benchmark. **Frontend `PalmReading.tsx` rewire NOT done** (template display still live on the
+  flag-OFF page) — remaining CP6A/CP6B frontend work.
+
+**STOP — leave CP5A/CP5B/CP5R/CP6A uncommitted for review; do NOT start CP5C.** Blockers: ⚖️ model
+training-data provenance (legal); consented pilot images; 👁️ expert rule review; Benham heart "Part 2"
+verbatim verify; Indian named-edition verify; P1/P2 extraction; frontend rewire + full builds/E2E.
 
 > **ASTRO-CP0 results (2026-12-02):**
 > - **C (audits)** ✅ all 15 features traced to source; Muhurat ranking, chart-chat, Groq AI-proxy, scripture
