@@ -1,3 +1,11 @@
+// ⚠️ DEPRECATED FOR LINE CLAIMS (ASTRO-CP5A). The palm LINES/mounts produced here are TEMPLATE geometry,
+// NOT detected creases. They must never be presented to users as "your detected palm lines" (master req
+// §4.1 / Decision 1). The production line pipeline is the new observation contract
+// (`backend/src/modules/palmistry/observation.ts`) fed by real detection OR `./tracing.ts` (user-assisted),
+// interpreted by the deterministic rule engine. This module is retained ONLY for the current flag-OFF legacy
+// UI until ASTRO-CP6 rewires `PalmReading.tsx` to the new pipeline; its hand-shape/geometry measurements
+// (computeGeometry) remain valid and reusable, but `buildLines`/`buildMinorMarks`/`buildMounts` are template
+// illustration only. Do not build new features on the templated lines.
 // ─── Landmark-anchored palm geometry ──────────────────────────────────────────
 // Real MediaPipe landmarks give us the hand's true position, scale, rotation
 // and finger proportions. This module builds a local "palm frame" from those
@@ -12,8 +20,11 @@
 // future real line-segmentation model would replace this module.
 
 import type {
-  HandLandmarks, HandType, MinorMark, Mount, Point, PalmGeometry, PalmLine, PalmLineId,
+  HandLandmarks, MinorMark, Mount, Point, PalmGeometry, PalmLine, PalmLineId,
 } from "./types";
+
+import { measureLandmarkGeometry } from "./geometry";
+export { SQUARE_PALM_MIN, LONG_FINGERS_MIN } from "./geometry";
 
 type Local = [u: number, v: number]; // u: 0 wrist → 1 knuckle line (and beyond); v: 0 thumb side → 1 pinky side
 
@@ -147,56 +158,8 @@ function buildMounts(
   ];
 }
 
-/** Classical hand-shape thresholds: palm width ÷ length at/above this is a "square" palm; mean finger ÷ palm length at/above this is "long" fingers. */
-export const SQUARE_PALM_MIN = 0.85;
-export const LONG_FINGERS_MIN = 0.78;
-
 function clamp01(v: number) {
   return Math.max(0, Math.min(1, v));
-}
-
-function fingerLength(mcp: Point, tip: Point) {
-  return Math.hypot(tip.x - mcp.x, tip.y - mcp.y);
-}
-
-function computeGeometry(landmarks: HandLandmarks, palmLength: number, palmWidth: number): PalmGeometry {
-  const indexLen = fingerLength(landmarks.index[0], landmarks.index[3]);
-  const middleLen = fingerLength(landmarks.middle[0], landmarks.middle[3]);
-  const ringLen = fingerLength(landmarks.ring[0], landmarks.ring[3]);
-  const pinkyLen = fingerLength(landmarks.pinky[0], landmarks.pinky[3]);
-
-  const fingerLengthRatios = {
-    index: indexLen / palmLength,
-    middle: middleLen / palmLength,
-    ring: ringLen / palmLength,
-    pinky: pinkyLen / palmLength,
-  };
-  const avgFingerRatio = (fingerLengthRatios.index + fingerLengthRatios.middle + fingerLengthRatios.ring + fingerLengthRatios.pinky) / 4;
-  const palmWidthToLengthRatio = palmWidth / palmLength;
-
-  // Classical palmistry hand-shape classification, driven by real measured ratios.
-  let handType: HandType;
-  const squarePalm = palmWidthToLengthRatio >= SQUARE_PALM_MIN;
-  const longFingers = avgFingerRatio >= LONG_FINGERS_MIN;
-  if (squarePalm && !longFingers) handType = "Earth";
-  else if (squarePalm && longFingers) handType = "Air";
-  else if (!squarePalm && longFingers) handType = "Water";
-  else handType = "Fire";
-
-  // Thumb splay angle: angle between the thumb's MCP→TIP vector and the palm's width axis.
-  const thumbVec = { x: landmarks.thumb[3].x - landmarks.thumb[1].x, y: landmarks.thumb[3].y - landmarks.thumb[1].y };
-  const widthVec = { x: landmarks.pinky[0].x - landmarks.thumb[0].x, y: landmarks.pinky[0].y - landmarks.thumb[0].y };
-  const dot = thumbVec.x * widthVec.x + thumbVec.y * widthVec.y;
-  const mags = (Math.hypot(thumbVec.x, thumbVec.y) * Math.hypot(widthVec.x, widthVec.y)) || 1e-6;
-  const thumbAngleDeg = (Math.acos(clamp01(Math.abs(dot / mags))) * 180) / Math.PI;
-
-  return {
-    handType,
-    dominance: landmarks.handedness === "Right" ? "Right (Active)" : "Left (Receptive)",
-    thumbAngleDeg,
-    fingerLengthRatios,
-    palmWidthToLengthRatio,
-  };
 }
 
 function buildPalmBoundary(landmarks: HandLandmarks): Point[] {
@@ -215,7 +178,10 @@ function buildLandmarkPoints(landmarks: HandLandmarks): Point[] {
 
 export function estimatePalmFeatures(landmarks: HandLandmarks) {
   const frame = buildPalmFrame(landmarks);
-  const geometry = computeGeometry(landmarks, frame.palmLength, frame.palmWidth);
+  const geometry: PalmGeometry = {
+    ...measureLandmarkGeometry(landmarks, frame.palmLength, frame.palmWidth),
+    dominance: landmarks.handedness === "Right" ? "Right (Active)" : "Left (Receptive)",
+  };
   return {
     lines: buildLines(frame),
     minorMarks: buildMinorMarks(frame),

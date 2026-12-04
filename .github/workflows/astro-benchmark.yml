@@ -1,0 +1,70 @@
+# Astrology calculation regression gate (ASTRO-CP1).
+#
+# Two independent jobs:
+#   golden-gate  — runs the PRODUCTION TypeScript calc functions (via tsx) against a committed golden
+#                  snapshot. NO database, NO credentials, NO Swiss Ephemeris. This is the hard regression gate.
+#   swisseph-ref — EXPLICITLY-ENABLED independent reference comparison vs Swiss Ephemeris. Swiss Eph is kept
+#                  ISOLATED from production: swisseph-wasm (AGPL) is installed into a throwaway temp dir, never
+#                  into backend/package.json. Fails on any tolerance breach so incomplete validation can't pass.
+#
+# This workflow is additive; it does not touch backend-ci.yml (typecheck + DB-backed suite).
+name: astro-benchmark
+
+on:
+  push:
+    branches: [main, dev-nikhil]
+    paths:
+      - "backend/src/modules/gemstone/**"
+      - "backend/src/modules/muhurat/**"
+      - "docs/research/astrology-engine/benchmarks/**"
+      - ".github/workflows/astro-benchmark.yml"
+  pull_request:
+    paths:
+      - "backend/src/modules/gemstone/**"
+      - "backend/src/modules/muhurat/**"
+      - "docs/research/astrology-engine/benchmarks/**"
+      - ".github/workflows/astro-benchmark.yml"
+
+jobs:
+  golden-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Only backend deps (astronomy-engine + tsx) are needed; no prisma generate, no DB, no secrets.
+      - name: Install backend deps
+        working-directory: backend
+        run: npm install
+      - name: Production-code golden regression gate
+        working-directory: backend
+        # Fails (exit 1) on: profile manifest drift (missing/unexpected/duplicate), unexpected skip/calc error,
+        # invariant failure, missing golden, or any snapshot regression. Golden updates require GOLDEN_UPDATE=1
+        # run locally and committed — CI never self-updates the snapshot.
+        run: npx tsx ../docs/research/astrology-engine/benchmarks/prod/run-prod.mts
+
+  swisseph-ref:
+    runs-on: ubuntu-latest
+    # Independent reference validation. Separate job so a reference-tool issue never masks the golden gate.
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install backend deps
+        working-directory: backend
+        run: npm install
+      - name: Install Swiss Ephemeris reference (isolated, AGPL, dev/CI only)
+        id: swe
+        run: |
+          SWE_DIR="$(mktemp -d)"
+          cd "$SWE_DIR"
+          npm init -y >/dev/null 2>&1
+          npm install swisseph-wasm >/dev/null 2>&1
+          echo "path=$SWE_DIR/node_modules/swisseph-wasm/src/swisseph.js" >> "$GITHUB_OUTPUT"
+      - name: Production vs Swiss-Eph reference comparison (fails on tolerance breach)
+        working-directory: backend
+        env:
+          SWISSEPH_WASM: ${{ steps.swe.outputs.path }}
+        run: npx tsx ../docs/research/astrology-engine/benchmarks/prod/compare-prod.mts
