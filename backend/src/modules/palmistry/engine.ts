@@ -8,7 +8,7 @@
 import { type PalmObservation, type LineObservation, type LineId, isDefinitiveEvidence } from "./observation.js";
 import { type Rule, type Condition, loadInternalRules } from "./rules.js";
 
-export const ENGINE_VERSION = "palm-engine@1.0.0";
+export const ENGINE_VERSION = "palm-engine@1.1.0";
 export const DEFAULT_MIN_CONFIDENCE = 0.6;
 
 const getLineField = (l: LineObservation | undefined, field: string): unknown => {
@@ -18,7 +18,9 @@ const getLineField = (l: LineObservation | undefined, field: string): unknown =>
 };
 
 const condHolds = (obs: PalmObservation, c: Condition): boolean => {
-  const actual = c.subject === "hand" ? obs.handType : getLineField(obs.lines[c.lineId as LineId], c.field);
+  if (c.subject === "unsupported") return false;
+  const actual = c.subject === "hand" && c.field === "handType" ? obs.handType
+    : c.subject === "line" && c.lineId ? getLineField(obs.lines[c.lineId], c.field) : undefined;
   if (actual == null) return false;
   return c.op === "in" ? Array.isArray(c.value) && (c.value as unknown[]).includes(actual) : actual === c.value;
 };
@@ -40,7 +42,7 @@ const evidenceSatisfied = (obs: PalmObservation, rule: Rule, minConf: number): b
   return true;
 };
 
-export interface MatchedRule { rule: Rule; modifierNotes: string[]; }
+export interface MatchedRule { rule: Rule; modifierNotes: string[]; modifierNotesHi: string[]; }
 export interface MatchOutcome {
   matched: MatchedRule[];
   suppressedByConflict: { keptRuleId: string; droppedRuleId: string; feature: string }[];
@@ -60,24 +62,22 @@ export function matchRules(obs: PalmObservation, opts: { minConfidence?: number;
     // executable exception — but an uncertain/unsupported observation must NOT suppress a rule (§5)
     if (rule.exceptions?.some((c) => condHoldsWithEvidence(obs, c, minConf))) continue;
     // executable modifier — only applies when its conditions are backed by definitive evidence (§5)
-    const modifierNotes = (rule.modifiers ?? []).filter((m) => m.when.every((c) => condHoldsWithEvidence(obs, c, minConf))).map((m) => m.note);
-    matched.push({ rule, modifierNotes });
+    const modifiers = (rule.modifiers ?? []).filter((m) => m.when.every((c) => condHoldsWithEvidence(obs, c, rule.minConfidence ?? minConf)));
+    matched.push({ rule, modifierNotes: modifiers.map((m) => m.note), modifierNotesHi: modifiers.map((m) => m.noteHi ?? m.note) });
   }
 
   // Stable conflict resolution (§9.7): deterministic order independent of catalogue insertion.
   const order = [...matched].sort((a, b) => b.rule.priority - a.rule.priority || a.rule.id.localeCompare(b.rule.id));
-  const dropped = new Set<string>();
   const suppressedByConflict: MatchOutcome["suppressedByConflict"] = [];
-  for (const m of order) {
-    if (dropped.has(m.rule.id)) continue;
-    for (const cid of m.rule.conflictsWith ?? []) {
-      if (order.some((x) => x.rule.id === cid) && !dropped.has(cid)) {
-        dropped.add(cid);
-        suppressedByConflict.push({ keptRuleId: m.rule.id, droppedRuleId: cid, feature: m.rule.featureCategory });
-      }
-    }
+  const live: MatchedRule[] = [];
+  for (const candidate of order) {
+    const { rule } = candidate;
+    const blocker = live.find(({ rule: kept }) => kept.school === rule.school &&
+      (kept.conflictsWith?.includes(rule.id) || rule.conflictsWith?.includes(kept.id)));
+    if (blocker) {
+      suppressedByConflict.push({ keptRuleId: blocker.rule.id, droppedRuleId: rule.id, feature: rule.featureCategory });
+    } else live.push(candidate);
   }
-  const live = order.filter((m) => !dropped.has(m.rule.id));
 
   // Uncertain lines: present but not definitive evidence (confirm/retake, don't interpret).
   const uncertainLines: MatchOutcome["uncertainLines"] = [];
