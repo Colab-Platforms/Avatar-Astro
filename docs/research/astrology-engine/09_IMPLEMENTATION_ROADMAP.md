@@ -24,7 +24,7 @@ Each checkpoint: **Goal · Depends on · Acceptance · Automated tests · Compat
 Deliverables 00–10 + 15-feature matrix + `benchmarks/` + production-bound harness + Drik Panchang match +
 AI-integrity trace + deterministic-interpretation spec. See `00_EXECUTIVE_SUMMARY.md`.
 
-## ASTRO-CP1 — Production-code benchmark & CI regression harness  ← in progress
+## ASTRO-CP1 — Production-code benchmark & CI regression harness  ✅ COMPLETE (commit 7edab2f)
 - **Goal:** harden `benchmarks/prod/` (runs REAL production TS via `tsx`) into a CI regression gate; add the
   Swiss-Eph reference comparison (Moon/node/ascendant/ayanamsa) with tolerance-fail; keep Swiss Eph isolated.
 - **Depends on:** CP0.
@@ -80,22 +80,43 @@ AI-integrity trace + deterministic-interpretation spec. See `00_EXECUTIVE_SUMMAR
 - **Rollback:** n/a (research).
 
 ---
-## Palmistry build (gated on CP3 architecture approval)
-## ASTRO-CP4 — Palmistry CV & image-processing engine
-Image validation; hand landmarks + measurements; palm-line analysis (DETECTED/LOW_CONFIDENCE/NOT_VISIBLE/
-NOT_SUPPORTED); overlays from real coordinates; mounts only if validated; versioned `PalmAnalysisResult`
-(authoritative, AI cannot overwrite). 👁️/⚖️. Feature stays OFF. Acceptance/tests/compat/rollback per directive §7.
+## Palmistry — re-sequenced per PALMISTRY_MASTER_REQUIREMENTS.md (knowledge-driven, line-first, 3 engines)
+> CP3's single "CP4/5/6" is replaced by the master-requirements internal numbering below. CP1 (7edab2f),
+> CP2 (98dc828), CP3 (7298c94) are COMPLETE.
 
-## ASTRO-CP5 — Palmistry traditional interpretation & report engine
-Deterministic rule+template layer over `PalmAnalysisResult`; every interpretation linked to a detected feature;
-no invented interpretations for missing features; basic report with NO LLM; optional AI phrasing only; 👁️
-expert review; Life Line never = lifespan; no un-labelled numeric scores. Per directive §8.
+## ASTRO-CP4A/4B/4C — Palmistry research & design ✅ COMPLETE (this checkpoint; research-only, stop for approval)
+- **CP4A** CV + tracing experiments → `palmistry/11_...` + `poc/cv/` (enhanced classical: synthetic 51.7%→100% precision) + `poc/tracing/` (user-assisted PoC, tests pass). Pretrained ONNX `palm-line-reader` (MIT) + PLSU (academic) found.
+- **CP4B** literature catalogue + source-grounded rules → `palmistry/09_...` (Cheiro 1916, Benham 1900 public-domain; Samudrika).
+- **CP4C** deterministic rule-engine PoC → `poc/rule-engine/` (15 source-grounded rules, 6/6 tests, distinct reports per profile) + spec `palmistry/10_...`.
+- **Gate:** architecture approval (3-engine, browser-first ONNX+tracing) before CP5A production code.
 
-## ASTRO-CP6 — Complete Palmistry product integration (target: Palmistry live)
-Frontend (preserve theme) upload/camera/overlay/report; backend integration (+ internal auth if a CV service);
-privacy (consent, private storage, EXIF strip, retention, no training w/o consent, no biometric ID); billing
-reuse (no charge for rejected/failed/mock/sub-minimum; exactly-once; existing reservation release); full tests;
-release-readiness gate; feature flag until validated; honest staged release if line detection limited. Per §9.
+## ASTRO-CP5A — Production palm observation engine (Engine A)
+Real line detection (ONNX `palm-line-reader` via ONNX RT Web, landmark-anchored) OR user-confirmed tracing;
+Heart/Head/Life (+Fate where validated); per-line status/provenance/confidence; palm-facing + multi-hand gating
+(§22 #1/#2); fix dominance≠handedness (§22 #4); mounts marked as geometric proxies (§22 #6); accurate overlays
+from real coordinates only; versioned authoritative `PalmObservation`. ⚖️ weight/data licence + real-image
+benchmark gate; 👁️. Feature OFF.
+
+## ASTRO-CP5B — Production deterministic knowledge engine (Engine B, NO LLM)
+Harden the CP4C rule engine; expand the versioned source-grounded catalogue (Cheiro/Benham verbatim + Samudrika);
+individual + combination + exception + conflict + school rules; standard report generation; localization;
+source traceability. 👁️ expert review before any rule is "reviewed". No DB schema change; no RAG.
+
+## ASTRO-CP5C — Premium AI interpretation (Engine C)
+Existing AI provider; grounded premium analysis over Engine A+B output; strict structured input/output; reuse
+`analysisResult.ts` guards; server-side premium authorization; existing wallet settlement after output
+validation; standard report survives AI failure; no mock-as-genuine. Per §16/§19/§20.
+
+## ASTRO-CP6 — Complete Hasta Rekha product
+Frontend (preserve theme) camera/upload/preview/overlay/standard+premium reports/uncertainty/i18n; backend
+auth/validation/rule-exec/premium-auth/wallet; privacy (browser-local, consent, EXIF strip, retention, no
+training w/o consent, no biometric ID); billing (no charge for rejected/failed/mock/sub-minimum; exactly-once;
+reservation release); regression tests; release-readiness gate; flag until validated; honest staged release
+(user-assisted tracing) if auto-detection not yet validated. Minimum acceptance per §24.
+
+## ASTRO-CP6A — Advanced Palmistry (backlog, feasibility-scheduled)
+Improved auto-detection; Sun/Mercury/marriage/travel/wrist lines; islands/chains/forks; special signs; mounts;
+both-hand comparison. Do not delay the astrology roadmap for unsupported advanced features.
 
 ---
 ## Remaining astrology checkpoints (resume after Palmistry release-ready)

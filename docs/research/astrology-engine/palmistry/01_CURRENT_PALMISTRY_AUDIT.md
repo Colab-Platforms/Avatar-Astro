@@ -76,6 +76,26 @@ Audit date 2026-12-02. Read-only inspection of the actual code. Evidence class i
 `lines{heart,head,life,fate,sun}` (id,label,color,svg path,length,straightLength), `minorMarks[]`, `mounts[]`
 (name,planet,point,strength), `palmBoundary[]`, `landmarkPoints[]`. Supported languages: via i18n (`palm.*`).
 
+## CP4 §22 issue verification (2026-12-02) — verified against actual code
+| # | Potential issue | Verdict | Evidence |
+|---|-----------------|---------|----------|
+| 1 | `numHands:1` prevents multi-hand handling | **TRUE** | `handLandmarkDetector.ts` `numHands:1`; multiple hands → only first used; no "multiple hands" rejection. |
+| 2 | Pipeline distinguishes palm vs back-of-hand | **NO (gap)** | No palm-facing/dorsal check anywhere; `handednessFromGeometry` assumes palm-facing and flips on back-of-hand. |
+| 3 | Handedness / mirroring handled | **MOSTLY** | Geometric cross-product handedness is rotation/mirror-robust; MediaPipe label used only as cross-check. OK. |
+| 4 | Hand **dominance** inferred from handedness | **TRUE (bug)** | `lineEstimator.ts:195` maps handedness Right→"Right (Active)"/Left→"Left (Receptive)". Violates §7.5 — fix in CP5A. |
+| 5 | Line lengths originate from template geometry | **TRUE** | `lineEstimator.buildLines` hardcoded (u,v); `length`/`straightLength` computed from the template curve. |
+| 6 | Mount "strength" presented as real prominence | **TRUE (misleading)** | Strengths are geometric proxies (finger ratios/thumb angle), positions templated; not measured 3-D elevation. |
+| 7 | Confidence values empirically justified | **NO** | `confidence = MediaPipe handedness score ?? 0.75` — a landmark/handedness score, not a line-detection confidence (lines aren't detected). Arbitrary 0.75 fallback. |
+| 8 | `/palm-reading/check` mounted & functional | **YES (corrects CP3)** | `backend/src/routes/palmReadingRoutes.ts` → `POST /api/palm-reading/check` via `registerApiRoutes.ts:92`. It is a per-24h **tool-limit meter** (feature("palm-reading")+auth), NOT an analysis route. CP3 said "not mounted" because only `index.ts` was grepped — **correction: routes register via `registerApiRoutes.ts`.** |
+| 9 | Feature flag configured | **YES** | `featureFlags.ts` maps `/palm-reading`→`palm-reading` flag (gated). |
+| 10 | Dormant `palm.reading` billing key | **CONFIRMED dormant/inactive** | `toolKeys.ts` (excluded from launch; price inactive). |
+| 11 | AI guards prevent semantic hallucination | **PARTIAL** | `panchang.birth.ts` guards exist for other features; CP2 `analysisResult.ts` adds reusable guards. **No palm-specific AI yet** (premium is CP5C). |
+| 12 | Report fields contain unsupported/fabricated measurements | **TRUE (the core issue)** | Palm *lines*, minor marks, mount positions are templated, not detected; must not be presented as detected (Decision 1 / §12). |
+
+**Net §22:** confirmed — templated lines (#5/#12), dominance-from-handedness (#4), mount-proxy mislabel (#6),
+no palm-facing/multi-hand handling (#1/#2), non-empirical confidence (#7). Correction: the backend meter route
+**is** mounted (#8). These define the Engine-A fixes in CP5A; none is a wallet/auth/payment issue.
+
 ## Implications for the plan
 - **Reuse, don't rewrite:** keep `handLandmarkDetector`, `imagePreprocessing`, `computeGeometry`, the engine
   seam, and the overlay. The CP4 work is a new `analyze()` implementation that returns **detected** lines with

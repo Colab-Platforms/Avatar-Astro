@@ -1,4 +1,44 @@
-# 06 — Recommended Palmistry Architecture (ASTRO-CP3)
+# 06 — Recommended Palmistry Architecture
+
+> ## CP4 FINAL ARCHITECTURE (supersedes the CP3 draft below) — three independent engines
+> Per the master requirements (knowledge-driven, line-first, two report levels, TypeScript/browser-first, no
+> Python, no new service, no RAG). Engines are independent so CV improvements don't touch the knowledge engine.
+>
+> **Engine A — Observation & measurement (frontend, TypeScript/WASM).** Reuse MediaPipe landmarks +
+> `imagePreprocessing` + palm-frame. Add: palm-facing/back-of-hand + multi-hand gating (§22 #1/#2); real line
+> detection via **Approach B/C** (ONNX `palm-line-reader` in ONNX Runtime Web, landmark-anchored
+> classification) with **Approach D user-assisted tracing** (PoC built, `poc/tracing/`) as the guaranteed
+> fallback; per-line `status`+`provenance`+`confidence`; fix dominance≠handedness (§22 #4); mark mount values as
+> geometric proxies (§22 #6). Outputs the authoritative versioned `PalmObservation`. Browser-local (no upload).
+>
+> **Engine B — Deterministic knowledge (TypeScript, NO LLM).** The CP4C rule engine (`poc/rule-engine/`):
+> source-grounded versioned rules, matching/priority/conflict/school logic, deterministic standard report with
+> source traceability. Versioned TS/JSON rule modules; **no DB schema change, no RAG** (§17/§18).
+>
+> **Engine C — Premium AI (backend, existing provider).** Consumes Engine A+B authoritative output; deepens/
+> synthesizes/translates only; cannot invent/overwrite facts (reuse `analysisResult.ts` guards). Server-side
+> premium authorization + existing wallet settlement after output validation; standard report survives AI failure.
+>
+> **Integration (no new infra):** Frontend (React/Vercel) = Engine A + report display. Backend (Express/Render)
+> = premium authorization + Engine C + wallet; it re-validates client-submitted observations (schema/bounds/
+> provenance) — schema validity ≠ proof the photo was real (§20). Knowledge = in-repo versioned TS/JSON.
+>
+> **Costs:** Engine A/B = **$0 extra** (client compute, no upload, no new service). Engine C = existing AI
+> token cost (premium only). Possible one-time ⚖️ cost later: commercial licence for `palm-line-reader` weights
+> /data if they prove non-commercial, OR an in-house consented dataset (CP5A gate) — neither incurred now.
+>
+> **Deployment compatibility:** all TypeScript/WASM; runs on current Vercel (frontend) + Render (Express). ONNX
+> Runtime Web is browser WASM/WebGPU (no server GPU). **No Python, no FastAPI/Flask, no extra microservice,
+> no vector DB** — satisfies Decision 2 / §26.
+>
+> **Remaining blockers (gated on approval):** (1) verify `palm-line-reader` weight+training-data commercial
+> rights ⚖️; (2) real-image benchmark before claiming automatic detection production-ready; (3) palmistry-expert
+> review of rules 👁️. Until (1)+(2) clear, **Approach D (tracing) is the shippable line-analysis path.**
+>
+> ---
+> _CP3 draft architecture retained below for history._
+
+# 06 (CP3 draft) — Recommended Palmistry Architecture (ASTRO-CP3)
 
 Decision grounded in the audit (`01`), research (`02`-`04`) and PoCs (`05`). Compares the four required
 options and recommends the fastest **reliable** path.

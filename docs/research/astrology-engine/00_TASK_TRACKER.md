@@ -33,8 +33,28 @@ User pre-approved **CP1 → CP2 → CP3** to run sequentially; **STOP after CP3*
   **STOP here for architecture approval (per directive §12).**
 - Palmistry build CP4–CP6 and astrology CP7–CP14: NOT started (gated on approval).
 
-**AWAITING USER APPROVAL** of: Palmistry two-stage scope + browser-first architecture + dataset path +
-palmistry-expert engagement (see `palmistry/07_...` §Decisions). No production CV implementation until then.
+### ASTRO-CP4A/4B/4C — COMPLETE (2026-12-02, research-only; commit pending)
+Per `docs/research/PALMISTRY_MASTER_REQUIREMENTS.md` (knowledge-driven, line-first, 3 engines, TS/browser-first,
+no Python/new-service/RAG). Ran CP4A/B/C in parallel.
+- **CP4C (rule engine)** ✅ `palmistry/poc/rule-engine/` — 15 source-grounded rules (Cheiro 1916 Ch II/III +
+  Benham + Samudrika), matching/priority/conflict/school logic, deterministic NO-LLM report; **6/6 tests pass**;
+  distinct reports per profile. Spec: `palmistry/10_...`.
+- **CP4B (literature)** ✅ `palmistry/09_...` — verified public-domain sources (Cheiro *Palmistry for All*
+  Gutenberg #20480; Benham 1900 Archive), licensing matrix, Indian/Western comparison, taxonomy.
+- **CP4A (CV + tracing)** ✅ `palmistry/11_...` + `poc/cv/enhanced_crease_poc.mjs` (synthetic 51.7%→**100%**
+  precision via multi-scale+band+length-filter; honest: real palms worse, still no classification) +
+  `poc/tracing/` (user-assisted tracing PoC, **4/4 tests**, full trace→report loop). **Found** candidate models
+  correcting CP3: MIT ONNX `palm-line-reader` (browser-runnable via ONNX RT Web), PLSU dataset (academic ⚖️),
+  YOLO11-seg (AGPL ⚠️); commercial APIs = comparison only.
+- **§22 verified** → `palmistry/01_...` (correction: `/api/palm-reading/check` IS mounted via
+  `registerApiRoutes.ts`; dominance-from-handedness bug; templated lines; no palm-facing/multi-hand; non-empirical
+  confidence).
+- **Final architecture** (`palmistry/06_...`): 3 engines (A observation ONNX+tracing / B deterministic rules /
+  C premium AI), browser-first, $0 extra infra, no Python/service/RAG. Roadmap → CP5A/5B/5C/6/6A (`09_...`).
+
+**STOP — AWAITING ARCHITECTURE APPROVAL** before CP5A production implementation. Remaining blockers (gated):
+⚖️ verify `palm-line-reader` weight/data commercial rights; real-image benchmark before claiming auto-detection
+ready; 👁️ palmistry-expert rule review. Until then, **user-assisted tracing (Approach D) is the shippable line path.**
 
 > **ASTRO-CP0 results (2026-12-02):**
 > - **C (audits)** ✅ all 15 features traced to source; Muhurat ranking, chart-chat, Groq AI-proxy, scripture
