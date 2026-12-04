@@ -29,3 +29,4 @@ Thumbs.db
 
 # research bundle (kept locally, not tracked)
 docs/research.zip
+docs/research/*.zip
