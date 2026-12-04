@@ -1,9 +1,11 @@
 import { Router, type NextFunction, type Request, type Response } from "express";
 import express from "express";
 import { auth } from "../middleware/authMiddleware.js";
-import { feature } from "../utils/usage.js";
+import { feature, featureGate, trackFeature } from "../utils/usage.js";
 import { createRateLimiter } from "../utils/rateLimit.js";
 import { validateObservation, generateStandardReport } from "../modules/palmistry/index.js";
+import { toolLimitGate } from "../services/toolLimits.js";
+import type { PalmObservation } from "../modules/palmistry/observation.js";
 
 const router = Router();
 
@@ -15,14 +17,12 @@ function localPreviewOnly(req: Request, res: Response, next: NextFunction) {
   next();
 }
 
-// /check carries no image and does no analysis: the page calls it first purely to consume one use of the
-// admin's per-24h "palm-reading" limit before running the free, client-side analysis.
+// Legacy clients can still use the original usage check.
 router.post("/api/palm-reading/check", ...feature("palm-reading"), auth("USER"), (_req: Request, res: Response) => {
   res.json({ success: true });
 });
 
-// ASTRO-CP6A — DETERMINISTIC standard Palmistry report (Engine B). Internal only: `feature("palm-reading")`
-// enforces the feature flag (OFF in public config) so this is NOT publicly reachable until release.
+// ASTRO-CP6A — Deterministic standard Palmistry report (Engine B).
 //   • strict runtime validation of the client-submitted observation (schema validity ≠ proof of a real photo);
 //   • NO LLM / NO paid AI (Engine C premium is a separate, later route);
 //   • no image upload — the browser sends the structured observation; no palm image is persisted here;
@@ -30,15 +30,22 @@ router.post("/api/palm-reading/check", ...feature("palm-reading"), auth("USER"),
 router.post(
   "/api/palm-reading/standard-report",
   localPreviewOnly,
-  express.json({ limit: "120kb" }),
   createRateLimiter({ windowMs: 60_000, max: 20 }),
-  ...feature("palm-reading"),
+  trackFeature("palm-reading"),
+  featureGate("palm-reading"),
   auth("USER"),
-  (req: Request, res: Response) => {
+  express.json({ limit: "120kb" }),
+  (req: Request, res: Response, next: NextFunction) => {
     const v = validateObservation(req.body?.observation);
-    if (!v.ok) return res.status(400).json({ success: false, error: "Invalid palm observation", details: v.errors });
-    const report = generateStandardReport(v.value!);
-    return res.json({ success: true, data: report, warnings: v.warnings });
+    if (!v.ok || !v.value) return res.status(400).json({ success: false, error: "Invalid palm observation", details: v.errors });
+    res.locals.observation = v.value;
+    res.locals.warnings = v.warnings;
+    next();
+  },
+  toolLimitGate("palm-reading"),
+  (_req: Request, res: Response<unknown, { observation: PalmObservation; warnings: string[] }>) => {
+    const report = generateStandardReport(res.locals.observation);
+    return res.json({ success: true, data: report, warnings: res.locals.warnings });
   },
 );
 

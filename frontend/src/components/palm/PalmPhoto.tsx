@@ -52,7 +52,6 @@ export function PalmPhoto({ photo, paths, enhanced, cursor, ...input }: PhotoPro
         draggable={false}
         className="absolute inset-0 block h-full w-full"
       />
-      {paths && <svg
         data-testid={interactive ? "palm-trace-surface" : "palm-report-overlay"}
         viewBox={`0 0 ${photo.width} ${photo.height}`}
         preserveAspectRatio="none"

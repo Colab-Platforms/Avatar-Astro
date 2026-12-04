@@ -70,8 +70,8 @@ function toPoint(lm: { x: number; y: number }): Point {
 /**
  * Which hand is this, judged from the landmarks themselves. For a palm facing the camera in an un-mirrored photo, a RIGHT hand
  * has its index finger clockwise of its little finger as seen from the wrist (negative cross product in image coordinates,
- * where y points down). This does not depend on how the photo is rotated. MediaPipe's own label assumes a mirrored selfie
- * image and also flips when the back of the hand is shown, so it is only used as a cross-check, never as the answer.
+ * where y points down). This does not depend on how the photo is rotated. A mirror or back-of-hand view inverts
+ * this result, so the workflow requires a separate photo-facing and mirror confirmation.
  * `strength` is the normalised size of the cross product: near 0 means the fingers are too bunched or edge-on to tell.
  */
 export function handednessFromGeometry(lm: Array<{ x: number; y: number }>): { hand: "Left" | "Right"; strength: number } {
@@ -96,14 +96,14 @@ export async function detectHandLandmarks(
     const geo = handednessFromGeometry(lm);
     const handednessScore: number | undefined = result.handedness?.[index]?.[0]?.score;
     return {
-    wrist: toPoint(lm[LANDMARK_INDEX.wrist]),
-    thumb: LANDMARK_INDEX.thumb.map((i) => toPoint(lm[i])) as HandLandmarks["thumb"],
-    index: LANDMARK_INDEX.index.map((i) => toPoint(lm[i])) as HandLandmarks["index"],
-    middle: LANDMARK_INDEX.middle.map((i) => toPoint(lm[i])) as HandLandmarks["middle"],
-    ring: LANDMARK_INDEX.ring.map((i) => toPoint(lm[i])) as HandLandmarks["ring"],
-    pinky: LANDMARK_INDEX.pinky.map((i) => toPoint(lm[i])) as HandLandmarks["pinky"],
-    handedness: geo.hand,
-    handednessCertain: geo.strength >= 0.25,
+      wrist: toPoint(lm[LANDMARK_INDEX.wrist]),
+      thumb: LANDMARK_INDEX.thumb.map((i) => toPoint(lm[i])) as HandLandmarks["thumb"],
+      index: LANDMARK_INDEX.index.map((i) => toPoint(lm[i])) as HandLandmarks["index"],
+      middle: LANDMARK_INDEX.middle.map((i) => toPoint(lm[i])) as HandLandmarks["middle"],
+      ring: LANDMARK_INDEX.ring.map((i) => toPoint(lm[i])) as HandLandmarks["ring"],
+      pinky: LANDMARK_INDEX.pinky.map((i) => toPoint(lm[i])) as HandLandmarks["pinky"],
+      handedness: geo.hand,
+      handednessCertain: geo.strength >= 0.25,
       confidence: handednessScore,
     };
   });

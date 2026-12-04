@@ -5151,6 +5151,11 @@
   },
   "palm": {
     "standard": {
+      "continuity": "Does the visible crease run continuously?",
+      "fateOrigin": "Where does the Fate Line begin?",
+      "educationAbout": "Palmistry is a cultural practice that associates forms of the hand with traditional meanings. Read these meanings as prompts for reflection.",
+      "educationUse": "Upload one clear palm photo or take one with the camera. Confirm which hand and side appear in the photo. Trace the visible creases and confirm each trace before requesting the standard report.",
+      "educationRules": "The browser measures hand proportions from landmarks and line characteristics from your confirmed traces. The signed-in report uses fixed rules and displays the source for each interpretation.",
       "disabled": "Palmistry preview is unavailable.",
       "intro": "Check a clear palm photo, trace the creases you can see, and get a traditional reading based on your confirmed traces.",
       "privacy": "Your photo stays in this browser. Only the measurements and confirmed line coordinates are sent to generate the report.",
@@ -5245,6 +5250,8 @@
         "pinky": "Little finger / palm length"
       },
       "characteristics": {
+        "continuity": "Continuity",
+        "originRegion": "Starting region",
         "length": "Relative length",
         "shape": "Curvature",
         "direction": "Direction",
@@ -5253,6 +5260,10 @@
         "sweep": "Sweep"
       },
       "values": {
+        "continuous": "Continuous, with no visible gap",
+        "wrist": "Near the wrist",
+        "life": "At the Life Line",
+        "moon": "Lower palm, little-finger side (Moon)",
         "short": "Short",
         "average": "Medium",
         "long": "Long",

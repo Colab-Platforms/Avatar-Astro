@@ -156,7 +156,7 @@ export function validateObservation(raw: unknown): ValidationResult {
         let path: { u: number; v: number }[] | undefined;
         if (l.path !== undefined) {
           const m = measurePath(l.path, palmAspect);
-          if (!m.ok) errors.push(`${id}.path invalid: ${m.error}`);
+          if (m.ok === false) errors.push(`${id}.path invalid: ${m.error}`);
           else {
             if (Array.isArray(l.path) && l.path.length > MAX_PATH) errors.push(`${id}.path too many points`);
             path = (l.path as any[]).map((p) => ({ u: p.u, v: p.v }));
