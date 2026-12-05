@@ -27,7 +27,7 @@ export function createKnowledgeAdminRouter(): Router {
 
   router.get("/themes", (_req, res) => sendResponse(res, true, THEME_IDS));
 
-  router.get("/sources", wrap(async (_req, res) => sendResponse(res, true, await prisma.kbSource.findMany({ orderBy: { title: "asc" } }))));
+  router.get("/sources", wrap(async (_req, res) => sendResponse(res, true, await prisma.kbSource.findMany({ orderBy: { title: "asc" }, include: { _count: { select: { entries: true } } } }))));
 
   router.put("/sources/:slug", wrap(async (req, res) => {
     const slug = req.params.slug;
@@ -107,10 +107,17 @@ export function createKnowledgeAdminRouter(): Router {
 
   router.post("/vectors", wrap(async (_req, res) => sendResponse(res, true, await createVectors())));
 
+  // One entry added by hand gets the same checks as an imported row, including duplicates and automatic themes.
   router.post("/entries", wrap(async (req, res) => {
-    const data = await toData(req.body);
-    if (await prisma.kbEntry.findUnique({ where: { key: data.key } })) throw bad("An entry with this key already exists.");
-    sendResponse(res, true, await prisma.kbEntry.create({ data }));
+    const { sourceId, key } = await toData(req.body);
+    const [taken, inSource] = await Promise.all([
+      prisma.kbEntry.findMany({ where: { key }, select: { key: true } }),
+      prisma.kbEntry.findMany({ where: { sourceId, type: "PASSAGE" }, select: { citation: true } }),
+    ]);
+    const { valid, problems } = checkImport(String(req.body.sourceSlug).trim(), [req.body], new Set(taken.map((e) => e.key)), inSource.map((e) => e.citation ?? ""));
+    if (!valid.length) throw bad(problems[0].reason);
+    const { sourceSlug: _slug, ...entry } = valid[0];
+    sendResponse(res, true, await prisma.kbEntry.create({ data: { ...entry, sourceId, checksum: checksumOf(entry.originalText) }, omit: { embedding: true } }));
   }));
 
   // Any content edit returns the entry to DRAFT: a review covers only the text the reviewer saw.
@@ -118,13 +125,27 @@ export function createKnowledgeAdminRouter(): Router {
     const existing = await prisma.kbEntry.findUnique({ where: { id: req.params.id } });
     if (!existing) throw new ApiError("Entry not found", STATUS_CODES.NOT_FOUND);
     const data = await toData(req.body);
-    const saved = await prisma.kbEntry.update({
-      where: { id: existing.id },
-      data: { ...data, status: "DRAFT", reviewedBy: null, reviewedAt: null, embedding: [], embeddingModel: null },
-      omit: { embedding: true },
-    });
+    const { embedding: _vector, ...before } = existing;
+    const [, saved] = await prisma.$transaction([
+      prisma.kbRevision.create({ data: { entryId: existing.id, snapshot: JSON.parse(JSON.stringify(before)) } }),
+      prisma.kbEntry.update({
+        where: { id: existing.id },
+        data: { ...data, status: "DRAFT", reviewedBy: null, reviewedAt: null, embedding: [], embeddingModel: null },
+        omit: { embedding: true },
+      }),
+    ]);
     forgetPublished();
     sendResponse(res, true, saved);
+  }));
+
+  router.get("/entries/:id/revisions", wrap(async (req, res) => {
+    sendResponse(res, true, await prisma.kbRevision.findMany({ where: { entryId: req.params.id }, orderBy: { createdAt: "desc" }, take: 20 }));
+  }));
+
+  // How often the app refused a model reply in the last 30 days.
+  router.get("/rejections", wrap(async (_req, res) => {
+    const rows = await prisma.kbRejection.groupBy({ by: ["feature", "reason"], where: { createdAt: { gte: new Date(Date.now() - 30 * 86_400_000) } }, _count: { _all: true } });
+    sendResponse(res, true, rows.map((r) => ({ feature: r.feature, reason: r.reason, count: r._count._all })));
   }));
 
   router.patch("/entries/:id/status", wrap(async (req, res) => {

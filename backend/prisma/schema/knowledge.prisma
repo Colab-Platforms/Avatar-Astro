@@ -61,7 +61,32 @@ model KbEntry {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
 
+  revisions KbRevision[]
+
   @@index([status, type])
   @@index([factKey])
   @@map("kb_entries")
+}
+
+/// The text of an entry as it was before an edit, so a reviewed wording is never lost.
+model KbRevision {
+  id        String   @id @default(cuid())
+  entryId   String   @map("entry_id")
+  entry     KbEntry  @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  snapshot  Json
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([entryId, createdAt])
+  @@map("kb_revisions")
+}
+
+/// A model reply the app refused, counted to see how often checks fail. No message text and no user id.
+model KbRejection {
+  id        String   @id @default(cuid())
+  feature   String
+  reason    String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@map("kb_rejections")
 }

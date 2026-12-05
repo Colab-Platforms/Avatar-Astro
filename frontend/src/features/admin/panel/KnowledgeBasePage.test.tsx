@@ -33,3 +33,32 @@ describe("Knowledge Base bulk publish", () => {
     expect(await screen.findByText(/No themes/)).toBeInTheDocument();
   });
 });
+
+const page = () => render(<QueryClientProvider client={new QueryClient()}><KnowledgeBasePage /></QueryClientProvider>);
+
+describe("Knowledge Base forms", () => {
+  afterEach(() => { cleanup(); send.mockClear(); });
+  it("adds a new source under a slug no existing source uses", async () => {
+    page();
+    fireEvent.click(screen.getByRole("button", { name: "Sources" }));
+    fireEvent.change(document.getElementById("new-source-title")!, { target: { value: "Gita" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add source" }));
+    await waitFor(() => expect(send).toHaveBeenCalledWith("PUT", "/knowledge/sources/gita-2", { title: "Gita", edition: "", licence: "", url: "" }));
+  });
+  it("adds an astrology rule with the chart fact chosen from lists", async () => {
+    page();
+    fireEvent.click(screen.getByRole("button", { name: "Add entry" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Astrology rule" }));
+    const save = screen.getByRole("button", { name: "Save as draft" });
+    expect(save).toBeDisabled();
+    const set = (id: string, value: string) => fireEvent.change(document.getElementById(id)!, { target: { value } });
+    set("new-entry-source", "gita");
+    set("new-kind", "house");
+    set("new-value", "Saturn");
+    set("new-house", "2");
+    set("new-en", "Traditionally linked with patience.");
+    fireEvent.click(save);
+    await waitFor(() => expect(send).toHaveBeenCalledWith("POST", "/knowledge/entries",
+      expect.objectContaining({ key: "rule-planet-saturn-house-2", type: "ASTRO_RULE", factKey: "planet:saturn:house:2", sourceSlug: "gita", themes: [] })));
+  });
+});
