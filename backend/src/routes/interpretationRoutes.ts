@@ -16,13 +16,6 @@ router.post("/birth-chart", auth("USER"), interpretBirthChart);
 router.get("/horoscope/weekly/:sign", generateAIWeeklyHoroscope);
 router.get("/horoscope/:sign", generateAIDailyHoroscope);
 
-// GET /api/interpretation/compatibility - Generate AI-powered compatibility analysis
-router.get(
-  "/compatibility",
-  auth("USER"),
-  retiredRoute,
-  generateAICompatibility,
-);
 // ASTRO-CP2 (Issue A): GET /api/interpretation/compatibility removed (AI-invented Sun-sign percentage,
 // no live caller). Use the deterministic Ashtakoota at /api/compatibility.
 

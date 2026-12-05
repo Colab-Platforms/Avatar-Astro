@@ -42,13 +42,10 @@ export const interpretBirthChart = async (req: Request, res: Response) => {
       }
     }
 
-    // NOTE: generateHumanReadableInterpretation silently returns mock data on an OpenRouter 402
-    // (payment-required) instead of throwing — it has no way to tell this caller whether the
-    // result was real AI output or the mock fallback. Until that function is refactored to expose
-    // its source explicitly, a 402-triggered mock reading is settled as if it were real AI output.
-    // Low risk today since this toolKey has no active price yet; flagged for a fast-follow once
-    // pricing for this operation is actually approved and activated.
-    const interpretation = await generateHumanReadableInterpretation(birthData, requestLanguage(req));
+    // ASTRO-CP2 (Issue B): the 402->mock fallback was removed from generateHumanReadableInterpretation.
+    // Any provider failure now throws, so the catch below releases the wallet reservation (no charge) and the
+    // user gets a real error instead of fabricated text settled as a genuine reading.
+    const interpretation = await generateHumanReadableInterpretation(facts, requestLanguage(req));
 
     if (userId && billed && !billed.skip) await settleToolExecution(executionId, interpretation);
     res.json({
