@@ -23,7 +23,7 @@ export function parseCsv(text: string): string[][] {
   return rows.filter((r) => r.some((v) => v.trim()));
 }
 
-export const CSV_COLUMNS = ["key", "type", "title", "citation", "originalText", "transliteration", "meaning_en", "meaning_hi", "note", "themes"];
+export const CSV_COLUMNS = ["key", "type", "title", "citation", "originalText", "transliteration", "meaning_en", "meaning_hi", "note", "themes", "factKey"];
 
 export function readImportFile(name: string, text: string): object[] {
   if (/\.json$/i.test(name)) {

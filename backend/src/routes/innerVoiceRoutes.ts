@@ -6,6 +6,8 @@ import { buildBirthPanchang, buildTodayBlock, parseBirthPlace, namesCalendarTerm
 import { getDailyChatStatus, consumeDailyChatSession } from "../utils/dailyChatSession.js";
 import { screenMessage, ESCALATION_REPLY, OFF_TOPIC_REPLY } from "../utils/chatScreening.js";
 import prisma from "@root/prisma.js";
+import { guruChartFromProfile } from "../modules/gemstone/chart.guru.js";
+import { CENTRAL_PROFILE_SELECT, toCentralProfile } from "../modules/me/userProfile.js";
 import { OPENROUTER_MODEL } from "../config/aiModels.js";
 import { getExecutionId, reserveToolExecution, settleToolExecution, releaseToolExecution } from "../modules/payment/toolBilling.service.js";
 import { TOOL_KEYS } from "../modules/payment/toolKeys.js";
@@ -32,6 +34,18 @@ router.get("/chat/status", createRateLimiter({ windowMs: 60_000, max: 60 }), asy
   } catch (err: any) {
     console.error("Daily chat status error:", err?.message);
     return res.status(500).json({ success: false, error: "Failed to load chat session status" });
+  }
+});
+
+// Chart facts for the AI Guru, only for the signed-in user and only when they switch it on. Birth details stay here.
+router.get("/my-chart", createRateLimiter({ windowMs: 60_000, max: 30 }), async (req: Request, res: Response) => {
+  try {
+    const row = await prisma.user.findFirst({ where: { id: req.user!.id, isActive: true, isDeleted: false }, select: CENTRAL_PROFILE_SELECT });
+    if (!row) return res.status(401).json({ success: false, error: "Account not found" });
+    return res.json({ success: true, data: guruChartFromProfile(toCentralProfile(row)) });
+  } catch (err: any) {
+    console.error("Guru chart error:", err?.name);
+    return res.status(500).json({ success: false, error: "Your chart could not be calculated" });
   }
 });
 

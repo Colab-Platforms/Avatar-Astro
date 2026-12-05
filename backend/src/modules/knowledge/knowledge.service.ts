@@ -66,6 +66,7 @@ export async function searchKnowledge({ query, lang = "en", types, factKeys = []
     return {
       key: e.key,
       type: e.type,
+      factKey: e.factKey,
       title: e.title,
       citation: e.citation,
       originalText: e.originalText,

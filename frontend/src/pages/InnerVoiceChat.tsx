@@ -11,6 +11,8 @@ import GuruTopHeader from "@/components/ai-guru/GuruTopHeader";
 import GuruProgressBar from "@/components/ai-guru/GuruProgressBar";
 import GuruConversation from "@/components/ai-guru/GuruConversation";
 import GuruChatInput from "@/components/ai-guru/GuruChatInput";
+import GuruChartSwitch from "@/components/ai-guru/GuruChartSwitch";
+import { chartFactsFor, chartPrompt, fetchChartRules, fetchGuruChart, type GuruChart } from "@/lib/guruChart";
 import { useTranslation } from "react-i18next";
 import { chosenLanguage, detectInputLanguage, replyLanguage } from "@/i18n/aiLanguage";
 import { isLocale, localeInfo } from "@/i18n/languages";
@@ -1119,6 +1121,10 @@ export default function InnerVoiceChat(){
   const displayName=[authUser?.firstName,authUser?.lastName].filter(Boolean).join(" ")||authUser?.email?.split("@")[0]||t("guru.sidebar.seeker");
   const [messages,setMessages]=useState([]);
   const [input,setInput]=useState("");
+  // The birth chart is used only after the person switches it on, and it is off again on the next visit.
+  const [useChart,setUseChart]=useState(false);
+  const [chart,setChart]=useState<GuruChart|null|undefined>(undefined);
+  const toggleChart=(on:boolean)=>{setUseChart(on);setChart(undefined);if(on)fetchGuruChart().then(setChart);};
   const [loading,setLoading]=useState(false);
   const [listening,setListening]=useState(false);
   const [progress,setProgress]=useState(0);
@@ -1303,9 +1309,16 @@ export default function InnerVoiceChat(){
       const asksCalendar=wantsCalendar(msg);
       const calendar=asksCalendar?await fetchTodayCalendar().catch(()=>null):null;
       const grounding=await withKnowledge(msg,buildGrounding(msg,calendar,asksCalendar));
+      let chartBlock="";
+      if(useChart){
+        const mine=chart??await fetchGuruChart();
+        const facts=chartFactsFor(mine,msg);
+        chartBlock=chartPrompt(mine,facts,await fetchChartRules(msg,facts));
+      }
       const extraSystem=[
         personaInstruction(choice),
         groundingPrompt(grounding),
+        chartBlock,
         topic?`Topic chosen by the user: ${topic.title}. ${topic.hint}`:"",
         ctx&&ctx.context?`The user is asking about their own "${ctx.featureName}" result. Use these facts about it and do not invent others: ${ctx.context}`:"",
       ].filter(Boolean).join("\n\n");
@@ -1452,6 +1465,7 @@ export default function InnerVoiceChat(){
           {chatLimit.nextAvailableAt&&<> {t("guru.limit.again",{when:new Date(chatLimit.nextAvailableAt).toLocaleString(intlTag(),{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"})})}</>}
         </div>
       )}
+      <GuruChartSwitch on={useChart} chart={chart} onChange={toggleChart} />
       <GuruChatInput
         ref={textareaRef}
         disabled={limitReached||restoring}
