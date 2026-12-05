@@ -1,17 +1,12 @@
 // ─── Palm Analysis Engine (default implementation) ────────────────────────────
-// Composes real MediaPipe hand-landmark detection with landmark-anchored
-// geometry (lineEstimator) and canvas preprocessing. This is the one class
-// the UI depends on — swap `defaultPalmAnalysisEngine` for a different
-// implementation (e.g. one backed by a real trained line-segmentation model)
-// without touching any component.
+// Real browser-local MediaPipe landmarks and canvas image quality checks.
 
 import i18n from "@/i18n";
 import type {
-  HandLandmarks, ImageQualityCheck, PalmAnalysisEngine, PalmAnalysisResult, PreprocessedImage,
+  HandLandmarks, ImageQualityCheck, PalmAnalysisEngine, PreprocessedImage,
 } from "./types";
 import { detectHandLandmarks, ensureHandLandmarker } from "./handLandmarkDetector";
-import { computeBlurScore, isTooBlurry, isHandTooSmall, preprocessPalmImage } from "./imagePreprocessing";
-import { estimatePalmFeatures } from "./lineEstimator";
+import { computeBlurScore, isTooBlurry, isHandTooSmall, landmarksBoundingBox, preprocessPalmImage } from "./imagePreprocessing";
 
 class DefaultPalmAnalysisEngine implements PalmAnalysisEngine {
   async ensureReady(onProgress?: (pct: number) => void): Promise<void> {
@@ -20,21 +15,32 @@ class DefaultPalmAnalysisEngine implements PalmAnalysisEngine {
 
   async checkQuality(
     source: HTMLImageElement | HTMLCanvasElement,
+    onProgress?: (pct: number) => void,
   ): Promise<ImageQualityCheck & { landmarks: HandLandmarks | null }> {
     const blurScore = computeBlurScore(source);
-    const landmarks = await detectHandLandmarks(source);
+    const width = source instanceof HTMLImageElement ? source.naturalWidth : source.width;
+    const height = source instanceof HTMLImageElement ? source.naturalHeight : source.height;
+    if (Math.min(width, height) < 320) {
+      return { ok: false, issue: "low_resolution", message: i18n.t("palm.standard.lowResolution"), blurScore, landmarks: null };
+    }
+    if (isTooBlurry(blurScore)) {
+      return { ok: false, issue: "too_blurry", message: i18n.t("palm.quality.blurry"), blurScore, landmarks: null };
+    }
+    const hands = await detectHandLandmarks(source, onProgress);
+    if (hands.length > 1) {
+      return { ok: false, issue: "multiple_hands", message: i18n.t("palm.standard.multipleHands"), blurScore, landmarks: null };
+    }
+    const [landmarks] = hands;
 
     if (!landmarks) {
       return { ok: false, issue: "no_hand_detected", message: i18n.t("palm.quality.noHand"), blurScore, landmarks: null };
     }
-    if (landmarks.confidence < 0.55) {
-      return { ok: false, issue: "low_confidence", message: i18n.t("palm.quality.lowConfidence"), blurScore, landmarks };
-    }
     if (landmarks.handednessCertain === false) {
       return { ok: false, issue: "low_confidence", message: i18n.t("palm.quality.handednessUnsure"), blurScore, landmarks };
     }
-    if (isTooBlurry(blurScore)) {
-      return { ok: false, issue: "too_blurry", message: i18n.t("palm.quality.blurry"), blurScore, landmarks };
+    const box = landmarksBoundingBox(landmarks);
+    if (box.minX <= 0.01 || box.minY <= 0.01 || box.maxX >= 0.99 || box.maxY >= 0.99) {
+      return { ok: false, issue: "cropped_hand", message: i18n.t("palm.standard.croppedHand"), blurScore, landmarks };
     }
     if (isHandTooSmall(landmarks)) {
       return { ok: false, issue: "hand_too_small", message: i18n.t("palm.quality.tooSmall"), blurScore, landmarks };
@@ -52,25 +58,9 @@ class DefaultPalmAnalysisEngine implements PalmAnalysisEngine {
         img.onerror = () => reject(new Error(i18n.t("palm.errors.frameLoad")));
         img.src = dataUrl;
       });
-      return preprocessPalmImage(img, landmarks);
+      return preprocessPalmImage(img, landmarks, true);
     }
-    return preprocessPalmImage(source, landmarks);
-  }
-
-  async analyze(source: HTMLImageElement | HTMLCanvasElement, landmarks: HandLandmarks): Promise<PalmAnalysisResult> {
-    // Re-detect on the final (cropped/aligned) image so all overlay geometry
-    // is anchored to exactly the pixels the user will see.
-    const refined = (await detectHandLandmarks(source)) ?? landmarks;
-    const features = estimatePalmFeatures(refined);
-    return {
-      landmarks: refined,
-      geometry: features.geometry,
-      lines: features.lines,
-      minorMarks: features.minorMarks,
-      mounts: features.mounts,
-      palmBoundary: features.palmBoundary,
-      landmarkPoints: features.landmarkPoints,
-    };
+    return preprocessPalmImage(source, landmarks, true);
   }
 }
 

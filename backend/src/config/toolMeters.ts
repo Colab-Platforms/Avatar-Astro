@@ -33,13 +33,12 @@ export const METERED: Record<string, MeteredRoute[]> = {
   interpretation: [
     { method: "GET", path: /^\/api\/interpretation\/horoscope\/[^/]+$/, label: "GET /api/interpretation/horoscope/:sign" },
     { method: "POST", path: /^\/api\/interpretation\/birth-chart$/, label: "POST /api/interpretation/birth-chart" },
-    { method: "GET", path: /^\/api\/interpretation\/compatibility$/, label: "GET /api/interpretation/compatibility" },
     { method: "POST", path: /^\/api\/interpretation\/chart-chat$/, label: "POST /api/interpretation/chart-chat" },
   ],
-  // The AI-vision POST /api/palm-reading route was removed (never called by the live page, which
-  // analyses the photo in-browser) — only the free-feature usage-limit check remains.
+  // The photo stays in the browser. Meter a validated report request once, using the existing tool limit.
   "palm-reading": [
     { method: "POST", path: /^\/api\/palm-reading\/check$/, label: "POST /api/palm-reading/check" },
+    { method: "POST", path: /^\/api\/palm-reading\/standard-report$/, label: "POST /api/palm-reading/standard-report" },
   ],
   // kundali moved to "birth-chart" above: it is the Birth Chart feature, not the gemstone calculator.
   gemstone: [

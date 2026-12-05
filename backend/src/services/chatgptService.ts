@@ -104,7 +104,9 @@ Use simple, conversational language. Avoid complex astrological jargon. Make it 
   } catch (error: any) {
     if (error instanceof WrongLanguageError) throw error;
     logError('OpenRouter Service Error:', error);
-    
+    // ASTRO-CP2 (Issue B): NO mock fallback. A provider failure — including HTTP 402 payment-required — must
+    // surface as a real error so the caller (interpretationController) releases the wallet reservation and the
+    // user is NEVER shown fabricated placeholder text as a genuine birth-chart reading.
     throw new Error(`Failed to generate interpretation: ${error.response?.data?.error?.message || error.message}`);
   }
 };
@@ -160,62 +162,7 @@ Keep it positive, practical, and easy to understand. Use Hinglish (Hindi-English
   }
 };
 
-export const generateCompatibilityAnalysis = async (
-  sign1: string,
-  sign2: string,
-  lang?: ResponseLanguage
-): Promise<string> => {
-  try {
-    const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
-    
-    if (!OPENROUTER_API_KEY) {
-      throw new Error('OPENROUTER_API_KEY is not set in environment variables');
-    }
-
-    const prompt = `Analyze the romantic and relationship compatibility between ${sign1} and ${sign2}. 
-
-Provide:
-1. Overall compatibility percentage and rating
-2. What makes them work together
-3. Potential challenges
-4. Tips for a successful relationship
-5. Best areas of connection
-
-Use simple, encouraging language. Make it practical and relatable.${plainAstrologyRule()}${languageRule(lang, ' Use Hinglish for better understanding.')}`;
-
-    return await generateInLanguage(lang, async (retryNote) => {
-      const response = await axios.post(
-        `${OPENROUTER_BASE_URL}/chat/completions`,
-        {
-          model: OPENROUTER_MODEL,
-          messages: [
-            {
-              role: 'system',
-              content: 'You are an expert relationship astrologer providing compatibility analysis in simple, helpful language.'
-            },
-            {
-              role: 'user',
-              content: prompt + retryNote
-            }
-          ],
-          temperature: 0.7,
-          max_tokens: tokenBudget(1000, lang)
-        },
-        {
-          headers: {
-            'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
-            'Content-Type': 'application/json',
-            'HTTP-Referer': 'http://localhost:8081',
-            'X-Title': 'Astrology App'
-          }
-        }
-      );
-
-      return response.data.choices[0].message.content as string;
-    });
-  } catch (error: any) {
-    if (error instanceof WrongLanguageError) throw error;
-    logError('OpenRouter Compatibility Error:', error);
-    throw new Error(`Failed to generate compatibility analysis: ${error.response?.data?.error?.message || error.message}`);
-  }
-};
+// ASTRO-CP2 (Issue A): generateCompatibilityAnalysis was removed. It asked the model to invent an
+// "overall compatibility percentage" from two Sun signs — an AI-fabricated score with no deterministic
+// basis. The live Love Compatibility feature uses the deterministic 36-point Ashtakoota at /api/compatibility
+// (modules/gemstone/ashtakoota.ts); nothing depends on this removed AI path.

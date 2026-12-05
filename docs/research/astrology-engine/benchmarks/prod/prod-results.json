@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T10:22:51.720Z",
+  "generatedAt": "2026-12-03T06:43:30.644Z",
   "referenceNow": "2026-01-01T00:00:00.000Z",
   "partnerMoon": 100,
   "rows": [
@@ -530,94 +530,6 @@
         "mahaStart": "2009-11-21"
       },
       "ashtakootaTotal": 13.5
-    },
-    {
-      "id": "P07-london-dst-gap",
-      "resolvedUtc": "1980-03-16T01:30:00.000Z",
-      "offsetMinutes": 0,
-      "ayanamsa": 23.576546,
-      "ascendant": {
-        "lon": 232.128288,
-        "sign": "Scorpio",
-        "deg": 22.128288,
-        "nak": "Jyeshtha",
-        "pada": 2
-      },
-      "planets": {
-        "Sun": {
-          "lon": 332.043827,
-          "sign": "Pisces",
-          "deg": 2.043827,
-          "nak": "Purva Bhadrapada",
-          "pada": 4
-        },
-        "Moon": {
-          "lon": 321.705867,
-          "sign": "Aquarius",
-          "deg": 21.705867,
-          "nak": "Purva Bhadrapada",
-          "pada": 1
-        },
-        "Mars": {
-          "lon": 125.189179,
-          "sign": "Leo",
-          "deg": 5.189179,
-          "nak": "Magha",
-          "pada": 2
-        },
-        "Mercury": {
-          "lon": 314.466674,
-          "sign": "Aquarius",
-          "deg": 14.466674,
-          "nak": "Shatabhisha",
-          "pada": 3
-        },
-        "Jupiter": {
-          "lon": 129.171452,
-          "sign": "Leo",
-          "deg": 9.171452,
-          "nak": "Magha",
-          "pada": 3
-        },
-        "Venus": {
-          "lon": 16.740158,
-          "sign": "Aries",
-          "deg": 16.740158,
-          "nak": "Bharani",
-          "pada": 2
-        },
-        "Saturn": {
-          "lon": 149.914506,
-          "sign": "Leo",
-          "deg": 29.914506,
-          "nak": "Uttara Phalguni",
-          "pada": 1
-        },
-        "Rahu": {
-          "lon": 124.346945,
-          "sign": "Leo",
-          "deg": 4.346945,
-          "nak": "Magha",
-          "pada": 2
-        },
-        "Ketu": {
-          "lon": 304.346945,
-          "sign": "Aquarius",
-          "deg": 4.346945,
-          "nak": "Dhanishta",
-          "pada": 4
-        }
-      },
-      "tithi": 30,
-      "paksha": "krishna",
-      "moonNakshatra": "Purva Bhadrapada",
-      "moonPada": 1,
-      "dasha": {
-        "maha": "Mercury",
-        "antar": "Jupiter",
-        "mahaStart": "2013-02-27"
-      },
-      "ashtakootaTotal": 19
     },
     {
       "id": "P08-nyc-est",

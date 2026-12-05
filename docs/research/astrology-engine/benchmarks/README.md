@@ -36,23 +36,33 @@ Useful to validate the *mathematical approach* and for the tithi-invariance / ge
 The 0.6′ production-vs-Swiss deltas we see are **dominated by the 14.52″ ayanamsa-anchor convention + the
 astronomy-engine-vs-Moshier model difference**, not by Moshier's own error.
 
-## Results (2026-12-02 runs)
-- **run-prod.mts:** 12 profiles total, **12 comparable, 0 skipped**, **249/249 invariants passed**, golden written.
-- **compare-prod.mts:** **12/12 comparable**, max non-Moon planet Δ **0.6′**, ayanamsa Δ constant **14.52″**,
-  all within component tolerances (planet ≤2′, Moon ≤2′, node ≤2′). Ascendant cross-check: **not available** —
-  the WASM `houses_ex` signature differs and returned null (see Limitations); ascendant regression is covered
-  by the golden gate instead.
-- Component tolerances (arcmin): planet 2.0, Moon 2.0, ascendant 5.0, node 2.0; ayanamsa 60″.
+## CI gate (ASTRO-CP1)
+`.github/workflows/astro-benchmark.yml` (additive; does not touch `backend-ci.yml`):
+- **golden-gate** job — runs `run-prod.mts` (production calc vs golden). No DB, no credentials, no Swiss Eph.
+- **swisseph-ref** job — installs `swisseph-wasm` into a throwaway temp dir (AGPL, **never** in
+  `backend/package.json`) and runs `compare-prod.mts`; fails on tolerance breach. Explicitly-enabled,
+  isolated reference — kept separate so a reference-tool issue can't mask the golden gate.
 
-## Harness limitations (be honest)
-1. **Ascendant vs Swiss-Eph not yet wired** — `swisseph-wasm.houses_ex` arg/return shape differs from the
-   native API; needs correct wiring (or `swe_houses_armc`) to cross-check Lagna. Golden gate covers regressions.
-2. **Moshier mode** (not `.se1`) — see above; adequate, documented.
-3. **Ayanamsa compared mean-vs-mean** (`get_ayanamsa_ut`); true/nutation (`get_ayanamsa_ex_ut`) is a separate
-   convention — the 14.52″ is the mean-Lahiri anchor delta (ICRC-official vs Swiss-Eph implementation).
-4. **Dasha/Ashtakoota** validated for internal determinism + golden, not yet against PyJHora/JHora reference
-   values (see `02_...` open items; PyJHora is AGPL/Python — sandbox-only if attempted).
-5. `profiles.json` is 12 synthetic profiles; broaden for wider coverage before production sign-off.
+## Results (2026-12-02, CP1)
+- **run-prod.mts (golden gate):** 12 declared | manifest 12 | **11 resolved + 1 expected DST-gap rejection
+  (P07)** | **346/346 invariants passed** | golden matches → **PASS (exit 0)**. Fails on: manifest drift
+  (missing/unexpected/duplicate id), unexpected skip/calc error, invariant failure, **missing golden**, or any
+  regression. Golden updates ONLY via `GOLDEN_UPDATE=1` (CI never self-updates).
+- **compare-prod.mts (reference):** **11/12 comparable** (P07 = expected DST-gap skip). All four required
+  comparisons present and within tolerance: **Moon ≤0.51′, Node (Rahu mean) 0.24′, Ascendant ≤0.53′,
+  Ayanamsa 14.52″**; max non-Moon planet Δ **0.6′** → **REFERENCE PASS (exit 0)**. Breach ⇒ exit 1.
+- Component tolerances: planet 2.0′, Moon 2.0′, ascendant 5.0′, node 2.0′, ayanamsa 60″.
+
+## Harness limitations (honest) + deferred reference comparisons
+1. **Ascendant comparison WIRED** (fixed): `houses_ex(jd, SEFLG_SIDEREAL, lat, lon, "W").ascmc[0]`. ≤0.53′.
+2. **Moshier mode** (no `.se1`) — ~<1″–few″, adequate; documented. `.se1` data-file mode unnecessary here.
+3. **Ayanamsa compared mean-vs-mean** (`get_ayanamsa_ut`); the 14.52″ is the mean-Lahiri anchor delta
+   (ICRC-official vs Swiss-Eph implementation) — a convention, not an error.
+4. **DEFERRED (explicitly scheduled, NOT silently passed):** Dasha dates, Navamsa/varga, and Ashtakoota
+   per-koota totals are validated for internal determinism + golden only — **not yet** cross-checked against
+   an independent reference (PyJHora/JHora; AGPL/Python, sandbox-only). These must be added **before**
+   ASTRO-CP9/CP10 modify compatibility/varga logic. Tracked in `00_TASK_TRACKER.md` + `02_...` open items.
+5. `profiles.json` is 12 synthetic profiles; broaden before production sign-off (ASTRO-CP14).
 
 ## Files
 `profiles.json` (inputs) · `results.json`, `swisseph-compare.json` (Layer-2 outputs) ·

@@ -175,6 +175,7 @@ function sharpen(imageData: ImageData) {
 export async function preprocessPalmImage(
   source: HTMLImageElement,
   landmarks: HandLandmarks,
+  preserveFraming = false,
 ): Promise<PreprocessedImage> {
   const srcW = source.naturalWidth;
   const srcH = source.naturalHeight;
@@ -184,6 +185,16 @@ export async function preprocessPalmImage(
   const workW = Math.round(srcW * workScale);
   const workH = Math.round(srcH * workScale);
   const workCanvas = drawToCanvas(source, workW, workH);
+  if (preserveFraming) {
+    // Keep the enhanced preview in the original photo's coordinate system.
+    // Traces can be shown on either view without re-detecting landmarks.
+    const ctx = workCanvas.getContext("2d")!;
+    const imageData = ctx.getImageData(0, 0, workW, workH);
+    enhanceContrastBrightness(imageData);
+    sharpen(imageData);
+    ctx.putImageData(imageData, 0, 0);
+    return { dataUrl: workCanvas.toDataURL("image/jpeg", 0.92), width: workW, height: workH };
+  }
   const workCtx = workCanvas.getContext("2d")!;
 
   const px = (p: Point) => ({ x: p.x * workW, y: p.y * workH });

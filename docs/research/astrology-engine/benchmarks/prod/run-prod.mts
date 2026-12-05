@@ -1,23 +1,24 @@
 /**
- * PRODUCTION-CODE benchmark + regression gate (ASTRO-CP0-B).
+ * ASTRO-CP1 — PRODUCTION-CODE regression gate.
  *
- * Unlike ../run.mjs (which reproduces formulas), this imports the ACTUAL production functions from
- * backend/src/modules/gemstone/* via tsx, so it protects against real production-code regressions.
- * No Swiss Ephemeris, no external deps → portable CI gate. Paths are repo-relative (no machine paths).
+ * Imports the ACTUAL production functions from backend/src/modules/gemstone/* via tsx (not copied formulas)
+ * and asserts them against a committed golden snapshot. **This is the portable CI gate: no Swiss Ephemeris,
+ * no external deps, no database, no credentials.** Paths are repo-relative (no machine-specific paths).
  *
- * Run from the backend workspace so tsx + astronomy-engine resolve:
+ * Run from the backend workspace (so tsx + astronomy-engine resolve):
  *   cd backend && npx tsx ../docs/research/astrology-engine/benchmarks/prod/run-prod.mts
- * Optional: set GOLDEN_UPDATE=1 to (re)write golden.json after an intended calc change.
+ *   # After an INTENDED calc/profile change, re-snapshot explicitly:
+ *   cd backend && GOLDEN_UPDATE=1 npx tsx ../docs/research/astrology-engine/benchmarks/prod/run-prod.mts
  *
- * Exit code: 0 = all checks pass; 1 = regression vs golden or a failed invariant.
+ * Exit 0 only when: profile manifest is valid (no missing/unexpected/duplicate); every profile resolves as
+ * expected (no unexpected skip, no calc error); all invariants pass; golden exists and matches. Otherwise 1.
  */
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
-// Production modules (relative to this file → repo/backend/src/...). tsx resolves .js → .ts.
-import { computeBirthChart, computePlanets, lahiriAyanamsa, tropicalAscendant } from "../../../../../backend/src/modules/gemstone/chart.engine.js";
-import { nakshatraOf, vimshottari } from "../../../../../backend/src/modules/gemstone/analysis.js";
+import { computeBirthChart, lahiriAyanamsa } from "../../../../../backend/src/modules/gemstone/chart.engine.js";
+import { nakshatraOf, vimshottari, DASHA_ORDER } from "../../../../../backend/src/modules/gemstone/analysis.js";
 import { koota } from "../../../../../backend/src/modules/gemstone/ashtakoota.js";
 import { limbsAt } from "../../../../../backend/src/modules/gemstone/panchang.js";
 import { resolveLocalInstant } from "../../../../../backend/src/modules/gemstone/birth.time.js";
@@ -25,117 +26,121 @@ import { resolveLocalInstant } from "../../../../../backend/src/modules/gemstone
 const here = path.dirname(fileURLToPath(import.meta.url));
 const profilesPath = path.join(here, "..", "profiles.json");
 const goldenPath = path.join(here, "golden.json");
-const { profiles } = JSON.parse(readFileSync(profilesPath, "utf8")) as { profiles: any[] };
 
-// Fixed reference "now" so Vimshottari dasha is deterministic in the golden snapshot.
-const NOW = new Date("2026-01-01T00:00:00Z");
-// Fixed partner Moon longitude so Ashtakoota is deterministic.
-const PARTNER_MOON = 100.0;
+// Expected profile manifest (ASTRO-CP1): the harness FAILS if profiles.json drifts from this set — this is
+// how missing / unexpected / duplicate profiles are detected. Update deliberately alongside profiles.json.
+const EXPECTED_IDS = [
+  "P01-delhi-noon", "P02-mumbai-sunrise", "P03-chennai-midnight", "P04-kolkata-presdst-1942",
+  "P05-delhi-pre1955-bombaytime", "P06-london-bst", "P07-london-dst-gap", "P08-nyc-est",
+  "P09-sydney-south", "P10-reykjavik-highlat", "P11-varanasi-sankranti", "P12-bengaluru-newmoon",
+];
 
+const NOW = new Date("2026-01-01T00:00:00Z"); // fixed → deterministic Vimshottari in the snapshot
+const PARTNER_MOON = 100.0;                    // fixed → deterministic Ashtakoota
 const r6 = (n: number) => Math.round(n * 1e6) / 1e6;
 const PLANETS = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"] as const;
+const SIGNS = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
 
-type Row = Record<string, any>;
-const rows: Row[] = [];
-const invariants: { id: string; check: string; ok: boolean; detail: string }[] = [];
-const addInv = (id: string, check: string, ok: boolean, detail = "") => invariants.push({ id, check, ok, detail });
+const failures: string[] = [];
+const fail = (m: string) => failures.push(m);
+
+const { profiles } = JSON.parse(readFileSync(profilesPath, "utf8")) as { profiles: any[] };
+
+// ---- 1. profile manifest validation (missing / unexpected / duplicate) ----
+const ids = profiles.map((p) => p.id);
+const dupes = ids.filter((id, i) => ids.indexOf(id) !== i);
+if (dupes.length) fail(`DUPLICATE profile ids: ${[...new Set(dupes)].join(", ")}`);
+const missing = EXPECTED_IDS.filter((id) => !ids.includes(id));
+const unexpected = ids.filter((id) => !EXPECTED_IDS.includes(id));
+if (missing.length) fail(`MISSING expected profiles: ${missing.join(", ")}`);
+if (unexpected.length) fail(`UNEXPECTED profiles (not in manifest): ${unexpected.join(", ")}`);
+
+// ---- 2. per-profile compute with expected resolve/reject ----
+const rows: any[] = [];
+const invariants: { id: string; ok: boolean; check: string; detail?: string }[] = [];
+const inv = (id: string, ok: boolean, check: string, detail = "") => invariants.push({ id, ok, check, detail });
 
 for (const p of profiles) {
+  const expectReject = p.expect === "reject";
   const [y, mo, d] = p.date.split("-").map(Number);
   const [h, mi] = p.time.split(":").map(Number);
-  let utc: Date, offsetMinutes: number;
+
+  let utc: Date | null = null, offsetMinutes = 0;
   try {
     const res = resolveLocalInstant({ year: y, month: mo, day: d, hour: h, minute: mi }, p.tz);
     utc = res.utc; offsetMinutes = res.offsetMinutes;
   } catch (e) {
-    rows.push({ id: p.id, resolved: "REJECTED: " + (e as Error).message });
-    // P07 is intentionally a near-DST case; a rejection OR a resolve are both acceptable, just record it.
+    if (expectReject) { inv(p.id, true, "DST-gap correctly rejected", (e as Error).message); continue; }
+    fail(`${p.id}: UNEXPECTED skip — resolveLocalInstant threw: ${(e as Error).message}`);
     continue;
   }
+  if (expectReject) { fail(`${p.id}: expected a DST-gap REJECTION but it resolved to ${utc!.toISOString()}`); continue; }
 
-  let chart: ReturnType<typeof computeBirthChart> | null = null;
-  try { chart = computeBirthChart(utc, p.lat, p.lon); }
-  catch (e) { rows.push({ id: p.id, resolvedUtc: utc.toISOString(), chartError: (e as Error).message }); continue; }
+  let chart: ReturnType<typeof computeBirthChart>;
+  try { chart = computeBirthChart(utc!, p.lat, p.lon); }
+  catch (e) { fail(`${p.id}: computeBirthChart threw: ${(e as Error).message}`); continue; }
 
-  const planets: Row = {};
+  const planets: any = {};
   for (const name of PLANETS) {
     const pos = chart.planets[name as keyof typeof chart.planets];
     const nk = nakshatraOf(pos.longitude);
     planets[name] = { lon: r6(pos.longitude), sign: pos.sign, deg: r6(pos.degreeInSign), nak: nk.name, pada: nk.pada };
+    // invariants
+    inv(p.id, pos.longitude >= 0 && pos.longitude < 360, `${name} lon in [0,360)`, String(pos.longitude));
+    inv(p.id, pos.sign === SIGNS[Math.floor(pos.longitude / 30)], `${name} sign matches longitude`, pos.sign);
+    inv(p.id, nk.pada >= 1 && nk.pada <= 4, `${name} pada 1..4`, String(nk.pada));
   }
   const ascNk = nakshatraOf(chart.ascendant.longitude);
-  const limbs = limbsAt(utc);
-  const dasha = vimshottari(chart.planets.Moon.longitude, utc, NOW);
+  const limbs = limbsAt(utc!);
+  const dasha = vimshottari(chart.planets.Moon.longitude, utc!, NOW);
   const k = koota(chart.planets.Moon.longitude, PARTNER_MOON);
 
+  inv(p.id, chart.ascendant.sign === SIGNS[Math.floor(chart.ascendant.longitude / 30)], "ascendant sign matches longitude", chart.ascendant.sign);
+  inv(p.id, limbs.tithiNumber >= 1 && limbs.tithiNumber <= 30, "tithi in 1..30", String(limbs.tithiNumber));
+  inv(p.id, !dasha || DASHA_ORDER.includes(dasha.mahadasha.lord as any), "dasha maha lord valid", dasha?.mahadasha.lord ?? "null");
+  inv(p.id, k.total >= 0 && k.total <= 36, "ashtakoota total 0..36", String(k.total));
+  // tz / historical offset boundary checks
+  const expectOffset: Record<string, number> = { "P01-delhi-noon": 330, "P04-kolkata-presdst-1942": 390, "P06-london-bst": 60, "P08-nyc-est": -300 };
+  if (p.id in expectOffset) inv(p.id, offsetMinutes === expectOffset[p.id], `tz offset = ${expectOffset[p.id]}`, String(offsetMinutes));
+
   rows.push({
-    id: p.id,
-    resolvedUtc: utc.toISOString(),
-    offsetMinutes,
-    ayanamsa: r6(chart.ayanamsa),
+    id: p.id, resolvedUtc: utc!.toISOString(), offsetMinutes, ayanamsa: r6(chart.ayanamsa),
     ascendant: { lon: r6(chart.ascendant.longitude), sign: chart.ascendant.sign, deg: r6(chart.ascendant.degreeInSign), nak: ascNk.name, pada: ascNk.pada },
-    planets,
-    tithi: limbs.tithiNumber,
-    paksha: limbs.paksha,
-    moonNakshatra: planets.Moon.nak,
-    moonPada: planets.Moon.pada,
+    planets, tithi: limbs.tithiNumber, paksha: limbs.paksha, moonNakshatra: planets.Moon.nak, moonPada: planets.Moon.pada,
     dasha: dasha ? { maha: dasha.mahadasha.lord, antar: dasha.antardasha.lord, mahaStart: dasha.mahadasha.start } : null,
     ashtakootaTotal: k.total,
   });
-
-  // ---- invariants / boundary classification ----
-  // Every planet longitude in [0,360); sign index consistent with longitude.
-  for (const name of PLANETS) {
-    const pl = planets[name];
-    const okRange = pl.lon >= 0 && pl.lon < 360;
-    addInv(p.id, `${name} lon in [0,360)`, okRange, String(pl.lon));
-    const expectSign = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"][Math.floor(pl.lon / 30)];
-    addInv(p.id, `${name} sign matches longitude`, pl.sign === expectSign, `${pl.sign} vs ${expectSign}`);
-    // Boundary flag: within 0.5° of a sign edge or a pada edge (3°20' grid). Informational, always "ok".
-    const nearSign = pl.deg < 0.5 || pl.deg > 29.5;
-    if (nearSign) addInv(p.id, `${name} NEAR sign boundary (deg ${pl.deg})`, true, "boundary-case");
-  }
-  addInv(p.id, "tithi in 1..30", limbs.tithiNumber >= 1 && limbs.tithiNumber <= 30, String(limbs.tithiNumber));
-  addInv(p.id, "ascendant sign present", !!chart.ascendant.sign, chart.ascendant.sign);
 }
 
-// ---- timezone / historical offset checks (known values) ----
-const offOf = (id: string) => rows.find((x) => x.id === id)?.offsetMinutes;
-addInv("P01", "India IST offset = +330", offOf("P01-delhi-noon") === 330, String(offOf("P01-delhi-noon")));
-addInv("P04", "Kolkata 1942 DST offset = +390 (IST+1h)", offOf("P04-kolkata-presdst-1942") === 390, String(offOf("P04-kolkata-presdst-1942")));
-addInv("P06", "London BST offset = +60", offOf("P06-london-bst") === 60, String(offOf("P06-london-bst")));
-addInv("P08", "New York EST offset = -300", offOf("P08-nyc-est") === -300, String(offOf("P08-nyc-est")));
-
-// ---- golden regression gate ----
-const comparable = rows.filter((x) => !x.resolved && !x.chartError);
-let regression: string[] = [];
-if (!existsSync(goldenPath) || process.env.GOLDEN_UPDATE === "1") {
+// ---- 3. golden regression (require golden unless explicit update) ----
+const regression: string[] = [];
+if (process.env.GOLDEN_UPDATE === "1") {
   writeFileSync(goldenPath, JSON.stringify(rows, null, 2));
-  console.log(`[golden] wrote ${goldenPath} (${comparable.length} comparable profiles)`);
+  console.log(`[golden] UPDATED ${path.relative(process.cwd(), goldenPath)} (${rows.length} rows) — explicit GOLDEN_UPDATE=1`);
+} else if (!existsSync(goldenPath)) {
+  fail(`golden snapshot MISSING (${path.relative(process.cwd(), goldenPath)}). Re-run with GOLDEN_UPDATE=1 to create it.`);
 } else {
-  const golden: Row[] = JSON.parse(readFileSync(goldenPath, "utf8"));
+  const golden: any[] = JSON.parse(readFileSync(goldenPath, "utf8"));
   const EPS = 1e-6;
   const walk = (a: any, b: any, pth: string) => {
-    if (typeof a === "number" && typeof b === "number") { if (Math.abs(a - b) > EPS) regression.push(`${pth}: ${b} → ${a}`); return; }
+    if (typeof a === "number" && typeof b === "number") { if (Math.abs(a - b) > EPS) regression.push(`${pth}: ${b} -> ${a}`); return; }
     if (a && b && typeof a === "object") { for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) walk(a?.[key], b?.[key], `${pth}.${key}`); return; }
-    if (a !== b) regression.push(`${pth}: ${JSON.stringify(b)} → ${JSON.stringify(a)}`);
+    if (a !== b) regression.push(`${pth}: ${JSON.stringify(b)} -> ${JSON.stringify(a)}`);
   };
-  const byId = new Map(golden.map((g) => [g.id, g]));
-  for (const row of rows) walk(row, byId.get(row.id), row.id);
+  const gById = new Map(golden.map((g) => [g.id, g]));
+  const rIds = new Set(rows.map((r) => r.id));
+  for (const g of golden) if (!rIds.has(g.id)) regression.push(`row ${g.id} present in golden but MISSING from run`);
+  for (const row of rows) { const g = gById.get(row.id); if (!g) regression.push(`row ${row.id} not in golden`); else walk(row, g, row.id); }
+  regression.forEach((r) => fail(`regression: ${r}`));
 }
 
 writeFileSync(path.join(here, "prod-results.json"), JSON.stringify({ generatedAt: new Date().toISOString(), referenceNow: NOW.toISOString(), partnerMoon: PARTNER_MOON, rows }, null, 2));
 
 // ---- report ----
-const skipped = rows.filter((x) => x.resolved || x.chartError);
 const failedInv = invariants.filter((i) => !i.ok);
-console.log(`\nProfiles: ${rows.length} total, ${comparable.length} comparable, ${skipped.length} skipped.`);
-for (const s of skipped) console.log(`  skipped ${s.id}: ${s.resolved || s.chartError}`);
+failedInv.forEach((f) => fail(`invariant ${f.id}: ${f.check} (${f.detail})`));
+const resolved = rows.length, rejected = profiles.filter((p) => p.expect === "reject").length;
+console.log(`Profiles: ${profiles.length} declared | manifest ${EXPECTED_IDS.length} | resolved ${resolved} | expected-reject ${rejected}`);
 console.log(`Invariants: ${invariants.length - failedInv.length}/${invariants.length} passed.`);
-for (const f of failedInv) console.log(`  FAIL ${f.id}: ${f.check} (${f.detail})`);
-if (regression.length) { console.log(`\nREGRESSION vs golden (${regression.length}):`); for (const r of regression.slice(0, 40)) console.log("  " + r); }
-else console.log("No regression vs golden.");
-
-const failCount = failedInv.length + regression.length;
-console.log(failCount === 0 ? "\nPASS" : `\nFAIL (${failCount} issues)`);
-process.exit(failCount === 0 ? 0 : 1);
+if (failures.length) { console.log(`\nFAILURES (${failures.length}):`); failures.slice(0, 60).forEach((f) => console.log("  - " + f)); console.log("\nFAIL"); process.exit(1); }
+console.log("\nPASS — manifest valid, all profiles resolved/rejected as expected, invariants + golden OK.");

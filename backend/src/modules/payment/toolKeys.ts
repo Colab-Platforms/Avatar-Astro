@@ -4,7 +4,6 @@
 export const TOOL_KEYS = {
   TAROT_READING: "tarot.reading",
   INTERP_BIRTH_CHART: "interp.birth-chart",
-  INTERP_COMPAT: "interp.compat",
   INTERP_CHART_CHAT: "interp.chart-chat",
   BIRTHCHART_ANALYZE: "birthchart.analyze",
   BIRTHCHART_CHAT: "birthchart.chat",

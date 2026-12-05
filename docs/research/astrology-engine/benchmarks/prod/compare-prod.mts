@@ -59,21 +59,33 @@ for (const p of profiles) {
     if (delta > tol) breaches.push(`${p.id} ${name} ${delta}' > ${tol}'`);
     if (name !== "Moon") maxPlanet = Math.max(maxPlanet, delta);
   }
-  // ascendant & ayanamsa
-  const seAsc = (() => { try { const hs = swe.houses_ex ? swe.houses_ex(jd, SID, p.lat, p.lon, 87 /*'W' whole-sign*/) : null; return hs?.ascendant ?? null; } catch { return null; } })();
+  // node (Rahu, MEAN): production uses the mean node; Swiss-Eph SE_MEAN_NODE (10), sidereal.
+  const mbRahu = chart.planets.Rahu.longitude;
+  const seRahu = swe.calc_ut(jd, SE_MEAN_NODE, MOS | SID)[0];
+  const nodeDelta = am(sep(mbRahu, seRahu));
+  if (nodeDelta > TOL.node) breaches.push(`${p.id} Rahu(mean node) ${nodeDelta}' > ${TOL.node}'`);
+  per.Rahu = { prod: +mbRahu.toFixed(4), swe: +seRahu.toFixed(4), deltaArcmin: nodeDelta };
+  // ascendant & ayanamsa. Swiss-Eph sidereal ascendant = houses_ex(jd, SEFLG_SIDEREAL, lat, lon, 'W').ascmc[0].
+  const seAsc = (() => { try { const hs = swe.houses_ex(jd, SID, p.lat, p.lon, "W"); return hs?.ascmc?.[0] ?? hs?.ascendant ?? null; } catch { return null; } })();
   const ascDelta = seAsc != null ? am(sep(chart.ascendant.longitude, seAsc)) : null;
   if (ascDelta != null) { maxAsc = Math.max(maxAsc, ascDelta); if (ascDelta > TOL.ascendant) breaches.push(`${p.id} ascendant ${ascDelta}' > ${TOL.ascendant}'`); }
   const ayanArcsec = Math.abs(lahiriAyanamsa(utc) - swe.get_ayanamsa_ut(jd)) * 3600;
-  rows.push({ id: p.id, utc: utc.toISOString(), planets: per, ascendant: { prod: +chart.ascendant.longitude.toFixed(4), swe: seAsc, deltaArcmin: ascDelta }, ayanamsaDeltaArcsec: +ayanArcsec.toFixed(2) });
+  if (ayanArcsec > TOL.ayanamsaArcsec) breaches.push(`${p.id} ayanamsa ${ayanArcsec.toFixed(1)}" > ${TOL.ayanamsaArcsec}"`);
+  rows.push({ id: p.id, utc: utc.toISOString(), planets: per, node: { prod: +mbRahu.toFixed(4), swe: +seRahu.toFixed(4), deltaArcmin: nodeDelta }, ascendant: { prod: +chart.ascendant.longitude.toFixed(4), swe: seAsc, deltaArcmin: ascDelta }, ayanamsaDeltaArcsec: +ayanArcsec.toFixed(2) });
 }
 
 writeFileSync(path.join(here, "compare-prod-results.json"), JSON.stringify({ generatedAt: new Date().toISOString(), sweVersion: swe.version(), ephem: "Moshier (no .se1 files)", tolerances: TOL, rows }, null, 2));
 console.log(`\n=== PRODUCTION vs Swiss-Eph (Moshier) — delta arcmin ===`);
-console.log("profile".padEnd(26), "Sun Moon Mars Merc Jup Ven Sat  asc'  ayanΔ\"");
+console.log("profile".padEnd(26), "Sun Moon Mars Merc Jup Ven Sat Node asc'  ayanΔ\"");
 for (const r of rows) {
   if (r.skipped) { console.log(r.id.padEnd(26), "skipped:", r.skipped); continue; }
   const g = (n: string) => String(r.planets[n].deltaArcmin).padStart(4);
-  console.log(r.id.padEnd(26), g("Sun"), g("Moon"), g("Mars"), g("Mercury"), g("Jupiter"), g("Venus"), g("Saturn"), String(r.ascendant.deltaArcmin ?? "n/a").padStart(5), String(r.ayanamsaDeltaArcsec).padStart(6));
+  console.log(r.id.padEnd(26), g("Sun"), g("Moon"), g("Mars"), g("Mercury"), g("Jupiter"), g("Venus"), g("Saturn"), String(r.node.deltaArcmin).padStart(4), String(r.ascendant.deltaArcmin ?? "n/a").padStart(5), String(r.ayanamsaDeltaArcsec).padStart(6));
 }
-console.log(`\nComparable: ${rows.length - skipped}/${rows.length} (skipped ${skipped}). Max non-Moon planet Δ: ${maxPlanet}'  Max ascendant Δ: ${maxAsc}'`);
-console.log(breaches.length ? `Tolerance breaches (${breaches.length}):\n  ` + breaches.join("\n  ") : "All within component tolerances.");
+console.log(`\nComparable: ${rows.length - skipped}/${rows.length} (skipped ${skipped}, incl. expected DST-gap rejections). Max non-Moon planet Δ: ${maxPlanet}'  Max ascendant Δ: ${maxAsc}'`);
+// This is the EXPLICITLY-ENABLED independent reference comparison (not the golden snapshot). It must FAIL on
+// any tolerance breach so a silent "incomplete reference validation passed" cannot happen.
+const ascMissing = rows.filter((r) => !r.skipped && r.ascendant.deltaArcmin == null).map((r) => r.id);
+if (ascMissing.length) breaches.push(`ascendant comparison unavailable for: ${ascMissing.join(", ")} (Swiss-Eph houses API)`);
+if (breaches.length) { console.log(`\nREFERENCE TOLERANCE BREACHES / GAPS (${breaches.length}):\n  ` + breaches.join("\n  ")); console.log("\nREFERENCE FAIL"); process.exit(1); }
+console.log("\nREFERENCE PASS — all comparisons within component tolerances.");
