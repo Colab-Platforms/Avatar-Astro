@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { retiredRoute } from "../utils/retiredRoute.js";
 import {
   interpretBirthChart,
   generateAIDailyHoroscope,
@@ -18,9 +19,9 @@ router.get('/horoscope/weekly/:sign', generateAIWeeklyHoroscope);
 router.get('/horoscope/:sign', generateAIDailyHoroscope);
 
 // GET /api/interpretation/compatibility - Generate AI-powered compatibility analysis
-router.get('/compatibility', auth('USER'), generateAICompatibility);
+router.get('/compatibility', auth('USER'), retiredRoute, generateAICompatibility);
 
 // POST /api/interpretation/chart-chat - Chat about birth chart
-router.post('/chart-chat', auth('USER'), chartChat);
+router.post('/chart-chat', auth('USER'), retiredRoute, chartChat);
 
 export default router;

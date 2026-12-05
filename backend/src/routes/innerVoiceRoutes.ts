@@ -180,6 +180,14 @@ function parseJSON(raw: string): any {
   return JSON.parse(match[0]);
 }
 
+// ── Retired routes ───────────────────────────────────────────────────────────
+// The app does not call these. Their replies are not validated (/wisdom lets the model recall Sanskrit verses),
+// so they are off unless IV_LEGACY_ROUTES=true.
+router.use(["/diagnose", "/guru-chat", "/analyze-journal", "/wisdom"], (_req, res, next) => {
+  if (process.env.IV_LEGACY_ROUTES === "true") return next();
+  return res.status(410).json({ error: "This endpoint has been retired" });
+});
+
 // ── POST /api/inner-voice/diagnose ────────────────────────────────────────────
 router.post("/diagnose", async (req: Request, res: Response) => {
   const userId = req.user!.id;

@@ -1,4 +1,5 @@
 import { Router, Request, Response } from "express";
+import { retiredRoute } from "../utils/retiredRoute.js";
 import { createRateLimiter } from "../utils/rateLimit.js";
 import { auth } from "../middleware/authMiddleware.js";
 import { getExecutionId, reserveToolExecution, settleToolExecution, releaseToolExecution } from "../modules/payment/toolBilling.service.js";
@@ -22,7 +23,7 @@ router.post("/check", (_req: Request, res: Response) => {
   res.json({ success: true });
 });
 
-router.post("/analyze", async (req: Request, res: Response) => {
+router.post("/analyze", retiredRoute, async (req: Request, res: Response) => {
   const userId = req.user?.id;
   const executionId = getExecutionId(req);
   let billed: Awaited<ReturnType<typeof reserveToolExecution>> | null = null;

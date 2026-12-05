@@ -105,30 +105,6 @@ Use simple, conversational language. Avoid complex astrological jargon. Make it 
     if (error instanceof WrongLanguageError) throw error;
     logError('OpenRouter Service Error:', error);
     
-    // Fallback: Return mock data for testing UI
-    if (error.response?.status === 402) {
-      console.warn('OpenRouter API: Payment required. Using mock data for testing.');
-      return {
-        summary: `Your ${birthData.sign} sun sign combined with ${birthData.moon} moon and ${birthData.rising} rising creates a unique personality blend. You are naturally curious, adaptable, and intellectually driven.`,
-        personality: `As a ${birthData.sign}, you are known for your versatility and communication skills. Your ${birthData.moon} moon sign adds emotional depth and intuitive understanding. People see you as a ${birthData.rising} rising, which gives you a composed and responsible demeanor. Together, these placements make you a thoughtful communicator who values both logic and emotion.`,
-        strengths: [
-          'Excellent communication and adaptability',
-          'Quick thinking and problem-solving abilities',
-          'Intellectual curiosity and love of learning',
-          'Ability to see multiple perspectives'
-        ],
-        challenges: [
-          'Tendency to overthink situations',
-          'Difficulty making long-term commitments',
-          'Can be emotionally detached at times',
-          'May struggle with consistency'
-        ],
-        compatibility: `Your ${birthData.sign} nature seeks partners who can keep up with your intellectual pace. You are most compatible with air signs and fire signs who share your enthusiasm. Your ${birthData.moon} sign suggests you need emotional security and understanding in relationships.`,
-        careerGuidance: `Your ${birthData.sign} sun and ${birthData.moon} moon make you excellent in careers involving communication, teaching, writing, or technology. You thrive in dynamic environments where you can use your analytical skills and adaptability.`,
-        lifeAdvice: `Embrace your natural curiosity but try to follow through on your commitments. Your ${birthData.rising} sign suggests you have the discipline to achieve your goals. Balance your intellectual pursuits with emotional connections to create a fulfilling life.`
-      };
-    }
-    
     throw new Error(`Failed to generate interpretation: ${error.response?.data?.error?.message || error.message}`);
   }
 };
