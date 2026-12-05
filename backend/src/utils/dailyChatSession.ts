@@ -4,7 +4,7 @@
  * never from the server's or the browser's local clock.
  */
 import prisma from "@root/prisma.js";
-import { DAILY_CHAT_DURATION_SECONDS, DAILY_CHAT_TIMEZONE } from "@/config/dailyChatLimit.js";
+import { DAILY_CHAT_TIMEZONE, dailyChatSeconds } from "@/config/dailyChatLimit.js";
 
 interface Ymd {
   year: number;
@@ -90,7 +90,7 @@ export interface DailyChatSessionView {
 function viewFromSession(session: { startedAt: Date; expiresAt: Date } | null, now: Date, activeConversationId: string | null = null): DailyChatSessionView {
   const serverNow = now.toISOString();
   if (!session) {
-    return { status: "NOT_STARTED", allowed: true, remainingSeconds: DAILY_CHAT_DURATION_SECONDS, startedAt: null, expiresAt: null, nextAvailableAt: null, serverNow, activeConversationId: null };
+    return { status: "NOT_STARTED", allowed: true, remainingSeconds: dailyChatSeconds(), startedAt: null, expiresAt: null, nextAvailableAt: null, serverNow, activeConversationId: null };
   }
   const remainingMs = session.expiresAt.getTime() - now.getTime();
   if (remainingMs <= 0) {
@@ -148,7 +148,7 @@ export async function getDailyChatStatus(userId: string, now: Date): Promise<Dai
 export async function consumeDailyChatSession(userId: string, now: Date): Promise<DailyChatSessionView> {
   const usageDate = currentUsageDateKey(now);
   const startedAt = now;
-  const expiresAt = new Date(Math.min(startedAt.getTime() + DAILY_CHAT_DURATION_SECONDS * 1000, nextMidnightUtc(now).getTime()));
+  const expiresAt = new Date(Math.min(startedAt.getTime() + dailyChatSeconds() * 1000, nextMidnightUtc(now).getTime()));
 
   const session = await prisma.dailyChatUsage.upsert({
     where: { userId_usageDate: { userId, usageDate } },
