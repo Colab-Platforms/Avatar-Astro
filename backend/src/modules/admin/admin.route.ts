@@ -11,6 +11,7 @@ import { createAdminPanelRouter } from "./adminPanel.route.js";
 import { createAstrologyAudioAdminRouter } from "@/modules/astrologyAudio/astrologyAudio.route.js";
 import { createAstrologerAdminRouter } from "@/modules/admin/astrologers/astrologerAdmin.route.js";
 import { createToolPricingRouter } from "./toolPricing.route.js";
+import { createKnowledgeAdminRouter } from "@/modules/knowledge/knowledge.admin.route.js";
 import { createBillingFailuresRouter } from "./billingFailures.route.js";
 import { createPaymentRefundsAdminRouter } from "./paymentRefunds.route.js";
 
@@ -35,6 +36,9 @@ router.use("/shop", shopRoutes);
 
 // Spiritual Books + Mantras & Chants library management
 router.use("/devotion-library", devotionLibraryRoutes);
+
+// Verified knowledge base (authoring and review)
+router.use("/knowledge", createKnowledgeAdminRouter());
 
 // Astrology Audio Manager (ElevenLabs narration + Cloudinary storage)
 router.use("/astrology/audio", createAstrologyAudioAdminRouter());

@@ -10,6 +10,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
+vi.mock("@/lib/knowledge", () => ({ withKnowledge: vi.fn(async (_question: string, base: unknown) => base) }));
 vi.mock("@/lib/aiClient", () => ({ aiChat: vi.fn() }));
 vi.mock("@/lib/authedFetch", () => ({ authedFetch: vi.fn() }));
 

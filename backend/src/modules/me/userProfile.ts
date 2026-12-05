@@ -5,6 +5,7 @@
  * Nothing here guesses: a field that was never given stays null, and an update that supplies a
  * partial birthplace (a name without coordinates, say) is rejected instead of half-saved.
  */
+import { MIN_BIRTH_YEAR } from "../gemstone/birth.time.js";
 
 export const SUPPORTED_LANGUAGES = ["en", "hi", "mr", "ta", "te", "gu", "bn", "kn", "ml", "pa"] as const;
 
@@ -108,7 +109,7 @@ export function validateBirthProfileUpdate(body: unknown, today: Date = new Date
     else {
       const d = new Date(`${b.dateOfBirth}T00:00:00.000Z`);
       const endOfToday = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
-      if (d.getUTCFullYear() < 1900) errors.dateOfBirth = "Date of birth cannot be before 1900.";
+      if (d.getUTCFullYear() < MIN_BIRTH_YEAR) errors.dateOfBirth = `Date of birth cannot be before ${MIN_BIRTH_YEAR}.`;
       else if (d.getTime() > endOfToday) errors.dateOfBirth = "Date of birth cannot be in the future.";
       else data.dateOfBirth = d;
     }

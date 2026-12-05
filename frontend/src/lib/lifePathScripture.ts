@@ -1,4 +1,5 @@
 import { matchVerses, type VerifiedVerse } from "@/lib/guruScripture";
+import { withKnowledge } from "@/lib/knowledge";
 
 /**
  * The Bhagavad Gita teaching shown beside a Bhavishya Marg reading.
@@ -15,6 +16,14 @@ const FOCUS_THEMES: Record<string, string> = {
   finance: "financial worry",
   general: "balance equanimity",
 };
+
+/** The published knowledge base verse for the area of interest, or the built-in one when none is published. */
+export async function publishedScriptureForFocus(focus: string): Promise<VerifiedVerse | null> {
+  const query = FOCUS_THEMES[focus];
+  if (!query) return null;
+  const base = { verses: matchVerses(query), story: null, calendar: null, calendarAsked: false };
+  return (await withKnowledge(query, base)).verses[0] ?? null;
+}
 
 export function scriptureForFocus(focus: string): VerifiedVerse | null {
   const query = FOCUS_THEMES[focus];

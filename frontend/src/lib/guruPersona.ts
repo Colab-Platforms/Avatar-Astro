@@ -76,7 +76,7 @@ export function assignPersona(
 export function personaInstruction(choice: PersonaChoice | null): string {
   if (!choice) return "";
   const areas = (choice.matched.length ? choice.matched : choice.profile.expertise).join(", ");
-  return `Lean your guidance toward this area of expertise: ${areas}. You are an AI guide. Never say or imply that you are a human, that a particular person is writing or speaking, or that this is a live consultation, and never invent credentials, experience or availability.`;
+  return `Lean your guidance toward this area of expertise: ${areas}. This is only an emphasis, not a limit: never refuse a personal concern because it is outside this area. You are an AI guide. Never say or imply that you are a human, that a particular person is writing or speaking, or that this is a live consultation, and never invent credentials, experience or availability.`;
 }
 
 const LAST_KEY = "guru:lastPersona";
