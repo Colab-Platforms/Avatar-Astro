@@ -48,3 +48,31 @@ export async function withKnowledge(question: string, base: Grounding): Promise<
     return base;
   }
 }
+
+async function search(body: Record<string, unknown>): Promise<(Hit & { factKey?: string | null })[]> {
+  try {
+    const res = await authedFetch(`${API_BASE_URL}/knowledge/search`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: AbortSignal.timeout?.(3000),
+      body: JSON.stringify(body),
+    });
+    const data = await res.json();
+    return res.ok && data?.success && Array.isArray(data.data) ? data.data : [];
+  } catch {
+    return [];
+  }
+}
+
+/** One published verse on the subject of a question, or null. The app shows it as stored; no model writes it. */
+export async function relatedVerse(question: string, lang: string): Promise<{ citation: string; meaning: string } | null> {
+  const hit = (await search({ query: question, lang, types: ["PASSAGE"], limit: 1 }))[0];
+  return hit?.citation ? { citation: hit.citation, meaning: hit.meaning } : null;
+}
+
+/** Reviewed wording for chart facts (at most five), keyed by fact. Facts without a published rule are absent. */
+export async function publishedRules(factKeys: string[], lang: string): Promise<Record<string, string>> {
+  if (!factKeys.length) return {};
+  const hits = await search({ query: "kundali", lang, types: ["ASTRO_RULE"], factKeys, limit: 5 });
+  return Object.fromEntries(hits.filter((h) => h.factKey && h.meaning).map((h) => [h.factKey as string, h.meaning]));
+}
