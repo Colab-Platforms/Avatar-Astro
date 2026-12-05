@@ -110,6 +110,12 @@ export const navamsaSignIndex = (longitude: number): number => {
   return Math.floor((lon * 9) / 30) % 12;
 };
 
+const nearNakshatraEdge = (longitude: number): boolean => {
+  const span = 360 / 27;
+  const within = ((longitude % span) + span) % span;
+  return within < 1 || span - within < 1;
+};
+
 const uniqueSigns = (signs: Sign[]): Sign[] => SIGNS.filter((s) => signs.includes(s));
 
 export const buildKundali = (input: CalculateInput, now: Date = new Date()): KundaliResult => {
@@ -183,6 +189,9 @@ export const buildKundali = (input: CalculateInput, now: Date = new Date()): Kun
         "Rahu and Ketu are the mean lunar nodes.",
         "Only the main chart (D1) and the Navamsa (D9) are calculated; other divisional charts, Shadbala and Ashtakavarga are not.",
         "An error of a few minutes in birth time can move the Lagna: it advances about 1° every 4 minutes.",
+        ...(inst.ambiguous ? ["This clock time occurred twice at your birthplace (clocks were turned back); the earlier one was used."] : []),
+        // The Moon is calculated from the Earth's centre; as seen from the birthplace it can differ by up to about 1°.
+        ...(nearNakshatraEdge(moon.longitude) ? ["The Moon is within 1° of a nakshatra boundary, so the nakshatra, pada and dasha could differ in another calculation."] : []),
       ],
       basis: [
         `Sidereal (Nirayana) zodiac with the ${chart.ayanamsa.toFixed(2)}° Lahiri ayanamsa for your birth year.`,

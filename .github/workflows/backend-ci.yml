@@ -51,6 +51,11 @@ jobs:
         run: npx prisma generate
       - name: Typecheck
         run: npx tsc --noEmit -p .
+      - name: Calculation and knowledge base tests
+        # No database is needed: an unreachable address makes sure none is touched.
+        env:
+          DATABASE_URL: postgresql://none:none@127.0.0.1:1/none
+        run: npm run test:calculations && npm run test:knowledge
       - name: Initialise test database (prisma db push + custom SQL)
         run: node scripts/test-db/init.mjs
       - name: Run database-backed test suite
