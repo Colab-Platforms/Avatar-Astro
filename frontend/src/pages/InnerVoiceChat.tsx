@@ -22,6 +22,8 @@ import { screenChatMessage } from "@/lib/chatScreen";
 import { SignInRequiredError } from "@/lib/authedFetch";
 import { authRequest, AuthApiError } from "@/lib/authClient";
 import { resolveRestoreTarget, conversationUrl } from "@/lib/guruSessionRestore";
+import { stripUncalculated } from "@/lib/guruReport";
+import { withKnowledge } from "@/lib/knowledge";
 import { askGuru, GuruChatError, MAX_GURU_INPUT_CHARS } from "@/lib/guruChat";
 import { fetchDailyChatStatus, consumeDailyChatSession, DailyChatLimitError } from "@/lib/dailyChatLimit";
 import { useDailyChatLimitStore, useDailyChatCountdownTicker, formatRemaining } from "@/store/dailyChatLimitStore";
@@ -42,27 +44,13 @@ import { fetchTodayCalendar } from "@/lib/karmaCalendar";
 // set GROQ_MODEL on the backend to override. "llama-3.3-70b-versatile" was retired by
 // Groq; openai/gpt-oss-120b is the current large json_mode-capable model.
 
-const PANDIT_DIAGNOSIS_SYSTEM = `Write all text in Hinglish (Roman-script Hindi mixed with English), keeping the JSON keys unchanged. `+`You are AI Guru, an AI guide offering reflective guidance inspired by Vedic traditions (you are not a human astrologer and you have no birth chart). Generate a spiritual reflection report from the consultation. Base it only on what the seeker actually said; any planetary, dasha, score or date content is a general illustrative perspective, not a calculation, and must not be presented as certain. Avoid fear-based language and guaranteed predictions. Return ONLY valid JSON with this exact structure:
+const PANDIT_DIAGNOSIS_SYSTEM = `Write all text in Hinglish (Roman-script Hindi mixed with English), keeping the JSON keys unchanged. `+`You are AI Guru, an AI guide offering reflective guidance inspired by Vedic traditions (you are not a human astrologer and you have no birth chart). Generate a spiritual reflection report from the consultation. Base it only on what the seeker actually said; nothing has been calculated, so never state planet positions, dasha, scores, dates, forecasts or a scripture reference. Avoid fear-based language and guaranteed predictions. Return ONLY valid JSON with this exact structure:
 {
   "diagnosis": {
-    "rootCause": "1-2 sentence astrological root cause",
-    "planetaryInfluence": "Which planets and how they affect the person",
+    "rootCause": "1-2 sentence root cause, based on what the seeker said",
     "karmicPattern": "The karmic pattern or past-life influence",
     "lifeAreaAffected": ["Career","Confidence","Financial Stability"],
-    "severityScore": 7,
-    "summary": "2-3 sentence overall diagnosis",
-    "saturnScore": 78,
-    "whyThisDiagnosis": ["Saturn transiting 6th from Moon","Saturn aspecting natal Mars","Weak Jupiter support","Current Dasha: Saturn-Mercury"],
-    "areaScores": {"Career":8,"Health":6,"Finances":4,"Relationships":3},
-    "confidenceLevels": {"Career":"High","Health":"Medium","Relationships":"Low"}
-  },
-  "forecast": {
-    "currentPhase": "Challenging",
-    "currentPeriod": "Jun 2025 - Aug 2025",
-    "reliefFrom": "Sep 2025 onwards",
-    "bestMonths": ["Oct 2025","Nov 2025","Jan 2026"],
-    "favorableDates": ["18 Jun","22 Jun","29 Jun"],
-    "avoidDates": ["15 Jun","21 Jun"]
+    "summary": "2-3 sentence overall diagnosis"
   },
   "spiritualInsight": {
     "soulLesson": "Key lesson the soul is learning",
@@ -71,13 +59,13 @@ const PANDIT_DIAGNOSIS_SYSTEM = `Write all text in Hinglish (Roman-script Hindi 
     "growthOpportunity": "How this challenge is an opportunity"
   },
   "remedies": [
-    {"name":"Remedy name","description":"What to do exactly","duration":"21 Days","benefit":"Expected benefit","icon":"🪔","cost":"Free","effort":"Low","effectiveness":90}
+    {"name":"Remedy name","description":"What to do exactly","duration":"21 Days","benefit":"Expected benefit","icon":"🪔","cost":"Free","effort":"Low"}
   ],
   "mantra": {
     "sanskrit":"Mantra in Devanagari","transliteration":"Phonetic romanized with hyphens",
     "translation":"Literal word-by-word meaning","meaning":"Full spiritual significance",
     "purpose":"Health / Wealth / Peace / Protection / Career","deity":"Deity invoked",
-    "source":"Scriptural source","count":"108","duration":"40",
+    "count":"108","duration":"40",
     "bestTime":"Brahma Muhurta (4:30-6 AM)","precautions":"Specific precautions or None",
     "repetitionSymbolism":"Why this specific count"
   },
@@ -85,10 +73,6 @@ const PANDIT_DIAGNOSIS_SYSTEM = `Write all text in Hinglish (Roman-script Hindi 
     "name":"Puja name","procedure":"Step by step procedure",
     "estimatedCost":"Rs. 500 - Rs. 1000","duration":"1-2 hours",
     "materials":["Item 1","Item 2","Item 3"],"benefits":"Expected spiritual benefits"
-  },
-  "gemstone": {
-    "name":"Gemstone name","benefits":"Specific benefits","wearingFinger":"Index Finger",
-    "wearingDay":"Thursday","metal":"Gold","weight":"3-5 carats"
   },
   "donations": {
     "items":["Black sesame","Blankets","Food to laborers","Feeding stray dogs"],
@@ -107,37 +91,13 @@ const PANDIT_DIAGNOSIS_SYSTEM = `Write all text in Hinglish (Roman-script Hindi 
     {"task":"Donate black sesame","done":false},
     {"task":"Practice patience in conflicts","done":false}
   ],
-  "planetDashboard": [
-    {"planet":"Sun","score":85,"icon":"☀️"},
-    {"planet":"Moon","score":62,"icon":"🌙"},
-    {"planet":"Mars","score":70,"icon":"🔴"},
-    {"planet":"Mercury","score":91,"icon":"💚"},
-    {"planet":"Jupiter","score":55,"icon":"🟡"},
-    {"planet":"Venus","score":80,"icon":"🤍"},
-    {"planet":"Saturn","score":28,"icon":"⚫"}
-  ],
   "dailyPractices": [
     {"name":"Morning Meditation","duration":"10 mins","icon":"🧘","benefit":"Mental clarity"},
     {"name":"Gratitude Journal","duration":"5 mins","icon":"📝","benefit":"Positive mindset"},
     {"name":"Mantra Chanting","duration":"20 mins","icon":"📿","benefit":"Spiritual protection"}
   ],
-  "karmaScore": {
-    "current": 15,
-    "positive":["Consistent effort","Helping others"],
-    "negative":["Impatience","Self-doubt"],
-    "improvements":["Daily gratitude","Acts of charity"],
-    "completedDays": 3,
-    "completedPujas": 1,
-    "progressToNeutral": 72
-  },
-  "timeline": [
-    {"week":1,"title":"Mental Calmness","description":"You will notice reduced anxiety and better sleep"},
-    {"week":2,"title":"Reduced Stress","description":"Challenging situations will feel more manageable"},
-    {"week":3,"title":"Improved Confidence","description":"You will make decisions with more clarity"},
-    {"week":4,"title":"Positive Opportunities","description":"New doors will begin to open"}
-  ],
   "followUpPrompts": [
-    "Why is Saturn affecting me?",
+    "What is the root of this?",
     "Will this impact my career?",
     "Which remedy is most important?",
     "What should I avoid this month?"
@@ -161,7 +121,7 @@ async function callDiagnosis(conversationHistory) {
     });
   const data = await res.json();
   if (data.error) throw new Error(data.error.message);
-  try { return JSON.parse(data.choices?.[0]?.message?.content || "{}"); }
+  try { return stripUncalculated(JSON.parse(data.choices?.[0]?.message?.content || "{}")); }
   catch { return null; }
 }
 
@@ -930,7 +890,7 @@ function DiagnosisReport({report,onSaveMantra,userName,onAskFollowUp,onDownload,
             {report.diagnosis.karmicPattern&&<div className="ivc-diag-item" style={{gridColumn:"1/-1"}}><div className="ivc-diag-item-lbl">{t("innerVoice.chat.report.karmicPattern")}</div><div className="ivc-diag-item-val">{report.diagnosis.karmicPattern}</div></div>}
           </div>
           {report.diagnosis.lifeAreaAffected?.length>0&&<div className="ivc-affected-tags">{report.diagnosis.lifeAreaAffected.map((a,i)=><span key={i} className="ivc-affected-tag">{a}</span>)}</div>}
-          <div className="ivc-severity-row"><span className="ivc-severity-lbl">{t("innerVoice.chat.report.severity")}</span><div className="ivc-severity-track"><div className="ivc-severity-fill" style={{width:`${severityPct}%`}}/></div><span className="ivc-severity-score">{report.diagnosis.severityScore}/10</span></div>
+          {report.diagnosis.severityScore!==undefined&&<div className="ivc-severity-row"><span className="ivc-severity-lbl">{t("innerVoice.chat.report.severity")}</span><div className="ivc-severity-track"><div className="ivc-severity-fill" style={{width:`${severityPct}%`}}/></div><span className="ivc-severity-score">{report.diagnosis.severityScore}/10</span></div>}
           {report.diagnosis.whyThisDiagnosis?.length>0&&(
             <div style={{marginTop:16}}>
               <div style={{fontSize:10,letterSpacing:2,textTransform:"uppercase",fontFamily:"'DM Sans', system-ui, sans-serif",color:"rgba(47,107,58,.7)",marginBottom:10}}>{t("innerVoice.chat.report.whyDiagnosis")}</div>
@@ -1342,7 +1302,7 @@ export default function InnerVoiceChat(){
       // stories, and (only when the user asks about the Hindu calendar) the calculated Panchang.
       const asksCalendar=wantsCalendar(msg);
       const calendar=asksCalendar?await fetchTodayCalendar().catch(()=>null):null;
-      const grounding=buildGrounding(msg,calendar,asksCalendar);
+      const grounding=await withKnowledge(msg,buildGrounding(msg,calendar,asksCalendar));
       const extraSystem=[
         personaInstruction(choice),
         groundingPrompt(grounding),
