@@ -1,170 +1,111 @@
-# 17 — ASTRO-CP6-AUTO: Executed Automatic Palm-Line Detection Results
+# 17 — ASTRO-CP6-AUTO-R: Automatic Detection Diagnosis, Fixes & Honest Status
 
-**Status: actual experiments executed** (not a research-only checkpoint). Real Chromium + real MediaPipe
-hand landmarks + a real classical-CV crease detector were run on the three private test photographs. Per-image
-debug images, per-line observations and timings below were produced by the implemented algorithms — not mockups.
+Automatic Palmistry is NOT marked complete. Public Palmistry stays disabled. Private photos + overlays are
+git-ignored. No premium AI. This records the diagnosis of the two customer-reported failures, the fixes applied,
+before/after evidence on the actual photographs, and the honest remaining limitations.
 
-> Acceptance criterion (per directive §13) = *demonstrated automatic palm-line detection on actual
-> photographs, with a clear path toward an upload-to-report workflow.* This document reports exactly what the
-> running code does, including where it fails.
+## 0. What the customer saw (reproduced)
+The supplied `test-images/` hold `right-hand.jpg` (Fire, 0.737), `left-hand.jpg` (**Water, 0.767**), `back-side.jpg`.
+**`left-hand.jpg` reproduces Photo 2 exactly** (Water 0.77; Heart & Head "medium, curved, 0.76"; Life/Fate
+uncertain; **0 interpretations**). Photo 1 (Air, 0.86) is **not in the repo** — I could not reproduce that exact
+image, but its failure mode (Heart not observed / Head uncertain) matches `right-hand.jpg` and the same root causes.
 
----
+## 1. Root cause of each failure (evidence, not assumption)
+Captured by `frontend/_diag.mjs` running the REAL detector in a real browser on the real photos, then the REAL
+backend engine (`validateObservation`→`matchRules`→`generateStandardReport`). No mocks.
 
-## 1. What was actually built and run
+**Failure 1 — zero interpretations even for DETECTED lines.** Two compounding causes:
+- **(1a) Uncalibrated confidence below the evidence gate.** The detector emitted `confidence = (meanContrast·coverage)/18`,
+  which for a genuinely DETECTED line is ~0.25–0.35. The engine's `isDefinitiveEvidence` requires an
+  `AUTOMATICALLY_DETECTED` line to have `confidence ≥ 0.6` (`observation.ts:214`, `DEFAULT_MIN_CONFIDENCE`).
+  So **every** auto-detected line was treated as non-definitive → no rule could fire. Measured on Photo 2:
+  heart conf **0.286**, head **0.289** — both DETECTED, both rejected as evidence.
+- **(1b) Rule-coverage gap.** Even definitive, Photo 2's head `{average, curved, across}` matched nothing:
+  `head.direction.across` required `shape:"straight"` (head was curved); the heart needed a `terminationRegion`
+  the detector does not produce.
 
-- **`cv-experiments/detector.mjs`** — dependency-free, browser-compatible classical-CV detector (no OpenCV.js,
-  no model weights). Pipeline: normalized-frame rectification → illumination flatten → local contrast (CLAHE-ish)
-  → **multiscale Hessian valley detection** (scales 1.4–4.2 px, eigen-analysis, dark-groove response) →
-  orientation-selective response → **anatomically-constrained corridor tracing** (per-line dynamic-programming
-  seam on the valleyness map) → absolute perpendicular crease-contrast gating. Outputs polylines in the existing
-  normalized palm frame `(u,v)`.
-- **`cv-experiments/page.html`** — in-browser harness: runs the **existing production MediaPipe HandLandmarker**
-  (same CDN model/wasm as `frontend/src/lib/palmAnalysis/handLandmarkDetector.ts`), builds the palm frame
-  (replicating `geometry.ts buildPalmFrame`), runs the detector, renders the 8 debug canvases.
-- **`cv-experiments/run.mjs`** — Playwright + Chromium runner. For each private image: real MediaPipe landmarks →
-  detector → writes 8 PNGs + `results.json` to `cv-experiments/out/` (git-ignored, derived from private photos).
+**Failure 2 — Heart and Head both report relative length 0.76.** The DP corridor tracer returns a path spanning
+the **entire corridor edge-to-edge** (heart `vSpan=[0.12,1.0]`, head `[0.081,0.95]`), not the real crease extent.
+Both corridors have nearly identical width, so both measured ~0.76. **The length was the corridor width, not the
+crease.** (Checked the directive's other hypotheses against the data: paths are not literally reused; normalization/
+aspect are correct; it is not a rounding artifact; identities are not swapped — it is specifically corridor-span.)
 
-**Run environment:** Node 24, Playwright 1.56 driving locally-installed Chromium 1254, headless. MediaPipe model
-(`hand_landmarker.task`, float16) + wasm fetched from the same CDN the app already uses. No Python, no new
-backend service, no paid API, no model-weight download, no production/Neon access.
+**Life/Fate** are `AUTO_RELIABLE:false` by design → capped at UNCERTAIN (honest; longitudinal corridors compete).
 
-**Reproduce:** `node docs/research/astrology-engine/palmistry/cv-experiments/run.mjs`
+## 2. Fixes applied
+**Detector (`creaseDetector.ts`):**
+- **Trim to crease extent** (`trimToCrease`): after the full-corridor DP trace, keep the longest contiguous span
+  with real crease contrast (≥ ON, bridging short gaps). The emitted path — and therefore the measured LENGTH —
+  now reflects the actual crease. A `spanFrac` floor (≥0.35 transverse / 0.3 longitudinal) rejects tiny fragments.
+- **Calibrate confidence** (`calibratedConfidence`): map the detector's OWN accept decision onto the engine's
+  existing contract — DETECTED ⇒ conf ≥ 0.6, UNCERTAIN ⇒ [0.35,0.6). This does **not** lower the engine threshold
+  and does **not** accept more lines; it makes a genuinely-detected crease usable as evidence, uncertain stays out.
 
----
+**Knowledge (`catalogueExpansion.ts`, Workstream D):**
+- **+4 observable, source-grounded rules** on characteristics auto-detection/tracing can actually establish:
+  `head.direction.across.practical` ([across] → practical cast of mind; straight is a strengthening modifier;
+  supersedes the stricter across+straight "business" rule via `conflictsWith`), `head.length.long.observed`,
+  `head.length.short.observed`, `heart.length.long.observed`. Grounded in *Language of the Hand* +
+  *Practical Cheirosophy*; no termination/fork/region invented.
+- **Predicate corrections (directive §D):**
+  - `fate.origin.wrist` — the predicate establishes only a wrist origin, so it is re-grounded on Heron-Allen
+    (wrist origin → self-built career, **no Saturn required**); Cheiro's "straight up to Saturn" is now a
+    future-gated modifier, not asserted.
+  - `head.origin.separated` — re-grounded on Heron's width-independent "early self-reliance" reading (the
+    predicate cannot measure the gap width); the very-wide-gap nuance stays in its own separate rule.
+- The four-element hand classification is **kept distinct** from Cheiro's seven types (no unsourced mapping).
 
-## 2. Executed per-image results (sample size = 3; feasibility, NOT accuracy validation)
+## 3. Before / after (actual data, `left-hand.jpg` = Photo 2)
+| Line | BEFORE status·conf·length | AFTER status·conf·vSpan | 
+|---|---|---|
+| heart | DETECTED · 0.286 · len "average" (corridor 0.12–1.0) | DETECTED · **0.735** · span [0.291,0.848] (trimmed) |
+| head  | DETECTED · 0.289 · len "average", across (0.081–0.95) | DETECTED · **0.645** · [0.081,0.95] (full is real here) |
+| **interpretations** | **0** | **1** (`head.direction.across.practical`) |
 
-Three images: `left-hand.jpg`, `right-hand.jpg` (palms), `back-side.jpg` (back of a hand — a deliberate
-negative/edge case). MediaPipe returned exactly one hand and 21 well-placed landmarks on all three
-(see `*__2_landmarks.png`). Detector latency **≈ 0.7–0.95 s/image** at a 1024-px working size + 360×460
-normalized frame, single-threaded JS in Chromium (no SIMD/worker tuning yet).
+Both lines were non-definitive before (conf < 0.6) → **0** interpretations; now definitive and head produces a
+source-grounded reading. Heart/head lengths no longer collide (heart trimmed, head genuinely spans the palm).
+Overlays: `frontend/e2e/reports/diag/*.overlay.jpg` (git-ignored — they embed the private photos).
 
-`scoreUncalibrated = meanContrast × coverage` is an **explicitly uncalibrated** feasibility score (directive §7),
-NOT a probability. Status cutoffs (DET: contrast≥7.5 & coverage≥0.6; LOW: ≥5.5 & ≥0.45) are a documented
-heuristic tuned on these 3 images only — they are not validated and must not be treated as production thresholds.
+## 4. Catalogue statistics (programmatic, `catalogueStats()`)
+total **82** · production **17** (was 13) · inactive-unsupported 64 · illustrative 1 · internalEligible 17 ·
+**publicEligible 0** (expert review pending) · `validateCatalogue()` = `[]`.
 
-| Image | Line | Status | contrast | coverage | Visual verdict (vs the photo) |
-|---|---|---|---|---|---|
-| left-hand | heart | DETECTED | 8.7 | 0.61 | follows a real upper transverse crease ✅ |
-| left-hand | head | DETECTED | 7.9 | 0.71 | follows the mid transverse crease ✅ |
-| left-hand | life | LOW_CONFIDENCE | 7.7 | 0.59 | follows *a* real vertical crease, not the canonical thumb arc ⚠️ |
-| left-hand | fate | DETECTED | 8.6 | 0.71 | central vertical crease; plausibly fate but unverified ⚠️ |
-| right-hand | heart | DETECTED | 8.5 | 0.74 | tracks the upper transverse crease well ✅ |
-| right-hand | head | NOT_OBSERVED | 5.6 | 0.40 | honest miss — head trace broke up below threshold ⚠️ |
-| right-hand | life | DETECTED | 12.3 | 0.71 | curves left onto a real crease toward the thumb ✅/⚠️ |
-| right-hand | fate | DETECTED | 9.5 | 0.78 | central vertical crease ⚠️ |
-| back-side | heart | DETECTED | 11.2 | 0.70 | **FALSE POSITIVE** — knuckle creases, not palm lines ❌ |
-| back-side | head | DETECTED | 13.5 | 0.84 | **FALSE POSITIVE** ❌ |
-| back-side | life | DETECTED | 12.9 | 0.80 | **FALSE POSITIVE** ❌ |
-| back-side | fate | DETECTED | 10.6 | 0.71 | **FALSE POSITIVE** ❌ |
+## 5. Honest limitations & remaining blockers (acceptance NOT fully met)
+**⚠️ The overlay shows the detector is not yet anatomically faithful.** On `left-hand.jpg`, the drawn heart/head
+paths are short strokes clustered in the mid-palm and do NOT track the hand's real principal creases (the clear
+heart crease under the fingers and the head line are largely missed); life/fate are vertical strokes that don't
+follow real creases either. So while the DOWNSTREAM bugs are fixed (length, confidence, interpretation gating),
+the UPSTREAM detection quality is still poor: the corridor tracer latches onto whatever valley is strongest in
+each search band, which is often not the true line. **Accurate automatic observation is NOT achieved with the
+current classical detector.** The one interpretation now produced rests on a head path that is only roughly
+correct — honest, but not yet trustworthy for customers. This is the core remaining gap.
 
-Visual proof per image (git-ignored, under `cv-experiments/out/`): `1_original`, `2_landmarks`, `3_normalized`,
-`4_enhanced`, `5_candidate_mask`, `6_classified`, `7_centerlines`, `8_overlay` (distinct colors — heart red,
-head blue, life green, fate purple, mapped back onto the original photo).
+This is a **material improvement to the pipeline, not a solve of detection accuracy**:
+- **Interpretation count is still low** (Photo 2: 1; `right-hand.jpg`: 0) because these specific hands are
+  characteristic-sparse (average/short, curved, across) AND auto-detection cannot establish the richest readings —
+  heart **termination region**, fate **origin/direction**, forks/branches. Those need either the user-confirmation
+  fallback (already in the workflow) or harder CV.
+- **The classical detector still misses some lines** (head on `right-hand.jpg` trims to a 0.19 fragment → honestly
+  omitted). Workstream B's larger ideas (skeletonization, connected-component/graph path extraction, multi-candidate
+  selection) were **scoped but not implemented** this round — the fixes here are targeted (trim, calibrate,
+  span-gate), not a CV rewrite.
+- **n is tiny.** No accuracy is claimed from 2 photos. A consented, internally-annotated set is needed for a real
+  before/after accuracy benchmark.
+- **Viable alternatives** if classical CV plateaus: a commercially-clear pretrained segmentation model (none found
+  yet — see `13_`), or lean on user-assisted correction (the workflow already supports tracing on top of
+  auto-detection, so it is not mandatory tracing).
 
----
+## 6. Changed files
+`frontend/src/lib/palmAnalysis/creaseDetector.ts` (trim + calibrate + diagnostic export + import-path fix),
+`backend/src/modules/palmistry/catalogueExpansion.ts` (+4 rules, 2 predicate corrections),
+`backend/src/modules/palmistry/__tests__/palmistry.node-test.ts` (4 AUTO-R regressions + 1 updated conflict test),
+`frontend/_diag.mjs` (diagnostic harness), this doc. Diagnostic output + overlays under
+`frontend/e2e/reports/diag/` (git-ignored).
 
-## 3. Honest findings
-
-**What works (demonstrated on real photos):**
-1. **Rectification + illumination flatten + local contrast produces an excellent crease map** (`*__4_enhanced.png`)
-   — the three principal creases are crisply isolated on both palms, including an older, heavily-wrinkled hand.
-   This is the strongest, most reusable result.
-2. **Principal *transverse* lines (Heart, Head) are reliably located** and the traced centerlines visibly follow
-   the actual creases (2/2 palms for heart; 1/2 for head, with the miss honestly reported as NOT_OBSERVED).
-3. **Multiscale Hessian valley detection + orientation-selective corridor tracing** yields smooth centerlines
-   that follow real pixel evidence (no template paths). Orientation weighting was decisive in stopping the
-   tracer from hopping onto crossing wrinkles.
-4. End-to-end runs **entirely in the browser stack** (MediaPipe + canvas CV), matching the production target.
-
-**What does NOT work yet (blockers, stated plainly):**
-1. **Longitudinal lines (Life, Fate) are unreliable.** Their corridors overlap in the central palm and several
-   vertical creases compete; the tracer often locks onto *a* real crease that is not the canonical Life/Fate
-   line. Life/Fate separation is the main unsolved classical-CV problem here.
-2. **No calibrated confidence, and no palm-vs-back rejection.** Crease-contrast on the back of a hand (deep
-   knuckle grooves) scores *as high as or higher than* palm principal lines → the detector produced four
-   confident FALSE POSITIVES on `back-side.jpg`. The detector **cannot self-validate that it is looking at a
-   palm.** The workflow's existing facing-confirmation step (user confirms palm vs back) must own this; the
-   score must be surfaced as uncalibrated/provisional, never as proof.
-3. **Thresholds are overfit to n=3.** With only 3 images, any status cutoff is a feasibility heuristic. Real
-   accuracy requires the consented dataset + pre-registered thresholds already specified in §13 C.7–C.8.
-
----
-
-## 4. Model / library comparison (based on executed vs. non-executable options)
-
-| Approach | Executed here? | Result | Commercial/privacy | Verdict |
-|---|---|---|---|---|
-| **Classical CV (this work)** | **YES, on 3 real photos** | heart/head reliable; life/fate weak; no palm-vs-back | fully clean (our code, no external data) | **viable for heart/head now**; best near-term path |
-| `samuelwbarber/palm-line-reader` (ONNX UNet, H/H/L) | **NO** | n/a | **BLOCKED** — weights trained on non-consented r/PalmReading scrapes (code MIT ≠ data cleared) | not evaluated — see §5 |
-| `lilyth-y/handline`, Roboflow YOLO11-seg | NO | n/a | **REJECTED** — AGPL (Ultralytics) + uncleared likeness data | no |
-| `yeonsumia/palmistry` (U-Net+K-means) | NO | n/a | code Apache-2.0 but **no clearable weights** | method reference only |
-| MediaPipe hand landmarks | **YES (production)** | 21 accurate landmarks on 3/3 | Apache-2.0, clean | keep — it is the anatomical prior, not a line model |
-
-Classical CV is the **only approach that is both runnable today and commercially/ethically clean**. No
-pretrained palm-**line** segmentation model clears code + weights + **training-data consent** (full analysis in
-`13_DETECTION_INVESTIGATION.md`, unchanged).
-
----
-
-## 5. Decision needed — pretrained-model evaluation (not taken unilaterally)
-
-Directive §4 permits *isolated local evaluation where the applicable terms allow it*, but also: *"Do not use a
-model even for evaluation if its applicable terms prohibit that use"* and *"an MIT licence does not resolve every
-training-data concern."* `palm-line-reader`'s weights derive from **palm photos of non-consenting individuals**
-(biometric-adjacent data the author withholds for provenance reasons). Downloading those weights — even for a
-local benchmark — means materially benefiting from non-consented biometric data. That is a judgment call with
-ethical/legal weight, so **I did not download or run it**. **Open question for the owner:** authorize an
-isolated, non-shipping local benchmark of `palm-line-reader` purely to quantify the accuracy ceiling, or keep it
-fully excluded? (It can never ship regardless — the training-data defect blocks deployment.) My recommendation:
-**keep it excluded**; invest in the consented dataset instead.
-
----
-
-## 6. Recommended automatic-detection architecture
-
-1. **Keep MediaPipe** landmarks as the anatomical prior + normalized palm frame (done, production).
-2. **Ship the classical-CV crease map + heart/head corridor tracer** as the first automatic observation source,
-   behind the local preview gate, producing lines in the existing observation contract. Heart/Head as the
-   initial auto-supported lines; **Life as LOW_CONFIDENCE provisional; Fate NOT auto-asserted** until separation
-   improves.
-3. **Automatic-first, correction-optional UX:** auto-detect runs after landmarks; the user sees the overlay and
-   can accept, nudge a line, or retake — **no mandatory tracing, no palmistry terminology required**. Tracing
-   (`PalmTraceEditor`) is retained only as optional correction / internal annotation.
-4. **Medium term:** build the consented dataset (§13 C) and train a small in-house segmentation model to replace
-   the weak Life/Fate step via the already-pluggable `PalmLineDetector` interface — the one clean route to
-   commercial auto-detection. Classical CV remains the fallback and the annotation bootstrapper.
-
----
-
-## 7. Commercial-rights & privacy status
-
-- All detector code is ours; no external weights, datasets, or APIs are used or bundled. **Fully clean to ship.**
-- No pretrained palm-line model is commercially clear (code+weights+**consented data**). Unchanged from §13.
-- Private test images stayed **local and git-ignored**; derived debug outputs are git-ignored too; nothing was
-  uploaded to any external vision service. No model licences purchased, no training started.
-
----
-
-## 8. Remaining limitations & exact resources required
-
-- **Life/Fate separation** is unsolved by classical CV alone on this sample → needs reference annotations to tune
-  or a trained model.
-- **No calibrated confidence / no palm-vs-back self-check** → facing-confirmation stays mandatory; score shown as
-  provisional.
-- **Sample size = 3** is feasibility only. **Required to progress:** the consented, demographically-diverse
-  dataset of **hundreds–low-thousands of participant-independent palms** with heart/head/life/fate polyline
-  reference annotations (capture/consent/annotation protocol already written in `13_DETECTION_INVESTIGATION.md`
-  §C), plus **pre-registered acceptance thresholds** set before looking at held-out results. Until then, Life/Fate
-  stay provisional and public Palmistry stays disabled.
-
----
-
-## 9. Changed/added files
-
-- `docs/research/astrology-engine/palmistry/cv-experiments/detector.mjs` (new) — classical-CV detector.
-- `docs/research/astrology-engine/palmistry/cv-experiments/page.html` (new) — in-browser harness.
-- `docs/research/astrology-engine/palmistry/cv-experiments/run.mjs` (new) — Playwright runner.
-- `docs/research/astrology-engine/palmistry/cv-experiments/out/` (git-ignored) — 8 debug PNGs + JSON per image.
-- `.gitignore` — ignore the derived `out/` directory.
-- Frontend port + integration + tests: see §10 and the companion changes (`creaseDetector.ts`, `PalmReading.tsx`).
+## 7. Roadmap (next, approval-gated)
+1. Detect heart **termination region** (Jupiter/between/Saturn) from the trimmed endpoint position → unlocks the
+   richest, already-catalogued heart rules.
+2. Fate **origin region** from the trimmed base endpoint → unlocks fate origin rules on auto-detection.
+3. Workstream-B CV upgrade (skeleton + connected-components + multi-candidate selection) for lines the corridor
+   tracer misses — evaluated against an internally-annotated set, not customers.
+4. Keep the user-correction fallback as the reliability backstop; never mandatory.

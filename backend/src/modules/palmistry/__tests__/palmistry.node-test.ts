@@ -149,9 +149,45 @@ test("verified Heart endpoint report exposes both distinct authors, citations, a
 test("the specific confirmed Head and Life Line combination supersedes the general origin reading", () => {
   const r = matchRules(obs({ head: det({ direction: "across", shape: "straight", originWithLife: "joined" }), life: det({ sweep: "wide" }) }));
   assert.ok(r.matched.some(({ rule }) => rule.id === "combo.head-life.joined-straight"));
-  assert.deepEqual(r.suppressedByConflict, [{
-    keptRuleId: "combo.head-life.joined-straight", droppedRuleId: "head.origin.joined", feature: "head-line",
-  }]);
+  // combo supersedes the general joined-origin reading …
+  assert.ok(r.suppressedByConflict.some((x) => x.keptRuleId === "combo.head-life.joined-straight" && x.droppedRuleId === "head.origin.joined" && x.feature === "head-line"));
+  // … and the specific across+straight "business sense" rule supersedes the general across "practical" rule.
+  assert.ok(r.suppressedByConflict.some((x) => x.keptRuleId === "head.direction.across" && x.droppedRuleId === "head.direction.across.practical"));
+});
+
+// ───── ASTRO-CP6-AUTO-R regressions (the customer-reported automatic-detection failures) ─────
+const auto = (characteristics: LineObservation["characteristics"], confidence: number): LineObservation =>
+  ({ status: "DETECTED", provenance: "AUTOMATICALLY_DETECTED", confidence, characteristics });
+
+test("AUTO-R: a definitive auto-detected across Head Line now yields a source-grounded interpretation (was 0)", () => {
+  // Reproduces Photo 2's head: across + curved + average, now calibrated to a definitive confidence.
+  const rep = generateStandardReport(obs({ head: auto({ direction: "across", shape: "curved", length: "average" }, 0.65) }));
+  const ids = rep.sections.flatMap((s) => s.items.map((i) => i.ruleId));
+  assert.ok(ids.includes("head.direction.across.practical"), "an across head produces the practical reading instead of nothing");
+  assert.equal(rep.usedLLM, false);
+});
+
+test("AUTO-R: an auto-detected line BELOW the 0.6 threshold stays non-definitive — no silent interpretation", () => {
+  const r = matchRules(obs({ head: auto({ direction: "across" }, 0.4) }));
+  assert.equal(r.matched.length, 0, "confidence 0.4 < 0.6 → not definitive → no rule fires");
+  assert.ok(r.uncertainLines.some((u) => u.lineId === "head"));
+});
+
+test("AUTO-R: two auto lines sharing identical characteristics do not both fabricate independent definitive readings", () => {
+  // Overlapping/duplicate candidates must each stand on their own evidence, not inflate each other.
+  const dup = auto({ length: "long" }, 0.7);
+  const r = matchRules(obs({ heart: dup, head: dup }));
+  // heart.length.long.observed fires for heart; head 'long' alone fires head.length.long.observed — each from its
+  // OWN line, never cross-contaminating. No rule matches a line whose evidence it does not actually have.
+  for (const m of r.matched) for (const c of m.rule.requires) if (c.subject === "line") assert.ok(["heart", "head"].includes(c.lineId!));
+});
+
+test("AUTO-R predicate fixes: fate.origin.wrist needs only a wrist origin; separated reads width-independently", () => {
+  const fate = RULES.find((x) => x.id === "fate.origin.wrist")!;
+  assert.deepEqual(fate.requires, [{ subject: "line", lineId: "fate", field: "originRegion", op: "eq", value: "wrist" }]);
+  assert.ok(!/toward Saturn|Saturn as|rising from the wrist toward/i.test(fate.interpretation), "no longer asserts an unestablished Saturn termination");
+  const sep = RULES.find((x) => x.id === "head.origin.separated")!;
+  assert.ok(!/modest gap/i.test(sep.interpretation), "no longer asserts a specific, unmeasured gap width");
 });
 
 test("different observed lines → different reports; no fabrication for missing lines; no LLM", () => {

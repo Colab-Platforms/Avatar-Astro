@@ -13,7 +13,7 @@
 //   • The detector CANNOT tell palm from back-of-hand — the workflow's facing-confirmation step owns that.
 import type { HandLandmarks } from "./types";
 import type { PalmFrame } from "./geometry";
-import type { LineId, LineObservation } from "../../../backend/src/modules/palmistry/observation";
+import type { LineId, LineObservation } from "../../../../backend/src/modules/palmistry/observation";
 
 export const CREASE_DETECTOR_VERSION = "crease-cv@0.1.0";
 const U_MIN = -0.05, U_MAX = 1.18, V_MIN = -0.22, V_MAX = 1.08;
@@ -206,18 +206,57 @@ function dpTrace(score: Field, mask: Uint8Array, cfg: Corridor) {
   return pts;
 }
 
-/** Mean perpendicular crease-contrast on the flattened image (absolute groove depth). */
-function pathContrast(pts: { r: number; c: number }[], flat: Field, horizontal: boolean, off = 5) {
-  let sum = 0, on = 0, n = 0;
+const ON_CONTRAST = 6;
+/** Per-point perpendicular crease-contrast on the flattened image (absolute groove depth). */
+function pointContrasts(pts: { r: number; c: number }[], flat: Field, horizontal: boolean, off = 5): number[] {
   const E = flat.data;
-  for (const p of pts) {
+  return pts.map((p) => {
     const aR = horizontal ? p.r - off : p.r, aC = horizontal ? p.c : p.c - off;
     const bR = horizontal ? p.r + off : p.r, bC = horizontal ? p.c : p.c + off;
-    if (aR < 0 || bR >= OH || aC < 0 || bC >= OW) continue;
-    const contrast = (E[aR * OW + aC] + E[bR * OW + bC]) / 2 - E[p.r * OW + p.c];
-    sum += contrast; if (contrast >= 6) on++; n++;
+    if (aR < 0 || bR >= OH || aC < 0 || bC >= OW) return 0;
+    return (E[aR * OW + aC] + E[bR * OW + bC]) / 2 - E[p.r * OW + p.c];
+  });
+}
+function statsOf(contrasts: number[]) {
+  if (!contrasts.length) return { meanContrast: 0, coverage: 0 };
+  let sum = 0, on = 0;
+  for (const c of contrasts) { sum += c; if (c >= ON_CONTRAST) on++; }
+  return { meanContrast: sum / contrasts.length, coverage: on / contrasts.length };
+}
+/**
+ * The DP trace spans the WHOLE corridor edge-to-edge; the real crease is only part of it. Trim to the span
+ * that actually carries crease contrast — the first…last point above ON_CONTRAST, allowing short interior gaps
+ * (bridgeable breaks). This makes the emitted path reflect the crease's real extent, so its measured LENGTH is
+ * meaningful instead of always equal to the corridor width (the root cause of the identical-0.76 bug).
+ */
+function trimToCrease(contrasts: number[], maxGap = 10): { start: number; end: number } | null {
+  const n = contrasts.length;
+  let bestStart = -1, bestEnd = -1, bestLen = 0;
+  let i = 0;
+  while (i < n) {
+    if (contrasts[i] < ON_CONTRAST) { i++; continue; }
+    let j = i, lastOn = i, gap = 0;
+    while (j + 1 < n) {
+      j++;
+      if (contrasts[j] >= ON_CONTRAST) { lastOn = j; gap = 0; }
+      else if (++gap > maxGap) break;
+    }
+    if (lastOn - i > bestLen) { bestLen = lastOn - i; bestStart = i; bestEnd = lastOn; }
+    i = j + 1;
   }
-  return { meanContrast: n ? sum / n : 0, coverage: n ? on / n : 0 };
+  return bestStart < 0 ? null : { start: bestStart, end: bestEnd };
+}
+/**
+ * Calibrate the uncalibrated groove score to the detector's OWN accept decision so it lines up with the engine's
+ * definitive-evidence threshold (0.6): a line the detector accepts as DETECTED reads ≥0.6; an UNCERTAIN line
+ * reads in [0.35,0.6). This is NOT lowering the engine threshold — it maps the detector's decision onto the
+ * existing contract so a genuinely-detected crease can actually match a rule, while uncertain stays non-definitive.
+ */
+function calibratedConfidence(meanContrast: number, coverage: number, detected: boolean): number {
+  const raw = detected
+    ? 0.6 + Math.min(0.3, (meanContrast - 7.5) / 25 + (coverage - 0.6) * 0.5)
+    : 0.35 + Math.min(0.24, (meanContrast - 5.5) / 40 + (coverage - 0.45) * 0.4);
+  return +clamp(raw, 0.05, 0.9).toFixed(3);
 }
 
 /** Lines that may be auto-asserted as DETECTED. Life/Fate stay UNCERTAIN at most (feasibility finding). */
@@ -257,30 +296,88 @@ export function autoDetectLines(
   const lines: Partial<Record<LineId, LineObservation>> = {};
   (["heart", "head", "life", "fate"] as LineId[]).forEach((id) => {
     const cfg = CORRIDORS[id];
+    const horizontal = cfg.axis === "h";
     const oResp = orientedResponse(resp, ori, mask, cfg.desired, cfg.oriFloor);
-    const pts = dpTrace(oResp, mask, cfg);
-    if (!pts) return;
-    const { meanContrast, coverage } = pathContrast(pts, flat, cfg.axis === "h");
-    // keep only the in-palm portion (contract requires u,v in [0,1]); downsample to ~40 points
+    const full = dpTrace(oResp, mask, cfg);
+    if (!full) return;
+    // Trim the full-corridor trace to the real crease extent, then measure on the TRIMMED span.
+    const contrasts = pointContrasts(full, flat, horizontal);
+    const span = trimToCrease(contrasts);
+    if (!span) return; // no crease contrast anywhere → NOT_OBSERVED
+    const pts = full.slice(span.start, span.end + 1);
+    const { meanContrast, coverage } = statsOf(contrasts.slice(span.start, span.end + 1));
+    const spanFrac = (span.end - span.start + 1) / full.length; // how much of the corridor the crease fills
+    const minFrac = horizontal ? 0.35 : 0.3;
+
     const stepN = Math.max(1, Math.round(pts.length / 40));
     const path = pts.filter((_, i) => i % stepN === 0 || i === pts.length - 1)
       .map((p) => pixelToUV(p.r, p.c))
       .filter((q) => q.u >= 0 && q.u <= 1 && q.v >= 0 && q.v <= 1)
       .map((q) => ({ u: +q.u.toFixed(4), v: +q.v.toFixed(4) }));
 
-    let detected = meanContrast >= DET.c && coverage >= DET.cov;
-    const low = meanContrast >= LOW.c && coverage >= LOW.cov;
+    let detected = meanContrast >= DET.c && coverage >= DET.cov && spanFrac >= minFrac;
+    const low = meanContrast >= LOW.c && coverage >= LOW.cov && spanFrac >= minFrac * 0.7;
     if (!detected && !low) return; // NOT_OBSERVED → omit
     if (detected && !AUTO_RELIABLE[id]) detected = false; // honest cap for life/fate
 
     if (path.length < 3) { lines[id] = { status: "NOT_VISIBLE", provenance: "NOT_VISIBLE" }; return; }
-    const confidence = +clamp((meanContrast * coverage) / 18, 0.05, 0.9).toFixed(3); // UNCALIBRATED squash
+    const confidence = calibratedConfidence(meanContrast, coverage, detected);
     lines[id] = detected
       ? { status: "DETECTED", provenance: "AUTOMATICALLY_DETECTED", confidence, path,
-          limitations: ["uncalibrated confidence (feasibility heuristic, n=3)"] }
+          limitations: ["confidence calibrated to the detector's accept decision, not a probability (feasibility, n=3)"] }
       : { status: "UNCERTAIN", provenance: "AUTOMATICALLY_DETECTED", confidence, path,
           limitations: [AUTO_RELIABLE[id] ? "weak crease evidence" : "longitudinal lines are not reliably auto-detected yet"] };
   });
 
   return { lines, detectorVersion: CREASE_DETECTOR_VERSION, ms: performance.now() - t0 };
+}
+
+/** DIAGNOSTIC (Workstream A): returns the full per-line internals + fields for overlay rendering. Not used in
+ *  production; exists so the detector's actual behaviour on real photos can be recorded with hard numbers. */
+export function autoDetectDiagnostic(
+  source: HTMLImageElement | HTMLCanvasElement,
+  landmarks: HandLandmarks,
+  frame: PalmFrame,
+) {
+  const { data, sw, sh } = toImageData(source);
+  const gray = rectify(data, sw, sh, frame);
+  const mask = palmMask(frame, landmarks);
+  const flat = flatten(gray);
+  const enhanced = localContrast(flat);
+  const { resp, ori } = valleyness(enhanced);
+  const DET = { c: 7.5, cov: 0.6 }, LOW = { c: 5.5, cov: 0.45 };
+  const perLine: Record<string, unknown> = {};
+  (["heart", "head", "life", "fate"] as LineId[]).forEach((id) => {
+    const cfg = CORRIDORS[id];
+    const horizontal = cfg.axis === "h";
+    const oResp = orientedResponse(resp, ori, mask, cfg.desired, cfg.oriFloor);
+    const full = dpTrace(oResp, mask, cfg);
+    if (!full) { perLine[id] = { rejection: "no DP path (corridor empty/too small)" }; return; }
+    const contrasts = pointContrasts(full, flat, horizontal);
+    const fullStats = statsOf(contrasts);
+    const span = trimToCrease(contrasts);
+    if (!span) { perLine[id] = { rejection: "no crease contrast above ON threshold anywhere in corridor", fullCorridorMeanContrast: +fullStats.meanContrast.toFixed(2) }; return; }
+    const pts = full.slice(span.start, span.end + 1);
+    const { meanContrast, coverage } = statsOf(contrasts.slice(span.start, span.end + 1));
+    const spanFrac = (span.end - span.start + 1) / full.length;
+    const minFrac = horizontal ? 0.35 : 0.3;
+    const uv = pts.map((p) => pixelToUV(p.r, p.c));
+    const inPalm = uv.filter((q) => q.u >= 0 && q.u <= 1 && q.v >= 0 && q.v <= 1);
+    const detected = meanContrast >= DET.c && coverage >= DET.cov && spanFrac >= minFrac && AUTO_RELIABLE[id];
+    const low = meanContrast >= LOW.c && coverage >= LOW.cov && spanFrac >= minFrac * 0.7;
+    const uSpan = { lo: Math.min(...uv.map((q) => q.u)), hi: Math.max(...uv.map((q) => q.u)) };
+    const vSpan = { lo: Math.min(...uv.map((q) => q.v)), hi: Math.max(...uv.map((q) => q.v)) };
+    perLine[id] = {
+      corridor: { axis: cfg.axis, vLo: cfg.vLo, vHi: cfg.vHi, uLo: cfg.uLo, uHi: cfg.uHi },
+      meanContrast: +meanContrast.toFixed(2), coverage: +coverage.toFixed(3),
+      spanFrac: +spanFrac.toFixed(3), spanTrimmedFrom: full.length, spanTrimmedTo: pts.length,
+      confidence: calibratedConfidence(meanContrast, coverage, detected),
+      autoReliable: AUTO_RELIABLE[id],
+      finalStatus: (!detected && !low) ? "NOT_OBSERVED(omitted)" : detected ? "DETECTED" : "UNCERTAIN",
+      pathPointsInPalm: inPalm.length,
+      uSpan: { lo: +uSpan.lo.toFixed(3), hi: +uSpan.hi.toFixed(3) }, vSpan: { lo: +vSpan.lo.toFixed(3), hi: +vSpan.hi.toFixed(3) },
+      DET, LOW,
+    };
+  });
+  return { perLine, OW, OH, detectorVersion: CREASE_DETECTOR_VERSION };
 }
