@@ -102,35 +102,5 @@ export function useAIDailyHoroscope(sign: string) {
   return { ...state, fetch };
 }
 
-// Hook to generate AI-powered compatibility analysis
-export function useAICompatibility(sign1: string, sign2: string) {
-  const [state, setState] = useState<UseInterpretationState<any>>({
-    data: null,
-    loading: false,
-    error: null,
-  });
-
-  const fetch = useCallback(async () => {
-    if (!sign1 || !sign2) return null;
-    setState({ data: null, loading: true, error: null });
-    try {
-      const response = await authedFetch(
-        `${API_BASE_URL}/interpretation/compatibility?sign1=${sign1}&sign2=${sign2}`
-      );
-
-      if (!response.ok) {
-        throw await failure(response, 'chartAi.errors.compatibility');
-      }
-
-      const result = await response.json();
-      setState({ data: result.data, loading: false, error: null });
-      return result.data;
-    } catch (err: any) {
-      const error = err.message || i18n.t('chartAi.errors.compatibility');
-      setState({ data: null, loading: false, error });
-      throw err;
-    }
-  }, [sign1, sign2]);
-
-  return { ...state, fetch };
-}
+// ASTRO-CP2 (Issue A): useAICompatibility removed — it called the deleted AI Sun-sign "compatibility %"
+// endpoint and had no component consumer. Love Compatibility uses the deterministic Ashtakoota API.

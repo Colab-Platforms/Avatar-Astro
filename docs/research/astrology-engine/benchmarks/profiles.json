@@ -1,0 +1,17 @@
+{
+  "_comment": "Standardized SYNTHETIC birth profiles for accuracy benchmarking (master prompt Phase E). No real personal data. Times are LOCAL wall-clock at the place; tz is the IANA zone. Chosen to stress boundaries, history, international locations and timezone/DST edge cases.",
+  "profiles": [
+    { "id": "P01-delhi-noon", "label": "Delhi, modern midday (baseline)", "date": "1990-08-15", "time": "12:30", "tz": "Asia/Kolkata", "lat": 28.6139, "lon": 77.2090, "tags": ["baseline","india"] },
+    { "id": "P02-mumbai-sunrise", "label": "Mumbai, near sunrise", "date": "1985-03-21", "time": "06:25", "tz": "Asia/Kolkata", "lat": 19.0760, "lon": 72.8777, "tags": ["sunrise","india"] },
+    { "id": "P03-chennai-midnight", "label": "Chennai, just after midnight", "date": "2001-11-30", "time": "00:05", "tz": "Asia/Kolkata", "lat": 13.0827, "lon": 80.2707, "tags": ["midnight","india","vara-boundary"] },
+    { "id": "P04-kolkata-presdst-1942", "label": "Kolkata during 1942 India DST window", "date": "1942-10-01", "time": "14:00", "tz": "Asia/Kolkata", "lat": 22.5726, "lon": 88.3639, "tags": ["historical","india-dst-1942"] },
+    { "id": "P05-delhi-pre1955-bombaytime", "label": "Pre-1955 India (Bombay/Calcutta local-time era)", "date": "1948-01-10", "time": "09:15", "tz": "Asia/Kolkata", "lat": 28.6139, "lon": 77.2090, "tags": ["historical","india-pre-ist"] },
+    { "id": "P06-london-bst", "label": "London during British Summer Time", "date": "1979-06-15", "time": "15:45", "tz": "Europe/London", "lat": 51.5074, "lon": -0.1278, "tags": ["international","dst","bst"] },
+    { "id": "P07-london-dst-gap", "label": "London DST spring-forward gap (must be rejected)", "date": "1980-03-16", "time": "02:30", "tz": "Europe/London", "lat": 51.5074, "lon": -0.1278, "tags": ["dst-gap","should-reject"], "expect": "reject" },
+    { "id": "P08-nyc-est", "label": "New York, winter EST", "date": "1995-12-21", "time": "23:50", "tz": "America/New_York", "lat": 40.7128, "lon": -74.0060, "tags": ["international","west"] },
+    { "id": "P09-sydney-south", "label": "Sydney, southern hemisphere", "date": "1988-07-04", "time": "08:00", "tz": "Australia/Sydney", "lat": -33.8688, "lon": 151.2093, "tags": ["international","south","dst-aware"] },
+    { "id": "P10-reykjavik-highlat", "label": "Reykjavik, high latitude (ascendant stress, <66)", "date": "2000-06-21", "time": "04:30", "tz": "Atlantic/Reykjavik", "lat": 64.1466, "lon": -21.9426, "tags": ["high-lat","sunrise-edge"] },
+    { "id": "P11-varanasi-sankranti", "label": "Varanasi near a solar Sankranti (sign boundary of Sun)", "date": "1975-01-14", "time": "11:00", "tz": "Asia/Kolkata", "lat": 25.3176, "lon": 82.9739, "tags": ["sankranti","masa-boundary"] },
+    { "id": "P12-bengaluru-newmoon", "label": "Bengaluru near a new moon (Amavasya/tithi edge)", "date": "2009-07-22", "time": "03:00", "tz": "Asia/Kolkata", "lat": 12.9716, "lon": 77.5946, "tags": ["new-moon","tithi-edge"] }
+  ]
+}

@@ -2,8 +2,7 @@ import { Router } from 'express';
 import {
   interpretBirthChart,
   generateAIDailyHoroscope,
-  generateAIWeeklyHoroscope,
-  generateAICompatibility
+  generateAIWeeklyHoroscope
 } from '../controllers/interpretationController.js';
 import { chartChat } from '../controllers/chartChatController.js';
 import { auth } from "../middleware/authMiddleware.js";
@@ -17,8 +16,8 @@ router.post('/birth-chart', auth('USER'), interpretBirthChart);
 router.get('/horoscope/weekly/:sign', generateAIWeeklyHoroscope);
 router.get('/horoscope/:sign', generateAIDailyHoroscope);
 
-// GET /api/interpretation/compatibility - Generate AI-powered compatibility analysis
-router.get('/compatibility', auth('USER'), generateAICompatibility);
+// ASTRO-CP2 (Issue A): GET /api/interpretation/compatibility removed (AI-invented Sun-sign percentage,
+// no live caller). Use the deterministic Ashtakoota at /api/compatibility.
 
 // POST /api/interpretation/chart-chat - Chat about birth chart
 router.post('/chart-chat', auth('USER'), chartChat);

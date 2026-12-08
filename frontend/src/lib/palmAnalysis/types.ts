@@ -22,7 +22,7 @@ export interface HandLandmarks {
   handedness: "Left" | "Right";
   /** False when the fingers are too bunched or edge-on to tell left from right reliably. */
   handednessCertain?: boolean;
-  confidence: number; // 0..1
+  confidence?: number; // MediaPipe handedness score, when supplied. This is not a crease or palm-facing confidence.
 }
 
 export type PalmLineId = "heart" | "head" | "life" | "fate" | "sun";
@@ -75,7 +75,7 @@ export interface PalmAnalysisResult {
   landmarkPoints: Point[];
 }
 
-export type ImageQualityIssue = "no_hand_detected" | "too_blurry" | "hand_too_small" | "low_confidence";
+export type ImageQualityIssue = "no_hand_detected" | "multiple_hands" | "too_blurry" | "hand_too_small" | "low_confidence" | "low_resolution" | "cropped_hand";
 
 export interface ImageQualityCheck {
   ok: boolean;
@@ -107,9 +107,7 @@ export interface PalmAnalysisEngine {
   /** Loads/warms the underlying model. Safe to call multiple times. */
   ensureReady(onProgress?: (pct: number) => void): Promise<void>;
   /** Runs real landmark detection on an <img>/<canvas> and reports a quality gate. */
-  checkQuality(source: HTMLImageElement | HTMLCanvasElement): Promise<ImageQualityCheck & { landmarks: HandLandmarks | null }>;
+  checkQuality(source: HTMLImageElement | HTMLCanvasElement, onProgress?: (pct: number) => void): Promise<ImageQualityCheck & { landmarks: HandLandmarks | null }>;
   /** Crops/aligns/enhances the source image around the detected hand. */
   preprocess(source: HTMLImageElement | HTMLCanvasElement, landmarks: HandLandmarks): Promise<PreprocessedImage>;
-  /** Produces the full analysis (lines, mounts, geometry) from landmarks re-detected on the processed image. */
-  analyze(source: HTMLImageElement | HTMLCanvasElement, landmarks: HandLandmarks): Promise<PalmAnalysisResult>;
 }

@@ -1,0 +1,560 @@
+{
+  "generatedAt": "2026-12-02T08:59:54.273Z",
+  "sweVersion": "2.10.03",
+  "ephem": "Moshier (no .se1 files)",
+  "ayanamsaNote": "MyBhagya mean-Lahiri @23.85306 vs Swiss-Eph SE_SIDM_LAHIRI (true, incl nutation)",
+  "rows": [
+    {
+      "id": "P01-delhi-noon",
+      "utc": "1990-08-15T07:00:00.000Z",
+      "planets": {
+        "Sun": {
+          "mb": 118.4831,
+          "se": 118.475,
+          "deltaArcmin": 0.49
+        },
+        "Moon": {
+          "mb": 50.1267,
+          "se": 50.1186,
+          "deltaArcmin": 0.49
+        },
+        "Mars": {
+          "mb": 27.5428,
+          "se": 27.535,
+          "deltaArcmin": 0.47
+        },
+        "Mercury": {
+          "mb": 145.5186,
+          "se": 145.5105,
+          "deltaArcmin": 0.49
+        },
+        "Jupiter": {
+          "mb": 95.6325,
+          "se": 95.6245,
+          "deltaArcmin": 0.48
+        },
+        "Venus": {
+          "mb": 97.9523,
+          "se": 97.9443,
+          "deltaArcmin": 0.48
+        },
+        "Saturn": {
+          "mb": 266.1512,
+          "se": 266.1432,
+          "deltaArcmin": 0.48
+        },
+        "Rahu_mean": {
+          "mb": 282.7531,
+          "se": 282.7491,
+          "deltaArcmin": 0.24
+        }
+      }
+    },
+    {
+      "id": "P02-mumbai-sunrise",
+      "utc": "1985-03-21T00:55:00.000Z",
+      "planets": {
+        "Sun": {
+          "mb": 336.713,
+          "se": 336.7126,
+          "deltaArcmin": 0.02
+        },
+        "Moon": {
+          "mb": 331.6558,
+          "se": 331.655,
+          "deltaArcmin": 0.05
+        },
+        "Mars": {
+          "mb": 10.5768,
+          "se": 10.5763,
+          "deltaArcmin": 0.03
+        },
+        "Mercury": {
+          "mb": 354.0834,
+          "se": 354.084,
+          "deltaArcmin": 0.04
+        },
+        "Jupiter": {
+          "mb": 285.3364,
+          "se": 285.337,
+          "deltaArcmin": 0.03
+        },
+        "Venus": {
+          "mb": 357.5648,
+          "se": 357.5627,
+          "deltaArcmin": 0.12
+        },
+        "Saturn": {
+          "mb": 214.3268,
+          "se": 214.3258,
+          "deltaArcmin": 0.06
+        },
+        "Rahu_mean": {
+          "mb": 27.3198,
+          "se": 27.3158,
+          "deltaArcmin": 0.24
+        }
+      }
+    },
+    {
+      "id": "P03-chennai-midnight",
+      "utc": "2001-11-29T18:35:00.000Z",
+      "planets": {
+        "Sun": {
+          "mb": 223.731,
+          "se": 223.732,
+          "deltaArcmin": 0.06
+        },
+        "Moon": {
+          "mb": 30.3889,
+          "se": 30.3896,
+          "deltaArcmin": 0.04
+        },
+        "Mars": {
+          "mb": 299.4865,
+          "se": 299.4884,
+          "deltaArcmin": 0.12
+        },
+        "Mercury": {
+          "mb": 220.868,
+          "se": 220.8683,
+          "deltaArcmin": 0.02
+        },
+        "Jupiter": {
+          "mb": 80.6053,
+          "se": 80.6057,
+          "deltaArcmin": 0.02
+        },
+        "Venus": {
+          "mb": 212.7372,
+          "se": 212.7378,
+          "deltaArcmin": 0.04
+        },
+        "Saturn": {
+          "mb": 47.9168,
+          "se": 47.9141,
+          "deltaArcmin": 0.16
+        },
+        "Rahu_mean": {
+          "mb": 64.1885,
+          "se": 64.1845,
+          "deltaArcmin": 0.24
+        }
+      }
+    },
+    {
+      "id": "P04-kolkata-presdst-1942",
+      "utc": "1942-10-01T07:30:00.000Z",
+      "planets": {
+        "Sun": {
+          "mb": 164.4357,
+          "se": 164.4343,
+          "deltaArcmin": 0.08
+        },
+        "Moon": {
+          "mb": 62.2193,
+          "se": 62.2177,
+          "deltaArcmin": 0.1
+        },
+        "Mars": {
+          "mb": 165.9813,
+          "se": 165.98,
+          "deltaArcmin": 0.08
+        },
+        "Mercury": {
+          "mb": 182.5349,
+          "se": 182.5332,
+          "deltaArcmin": 0.1
+        },
+        "Jupiter": {
+          "mb": 89.4175,
+          "se": 89.415,
+          "deltaArcmin": 0.15
+        },
+        "Venus": {
+          "mb": 152.6135,
+          "se": 152.6123,
+          "deltaArcmin": 0.08
+        },
+        "Saturn": {
+          "mb": 49.4364,
+          "se": 49.4347,
+          "deltaArcmin": 0.1
+        },
+        "Rahu_mean": {
+          "mb": 129.3179,
+          "se": 129.3139,
+          "deltaArcmin": 0.24
+        }
+      }
+    },
+    {
+      "id": "P05-delhi-pre1955-bombaytime",
+      "utc": "1948-01-10T03:45:00.000Z",
+      "planets": {
+        "Sun": {
+          "mb": 265.6856,
+          "se": 265.6849,
+          "deltaArcmin": 0.04
+        },
+        "Moon": {
+          "mb": 252.9216,
+          "se": 252.9199,
+          "deltaArcmin": 0.1
+        },
+        "Mars": {
+          "mb": 134.4671,
+          "se": 134.4662,
+          "deltaArcmin": 0.05
+        },
+        "Mercury": {
+          "mb": 269.7503,
+          "se": 269.7495,
+          "deltaArcmin": 0.04
+        },
+        "Jupiter": {
+          "mb": 233.9464,
+          "se": 233.9463,
+          "deltaArcmin": 0.01
+        },
+        "Venus": {
+          "mb": 297.1068,
+          "se": 297.1062,
+          "deltaArcmin": 0.04
+        },
+        "Saturn": {
+          "mb": 118.3539,
+          "se": 118.3532,
+          "deltaArcmin": 0.04
+        },
+        "Rahu_mean": {
+          "mb": 27.2105,
+          "se": 27.2065,
+          "deltaArcmin": 0.24
+        }
+      }
+    },
+    {
+      "id": "P06-london-bst",
+      "utc": "1979-06-15T14:45:00.000Z",
+      "planets": {
+        "Sun": {
+          "mb": 60.3402,
+          "se": 60.3379,
+          "deltaArcmin": 0.14
+        },
+        "Moon": {
+          "mb": 309.3063,
+          "se": 309.3038,
+          "deltaArcmin": 0.15
+        },
+        "Mars": {
+          "mb": 28.9091,
+          "se": 28.9066,
+          "deltaArcmin": 0.15
+        },
+        "Mercury": {
+          "mb": 78.442,
+          "se": 78.4388,
+          "deltaArcmin": 0.2
+        },
+        "Jupiter": {
+          "mb": 104.2212,
+          "se": 104.2197,
+          "deltaArcmin": 0.09
+        },
+        "Venus": {
+          "mb": 41.1207,
+          "se": 41.1183,
+          "deltaArcmin": 0.14
+        },
+        "Saturn": {
+          "mb": 134.6687,
+          "se": 134.6671,
+          "deltaArcmin": 0.1
+        },
+        "Rahu_mean": {
+          "mb": 138.8905,
+          "se": 138.8865,
+          "deltaArcmin": 0.24
+        }
+      }
+    },
+    {
+      "id": "P07-london-dst-gap",
+      "utc": "1980-03-16T01:30:00.000Z",
+      "planets": {
+        "Sun": {
+          "mb": 332.0438,
+          "se": 332.0421,
+          "deltaArcmin": 0.1
+        },
+        "Moon": {
+          "mb": 321.7059,
+          "se": 321.7041,
+          "deltaArcmin": 0.1
+        },
+        "Mars": {
+          "mb": 125.1892,
+          "se": 125.1875,
+          "deltaArcmin": 0.1
+        },
+        "Mercury": {
+          "mb": 314.4667,
+          "se": 314.4649,
+          "deltaArcmin": 0.11
+        },
+        "Jupiter": {
+          "mb": 129.1715,
+          "se": 129.17,
+          "deltaArcmin": 0.09
+        },
+        "Venus": {
+          "mb": 16.7402,
+          "se": 16.7386,
+          "deltaArcmin": 0.09
+        },
+        "Saturn": {
+          "mb": 149.9145,
+          "se": 149.9145,
+          "deltaArcmin": 0
+        },
+        "Rahu_mean": {
+          "mb": 124.3469,
+          "se": 124.3429,
+          "deltaArcmin": 0.24
+        }
+      }
+    },
+    {
+      "id": "P08-nyc-est",
+      "utc": "1995-12-22T04:50:00.000Z",
+      "planets": {
+        "Sun": {
+          "mb": 246.0568,
+          "se": 246.051,
+          "deltaArcmin": 0.35
+        },
+        "Moon": {
+          "mb": 247.5249,
+          "se": 247.5189,
+          "deltaArcmin": 0.36
+        },
+        "Mars": {
+          "mb": 262.7602,
+          "se": 262.7542,
+          "deltaArcmin": 0.36
+        },
+        "Mercury": {
+          "mb": 261.764,
+          "se": 261.7585,
+          "deltaArcmin": 0.33
+        },
+        "Jupiter": {
+          "mb": 243.4525,
+          "se": 243.4452,
+          "deltaArcmin": 0.44
+        },
+        "Venus": {
+          "mb": 276.7412,
+          "se": 276.7354,
+          "deltaArcmin": 0.34
+        },
+        "Saturn": {
+          "mb": 325.0093,
+          "se": 325.0042,
+          "deltaArcmin": 0.3
+        },
+        "Rahu_mean": {
+          "mb": 179.1585,
+          "se": 179.1545,
+          "deltaArcmin": 0.24
+        }
+      }
+    },
+    {
+      "id": "P09-sydney-south",
+      "utc": "1988-07-03T22:00:00.000Z",
+      "planets": {
+        "Sun": {
+          "mb": 78.4657,
+          "se": 78.4605,
+          "deltaArcmin": 0.31
+        },
+        "Moon": {
+          "mb": 314.451,
+          "se": 314.4456,
+          "deltaArcmin": 0.32
+        },
+        "Mars": {
+          "mb": 331.4418,
+          "se": 331.4355,
+          "deltaArcmin": 0.37
+        },
+        "Mercury": {
+          "mb": 57.6729,
+          "se": 57.6669,
+          "deltaArcmin": 0.36
+        },
+        "Jupiter": {
+          "mb": 32.9456,
+          "se": 32.9405,
+          "deltaArcmin": 0.31
+        },
+        "Venus": {
+          "mb": 50.2418,
+          "se": 50.2367,
+          "deltaArcmin": 0.31
+        },
+        "Saturn": {
+          "mb": 244.5792,
+          "se": 244.5733,
+          "deltaArcmin": 0.35
+        },
+        "Rahu_mean": {
+          "mb": 323.6828,
+          "se": 323.6788,
+          "deltaArcmin": 0.24
+        }
+      }
+    },
+    {
+      "id": "P10-reykjavik-highlat",
+      "utc": "2000-06-21T04:30:00.000Z",
+      "planets": {
+        "Sun": {
+          "mb": 66.2478,
+          "se": 66.2481,
+          "deltaArcmin": 0.02
+        },
+        "Moon": {
+          "mb": 292.4657,
+          "se": 292.4659,
+          "deltaArcmin": 0.01
+        },
+        "Mars": {
+          "mb": 69.2669,
+          "se": 69.267,
+          "deltaArcmin": 0.01
+        },
+        "Mercury": {
+          "mb": 85.9218,
+          "se": 85.9234,
+          "deltaArcmin": 0.09
+        },
+        "Jupiter": {
+          "mb": 34.1903,
+          "se": 34.1906,
+          "deltaArcmin": 0.02
+        },
+        "Venus": {
+          "mb": 68.9175,
+          "se": 68.9178,
+          "deltaArcmin": 0.02
+        },
+        "Saturn": {
+          "mb": 31.7036,
+          "se": 31.7023,
+          "deltaArcmin": 0.08
+        },
+        "Rahu_mean": {
+          "mb": 92.0934,
+          "se": 92.0894,
+          "deltaArcmin": 0.24
+        }
+      }
+    },
+    {
+      "id": "P11-varanasi-sankranti",
+      "utc": "1975-01-14T05:30:00.000Z",
+      "planets": {
+        "Sun": {
+          "mb": 269.9142,
+          "se": 269.9051,
+          "deltaArcmin": 0.54
+        },
+        "Moon": {
+          "mb": 289.7049,
+          "se": 289.6964,
+          "deltaArcmin": 0.51
+        },
+        "Mars": {
+          "mb": 240.9967,
+          "se": 240.9877,
+          "deltaArcmin": 0.54
+        },
+        "Mercury": {
+          "mb": 285.0823,
+          "se": 285.0733,
+          "deltaArcmin": 0.54
+        },
+        "Jupiter": {
+          "mb": 322.1957,
+          "se": 322.1857,
+          "deltaArcmin": 0.6
+        },
+        "Venus": {
+          "mb": 286.4626,
+          "se": 286.4537,
+          "deltaArcmin": 0.54
+        },
+        "Saturn": {
+          "mb": 81.2777,
+          "se": 81.2721,
+          "deltaArcmin": 0.34
+        },
+        "Rahu_mean": {
+          "mb": 224.3871,
+          "se": 224.3831,
+          "deltaArcmin": 0.24
+        }
+      }
+    },
+    {
+      "id": "P12-bengaluru-newmoon",
+      "utc": "2009-07-21T21:30:00.000Z",
+      "planets": {
+        "Sun": {
+          "mb": 95.2532,
+          "se": 95.245,
+          "deltaArcmin": 0.49
+        },
+        "Moon": {
+          "mb": 92.2444,
+          "se": 92.2359,
+          "deltaArcmin": 0.51
+        },
+        "Mars": {
+          "mb": 42.837,
+          "se": 42.8279,
+          "deltaArcmin": 0.55
+        },
+        "Mercury": {
+          "mb": 104.0357,
+          "se": 104.0273,
+          "deltaArcmin": 0.5
+        },
+        "Jupiter": {
+          "mb": 300.989,
+          "se": 300.9823,
+          "deltaArcmin": 0.4
+        },
+        "Venus": {
+          "mb": 54.4152,
+          "se": 54.4065,
+          "deltaArcmin": 0.52
+        },
+        "Saturn": {
+          "mb": 144.3528,
+          "se": 144.3456,
+          "deltaArcmin": 0.43
+        },
+        "Rahu_mean": {
+          "mb": 276.2814,
+          "se": 276.2773,
+          "deltaArcmin": 0.24
+        }
+      }
+    }
+  ]
+}
