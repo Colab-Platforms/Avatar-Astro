@@ -22,6 +22,7 @@ const OLD_SIDEBAR_DESTINATIONS = [
   "/admin/chat-escalations", "/admin/devotion", "/admin/shop-orders", "/admin/content", "/admin/payments", "/admin/integrations",
   "/admin/settings", "/admin/astrologers", "/admin/astrologers/applications", "/admin/astrologers/settings", "/admin/puja",
   "/admin/chadhawa", "/admin/shop/categories", "/admin/shop/products", "/admin/devotion-library",
+  "/admin/blog", // added with the Blog management feature
 ];
 
 function Where() { const l = useLocation(); return <p data-testid="where">{l.pathname}</p>; }

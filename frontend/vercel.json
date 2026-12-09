@@ -4,6 +4,21 @@
   "installCommand": "npm install",
   "rewrites": [
     {
+      "source": "/sitemap.xml",
+      "destination": "https://avatar-astro33-backend.onrender.com/api/blog/sitemap.xml"
+    },
+    {
+      "source": "/blog/:slug",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|WhatsApp|Twitterbot|LinkedInBot|Slackbot|TelegramBot|Discordbot|Pinterest|redditbot|SkypeUriPreview).*"
+        }
+      ],
+      "destination": "https://avatar-astro33-backend.onrender.com/api/blog/share/:slug"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

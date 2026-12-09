@@ -23,6 +23,7 @@ import CompatibilityChecker from "./pages/CompatibilityChecker";
 import BirthChart from "./pages/BirthChart";
 import NameDestinyReportPage from "./pages/NameDestinyReportPage";
 import Blog from "./pages/Blog";
+import BlogArticle from "./pages/BlogArticle";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
 import PalmReading from "./pages/PalmReading";
@@ -114,6 +115,9 @@ const AdminPaymentsPage = lazy(() =>
   import("./features/admin/panel/pages/CatalogPages").then((m) => ({
     default: m.PaymentsAdminPage,
   })),
+);
+const AdminBlogPage = lazy(
+  () => import("./features/admin/panel/pages/BlogPage"),
 );
 const AdminContentPage = lazy(
   () => import("./features/admin/panel/pages/ContentPage"),
@@ -363,6 +367,14 @@ export const AnimatedRoutes = () => {
         element={
           <PageTransition>
             <Blog />
+          </PageTransition>
+        }
+      />
+      <Route
+        path="/blog/:slug"
+        element={
+          <PageTransition>
+            <BlogArticle />
           </PageTransition>
         }
       />
@@ -901,6 +913,16 @@ const App = () => {
                     <Suspense fallback={<AdminLazyFallback />}>
                       <MainOnly>
                         <AdminShopOrdersPage />
+                      </MainOnly>
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="blog"
+                  element={
+                    <Suspense fallback={<AdminLazyFallback />}>
+                      <MainOnly>
+                        <AdminBlogPage />
                       </MainOnly>
                     </Suspense>
                   }

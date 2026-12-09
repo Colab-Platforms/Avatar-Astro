@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, Users, Activity, Sparkles, MessageCircleHeart, MessageCircleWarning, Flame, Store, FileText, CreditCard,
   Plug, BarChart3, ScrollText, ShieldCheck, Library, History, AudioLines, UserCog, ClipboardList, Settings, BookOpen,
-  Coins, AlertTriangle, Landmark, Package, Tags, Boxes,
+  Coins, AlertTriangle, Landmark, Package, Tags, Boxes, Newspaper,
   type LucideIcon,
 } from "lucide-react";
 
@@ -75,6 +75,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { to: "/admin/shop-orders", label: "Shop & Orders", icon: Store, mainOnly: true },
       { to: "/admin/shop/categories", label: "Shop Categories", icon: Tags, mainOnly: true },
       { to: "/admin/shop/products", label: "Shop Products", icon: Boxes, mainOnly: true },
+      { to: "/admin/blog", label: "Blog", icon: Newspaper, mainOnly: true },
       { to: "/admin/content", label: "Content & Banners", icon: FileText, mainOnly: true },
     ],
   },
