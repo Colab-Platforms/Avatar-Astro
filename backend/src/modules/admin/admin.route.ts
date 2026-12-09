@@ -13,6 +13,7 @@ import { createAstrologerAdminRouter } from "@/modules/admin/astrologers/astrolo
 import { createToolPricingRouter } from "./toolPricing.route.js";
 import { createBillingFailuresRouter } from "./billingFailures.route.js";
 import { createPaymentRefundsAdminRouter } from "./paymentRefunds.route.js";
+import { createBlogAdminRouter } from "@/modules/blog/blog.admin.route.js";
 
 const router = Router();
 
@@ -46,6 +47,9 @@ router.use("/astrologers", createAstrologerAdminRouter());
 router.use("/tool-pricing", createToolPricingRouter());
 router.use("/billing-failures", createBillingFailuresRouter());
 router.use("/refunds", createPaymentRefundsAdminRouter());
+
+// Blog management: articles, categories and image upload.
+router.use("/blog", createBlogAdminRouter());
 
 // Admin panel modules (overview, users, tools, content, reports, audit...).
 router.use(createAdminPanelRouter());
