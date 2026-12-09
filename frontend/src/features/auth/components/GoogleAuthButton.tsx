@@ -68,7 +68,7 @@ export function GoogleAuthButton({
         type="button"
         tabIndex={-1}
         disabled={!ready || disabled}
-        className="pointer-events-none flex w-full items-center justify-center gap-3 rounded-xl border border-border/40 bg-background/30 py-3.5 text-sm font-semibold tracking-widest text-foreground backdrop-blur transition-colors hover:border-primary/50 hover:bg-background/50 disabled:cursor-not-allowed disabled:opacity-50"
+        className="pointer-events-none flex w-full items-center justify-center gap-3 rounded-xl border border-border/40 bg-background/30 py-2.5 text-[17px] font-semibold tracking-wide text-foreground backdrop-blur transition-colors hover:border-primary/50 hover:bg-background/50 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {!ready ? (
           <Loader2 className="h-4 w-4 animate-spin text-primary" />

@@ -77,7 +77,7 @@ export default function LoginPage() {
       title="Welcome Back"
       subtitle="Sign in to continue your spiritual journey."
     >
-      <form onSubmit={onSubmit} className="space-y-5" noValidate>
+      <form onSubmit={onSubmit} className="space-y-4" noValidate>
         <AuthTextField
           label="Email"
           type="email"
@@ -96,7 +96,7 @@ export default function LoginPage() {
         <div className="flex justify-end">
           <Link
             to="/forgot-password"
-            className="text-xs text-primary transition-colors hover:text-primary/80"
+            className="text-sm text-primary transition-colors hover:text-primary/80"
           >
             Forgot password?
           </Link>
@@ -111,7 +111,7 @@ export default function LoginPage() {
 
       <GoogleAuthButton onCredential={handleGoogle} disabled={busy} />
 
-      <p className="mt-8 text-center text-sm text-muted-foreground">
+      <p className="mt-5 text-center text-sm text-muted-foreground">
         New here?{" "}
         <Link
           to="/register"
