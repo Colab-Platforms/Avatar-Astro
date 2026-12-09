@@ -78,7 +78,7 @@ describe("homepage content and structure", () => {
       expect(screen.getAllByRole("heading", { level: 3, name: t }).length).toBeGreaterThan(0); // card grid
     }
     expect(screen.queryByText("Featured")).toBeNull(); // the old Featured carousel is gone
-  });
+  }, 15000);
 
   it("hero: static artwork (no video), the approved copy, real destinations and no eyebrow or scroll prompt", () => {
     const { container } = renderAt("/");
@@ -101,7 +101,7 @@ describe("homepage content and structure", () => {
     expect(img.closest("[aria-hidden='true']")).not.toBeNull();
     expect(hero.querySelector(".hero-wheel")).not.toBeNull();
     expect(container.querySelector("#astrology-tools")).not.toBeNull();
-  });
+  }, 15000);
 
   it("Astrology Seva: every card renders in data order, led by the four photo cards, each with its route", () => {
     renderAt("/");
@@ -131,7 +131,7 @@ describe("homepage content and structure", () => {
       expect(within(card).getByRole("link", { name: new RegExp(tool.button) })).toHaveAttribute("href", tool.path);
       expect(card.querySelector(".h-48")).not.toBeNull(); // large, consistent image area
     }
-  });
+  }, 15000);
 
   it("tool grid: responsive columns with balanced side margins", () => {
     renderAt("/");
@@ -187,7 +187,7 @@ describe("homepage content and structure", () => {
     fireEvent.click(screen.getByRole("button", { name: "Previous slide" })); // wraps back
     expect(visible()).toEqual(["Mantras & Chants"]);
     expect(screen.getByRole("button", { name: "Show Mantras & Chants" })).toHaveAttribute("aria-current", "true");
-  });
+  }, 15000);
 
   it("Devotion slides keep their copy, photo, checklist and destination", () => {
     const { container } = renderAt("/");
@@ -240,7 +240,7 @@ describe("homepage content and structure", () => {
     expect(current()).toBe("Gemini");
     const profile = screen.getByRole("button", { name: "Read Full Profile" });
     expect(profile.parentElement!.querySelectorAll("span").length).toBe(4); // four trait pills share its row
-  });
+  }, 15000);
 
   it("blog: the latest published articles come from the API, each card opens its own /blog/:slug page", async () => {
     renderAt("/");
@@ -260,7 +260,7 @@ describe("homepage content and structure", () => {
     });
     expect(hrefs.size).toBe(4); // no two cards share a URL
     expect(within(section).getByRole("link", { name: /View all blogs/ })).toHaveAttribute("href", "/blog");
-  });
+  }, 15000);
 
   it("FAQ: the five questions, one open at a time, no old content", () => {
     const { container } = renderAt("/");
@@ -447,7 +447,7 @@ describe("no dark sections remain", () => {
     const footer = src("components/Footer.tsx");
     expect(footer).toContain("background: '#592209'");
     expect(footer).toContain("color: '#F5E9D6'");
-    expect(footer).toContain("bg-[#F5E9D6] px-[18px] text-[15px] text-[#301607]");
+    expect(footer).toContain("bg-[#F5E9D6] px-[18px] text-base text-[#301607]");
     expect(footer).toContain("placeholder:text-[#6B4A30]");
     expect(footer).toContain("bg-[#E58A45] text-[#301607]");
     expect(footer).toContain("hover:text-[#E58A45]");

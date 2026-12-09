@@ -24,9 +24,9 @@ export function AuthSubmitButton({
         // always sort after preflight. Note the `_/_` in the arbitrary colour
         // values: a bare `/` there reads as Tailwind's opacity-modifier
         // separator and the candidate is silently dropped from the build.
-        "flex w-full items-center justify-center gap-2 rounded-xl py-3.5",
+        "flex w-full items-center justify-center gap-2 rounded-xl py-3",
         "bg-primary text-primary-foreground border border-transparent shadow-sm",
-        "font-display text-sm font-semibold tracking-wide",
+        "font-display text-[17px] font-semibold tracking-wide",
         "transition-all duration-300",
         "hover:-translate-y-0.5 hover:bg-[#461B07]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E58A45] focus-visible:ring-offset-2 focus-visible:ring-offset-background",

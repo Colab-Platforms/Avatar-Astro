@@ -6,7 +6,7 @@ import { useAuthStore } from "@/store/authStore";
 import { AuthLayout } from "../components/AuthLayout";
 import { AuthTextField } from "../components/AuthTextField";
 import { AuthSubmitButton } from "../components/AuthSubmitButton";
-import { StateSelect } from "../components/StateSelect";
+import { StateCityFields } from "../components/StateCityFields";
 import { useCompleteGoogleProfileMutation } from "../hooks/useAuthMutations";
 import {
   googleOnboardingSchema,
@@ -22,6 +22,8 @@ export default function GoogleOnboardingPage() {
 
   const {
     register,
+    control,
+    setValue,
     handleSubmit,
     formState: { errors },
   } = useForm<GoogleOnboardingFormValues>({
@@ -110,13 +112,7 @@ export default function GoogleOnboardingPage() {
         />
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <StateSelect error={errors.state?.message} {...register("state")} />
-          <AuthTextField
-            label="City"
-            autoComplete="address-level2"
-            error={errors.city?.message}
-            {...register("city")}
-          />
+          <StateCityFields control={control} setValue={setValue} errors={errors} />
         </div>
 
         <AuthTextField
