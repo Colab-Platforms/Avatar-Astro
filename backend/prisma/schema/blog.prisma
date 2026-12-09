@@ -1,0 +1,56 @@
+// Blog management (admin-written articles shown on /blog and /blog/:slug).
+// Separate from ContentItem, which stays for banners, announcements and FAQs.
+
+enum BlogStatus {
+  DRAFT
+  PUBLISHED
+}
+
+model BlogCategory {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  slug      String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+
+  posts BlogPost[]
+
+  @@map("blog_categories")
+}
+
+model BlogPost {
+  id String @id @default(cuid())
+
+  title   String
+  slug    String  @unique
+  excerpt String  @default("")
+  /// Sanitised HTML produced by the editor. Sanitised again on every save; never trusted from the browser.
+  content String  @default("")
+
+  coverImageUrl String? @map("cover_image_url")
+  coverImageAlt String  @default("") @map("cover_image_alt")
+
+  categoryId String?       @map("category_id")
+  category   BlogCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  tags       String[]      @default([])
+
+  status BlogStatus @default(DRAFT)
+  /// Set when the post is published. A PUBLISHED post with a future date is "scheduled" and stays hidden until then.
+  publishedAt DateTime? @map("published_at")
+
+  seoTitle       String? @map("seo_title")
+  seoDescription String? @map("seo_description")
+  /// Optional social-share image; falls back to the cover image.
+  ogImageUrl     String? @map("og_image_url")
+  canonicalUrl   String? @map("canonical_url")
+
+  authorId        String? @map("author_id")
+  authorName      String  @default("Bhagya Team") @map("author_name")
+  readTimeMinutes Int     @default(1) @map("read_time_minutes")
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime? @updatedAt @map("updated_at")
+
+  @@index([status, publishedAt])
+  @@index([categoryId])
+  @@map("blog_posts")
+}
