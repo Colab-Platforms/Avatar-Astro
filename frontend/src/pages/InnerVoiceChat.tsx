@@ -1317,6 +1317,7 @@ export default function InnerVoiceChat(){
       }
       const extraSystem=[
         personaInstruction(choice),
+        authUser?.firstName?`The person's first name is ${authUser.firstName.trim().split(/\s+/)[0].slice(0,40)}.`:"",
         groundingPrompt(grounding),
         chartBlock,
         topic?`Topic chosen by the user: ${topic.title}. ${topic.hint}`:"",

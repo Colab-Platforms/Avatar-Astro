@@ -90,7 +90,8 @@ Code: `backend/src/modules/gemstone/chart.guru.ts`, `frontend/src/lib/guruChart.
 
 - The box is off by default.
 - The server calculates the chart from the **saved profile**. Birth date, time and place are not put in the prompt.
-- Facts: Moon sign, Sun sign, birth nakshatra, and with a birth time the ascendant, Mahadasha and Antardasha.
+- Facts: Moon sign, Sun sign, birth nakshatra, and with a birth time the ascendant, Mahadasha, current Antardasha
+  and next Antardasha, each with its months (for example "Mar 2028 to May 2029").
   Planet positions are added only when the message is about the chart.
 - Without a birth time, uncertain items are stated as uncertain.
 - Each fact has a key, for example `moon:sign:sagittarius` or `planet:saturn:house:2`. Published astrology rules with
@@ -105,9 +106,12 @@ Code: `backend/src/modules/gemstone/chart.guru.ts`, `frontend/src/lib/guruChart.
 4. The last 14 messages.
 5. The new message (up to 1,000 characters).
 
-Main behaviour rules: speak conversationally in 2 to 5 simple sentences; for a vague personal worry, ask exactly one
-question first; say it cannot predict only when the latest message asks about the future, at most once; quote only
-supplied verses; never invent calendar or chart facts; no fear, no guarantees; point to professional help when needed.
+Main behaviour rules: chat like a friend texting, in 2 to 4 short lines, each shown as its own bubble; use the first
+name now and then; end almost every reply with one question that keeps the conversation going; for a vague personal
+worry, ask one question first. For future questions, talk about chart tendencies and the dasha periods with their
+months, say once that nothing is fixed, and never give salary figures, company names, exact event dates or claims to
+see cards. Quote only supplied verses; never invent calendar or chart facts; no fear; point to professional help when
+needed.
 
 ### Step 7 and 8: model call and checks
 

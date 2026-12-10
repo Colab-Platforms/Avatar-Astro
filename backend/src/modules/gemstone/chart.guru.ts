@@ -1,4 +1,5 @@
 import { buildKundali, parseKundaliInput } from "./kundali.js";
+import { DASHA_ORDER, DASHA_YEARS } from "./analysis.js";
 import type { CentralProfile } from "../me/userProfile.js";
 
 /**
@@ -13,6 +14,22 @@ export type GuruChart =
   | { available: true; timeKnown: boolean; core: GuruFact[]; placements: GuruFact[]; notes: string[] };
 
 const key = (...parts: (string | number)[]) => parts.join(":").toLowerCase();
+
+/** "Mar 2028" from "2028-03-14". */
+const month = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
+const YEAR_MS = 365.25 * 86_400_000;
+
+/** The Vimshottari antardasha that follows the current one, with its dates. */
+export function nextAntardasha(md: { lord: string; end: string }, ad: { lord: string; end: string }) {
+  const order = DASHA_ORDER as readonly string[];
+  const years = DASHA_YEARS as Record<string, number>;
+  // The last antardasha of a mahadasha is followed by the first of the next one, which shares the next mahadasha's lord.
+  const sameMd = ad.end < md.end;
+  const mdLord = sameMd ? md.lord : order[(order.indexOf(md.lord) + 1) % 9];
+  const lord = sameMd ? order[(order.indexOf(ad.lord) + 1) % 9] : mdLord;
+  const end = new Date(Date.parse(`${ad.end}T00:00:00Z`) + ((years[mdLord] * years[lord]) / 120) * YEAR_MS).toISOString().slice(0, 10);
+  return { lord, start: ad.end, end, newMahadasha: !sameMd };
+}
 
 export function guruChartFromProfile(profile: Pick<CentralProfile, "dateOfBirth" | "birthTime" | "birthTimeUnknown" | "birthPlace">, now = new Date()): GuruChart {
   const { dateOfBirth, birthTime, birthTimeUnknown, birthPlace } = profile;
@@ -38,8 +55,14 @@ export function guruChartFromProfile(profile: Pick<CentralProfile, "dateOfBirth"
   if (k.moon.nakshatra) core.push({ factKey: key("moon", "nakshatra", k.moon.nakshatra.name.replace(/\s+/g, "-")), text: `Birth nakshatra: ${k.moon.nakshatra.name}` });
   if (k.lagna) core.push({ factKey: key("lagna", "sign", k.lagna.rashi.sign), text: `Ascendant (Lagna): ${k.lagna.rashi.name} (${k.lagna.rashi.sign})` });
   if (k.dasha) {
-    core.push({ factKey: key("dasha", k.dasha.mahadasha.lord), text: `Current Vimshottari Mahadasha: ${k.dasha.mahadasha.lord}` });
-    core.push({ factKey: key("antardasha", k.dasha.antardasha.lord), text: `Current Antardasha: ${k.dasha.antardasha.lord}` });
+    const { mahadasha: md, antardasha: ad } = k.dasha;
+    const next = nextAntardasha(md, ad);
+    core.push({ factKey: key("dasha", md.lord), text: `Current Vimshottari Mahadasha: ${md.lord} (${month(md.start)} to ${month(md.end)})` });
+    core.push({ factKey: key("antardasha", ad.lord), text: `Current Antardasha: ${ad.lord} (${month(ad.start)} to ${month(ad.end)})` });
+    core.push({
+      factKey: key("antardasha", next.lord),
+      text: `Next Antardasha: ${next.lord} (${month(next.start)} to ${month(next.end)})${next.newMahadasha ? `, the start of the ${next.lord} Mahadasha` : ""}`,
+    });
   }
   const placements = (k.planets ?? []).map((p) => ({ factKey: key("planet", p.planet, "house", p.house), text: `${p.planet}: ${p.rashi.name} (${p.rashi.sign}), house ${p.house}` }));
   if (!k.timeKnown) notes.push("The birth time is not saved, so there is no ascendant, house or dasha.");

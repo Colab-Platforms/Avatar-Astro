@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { guruChartFromProfile } from "../chart.guru.js";
+import { guruChartFromProfile, nextAntardasha } from "../chart.guru.js";
 
 const place = { name: "New Delhi", admin1: "Delhi", country: "India", latitude: 28.6139, longitude: 77.209, timezone: "Asia/Kolkata" };
 const profile = { dateOfBirth: "1990-06-15", birthTime: "10:30", birthTimeUnknown: false, birthPlace: place };
@@ -12,6 +12,19 @@ test("facts are calculated and carry no birth date, time or place", () => {
   assert.ok(c.core.some((f) => f.factKey?.startsWith("lagna:sign:")) && c.core.some((f) => f.factKey?.startsWith("dasha:")));
   assert.match(c.placements[0].factKey!, /^planet:sun:house:\d+$/);
   assert.doesNotMatch(JSON.stringify(c), /1990|10:30|Delhi|28\.6|Kolkata/);
+});
+
+test("dasha periods carry month and year, and the next antardasha follows the Vimshottari order", () => {
+  const c = guruChartFromProfile(profile);
+  assert.ok(c.available);
+  assert.match(c.core.find((f) => f.text.startsWith("Current Antardasha"))!.text, /\([A-Z][a-z]{2} \d{4} to [A-Z][a-z]{2} \d{4}\)$/);
+  assert.ok(c.core.some((f) => f.text.startsWith("Next Antardasha")));
+  // Venus mahadasha, Mercury antardasha: Ketu comes next, lasting 20 x 7 / 120 years (about 14 months).
+  const n = nextAntardasha({ lord: "Venus", end: "2030-01-01" }, { lord: "Mercury", end: "2027-01-01" });
+  assert.deepEqual([n.lord, n.start, n.end.slice(0, 7), n.newMahadasha], ["Ketu", "2027-01-01", "2028-03", false]);
+  // The last antardasha (Ketu in Venus) leads into the Sun mahadasha, starting with Sun antardasha.
+  const m = nextAntardasha({ lord: "Venus", end: "2030-01-01" }, { lord: "Ketu", end: "2030-01-01" });
+  assert.deepEqual([m.lord, m.newMahadasha], ["Sun", true]);
 });
 
 test("without a birth time there is no ascendant, house or dasha", () => {
