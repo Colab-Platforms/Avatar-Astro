@@ -17,6 +17,7 @@ const TITLE_BY_PATH: Record<string, string> = {
   "/admin/chat-escalations": "Chat escalations",
   "/admin/devotion": "Devotion & Live",
   "/admin/shop-orders": "Shop & Orders",
+  "/admin/blog": "Blog",
   "/admin/content": "Content & banners",
   "/admin/payments": "Payments & plans",
   "/admin/integrations": "Integrations",

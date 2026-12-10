@@ -21,6 +21,8 @@ const OLD_SIDEBAR_DESTINATIONS = [
   "/admin/reports", "/admin/tools", "/admin/tool-pricing", "/admin/billing-failures", "/admin/astrology-audio", "/admin/inner-voice",
   "/admin/chat-escalations", "/admin/devotion", "/admin/shop-orders", "/admin/content", "/admin/payments", "/admin/integrations",
   "/admin/settings", "/admin/astrologers", "/admin/astrologers/applications", "/admin/astrologers/settings", "/admin/puja",
+  "/admin/chadhawa", "/admin/shop/categories", "/admin/shop/products", "/admin/devotion-library",
+  "/admin/blog", // added with the Blog management feature
   "/admin/chadhawa", "/admin/shop/categories", "/admin/shop/products", "/admin/devotion-library", "/admin/knowledge",
 ];
 

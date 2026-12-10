@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll } from "vitest";
+import { describe, it, expect, beforeAll, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -9,9 +9,23 @@ import Layout from "@/components/Layout";
 import { NavigationProvider } from "@/context/NavigationContext";
 import { tools } from "@/data/tools";
 import { LUCKY_VEHICLE_FEATURE, MUHURAT_FEATURE } from "@/data/featureCatalog";
-import { homeBlogPosts } from "@/data/homeBlog";
 import { homeFaqs } from "@/data/homeFaqs";
 import { devotionSlides, aiGuruFeature, liveDarshanFeature } from "@/data/features";
+
+// The homepage blog section reads the public Blog API; answer it locally with four published articles.
+const apiPosts = [
+  ["moon-one", "Moon one", "Planetary Transits"],
+  ["saturn-two", "Saturn two", "Planetary Transits"],
+  ["jupiter-three", "Jupiter three", "Lunar Phases"],
+  ["nodes-four", "Nodes four", "Planetary Transits"],
+].map(([slug, title, cat], i) => ({
+  id: `id-${i}`, slug, title, excerpt: `Excerpt for ${title}`, coverImageUrl: `/images/blog/${slug}.svg`, coverImageAlt: `Cover of ${title}`,
+  tags: [], publishedAt: "2026-12-09T00:30:00.000Z", readTimeMinutes: 6, authorName: "Bhagya Team", category: { name: cat, slug: cat.toLowerCase() },
+}));
+vi.mock("@/lib/blogApi", async (orig) => ({
+  ...(await orig<typeof import("@/lib/blogApi")>()),
+  blogApi: { list: async () => ({ items: apiPosts, total: 4, page: 1, limit: 4, hasMore: false }), categories: async () => [], article: async () => { throw new Error("n/a"); } },
+}));
 
 // framer-motion's whileInView needs IntersectionObserver, which jsdom lacks.
 beforeAll(() => {
@@ -228,22 +242,24 @@ describe("homepage content and structure", () => {
     expect(profile.parentElement!.querySelectorAll("span").length).toBe(4); // four trait pills share its row
   }, 15000);
 
-  it("blog: the four published articles with photo, category, excerpt, date and read time", () => {
-    const { container } = renderAt("/");
+  it("blog: the latest published articles come from the API, each card opens its own /blog/:slug page", async () => {
+    renderAt("/");
     const section = sectionOf(/Read from our\s+blog\./);
+    await screen.findByRole("heading", { level: 3, name: apiPosts[0].title });
     expect(section.querySelectorAll("article")).toHaveLength(4);
-    homeBlogPosts.forEach((post) => {
+    const hrefs = new Set<string>();
+    apiPosts.forEach((post) => {
       const card = screen.getByRole("heading", { level: 3, name: post.title }).closest("a")!;
-      expect(card).toHaveAttribute("href", "/blog");
+      expect(card).toHaveAttribute("href", `/blog/${post.slug}`);
+      hrefs.add(card.getAttribute("href")!);
       expect(within(card).getByText(post.excerpt)).toBeInTheDocument();
-      expect(within(card).getByText(post.category)).toBeInTheDocument();
-      expect(within(card).getByText(post.readTime)).toBeInTheDocument();
-      expect(card.querySelector("time")!.getAttribute("datetime")).toBe(post.date);
-      expect(within(card).getByRole("img", { name: post.imageAlt })).toHaveAttribute("src", post.image);
+      expect(within(card).getByText(post.category.name)).toBeInTheDocument();
+      expect(within(card).getByText("6 min read")).toBeInTheDocument();
+      expect(card.querySelector("time")!.getAttribute("datetime")).toBe(post.publishedAt);
+      expect(within(card).getByRole("img", { name: post.coverImageAlt })).toHaveAttribute("src", post.coverImageUrl);
     });
-    expect(screen.getAllByText("24 Oct 2026")).toHaveLength(4);
+    expect(hrefs.size).toBe(4); // no two cards share a URL
     expect(within(section).getByRole("link", { name: /View all blogs/ })).toHaveAttribute("href", "/blog");
-    expect(container).toBeTruthy();
   }, 15000);
 
   it("FAQ: the five questions, one open at a time, no old content", () => {
@@ -293,7 +309,6 @@ describe("homepage content and structure", () => {
       ...devotionSlides.map((s) => s.image),
       aiGuruFeature.image,
       liveDarshanFeature.image,
-      ...homeBlogPosts.map((p) => p.image),
       "/images/hero/solar-system-poster.jpg",
       "/images/temples/Solar_system.mp4",
     ];

@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /astrologer-dashboard
+
+Sitemap: https://www.mybhagya.in/sitemap.xml
