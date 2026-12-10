@@ -67,15 +67,16 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     id: "devotion",
-    label: "Devotion & Shop",
+    label: "Devotion", // Shop disabled (was "Devotion & Shop")
     items: [
       { to: "/admin/devotion", label: "Devotion & Live", icon: Flame, mainOnly: true },
       { to: "/admin/puja", label: "Puja Catalogue", icon: Landmark, mainOnly: true },
       { to: "/admin/chadhawa", label: "Chadhawa Catalogue", icon: Package, mainOnly: true },
       { to: "/admin/devotion-library", label: "Books & Mantras", icon: BookOpen, mainOnly: true },
-      { to: "/admin/shop-orders", label: "Shop & Orders", icon: Store, mainOnly: true },
-      { to: "/admin/shop/categories", label: "Shop Categories", icon: Tags, mainOnly: true },
-      { to: "/admin/shop/products", label: "Shop Products", icon: Boxes, mainOnly: true },
+      // Shop disabled
+      // { to: "/admin/shop-orders", label: "Shop & Orders", icon: Store, mainOnly: true },
+      // { to: "/admin/shop/categories", label: "Shop Categories", icon: Tags, mainOnly: true },
+      // { to: "/admin/shop/products", label: "Shop Products", icon: Boxes, mainOnly: true },
       { to: "/admin/blog", label: "Blog", icon: Newspaper, mainOnly: true },
       { to: "/admin/content", label: "Content & Banners", icon: FileText, mainOnly: true },
     ],

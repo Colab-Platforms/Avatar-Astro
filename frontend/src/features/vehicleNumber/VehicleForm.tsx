@@ -8,6 +8,7 @@ import LocationPicker from "@/features/ratna/LocationPicker";
 import type { PlaceResult } from "@/features/ratna/types";
 import { parseRegistration, SCOPE_LABEL, type Scope } from "./registration";
 import { VEHICLE_TYPE_LABEL, type Mode, type VehicleType } from "./types";
+import { cleanNameInput, localToday } from "@/lib/inputRules";
 
 export interface VehicleFormValues {
   name: string;
@@ -32,7 +33,7 @@ const MODES: { value: Mode; label: string }[] = [
 const input = "w-full rounded-xl border border-[#592209]/25 bg-[#FBF5EC] px-4 py-3 text-base text-[#301607] outline-none focus:border-[#592209]";
 const label = "mb-2 block text-[15px] font-bold text-[#592209]";
 const NAME_RE = /^[A-Za-z][A-Za-z .'’-]{1,59}$/;
-export const todayIso = () => new Date().toISOString().slice(0, 10);
+export const todayIso = () => localToday(); // local date: UTC would still be "yesterday" in India before 5:30 am
 
 export interface FormState {
   name: string; dateOfBirth: string; timeOfBirth: string; place: PlaceResult | null; mode: Mode;
@@ -129,7 +130,7 @@ export default function VehicleForm({ onSubmit, busy, serverError }: { onSubmit:
         <legend className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#8A5A1E]">{t("vehicle.form.aboutYou")}</legend>
         <div className="mb-5">
           <label htmlFor="veh-name" className={label}>{t("vehicle.form.fullName")} <span className="font-normal opacity-60">({t("common.optional")})</span></label>
-          <input id="veh-name" className={input} maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder={t("vehicle.form.namePlaceholder")} autoComplete="name" aria-invalid={!!errors.name} />
+          <input id="veh-name" className={input} maxLength={60} value={name} onChange={(e) => setName(cleanNameInput(e.target.value, { latinOnly: true }))} placeholder={t("vehicle.form.namePlaceholder")} autoComplete="name" aria-invalid={!!errors.name} />
           {err("name")}
         </div>
         <div className="mb-5 grid grid-cols-1 gap-5 sm:grid-cols-2">

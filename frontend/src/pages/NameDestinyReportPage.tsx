@@ -11,6 +11,7 @@ import NameNumerologyEducation from "@/components/NameNumerologyEducation";
 import { buildProfile, checkName, type NameProfile } from "@/lib/numerology";
 import { authedFetch, requireSignIn, SignInRequiredError } from "@/lib/authedFetch";
 import { AUTH_API_BASE_URL } from "@/lib/authClient";
+import { cleanNameInput, isValidBirthDate, localToday } from "@/lib/inputRules";
 
 interface FormState {
   firstName: string;
@@ -39,7 +40,7 @@ export default function NameDestinyReportPage() {
   const [profile, setProfile] = useState<NameProfile | null>(null);
   const [error, setError] = useState("");
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localToday();
 
   function up<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -47,12 +48,12 @@ export default function NameDestinyReportPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!requireSignIn(() => handleSubmit({ preventDefault() {} } as React.FormEvent))) return; // signed out: ask, keep the form, then run this once
+    // The details are checked first, so a wrong name or date is reported before any sign-in prompt.
     if (!form.firstName.trim() || !form.dob) {
       setError(i18n.t("namank.page.errRequired"));
       return;
     }
-    if (form.dob > today || form.dob < "1900-01-01") {
+    if (!isValidBirthDate(form.dob, { today })) {
       setError(i18n.t("namank.page.errDob"));
       return;
     }
@@ -73,6 +74,8 @@ export default function NameDestinyReportPage() {
       setError(result.error);
       return;
     }
+    setError("");
+    if (!requireSignIn(() => handleSubmit({ preventDefault() {} } as React.FormEvent))) return; // signed out: ask, keep the form, then run this once
     try {
       const checkRes = await authedFetch(`${AUTH_API_BASE_URL}/name-analysis/check`, { method: "POST" });
       if (!checkRes.ok) {
@@ -127,11 +130,11 @@ export default function NameDestinyReportPage() {
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2" style={{ marginBottom: 20 }}>
                 <div>
                   <label htmlFor="nd-first" style={{ display: "block", color: "#592209", fontWeight: 700, fontSize: 15, marginBottom: 10 }}>{t("namank.page.firstName")}</label>
-                  <input id="nd-first" style={inputStyle} maxLength={60} autoComplete="given-name" value={form.firstName} onChange={(e) => up("firstName", e.target.value)} placeholder={t("namank.page.firstPlaceholder")} />
+                  <input id="nd-first" style={inputStyle} maxLength={60} autoComplete="given-name" value={form.firstName} onChange={(e) => up("firstName", cleanNameInput(e.target.value, { latinOnly: true }))} placeholder={t("namank.page.firstPlaceholder")} />
                 </div>
                 <div>
                   <label htmlFor="nd-last" style={{ display: "block", color: "#592209", fontWeight: 700, fontSize: 15, marginBottom: 10 }}>{t("namank.page.lastName")} <span style={{ opacity: 0.6, fontWeight: 400 }}>{t("namank.page.optional")}</span></label>
-                  <input id="nd-last" style={inputStyle} maxLength={60} autoComplete="family-name" value={form.lastName} onChange={(e) => up("lastName", e.target.value)} placeholder={t("namank.page.lastPlaceholder")} />
+                  <input id="nd-last" style={inputStyle} maxLength={60} autoComplete="family-name" value={form.lastName} onChange={(e) => up("lastName", cleanNameInput(e.target.value, { latinOnly: true }))} placeholder={t("namank.page.lastPlaceholder")} />
                 </div>
               </div>
 

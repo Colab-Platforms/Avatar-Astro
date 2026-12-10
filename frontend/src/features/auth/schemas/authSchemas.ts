@@ -1,4 +1,14 @@
 import { z } from "zod";
+import { isValidName, NAME_FORMAT_MESSAGE } from "@/lib/inputRules";
+
+/** A person's name: required, letters only (no numbers or symbols). */
+const personName = (label: string) =>
+  z
+    .string()
+    .trim()
+    .min(1, `${label} is required`)
+    .max(60, `${label} must be 60 characters or fewer`)
+    .refine((v) => isValidName(v), NAME_FORMAT_MESSAGE);
 
 export const indianPhoneSchema = z
   .string()
@@ -25,8 +35,8 @@ export type LoginFormValues = z.infer<typeof loginSchema>;
 
 export const registerSchema = z
   .object({
-    firstName: z.string().min(1, "First name is required"),
-    lastName: z.string().min(1, "Last name is required"),
+    firstName: personName("First name"),
+    lastName: personName("Last name"),
     email: z
       .string()
       .min(1, "Email is required")
@@ -76,8 +86,8 @@ export const resetPasswordSchema = z
 export type ResetPasswordFormValues = z.infer<typeof resetPasswordSchema>;
 
 export const googleOnboardingSchema = z.object({
-  firstName: z.string().min(1, "First name is required"),
-  lastName: z.string().min(1, "Last name is required"),
+  firstName: personName("First name"),
+  lastName: personName("Last name"),
   phoneNo: indianPhoneSchema,
   state: z.string().min(1, "State is required"),
   city: z.string().min(1, "City is required"),
@@ -90,6 +100,7 @@ export const googleOnboardingSchema = z.object({
       if (Number.isNaN(date.getTime())) return false;
       return date <= new Date();
     }, "Date of birth cannot be in the future")
+    .refine((value) => value >= "1900-01-01", "Please enter a year from 1900 onwards")
     .refine((value) => {
       const date = new Date(value);
       const now = new Date();

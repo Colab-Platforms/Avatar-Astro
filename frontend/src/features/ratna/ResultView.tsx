@@ -6,7 +6,7 @@ import ProfilePanels from "./ProfilePanels";
 import GemStage, { GemIllustration } from "./GemStage";
 import RatnaCard, { FactGrid, StoneName } from "./RatnaCard";
 import ResultHero from "./ResultHero";
-import ShopSections from "./ShopSections";
+// import ShopSections from "./ShopSections"; // Shop disabled
 import RatnaSummary from "./RatnaSummary";
 import { stoneLabel } from "./ratnaCatalog";
 import { SCIENCE_NOTICE, ordinal, utcLabel } from "./format";
@@ -338,6 +338,7 @@ export const ResultView = ({ result }: { result: RatnaResult }) => (
   <div className="space-y-4 sm:space-y-5">
     <ResultHero result={result} />
     <RatnaSummary result={result} />
+    {/* Shop disabled
     <ShopSections
       compact
       stoneKey={result.primary.stone.key}
@@ -345,6 +346,7 @@ export const ResultView = ({ result }: { result: RatnaResult }) => (
       stoneLabel={stoneLabel(result.primary.stone)}
       planet={result.primary.planet}
     />
+    */}
     <details className="ratna-card p-4 sm:p-5" data-testid="ratna-details">
       <summary className="cursor-pointer font-home-serif text-lg font-semibold text-[#592209] sm:text-xl">View Calculation Details</summary>
       <div className="mt-4 space-y-4">
