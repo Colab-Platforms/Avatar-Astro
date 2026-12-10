@@ -9,6 +9,7 @@ import { BookOpen, Bookmark, Check, Compass, Copy, Leaf, Lightbulb, Link2, Rotat
 import LotusOm from "@/components/ai-guru/LotusOm";
 import { useAuthStore } from "@/store/authStore";
 import { requireSignIn } from "@/lib/authedFetch";
+import { withPublishedVerse } from "@/lib/knowledge";
 import { fetchWisdom as requestWisdom, ShlokaError, shareText, MAX_SITUATION_CHARS } from "@/lib/shlokaWisdom";
 
 
@@ -235,7 +236,7 @@ export default function InnerVoiceWisdom() {
     if (!requireSignIn(() => { void fetchWisdom(sit); })) return; // signed out: ask first, keep what was typed
     setLoading(true); setError(""); setResult(null); setViewingSaved(null);
     try {
-      setResult(await requestWisdom(q, scripture));
+      setResult(await withPublishedVerse(await requestWisdom(q, scripture)));
     } catch(e) {
       console.error("[Sacred Shloka] request failed:", e);
       setError(e instanceof ShlokaError ? e.message : t("innerVoice.wisdom.errors.failed"));

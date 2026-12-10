@@ -104,6 +104,12 @@ export interface SearchOptions {
   timeoutMs?: number;
 }
 
+/** Whether place search can work here, so a missing production key is visible before users meet it. */
+export const geocoderStatus = (env: NodeJS.ProcessEnv = process.env): "licensed" | "free" | "not_configured" => {
+  if (env.OPEN_METEO_API_KEY) return "licensed";
+  return env.NODE_ENV === "production" && env.GEOCODER_ALLOW_FREE !== "true" ? "not_configured" : "free";
+};
+
 export const searchLocations = async (
   query: string,
   opts: SearchOptions = {},

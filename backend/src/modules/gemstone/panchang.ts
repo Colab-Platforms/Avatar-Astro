@@ -264,6 +264,28 @@ const CONVENTION = {
   note: "Months run new moon to new moon and the year begins at Chaitra Shukla Pratipada (the Drik / Maharashtra-South convention). The Purnimanta month name is shown beside it.",
 };
 
+const PURNIMANTA_CONVENTION = {
+  id: "purnimanta-chaitradi",
+  label: "Purnimanta months · Vikram Samvat (Chaitradi) · Lahiri sidereal",
+  note: "Months run full moon to full moon and the year begins at Chaitra Shukla Pratipada. The Purnimanta month is shown as the month.",
+};
+
+/** How close to a change a birth time must be before it is pointed out. */
+const BOUNDARY_MINUTES = 10;
+
+const boundaryNote = (instant: Date): string | null => {
+  const [a, now, b] = [-BOUNDARY_MINUTES, 0, BOUNDARY_MINUTES].map((m) => limbsAt(new Date(instant.getTime() + m * 60_000)));
+  const differs = (pick: (l: Limbs) => string | number) => pick(a) !== pick(now) || pick(b) !== pick(now);
+  const near = [
+    differs((l) => l.tithiNumber) && "tithi",
+    differs((l) => l.nakshatra.name) ? "nakshatra" : differs((l) => l.nakshatra.pada) && "nakshatra pada",
+    differs((l) => l.moonSign) && "Moon sign",
+    differs((l) => l.yoga) && "yoga",
+    differs((l) => l.karana) && "karana",
+  ].filter(Boolean);
+  return near.length ? `Near a boundary: the ${near.join(", ")} changes within ${BOUNDARY_MINUTES} minutes of this birth time, so check that the time is exact.` : null;
+};
+
 const localString = (tz: string, at: Date): string =>
   new Intl.DateTimeFormat("en-GB", {
     timeZone: tz,
@@ -295,9 +317,11 @@ export interface PanchangArgs {
   place: { latitude: number; longitude: number; timezone: string };
   /** Planning use (Muhurat Finder): accept any real date, not only birth dates. */
   allowFuture?: boolean;
+  /** Which month is reported as "the month". Amanta unless asked otherwise. */
+  monthSystem?: "amanta" | "purnimanta";
 }
 
-export const computePanchang = ({ localDate, time, place, allowFuture = false }: PanchangArgs): PanchangDetails => {
+export const computePanchang = ({ localDate, time, place, allowFuture = false, monthSystem = "amanta" }: PanchangArgs): PanchangDetails => {
   const resolve = allowFuture ? resolveLocalInstant : resolveBirthInstant;
   const [year, month, day] = localDate.split("-").map(Number);
   const tz = place.timezone;
@@ -314,6 +338,8 @@ export const computePanchang = ({ localDate, time, place, allowFuture = false }:
   if (time) {
     instant = resolve({ ...date, ...time }, tz).utc;
     basis = "birth-time";
+    const edge = allowFuture ? null : boundaryNote(instant);
+    if (edge) notes.push(edge);
   } else {
     basis = "sunrise";
     instant = rise ?? resolve({ ...date, hour: 12, minute: 0 }, tz).utc;
@@ -360,11 +386,11 @@ export const computePanchang = ({ localDate, time, place, allowFuture = false }:
   }
 
   return {
-    convention: CONVENTION,
+    convention: monthSystem === "purnimanta" ? PURNIMANTA_CONVENTION : CONVENTION,
     basis,
     reckonedAtUtc: instant.toISOString(),
     vikramSamvat: s.vikramSamvat,
-    masa: s.masa,
+    masa: monthSystem === "purnimanta" ? s.purnimanta : s.masa,
     purnimantaMasa: s.purnimanta,
     paksha: s.paksha,
     tithi: {

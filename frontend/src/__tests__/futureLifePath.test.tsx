@@ -3,6 +3,8 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
+// The published-verse lookup is a separate request; these tests count only the reading requests.
+vi.mock("@/lib/knowledge", () => ({ withKnowledge: vi.fn(async (_query: string, base: unknown) => base) }));
 vi.mock("@/lib/authedFetch", async (orig) => ({
   ...(await orig<object>()),
   authedFetch: vi.fn(),

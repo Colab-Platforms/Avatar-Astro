@@ -100,6 +100,9 @@ const AdminChatEscalationsPage = lazy(
 const AdminInnerVoicePage = lazy(
   () => import("./features/admin/panel/pages/InnerVoiceAdminPage"),
 );
+const AdminKnowledgeBasePage = lazy(
+  () => import("./features/admin/panel/pages/KnowledgeBasePage"),
+);
 const AdminDevotionPage = lazy(() =>
   import("./features/admin/panel/pages/CatalogPages").then((m) => ({
     default: m.DevotionAdminPage,
@@ -871,6 +874,16 @@ const App = () => {
                     <Suspense fallback={<AdminLazyFallback />}>
                       <MainOnly>
                         <AdminInnerVoicePage />
+                      </MainOnly>
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="knowledge"
+                  element={
+                    <Suspense fallback={<AdminLazyFallback />}>
+                      <MainOnly>
+                        <AdminKnowledgeBasePage />
                       </MainOnly>
                     </Suspense>
                   }

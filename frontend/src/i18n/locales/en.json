@@ -857,6 +857,15 @@
       "complete": "{{progress}}% Complete",
       "generate": "Generate Diagnosis Report"
     },
+    "chart": {
+      "use": "Use my birth chart",
+      "loading": "Calculating your chart…",
+      "failed": "Your chart could not be loaded. Replies will not use it.",
+      "missing": "Your birth date and place are not saved yet.",
+      "add": "Add birth details",
+      "basis": "What the guide is given",
+      "privacy": "Only these calculated results are sent to the AI, not your birth date, time or place. It cannot predict the future."
+    },
     "limit": {
       "timeLeft": "Free session time left: {{time}}",
       "ended": "Your free 5-minute chat for today has ended.",
@@ -3465,6 +3474,7 @@
   "karma": {
     "hello": "Namaste",
     "intro": "Ask me anything about your karma. I will keep my answers short and simple.",
+    "relatedVerse": "A related verse",
     "calendarTitle": "Today's Calendar",
     "calLoading": "Looking up today's calendar…",
     "signIn": "Sign in",

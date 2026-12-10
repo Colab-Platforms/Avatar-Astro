@@ -7,6 +7,7 @@ import { getExecutionId, reserveToolExecution, settleToolExecution, releaseToolE
 import { TOOL_KEYS } from '../modules/payment/toolKeys.js';
 import { ApiError } from '../utils/ApiError.js';
 import { logError } from '../utils/safeError.js';
+import { chartFactsFromBirth } from '../modules/gemstone/chart.facts.js';
 
 // Generate human-readable birth chart interpretation
 export const interpretBirthChart = async (req: Request, res: Response) => {
@@ -24,6 +25,16 @@ export const interpretBirthChart = async (req: Request, res: Response) => {
       });
     }
 
+    // When birth details are sent, the chart is recalculated here and the browser's values are ignored.
+    let facts = birthData;
+    if (birthData.birth) {
+      try {
+        facts = chartFactsFromBirth(birthData.birth);
+      } catch {
+        return res.status(400).json({ success: false, error: 'The birth details could not be used to calculate a chart' });
+      }
+    }
+
     if (userId) {
       billed = await reserveToolExecution(userId, TOOL_KEYS.INTERP_BIRTH_CHART, executionId);
       if (billed.alreadySettled) {
@@ -34,7 +45,7 @@ export const interpretBirthChart = async (req: Request, res: Response) => {
     // ASTRO-CP2 (Issue B): the 402->mock fallback was removed from generateHumanReadableInterpretation.
     // Any provider failure now throws, so the catch below releases the wallet reservation (no charge) and the
     // user gets a real error instead of fabricated text settled as a genuine reading.
-    const interpretation = await generateHumanReadableInterpretation(birthData, requestLanguage(req));
+    const interpretation = await generateHumanReadableInterpretation(facts, requestLanguage(req));
 
     if (userId && billed && !billed.skip) await settleToolExecution(executionId, interpretation);
     res.json({
