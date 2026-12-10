@@ -49,25 +49,52 @@ const sloping = line("head", "direction", "sloping");
 const comparativeEvidence = "The source compares features more precisely than a single normalized trace can establish.";
 const indian: Reference = { school: "indian-samudrika", sourceId: "samudrika-das-mishra", chapter: "Hasta Samudrika, palm signs" };
 
+// Local reference books (Agent B extraction). These largely CORROBORATE the Palmistry-for-All rules above, so
+// they are attached as additionalReferences (cross-source verification) rather than duplicated as new rules.
+const lothUrl = "https://archive.org/details/languageofhand00chei";
+const heronUrl = "https://archive.org/details/practicalcheiro00herogoog";
+const loth = (chapter: string): Reference => ({ school: "western-classical", sourceId: "cheiro-loth-1897", sourceUrl: lothUrl, chapter });
+const heronPractical = (chapter: string): Reference => ({ school: "western-classical", sourceId: "heron-allen-practical-1887", sourceUrl: heronUrl, chapter });
+type AddRef = NonNullable<Rule["additionalReferences"]>[number];
+const lothRef = (chapter: string, sectionRef: string): AddRef => ({ sourceId: "cheiro-loth-1897", chapter, sectionRef, url: lothUrl });
+const heronRef = (chapter: string, sectionRef: string): AddRef => ({ sourceId: "heron-allen-practical-1887", chapter, sectionRef, url: heronUrl });
+const lothHead = "Part II, Chapter VII — The Line of Head";
+const heronHead = "Part IV — The Line of Head";
+const lothHeart = "Part II, Chapter X — The Line of Heart";
+const lothLife = "Part II, Chapter V — The Line of Life";
+const lothFate = "Part II, Chapter XI — The Line of Fate (Saturn)";
+const heronHeart = "Part IV — The Line of Heart";
+const heronFate = "Part IV — The Line of Saturn / Fortune";
+
 export const CHEIRO_RULES: Rule[] = [
   rule(head, "head.direction.across", "The Line of Head Joined to the Line of Life, Plate I, fig. 2", "head-line", "mentality",
     [across, line("head", "shape", "straight")],
     "Cheiro associates a straight Head Line across the palm with practical judgement.",
-    "कीरो हथेली के आर-पार जाने वाली सीधी मस्तिष्क रेखा को व्यावहारिक निर्णय से जोड़ते हैं।"),
+    "कीरो हथेली के आर-पार जाने वाली सीधी मस्तिष्क रेखा को व्यावहारिक निर्णय से जोड़ते हैं।",
+    { priority: 10, additionalReferences: [lothRef(lothHead, "pp. 88–89, Head Line straight across the hand → practical, business mentality")] }),
   rule(head, "head.direction.sloping", "The Line of Head Joined to the Line of Life, Plate II, figs. 1, 4", "head-line", "mentality",
     [sloping],
     "In Cheiro’s reading, a Head Line sloping toward the Moon region suggests an imaginative approach.",
-    "कीरो की व्याख्या में चंद्र क्षेत्र की ओर झुकी मस्तिष्क रेखा कल्पनाशील दृष्टिकोण का प्रतीक है।"),
+    "कीरो की व्याख्या में चंद्र क्षेत्र की ओर झुकी मस्तिष्क रेखा कल्पनाशील दृष्टिकोण का प्रतीक है।",
+    { priority: 10, additionalReferences: [
+      lothRef(lothHead, "p. 88, sloping Head Line → imaginative turn of mind"),
+      heronRef(heronHead, "p. 123, Head Line declining to the Moon → vivid imagination")] }),
   rule(head, "head.origin.joined", "The Line of Head Joined to the Line of Life, Plate I, fig. 2", "head-line", "personality",
     [joined, lifePresent],
     "Cheiro reads a shared Head and Life Line origin as a theme of sensitivity and caution.",
     "कीरो मस्तिष्क और जीवन रेखा के साझा आरंभ को संवेदनशीलता और सावधानी से जोड़ते हैं।",
-    { priority: 10, modifiers: [{ when: [sloping], note: "The downward slope adds a theme of artistic sensitivity.", noteHi: "नीचे की ओर झुकाव कलात्मक संवेदनशीलता का संकेत जोड़ता है।" }] }),
+    { priority: 10, additionalReferences: [
+      lothRef(lothHead, "pp. 87–88, joined origin → sensitive, cautious temperament"),
+      heronRef(heronHead, "p. 123, joined origin → caution / circumspection")],
+      modifiers: [{ when: [sloping], note: "The downward slope adds a theme of artistic sensitivity.", noteHi: "नीचे की ओर झुकाव कलात्मक संवेदनशीलता का संकेत जोड़ता है।" }] }),
   rule(head, "head.origin.separated", "The Line of Head Separated from the Line of Life, Plate I, fig. 3 and Plate III, fig. 4", "head-line", "personality",
     [separated, lifePresent],
-    "Cheiro associates a modest gap at the origins with independent judgement. He interprets a much wider gap differently.",
-    "कीरो दोनों रेखाओं के आरंभ में हल्की दूरी को स्वतंत्र निर्णय से जोड़ते हैं। अधिक दूरी की उनकी व्याख्या अलग है।",
-    { priority: 10, limitations: "Gap width is currently unmeasured. This is a conditional reading for the modest-gap case.",
+    "A Head Line that begins separated from the Life Line is read as early independence and self-reliance — a readiness to decide for oneself. Cheiro adds that a very wide separation can tip into impulsiveness.",
+    "आरंभ में जीवन रेखा से अलग मस्तिष्क रेखा आरंभिक स्वतंत्रता और आत्मनिर्भरता की सूचक है — स्वयं निर्णय लेने की तत्परता। कीरो जोड़ते हैं कि बहुत अधिक दूरी आवेग की ओर झुक सकती है।",
+    { priority: 10, limitations: "Separation (gap present) is observable; the exact gap width is not. This reading is the width-independent self-reliance theme (Heron-Allen); the very-wide-gap nuance is handled by a separate rule.",
+      additionalReferences: [
+        lothRef(lothHead, "p. 90, modest gap → energy, self-confidence, independent judgement"),
+        heronRef(heronHead, "p. 110, separation → self-reliance")],
       exceptions: [future("head.originGap", "very-wide")] }),
   rule(head, "combo.head-life.joined-straight", "The Line of Head Joined to the Line of Life, Plate I, fig. 2", "combination", "personality",
     [joined, lifePresent, across, line("head", "shape", "straight")],
@@ -78,43 +105,109 @@ export const CHEIRO_RULES: Rule[] = [
     [line("life", "sweep", "wide")],
     "In Cheiro’s symbolism, a broad Life Line arc is associated with a more outward expression of energy.",
     "कीरो के प्रतीकात्मक पाठ में जीवन रेखा का चौड़ा घुमाव ऊर्जा की खुली अभिव्यक्ति से जुड़ा है।",
-    { priority: 10, limitations: "A traditional vitality theme. An arc cannot establish health or lifespan." }),
+    { priority: 10, limitations: "A traditional vitality theme. An arc cannot establish health or lifespan.",
+      additionalReferences: [lothRef(lothLife, "p. 83, wide sweep giving Venus scope → fuller, outward energy")] }),
   rule(life, "life.sweep.narrow", "The Line of Life, Plate IX, fig. 2", "life-line", "vitality",
     [line("life", "sweep", "narrow")],
     "In Cheiro’s symbolism, a Life Line running close to the thumb is associated with a more restrained expression of energy.",
     "कीरो के प्रतीकात्मक पाठ में अंगूठे के पास चलने वाली जीवन रेखा ऊर्जा की संयमित अभिव्यक्ति से जुड़ी है।",
-    { priority: 10, limitations: "A traditional vitality theme. An arc cannot establish health or lifespan." }),
+    { priority: 10, limitations: "A traditional vitality theme. An arc cannot establish health or lifespan.",
+      additionalReferences: [lothRef(lothLife, "p. 83, line hugging the Mount of Venus → restrained, inward energy")] }),
   rule(heart, "heart.termination.jupiter", "Plate XVI, Jupiter origins including fig. 2", "heart-line", "relationships",
     [line("heart", "terminationRegion", "Jupiter")],
     "The Jupiter end carries a theme of idealism in affection. Cheiro distinguishes the centre from the far edge of that region.",
     "बृहस्पति क्षेत्र वाला सिरा स्नेह में आदर्शवाद का प्रतीक है। कीरो इस क्षेत्र के केंद्र और बाहरी किनारे में अंतर करते हैं।",
-    { priority: 10, additionalReferences: benhamOrigin("Part 2, fig. 25") }),
+    { priority: 10, additionalReferences: [...benhamOrigin("Part 2, fig. 25"), lothRef(lothHeart, "pp. 97–98, Jupiter-end → idealistic, devoted affection")] }),
   rule(heart, "heart.termination.between", "Plate XVI, fig. 3", "heart-line", "relationships",
     [line("heart", "terminationRegion", "between")],
     "Cheiro reads the end between Jupiter and Saturn as calm and deep affection. Benham emphasizes practical balance in the same region.",
     "कीरो बृहस्पति और शनि के बीच वाले सिरे को शांत और गहरे स्नेह से जोड़ते हैं। बेनहम इसी स्थान में व्यावहारिक संतुलन पर बल देते हैं।",
-    { priority: 10, additionalReferences: benhamOrigin("Part 2, fig. 26") }),
+    { priority: 10, additionalReferences: [...benhamOrigin("Part 2, fig. 26"), lothRef(lothHeart, "p. 99, between first and second fingers → calm, balanced affection")] }),
   rule(heart, "heart.termination.saturn", "Plate XVI, figs. 4–5", "heart-line", "relationships",
     [line("heart", "terminationRegion", "Saturn")],
     "Cheiro describes the Saturn end as more reserved in expressing affection. Benham emphasizes physical affection for this end.",
     "कीरो शनि की ओर वाले सिरे को स्नेह की संयमित अभिव्यक्ति से जोड़ते हैं। बेनहम इसी सिरे को शारीरिक स्नेह से जोड़ते हैं।",
-    { priority: 10, additionalReferences: benhamOrigin("Part 2, fig. 27") }),
+    { priority: 10, additionalReferences: [...benhamOrigin("Part 2, fig. 27"), lothRef(lothHeart, "p. 99, Saturn-end → more intense, less openly expressed affection")] }),
   rule(fate, "fate.origin.life", "Rising from the Line of Life, Plate XI, fig. 2", "fate-line", "career",
     [line("fate", "originRegion", "life"), lifePresent],
     "Cheiro associates a Fate Line that rises from the Life Line with shaping a direction through personal effort.",
-    "कीरो जीवन रेखा से उठती भाग्य रेखा को अपने प्रयासों से दिशा बनाने का प्रतीक मानते हैं।"),
+    "कीरो जीवन रेखा से उठती भाग्य रेखा को अपने प्रयासों से दिशा बनाने का प्रतीक मानते हैं।",
+    { priority: 10, additionalReferences: [
+      lothRef(lothFate, "p. 103, from the Life Line → success won by personal merit"),
+      heronRef(heronFate, "p. 116, from the Life Line → fortune earned by one's own merit")] }),
   rule(fate, "fate.origin.moon", "Rising from the Mount of the Moon, Plate XI, fig. 3", "fate-line", "career",
     [line("fate", "originRegion", "moon")],
     "Cheiro associates a Fate Line rising from the Moon region with direction shaped in part by other people and changing circumstances.",
-    "कीरो चंद्र क्षेत्र से उठती भाग्य रेखा को ऐसी दिशा से जोड़ते हैं जिस पर दूसरे लोगों और बदलती परिस्थितियों का प्रभाव हो।"),
+    "कीरो चंद्र क्षेत्र से उठती भाग्य रेखा को ऐसी दिशा से जोड़ते हैं जिस पर दूसरे लोगों और बदलती परिस्थितियों का प्रभाव हो।",
+    { priority: 10, additionalReferences: [
+      lothRef(lothFate, "p. 103, from the Moon → path shaped by others' regard and changing circumstances"),
+      heronRef(heronFate, "p. 116, from the Moon → fortune coming through others' favour")] }),
+  // §6 genuinely-new OBSERVABLE rule from the local books: wrist origin is expressible in the trace contract
+  // (originRegion) yet the Palmistry-for-All catalogue only had it inside a future-gated combination. Both local
+  // books agree, so this enters as a production rule attributed to Language of the Hand + Practical Cheirosophy.
+  // §D predicate correction: the observation establishes only the WRIST ORIGIN, not the Saturn termination.
+  // Heron-Allen reads a wrist origin ALONE as good fortune (no Saturn required), so the primary interpretation
+  // is grounded there; Cheiro's stronger "straight up to Saturn" reading is a future-gated modifier, not asserted.
+  rule(heronPractical(heronFate), "fate.origin.wrist", "p. 116, a Fate Line rising from the wrist", "fate-line", "career",
+    [line("fate", "originRegion", "wrist")],
+    "A Fate Line rising from the base of the palm near the wrist is read as a self-built, steadily shaped career direction. The reading does not depend on where the line ends.",
+    "हथेली के मूल में कलाई के पास से उठती भाग्य रेखा स्वयं-निर्मित, क्रमशः बनी कार्यदिशा की सूचक है। यह व्याख्या रेखा के अंत-बिंदु पर निर्भर नहीं है।",
+    { priority: 10, additionalReferences: [lothRef(lothFate, "p. 103, from the wrist straight toward Saturn → strongly self-shaped career")],
+      modifiers: [{ when: [future("fate.course", "straight-to-Saturn")], note: "Cheiro strengthens the theme when the line runs straight up to the Saturn region.", noteHi: "रेखा सीधे शनि क्षेत्र तक जाए तो कीरो इस विषय को और प्रबल मानते हैं।" }] }),
 ];
 
 export const RESEARCH_RULES: Rule[] = [
+  // §D (ASTRO-CP6-AUTO-R) — OBSERVABLE, source-grounded rules on the characteristics the detector/tracing can
+  // actually establish (length, shape, direction), so automatically-detected major lines produce a reading
+  // instead of nothing. These are deliberately width/termination-independent (auto-detection cannot establish a
+  // region/fork), and grounded in Language of the Hand + Practical Cheirosophy. No fabrication.
+  rule(loth(lothHead), "head.direction.across.practical", "pp. 88–89, a Head Line lying across rather than sloping to the Moon", "head-line", "mentality",
+    [across],
+    "A Head Line running across the palm rather than sloping toward the Moon is read as a practical, down-to-earth cast of mind rather than an imaginative one.",
+    "हथेली के आर-पार जाती (चंद्र की ओर न झुकती) मस्तिष्क रेखा कल्पनाशील के बजाय व्यावहारिक, यथार्थवादी मनोवृत्ति की सूचक है।",
+    { priority: 8, conflictsWith: ["head.direction.across"],
+      modifiers: [{ when: [line("head", "shape", "straight")], note: "A straight, even line sharpens this toward clear business and money sense.", noteHi: "सीधी, एकसार रेखा इसे स्पष्ट व्यावसायिक और धन-बुद्धि की ओर तीव्र करती है।" }],
+      additionalReferences: [heronRef(heronHead, "p. 123, a head line that does not decline to the Moon → practical rather than imaginative")] }),
+  rule(loth(lothHead), "head.length.long.observed", "p. 88, a long Head Line reaching the percussion", "head-line", "mentality",
+    [line("head", "length", "long")],
+    "A long Head Line reaching well across toward the side of the hand is read as marked intellectual range — imagination balanced by reasoning.",
+    "हथेली के किनारे तक पहुँचती लंबी मस्तिष्क रेखा विशेष बौद्धिक विस्तार की सूचक है — कल्पना और तर्क का संतुलन।",
+    { priority: 9, additionalReferences: [heronRef(heronHead, "pp. 110–123, long Head Line → imagination balanced by self-control")] }),
+  rule(loth(lothHead), "head.length.short.observed", "p. 89, a short Head Line reaching only the middle of the hand", "head-line", "mentality",
+    [line("head", "length", "short")],
+    "A short Head Line is read as a practical, concrete turn of mind — more at home with material facts than with abstraction.",
+    "छोटी मस्तिष्क रेखा व्यावहारिक, ठोस मनोवृत्ति की सूचक है — अमूर्त के बजाय भौतिक तथ्यों में अधिक सहज।",
+    { priority: 9 }),
+  rule(loth(lothHeart), "heart.length.long.observed", "p. 99, a Heart Line crossing much of the hand", "heart-line", "relationships",
+    [line("heart", "length", "long")],
+    "A long Heart Line reaching well across the hand is read as strong, demonstrative affection — with a gentle caution that intensity of feeling can tip toward jealousy.",
+    "हथेली में दूर तक जाती लंबी हृदय रेखा प्रबल, अभिव्यक्त स्नेह की सूचक है — एक कोमल सावधानी कि भावना की तीव्रता ईर्ष्या की ओर झुक सकती है।",
+    { priority: 9, additionalReferences: [heronRef(heronHeart, "p. 114, strength of affection scales with Heart-Line length")] }),
   rule(head, "head.length.long", "The Line of Head on the Seven Types of Hands", "head-line", "mentality",
     [line("head", "length", "long"), line("head", "shape", "straight"), future("head.clarity", "clearly-marked"), future("hand.cheiroType", "mixed")],
     "For the Mixed hand, Cheiro values a long, straight, clearly marked Head Line as a reference for steady practical judgement.",
     "मिश्रित हस्त प्रकार में कीरो लंबी, सीधी और स्पष्ट मस्तिष्क रेखा को स्थिर व्यावहारिक निर्णय से जोड़ते हैं।",
-    { priority: 10, limitations: comparativeEvidence }),
+    { priority: 10, limitations: comparativeEvidence, additionalReferences: [
+      lothRef(lothHead, "p. 88, long straight Head Line to the percussion → marked intellectual power"),
+      heronRef(heronHead, "pp. 110–123, long Head Line → imagination balanced by self-control")] }),
+  // §1 new local-book knowledge the Palmistry-for-All catalogue did not already carry. All kept
+  // inactive-unsupported: a single user-traced polyline cannot establish a chain, a fork, or a branch target
+  // (§3). They enrich the sourced catalogue without entering personalized reports until truly observable.
+  rule(loth(lothHead), "loth.head.continuity.chained", "p. 89, chained Head Line", "head-line", "mentality",
+    [future("head.continuity", "chained-confirmed-in-real-line")],
+    "In Cheiro’s Language of the Hand, a chained Head Line is read as changeable ideas and indecision.",
+    "कीरो की ‘लैंग्वेज ऑफ द हैंड’ में शृंखलाबद्ध मस्तिष्क रेखा अस्थिर विचारों और अनिर्णय की सूचक है।",
+    { priority: 10, limitations: "A continuous traced polyline cannot establish a chained real line; inactive until genuinely observed." }),
+  rule(heronPractical(heronHead), "heron.head.fork.moon", "pp. 113–114, forked Head Line with a prong toward the Moon", "head-line", "mentality",
+    [future("head.endFork", "one-prong-toward-moon")],
+    "Heron-Allen reads a forked Head Line with one prong to the Moon as a clever, ready-with-explanations cast of mind. The source’s harsher moral wording is not asserted as fact.",
+    "हेरन-ऐलन चंद्र की ओर एक शाखा वाली दोमुँही मस्तिष्क रेखा को चतुर, तर्ककुशल मन से जोड़ते हैं। स्रोत की कठोर नैतिक भाषा को तथ्य नहीं माना गया।",
+    { priority: 10, limitations: "A single traced polyline cannot establish a fork or its direction." }),
+  rule(loth(lothHead), "loth.head.branch.to-mount", "p. 89, Head-Line branch toward a mount", "head-line", "mentality",
+    [future("head.branchTarget", "named-mount")],
+    "Cheiro’s Language of the Hand reads a Head-Line branch toward a mount as taking on that mount’s quality (toward the Moon, imagination; toward Mercury, commerce).",
+    "कीरो की ‘लैंग्वेज ऑफ द हैंड’ में किसी पर्वत की ओर जाती मस्तिष्क रेखा की शाखा उस पर्वत का गुण ले लेती है (चंद्र की ओर कल्पना, बुध की ओर व्यापार)।",
+    { priority: 10, limitations: "Branch targets are not expressible in the current trace contract." }),
   rule(head, "head.origin.very-wide", "The Line of Head Separated from the Line of Life, Plate III, fig. 4", "head-line", "personality",
     [separated, lifePresent, future("head.originGap", "very-wide")],
     "Cheiro reads a very wide gap as a theme of rapid initiative that can benefit from a pause for reflection.",
@@ -148,7 +241,10 @@ export const RESEARCH_RULES: Rule[] = [
   rule(heart, "heart.length.short", "Plate XVI, paragraph on shorter Heart Lines", "heart-line", "relationships",
     [line("heart", "length", "short"), future("heart.traceCoverage", "both-natural-ends")],
     "Cheiro reads a genuinely short Heart Line as a theme of expressing affection less openly.",
-    "कीरो स्वाभाविक रूप से छोटी हृदय रेखा को स्नेह की कम खुली अभिव्यक्ति से जोड़ते हैं।"),
+    "कीरो स्वाभाविक रूप से छोटी हृदय रेखा को स्नेह की कम खुली अभिव्यक्ति से जोड़ते हैं।",
+    { priority: 10, additionalReferences: [
+      lothRef(lothHeart, "pp. 100–101, short/thin Heart Line → reserved affection"),
+      heronRef(heronHeart, "p. 114, affection strength scales with Heart-Line length")] }),
   rule(heart, "combo.heart-long.head-steep", "Plate XVI, figs. 2 and 6", "combination", "relationships",
     [future("heart.extremeLength", "across-entire-palm"), future("head.slopeDegree", "very-steep-toward-moon")],
     "Cheiro reads this pairing as strong feelings intensified by imagination. It offers a prompt to distinguish feelings from assumptions.",

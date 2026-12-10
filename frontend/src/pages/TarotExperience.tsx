@@ -461,10 +461,10 @@ const QuestionSelectScene = ({ onSelect }: { onSelect: (q: string) => void }) =>
 
   return (
     <div style={{
-      minHeight:'100vh', position:'relative', overflow:'hidden',
+      minHeight:'100vh', width:'100%', position:'relative', overflow:'hidden',
       background:'#F5E9D6',
       display:'flex', flexDirection:'column', alignItems:'center',
-      paddingTop:70, paddingBottom:50,
+      paddingTop:'clamp(96px, 12vw, 112px)', paddingBottom:50, boxSizing:'border-box',
     }}>
       <canvas ref={canRef} style={{position:'fixed',inset:0,pointerEvents:'none',zIndex:0}}/>
 
@@ -479,26 +479,26 @@ const QuestionSelectScene = ({ onSelect }: { onSelect: (q: string) => void }) =>
         <rect x="0" y="68%" width="100%" height="32%" fill="url(#qsMtW)"/>
       </svg>
 
-      <div style={{position:'relative',zIndex:10,width:'100%',maxWidth:1300,padding:'0 20px'}}>
-        <div style={{textAlign:'center',marginBottom:50}}>
-          <div style={{display:'flex',alignItems:'center',justifyContent:'center',flexWrap:'wrap',gap:'10px 16px',marginBottom:20,padding:'0 12px'}}>
-            <div style={{width:'clamp(24px,6vw,52px)',height:1,background:'linear-gradient(to right,transparent,#FBF5EC)'}}/>
-            <p style={{fontFamily:"'DM Sans', system-ui, sans-serif",fontWeight:600,fontSize:12,letterSpacing:'clamp(0.14em,1.4vw,0.5em)',color:'#592209',textTransform:'uppercase',margin:0,whiteSpace:'nowrap'}}>
+      <div style={{position:'relative',zIndex:10,width:'100%',maxWidth:1300,padding:'0 clamp(14px, 4vw, 20px)',boxSizing:'border-box'}}>
+        <div style={{textAlign:'center',marginBottom:'clamp(32px, 5vw, 50px)'}}>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'center',flexWrap:'wrap',gap:'8px 12px',marginBottom:18,padding:'0 8px'}}>
+            <div style={{width:'clamp(16px,5vw,52px)',height:1,background:'linear-gradient(to right,transparent,#FBF5EC)'}}/>
+            <p style={{fontFamily:"'DM Sans', system-ui, sans-serif",fontWeight:600,fontSize:12,letterSpacing:'clamp(0.12em,1vw,0.35em)',color:'#592209',textTransform:'uppercase',margin:0,textAlign:'center'}}>
               ✦&nbsp; {FEATURES.tarot.name} &nbsp;✦
             </p>
-            <div style={{width:'clamp(24px,6vw,52px)',height:1,background:'linear-gradient(to left,transparent,#FBF5EC)'}}/>
+            <div style={{width:'clamp(16px,5vw,52px)',height:1,background:'linear-gradient(to left,transparent,#FBF5EC)'}}/>
           </div>
 
-          <h1 style={{fontFamily:"'DM Sans', system-ui, sans-serif",fontWeight:700,margin:'0 auto',lineHeight:1.3,textAlign:'center',maxWidth:840}}>
-            <span style={{display:'block',fontSize:36,color:'#301607',letterSpacing:0}}>{t('tarot.page.question.line1')}</span>
-            <span style={{display:'block',fontSize:36,color:'#592209',letterSpacing:0}}>{t('tarot.page.question.line2')}</span>
+          <h1 style={{fontFamily:"'DM Sans', system-ui, sans-serif",fontWeight:700,margin:'0 auto',lineHeight:1.25,textAlign:'center',maxWidth:840}}>
+            <span style={{display:'block',fontSize:'clamp(24px, 5.5vw, 36px)',color:'#301607',letterSpacing:0}}>{t('tarot.page.question.line1')}</span>
+            <span style={{display:'block',fontSize:'clamp(24px, 5.5vw, 36px)',color:'#592209',letterSpacing:0}}>{t('tarot.page.question.line2')}</span>
           </h1>
-          <p style={{fontFamily:"'DM Sans', system-ui, sans-serif",fontSize:17,color:'rgba(48,22,7,0.78)',margin:'16px auto 0',maxWidth:640,lineHeight:1.6}}>{FEATURES.tarot.subtitle}</p>
+          <p style={{fontFamily:"'DM Sans', system-ui, sans-serif",fontSize:'clamp(15px, 3.6vw, 17px)',color:'rgba(48,22,7,0.78)',margin:'14px auto 0',maxWidth:640,lineHeight:1.6}}>{FEATURES.tarot.subtitle}</p>
 
-          <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:14,marginTop:25}}>
-            <div style={{width:48,height:1,background:'linear-gradient(to right,transparent,rgba(89,34,9,0.5))'}}/>
-            <p style={{fontFamily:"'DM Sans', system-ui, sans-serif",fontSize:19,color:'rgba(48,22,7,0.72)',letterSpacing:'0.04em',margin:0}}>{t('tarot.page.question.choose')}</p>
-            <div style={{width:48,height:1,background:'linear-gradient(to left,transparent,rgba(89,34,9,0.5))'}}/>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:'clamp(8px, 3vw, 14px)',marginTop:22}}>
+            <div style={{width:'clamp(18px, 6vw, 48px)',height:1,background:'linear-gradient(to right,transparent,rgba(89,34,9,0.5))'}}/>
+            <p style={{fontFamily:"'DM Sans', system-ui, sans-serif",fontSize:'clamp(15px, 3.8vw, 19px)',color:'rgba(48,22,7,0.72)',letterSpacing:'0.04em',margin:0,textAlign:'center'}}>{t('tarot.page.question.choose')}</p>
+            <div style={{width:'clamp(18px, 6vw, 48px)',height:1,background:'linear-gradient(to left,transparent,rgba(89,34,9,0.5))'}}/>
           </div>
         </div>
 
@@ -508,6 +508,7 @@ const QuestionSelectScene = ({ onSelect }: { onSelect: (q: string) => void }) =>
             const isHov = hov === id;
             return (
               <motion.div key={id}
+                className="qs-cat-card"
                 onMouseEnter={() => setHov(id)}
                 onMouseLeave={() => setHov(null)}
                 onClick={() => onSelect(id)}
@@ -540,15 +541,15 @@ const QuestionSelectScene = ({ onSelect }: { onSelect: (q: string) => void }) =>
                   paddingTop:26,
                   background:'#FBF5EC',
                 }}>
-                  <div style={{height:200,overflow:'hidden',position:'relative'}}>
+                  <div className="qs-cat-img" style={{height:200,overflow:'hidden',position:'relative'}}>
                     {cardArt[id]
                       ? <img src={cardArt[id]} alt={tarotCategoryLabel(t, id)} style={{width:'100%',height:'100%',objectFit:'cover',objectPosition:'center',display:'block'}}/>
                       : scenes[id]}
                     <div style={{position:'absolute',left:0,right:0,bottom:0,height:40,
                       background:'linear-gradient(to bottom, transparent, #FBF5EC)',pointerEvents:'none'}}/>
                   </div>
-                  <div style={{padding:'16px 12px 20px',textAlign:'center',background:'#FBF5EC',minHeight:64,display:'flex',alignItems:'center',justifyContent:'center'}}>
-                    <span style={{
+                  <div className="qs-cat-label-wrap" style={{padding:'16px 12px 20px',textAlign:'center',background:'#FBF5EC',minHeight:64,display:'flex',alignItems:'center',justifyContent:'center'}}>
+                    <span className="qs-cat-label" style={{
                       fontFamily:"'Cinzel',serif",fontSize:24,fontWeight:700,letterSpacing:'0.02em',
                       textTransform:'uppercase',transition:'color 0.3s',lineHeight:1.15,
                       color: isHov ? m.color : '#301607',
@@ -559,39 +560,52 @@ const QuestionSelectScene = ({ onSelect }: { onSelect: (q: string) => void }) =>
             );
           };
 
-          const topRow = allIds.slice(0, 4);
-          const bottomRow = allIds.slice(4);
-
           return (
-            <>
-              <div className="qs-tarot-row" style={{marginBottom:32}}>
-                {topRow.map((id, idx) => renderCard(id, idx))}
-              </div>
-              <div className="qs-tarot-row">
-                {bottomRow.map((id, idx) => renderCard(id, idx + 4))}
-              </div>
-            </>
+            <div className="qs-tarot-grid">
+              {allIds.map((id, idx) => renderCard(id, idx))}
+            </div>
           );
         })()}
 
         <style>{`
-          .qs-tarot-row {
+          .qs-tarot-grid {
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
-            gap: 32px;
+            gap: 38px 32px;
+            max-width: 1060px;
+            margin: 0 auto;
           }
-          @media (max-width: 560px) {
-            .qs-tarot-row { gap: 24px; }
-            .qs-tarot-row > div { width: 100% !important; max-width: 232px; }
+          @media (max-width: 640px) {
+            .qs-tarot-grid {
+              display: grid;
+              grid-template-columns: repeat(2, minmax(0, 1fr));
+              gap: 38px 14px;
+            }
+            .qs-tarot-grid .qs-cat-card {
+              width: 100% !important;
+              max-width: 220px;
+              justify-self: center;
+            }
+            .qs-tarot-grid .qs-cat-card:last-child:nth-child(odd) {
+              grid-column: 1 / -1;
+              max-width: calc(50% - 7px);
+            }
+            .qs-tarot-grid .qs-cat-img { height: 132px !important; }
+            .qs-tarot-grid .qs-cat-label-wrap { padding: 12px 8px 14px !important; min-height: 52px !important; }
+            .qs-tarot-grid .qs-cat-label { font-size: 16px !important; }
+          }
+          @media (max-width: 340px) {
+            .qs-tarot-grid { grid-template-columns: 1fr; }
+            .qs-tarot-grid .qs-cat-card:last-child:nth-child(odd) { max-width: 220px; }
           }
         `}</style>
 
-        <div style={{textAlign:'center',marginTop:50}}>
-          <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:14,opacity:0.62}}>
-            <div style={{width:55,height:1,background:'linear-gradient(to right,transparent,rgba(89,34,9,0.55))'}}/>
-            <span style={{fontFamily:"'DM Sans', system-ui, sans-serif",fontSize:14,color:'rgba(89,34,9,0.78)',letterSpacing:'0.2em',whiteSpace:'nowrap'}}>{t('tarot.page.question.within')}</span>
-            <div style={{width:55,height:1,background:'linear-gradient(to left,transparent,rgba(89,34,9,0.55))'}}/>
+        <div style={{textAlign:'center',marginTop:'clamp(36px, 5vw, 50px)'}}>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:'clamp(8px, 3vw, 14px)',opacity:0.62}}>
+            <div style={{width:'clamp(18px, 8vw, 55px)',height:1,background:'linear-gradient(to right,transparent,rgba(89,34,9,0.55))'}}/>
+            <span style={{fontFamily:"'DM Sans', system-ui, sans-serif",fontSize:14,color:'rgba(89,34,9,0.78)',letterSpacing:'clamp(0.08em, 0.4vw, 0.2em)',textAlign:'center'}}>{t('tarot.page.question.within')}</span>
+            <div style={{width:'clamp(18px, 8vw, 55px)',height:1,background:'linear-gradient(to left,transparent,rgba(89,34,9,0.55))'}}/>
           </div>
         </div>
       </div>
@@ -727,8 +741,15 @@ const CardSpreadScene = ({ numCards, positions, question, onComplete }: { numCar
 
   const isSel = (i: number) => selected.some(s => s.fanIdx === i);
   const selIdx = (i: number) => selected.findIndex(s => s.fanIdx === i);
-  const slotW = 200;
-  const slotH = 300;
+  const [isCompactSlot, setIsCompactSlot] = useState(() => (typeof window !== 'undefined' ? window.innerWidth <= 640 : false));
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(max-width: 640px)');
+    const onChange = () => setIsCompactSlot(mq.matches);
+    onChange();
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   // Load animation: cards slide + rotate in from a collapsed center stack.
   useLayoutEffect(() => {
@@ -891,45 +912,45 @@ const CardSpreadScene = ({ numCards, positions, question, onComplete }: { numCar
 
   return (
     <div style={{
-      minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start',
-      paddingTop: '56px', paddingBottom: '48px', position: 'relative', overflow: 'hidden',
-      background: '#F5E9D6',
+      minHeight: '100vh', width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start',
+      paddingTop: 'clamp(96px, 12vw, 112px)', paddingBottom: '48px', position: 'relative', overflowX: 'clip',
+      background: '#F5E9D6', boxSizing: 'border-box',
     }}>
       <Particles count={32} />
 
-      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} style={{ textAlign: 'center', zIndex: 10, marginBottom: '20px', padding: '0 24px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14, marginBottom: 16 }}>
-          <div style={{ width: 44, height: 1, background: 'linear-gradient(to right,transparent,#FBF5EC)' }} />
-          <p style={{ letterSpacing: '0.4em', fontSize: '12px', color: '#592209', textTransform: 'uppercase', fontFamily: "'DM Sans', system-ui, sans-serif", margin: 0, whiteSpace: 'nowrap' }}>
+      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} style={{ textAlign: 'center', zIndex: 10, width: '100%', maxWidth: '760px', marginBottom: '20px', padding: '0 16px', boxSizing: 'border-box' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'clamp(8px, 3vw, 14px)', marginBottom: 14 }}>
+          <div style={{ width: 'clamp(14px, 5vw, 44px)', height: 1, background: 'linear-gradient(to right,transparent,#FBF5EC)' }} />
+          <p style={{ letterSpacing: 'clamp(0.1em, 1vw, 0.35em)', fontSize: '12px', color: '#592209', textTransform: 'uppercase', fontFamily: "'DM Sans', system-ui, sans-serif", margin: 0, textAlign: 'center' }}>
             ✦&nbsp; {t('tarot.page.spread.cardsSelected', { selected: selected.length, total: numCards })} &nbsp;✦
           </p>
-          <div style={{ width: 44, height: 1, background: 'linear-gradient(to left,transparent,#FBF5EC)' }} />
+          <div style={{ width: 'clamp(14px, 5vw, 44px)', height: 1, background: 'linear-gradient(to left,transparent,#FBF5EC)' }} />
         </div>
         <h2 style={{ margin: 0, fontFamily: "'DM Sans', system-ui, sans-serif", fontWeight: 700, lineHeight: 1.3 }}>
-          <span style={{ display: 'block', fontSize: 'clamp(22px, 3.6vw, 34px)', textTransform: 'uppercase', color: '#301607' }}>
+          <span style={{ display: 'block', fontSize: 'clamp(22px, 4.5vw, 34px)', textTransform: 'uppercase', color: '#301607' }}>
             {t('tarot.page.spread.selectFor', { number: numCards })}
           </span>
-          <span style={{ display: 'block', fontSize: 'clamp(22px, 3.6vw, 34px)', textTransform: 'uppercase', color: '#592209' }}>
+          <span style={{ display: 'block', fontSize: 'clamp(22px, 4.5vw, 34px)', textTransform: 'uppercase', color: '#592209' }}>
             {t('tarot.page.spread.guidance', { label: guidanceLabel })}
           </span>
         </h2>
-        <p style={{ color: 'rgba(48,22,7,0.72)', fontSize: '14px', marginTop: '14px', fontFamily: "'DM Sans', system-ui, sans-serif", letterSpacing: '0.02em', fontStyle: 'italic' }}>
+        <p style={{ color: 'rgba(48,22,7,0.72)', fontSize: 'clamp(13px, 3.2vw, 14px)', marginTop: '12px', fontFamily: "'DM Sans', system-ui, sans-serif", letterSpacing: '0.02em', fontStyle: 'italic', overflowWrap: 'break-word' }}>
           {t('tarot.page.spread.tapHint')}
         </p>
       </motion.div>
 
       {/* Selected card slots */}
-      <div style={{ display: 'flex', gap: '20px', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '90px', padding: '0 24px', zIndex: 10 }}>
+      <div className="qs-slots-row">
         {positions.map((pos, i) => {
           const s = selected[i];
           const theme = s ? getCardTheme(s.card) : null;
           return (
             <motion.div key={pos} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.1 }}
-              style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
-              <div style={{ width: `${slotW}px`, height: `${slotH}px`, borderRadius: '14px', border: s ? `1.5px solid ${theme!.border}` : '1.5px dashed rgba(89,34,9,0.4)', background: s ? 'transparent' : 'rgba(89,34,9,0.05)', position: 'relative', overflow: 'hidden', boxShadow: s ? `0 0 22px ${theme!.glow}` : 'none', transition: 'all 0.4s' }}>
-                {s && <CardFace card={s.card} size="lg" category={question} />}
+              className="qs-slot-item">
+              <div className="qs-slot-box" style={{ borderRadius: isCompactSlot ? '8px' : '14px', border: s ? `1.5px solid ${theme!.border}` : '1.5px dashed rgba(89,34,9,0.4)', background: s ? 'transparent' : 'rgba(89,34,9,0.05)', position: 'relative', overflow: 'hidden', boxShadow: s ? `0 0 22px ${theme!.glow}` : 'none', transition: 'all 0.4s' }}>
+                {s && <CardFace card={s.card} size={isCompactSlot ? 'sm' : 'lg'} category={question} />}
               </div>
-              <span style={{ fontSize: '13px', letterSpacing: '1.5px', color: s ? '#592209' : 'rgba(89,34,9,0.55)', fontFamily: "'DM Sans', system-ui, sans-serif", textTransform: 'uppercase', textAlign: 'center', maxWidth: `${slotW}px` }}>{t(`tarot.positions.${positionKind}.${i}`, { defaultValue: pos })}</span>
+              <span className="qs-slot-label" style={{ color: s ? '#592209' : 'rgba(89,34,9,0.55)' }}>{t(`tarot.positions.${positionKind}.${i}`, { defaultValue: pos })}</span>
             </motion.div>
           );
         })}
@@ -1021,10 +1042,48 @@ const CardSpreadScene = ({ numCards, positions, question, onComplete }: { numCar
       </motion.button>
 
       <style>{`
-        .qs-fan-scale { transform-origin: 50% 100%; }
-        @media (max-width: 1100px) { .qs-fan-scale { transform: scale(0.82); } }
-        @media (max-width: 820px)  { .qs-fan-scale { transform: scale(0.62); } }
-        @media (max-width: 560px)  { .qs-fan-scale { transform: scale(0.42); } }
+        .qs-slots-row {
+          display: flex;
+          gap: 20px;
+          justify-content: center;
+          flex-wrap: wrap;
+          width: 100%;
+          max-width: 1140px;
+          margin-bottom: 72px;
+          padding: 0 16px;
+          box-sizing: border-box;
+          z-index: 10;
+        }
+        .qs-slot-item { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+        .qs-slot-box { width: 200px; aspect-ratio: 2 / 3; }
+        .qs-slot-label {
+          font-size: 13px; letter-spacing: 1.5px;
+          font-family: 'DM Sans', system-ui, sans-serif;
+          text-transform: uppercase; text-align: center;
+          max-width: 200px; line-height: 1.25;
+        }
+        @media (max-width: 1100px) {
+          .qs-slots-row { gap: 14px; margin-bottom: 44px; }
+          .qs-slot-box { width: clamp(104px, 16vw, 160px); }
+          .qs-slot-label { max-width: clamp(104px, 16vw, 160px); font-size: 12px; }
+        }
+        @media (max-width: 640px) {
+          .qs-slots-row { gap: 10px 8px; margin-bottom: 20px; padding: 0 12px; }
+          .qs-slot-item { gap: 5px; }
+          .qs-slot-box { width: clamp(54px, 16.5vw, 84px); }
+          .qs-slot-label { max-width: clamp(58px, 17vw, 88px); font-size: 10px; letter-spacing: 0.05em; }
+        }
+        .qs-fan-scale {
+          --fan-scale: 1;
+          transform: scale(var(--fan-scale));
+          transform-origin: 50% 100%;
+          margin-top: calc(-340px * (1 - var(--fan-scale)));
+        }
+        @media (max-width: 1100px) { .qs-fan-scale { --fan-scale: 0.78; } }
+        @media (max-width: 820px)  { .qs-fan-scale { --fan-scale: 0.56; } }
+        @media (max-width: 600px)  { .qs-fan-scale { --fan-scale: 0.36; } }
+        @media (max-width: 430px)  { .qs-fan-scale { --fan-scale: 0.27; } }
+        @media (max-width: 359px)  { .qs-fan-scale { --fan-scale: 0.24; } }
         @keyframes qsSparkleDrift {
           0%   { transform: translate(0,0) scale(0.6); opacity: 0; }
           15%  { opacity: 1; }
@@ -1088,31 +1147,29 @@ const CardRevealScene = ({ cards, positions, question, onComplete }: { cards: Ta
     return () => clearTimeout(t);
   }, [current, autoReveal, cards.length, onComplete]);
 
-  const cardW = 140, cardH = 216;
-
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '40px 24px', position: 'relative', overflow: 'hidden' }}>
+    <div style={{ minHeight: '100vh', width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 'clamp(96px, 12vw, 112px) 16px 48px', position: 'relative', overflow: 'hidden', boxSizing: 'border-box' }}>
       <Particles count={40} />
 
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ textAlign: 'center', marginBottom: '48px', zIndex: 10 }}>
-        <p style={{ letterSpacing: '6px', fontSize: '14px', color: 'rgba(48,22,7,1)', textTransform: 'uppercase', fontFamily: "'DM Sans', system-ui, sans-serif", marginBottom: '12px' }}>
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ textAlign: 'center', marginBottom: 'clamp(28px, 5vw, 48px)', zIndex: 10, maxWidth: '100%' }}>
+        <p style={{ letterSpacing: 'clamp(2px, 1vw, 6px)', fontSize: 'clamp(12px, 3vw, 14px)', color: 'rgba(48,22,7,1)', textTransform: 'uppercase', fontFamily: "'DM Sans', system-ui, sans-serif", marginBottom: '12px' }}>
           {t('tarot.page.reveal.kicker')}
         </p>
-        <h2 style={{ fontSize: 'clamp(26px, 4vw, 44px)', fontFamily: "'DM Sans', system-ui, sans-serif", letterSpacing: '5px', textTransform: 'uppercase', color: '#592209', textShadow: '0 0 30px rgba(89,34,9,0.4)' }}>
+        <h2 style={{ fontSize: 'clamp(24px, 4.5vw, 44px)', fontFamily: "'DM Sans', system-ui, sans-serif", letterSpacing: 'clamp(2px, 0.8vw, 5px)', textTransform: 'uppercase', color: '#592209', textShadow: '0 0 30px rgba(89,34,9,0.4)' }}>
           {t('tarot.page.reveal.title')}
         </h2>
         <div style={{ width: '80px', height: '1px', background: '#F5E9D6', margin: '16px auto 0' }} />
       </motion.div>
 
-      <div style={{ display: 'flex', gap: 'clamp(14px, 3vw, 32px)', justifyContent: 'center', flexWrap: 'wrap', zIndex: 10 }}>
+      <div style={{ display: 'flex', gap: 'clamp(12px, 3vw, 32px)', justifyContent: 'center', flexWrap: 'wrap', zIndex: 10, width: '100%', maxWidth: '920px' }}>
         {cards.map((card, i) => {
           const theme = getCardTheme(card);
           return (
             <motion.div key={card.id} initial={{ y: 70, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: i * 0.18, duration: 0.7 }}
-              style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '14px' }}>
+              style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
 
               <div
-                style={{ width: `${cardW}px`, height: `${cardH}px`, position: 'relative', cursor: 'pointer' }}
+                style={{ width: 'clamp(92px, 26vw, 140px)', aspectRatio: '140 / 216', position: 'relative', cursor: 'pointer' }}
                 onClick={() => {
                   if (!revealed[i] && i === current) {
                     setRevealed(prev => { const n = [...prev]; n[i] = true; return n; });
@@ -1156,7 +1213,7 @@ const CardRevealScene = ({ cards, positions, question, onComplete }: { cards: Ta
         {current >= cards.length && (
           <motion.button initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}
             onClick={onComplete}
-            style={{ marginTop: '56px', padding: '18px 52px', fontFamily: "'DM Sans', system-ui, sans-serif", letterSpacing: '5px', fontSize: '15px', textTransform: 'uppercase', color: '#F5E9D6', background: 'linear-gradient(135deg, #592209, #B5561A)', border: 'none', borderRadius: '4px', cursor: 'pointer', boxShadow: '0 0 35px rgba(89,34,9,0.55)', zIndex: 10 }}>
+            style={{ marginTop: 'clamp(32px, 5vw, 56px)', padding: '15px clamp(24px, 6vw, 52px)', maxWidth: '100%', fontFamily: "'DM Sans', system-ui, sans-serif", letterSpacing: 'clamp(2px, 0.8vw, 5px)', fontSize: 'clamp(13px, 3.2vw, 15px)', textTransform: 'uppercase', color: '#F5E9D6', background: 'linear-gradient(135deg, #592209, #B5561A)', border: 'none', borderRadius: '4px', cursor: 'pointer', boxShadow: '0 0 35px rgba(89,34,9,0.55)', zIndex: 10 }}>
             {t('tarot.page.reveal.button')}
           </motion.button>
         )}
@@ -1281,6 +1338,14 @@ const TarotExperience = () => {
   // Why the reading was refused, when retrying right away cannot help: today's free uses are spent, or the wallet is short.
   const [readingBlock, setReadingBlock] = useState<'limit' | 'balance' | null>(null);
   const isLoadingRef = useRef(false);
+  const prevPhaseRef = useRef<Phase>(phase);
+
+  useEffect(() => {
+    if (prevPhaseRef.current !== phase) {
+      prevPhaseRef.current = phase;
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, [phase]);
 
   const positions = mode === 'timeline' ? TIMELINE_POSITIONS : KARMA_POSITIONS;
   const numCards = mode === 'timeline' ? 5 : 3;
@@ -1472,7 +1537,7 @@ const TarotExperience = () => {
 const ReadingError = ({ message, block, cards, onRetry, onReset }: { message: string; block: 'limit' | 'balance' | null; cards: TarotCard[]; onRetry: () => void; onReset: () => void }) => {
   const { t } = useTranslation();
   return (
-  <div role="alert" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '80px 20px', background: 'transparent', textAlign: 'center' }}>
+  <div role="alert" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 'clamp(96px, 12vw, 120px) 20px 60px', background: 'transparent', textAlign: 'center', boxSizing: 'border-box' }}>
     <div style={{ display: 'flex', gap: 10, marginBottom: 28, flexWrap: 'wrap', justifyContent: 'center' }}>
       {cards.map(c => (
         <span key={c.id} style={{ padding: '6px 14px', border: '1px solid rgba(89,34,9,0.4)', borderRadius: 20, color: '#592209', fontFamily: "'Cinzel', Georgia, serif", fontSize: 15 }}>{tarotCardName(t, c)}</span>

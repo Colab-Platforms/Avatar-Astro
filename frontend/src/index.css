@@ -750,14 +750,21 @@
   overflow: hidden;
   color: var(--tarot-text-body);
   font-family: 'DM Sans', system-ui, sans-serif;
-  padding: 76px 24px 32px;
+  padding: 96px 24px 32px;
   box-sizing: border-box;
+}
+
+@media (max-width: 900px) {
+  .tarot-landing-root {
+    justify-content: flex-start;
+    padding: 96px 20px 32px;
+  }
 }
 
 @media (max-width: 600px) {
   .tarot-landing-root {
     justify-content: flex-start;
-    padding: 40px 20px 28px;
+    padding: 100px 16px 28px;
   }
 }
 
@@ -788,6 +795,8 @@
   font-size: 17px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
+  text-align: center;
+  line-height: 1.4;
   color: var(--tarot-gold);
   opacity: 0.9;
 }
@@ -852,8 +861,9 @@
 .tarot-footer-label {
   font-family: 'DM Sans', system-ui, sans-serif;
   font-weight: 500;
-  font-size: 9px;
-  letter-spacing: 0.2em;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  line-height: 1.5;
   text-transform: uppercase;
   color: var(--tarot-text-muted);
 }
@@ -1040,8 +1050,8 @@
 }
 
 @media (max-width: 600px) {
-  .tarot-eyebrow  { font-size: 13px; }
-  .tarot-headline { font-size: clamp(28px, 9vw, 40px); }
+  .tarot-eyebrow  { font-size: 12px; letter-spacing: 0.14em; }
+  .tarot-headline { font-size: clamp(26px, 7.8vw, 38px); }
 
   .tarot-mode-card {
     flex-direction: column;

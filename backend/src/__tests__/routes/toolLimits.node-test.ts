@@ -71,6 +71,7 @@ before(async () => {
   if (skip) return;
   process.env.DATABASE_URL = TEST_DB;
   process.env.JWT_SECRET = SECRET;
+  process.env.LEGACY_AI_ROUTES = "true"; // retired routes still serve as fixtures here
   process.env.DB_POOL_MAX = "1";
   const prisma = (await import("../../../prisma.js")).default as any;
   await prisma.usageEvent.deleteMany();

@@ -6,6 +6,8 @@ import { useFeatureTitle } from "@/hooks/useFeatureTitle";
 import { useBackOverride } from "@/context/NavigationContext";
 import { defaultPalmAnalysisEngine, loadImageFromDataUrl } from "@/lib/palmAnalysis";
 import { buildPalmFrame } from "@/lib/palmAnalysis/geometry";
+import { autoDetectLines } from "@/lib/palmAnalysis/creaseDetector";
+import type { HandLandmarks } from "@/lib/palmAnalysis/types";
 import { PalmPhoto, type PalmPhotoData } from "@/components/palm/PalmPhoto";
 import { PalmTraceEditor } from "@/components/palm/PalmTraceEditor";
 import { PalmStandardReport } from "@/components/palm/PalmStandardReport";
@@ -21,7 +23,7 @@ const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 const LOOPBACK_HOSTS = ["localhost", "127.0.0.1", "[::1]"];
 
-type Stage = "landing" | "camera" | "preview" | "processing" | "review" | "tracing" | "report" | "retake";
+type Stage = "landing" | "camera" | "preview" | "processing" | "review" | "detecting" | "detected" | "tracing" | "report" | "retake";
 type Hand = PalmObservation["handedness"];
 
 function localPreviewEnabled() {
@@ -45,7 +47,7 @@ function PalmReadingWorkflow() {
   const { t } = useTranslation();
   const [stage, setStage] = useState<Stage>("landing");
   const [imageUrl, setImageUrl] = useState<string>();
-  const [processed, setProcessed] = useState<{ photo: PalmPhotoData; palmSide: Hand }>();
+  const [processed, setProcessed] = useState<{ photo: PalmPhotoData; palmSide: Hand; landmarks: HandLandmarks }>();
   const [imageError, setImageError] = useState("");
   const [reviewError, setReviewError] = useState("");
   const [cameraError, setCameraError] = useState("");
@@ -204,7 +206,7 @@ function PalmReadingWorkflow() {
       }
       const enhanced = await defaultPalmAnalysisEngine.preprocess(image, quality.landmarks);
       if (run.current !== current) return;
-      setProcessed({ photo: { url, enhancedUrl: enhanced.dataUrl, width, height, frame }, palmSide: quality.landmarks.handedness });
+      setProcessed({ photo: { url, enhancedUrl: enhanced.dataUrl, width, height, frame }, palmSide: quality.landmarks.handedness, landmarks: quality.landmarks });
       setProgress(100);
       setStage("review");
     } catch {
@@ -225,7 +227,25 @@ function PalmReadingWorkflow() {
       return;
     }
     setReviewError("");
-    setStage("tracing");
+    void runDetection();
+  }
+
+  // Automatic palm-line detection (classical CV, browser-local) — replaces mandatory manual tracing.
+  // Runs only AFTER the user confirms the photo shows a palm (the detector cannot tell palm from back).
+  async function runDetection() {
+    if (!processed) return;
+    const current = ++run.current;
+    setStage("detecting");
+    try {
+      const image = await loadImageFromDataUrl(processed.photo.url);
+      if (run.current !== current) return;
+      const { lines: detected } = autoDetectLines(image, processed.landmarks, processed.photo.frame);
+      if (run.current !== current) return;
+      setLines(detected);
+      setStage("detected");
+    } catch {
+      if (run.current === current) setStage("detected"); // land on the review with no lines → offer retake/adjust
+    }
   }
 
   async function generateReport() {
@@ -321,7 +341,7 @@ function PalmReadingWorkflow() {
         <h1 className="text-2xl font-bold">{t("palm.standard.previewTitle")}</h1>
         <img src={imageUrl} alt={t("palm.results.photoAlt")} className="max-h-[60vh] max-w-full rounded-xl object-contain" />
         <div className="flex flex-wrap gap-2">
-          <Button type="button" onClick={() => void checkPhoto(imageUrl)}>{t("palm.standard.checkPhoto")}</Button>
+          <Button type="button" data-testid="palm-check" onClick={() => void checkPhoto(imageUrl)}>{t("palm.standard.checkPhoto")}</Button>
           <Button type="button" variant="outline" onClick={reset}>{t("palm.standard.retake")}</Button>
         </div>
       </section>}
@@ -373,14 +393,50 @@ function PalmReadingWorkflow() {
             </>}
             {reviewError && <p className="text-sm text-destructive" role="alert">{reviewError}</p>}
             <div className="flex flex-wrap gap-2">
-              <Button type="submit" disabled={!facing || (facing !== "back" && (!actualHand || !dominance))}>
-                {t(facing === "back" ? "palm.standard.rejectPhoto" : "palm.standard.startTracing")}
+              <Button type="submit" data-testid="palm-confirm-photo" disabled={!facing || (facing !== "back" && (!actualHand || !dominance))}>
+                {t(facing === "back" ? "palm.standard.rejectPhoto" : "palm.standard.autoAnalyze")}
               </Button>
               <Button type="button" variant="outline" onClick={reset}>{t("palm.standard.retake")}</Button>
             </div>
           </form>
         </div>
       </section>}
+      {stage === "detecting" && <section className="max-w-sm space-y-4" role="status">
+        <h1 className="text-2xl font-bold">{t("palm.standard.autoDetecting")}</h1>
+        <progress aria-label={t("palm.standard.autoDetecting")} className="w-full" />
+        <Button type="button" variant="outline" onClick={reset}>{t("palm.live.cancel")}</Button>
+      </section>}
+      {stage === "detected" && processed && (() => {
+        const ids = ["heart", "head", "life", "fate"] as const;
+        const paths = Object.fromEntries(ids.map((id) => [id, lines[id]?.path]));
+        const anyLine = ids.some((id) => lines[id]?.status === "DETECTED" || lines[id]?.status === "UNCERTAIN");
+        return <section className="space-y-4" data-testid="palm-detected">
+          <h1 className="text-2xl font-bold">{t("palm.standard.detectedTitle")}</h1>
+          <div className="grid items-start gap-6 md:grid-cols-2">
+            <PalmPhoto photo={processed.photo} paths={paths} />
+            <div className="space-y-4">
+              <p className="text-sm text-muted-foreground">{anyLine ? t("palm.standard.detectedIntro") : t("palm.standard.noAutoLines")}</p>
+              <ul className="space-y-1 text-sm">
+                {ids.map((id) => (
+                  <li key={id} className="flex justify-between gap-2">
+                    <span>{t(`palm.standard.lines.${id}`)}</span>
+                    <span className="text-muted-foreground">{t(`palm.standard.status.${lines[id]?.status ?? "NOT_OBSERVED"}`)}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="text-xs text-muted-foreground">{t("palm.standard.detectedNote")}</p>
+              {reportError && <p className="text-sm text-destructive" role="alert">{reportError}</p>}
+              <div className="flex flex-wrap gap-2">
+                {anyLine && <Button type="button" data-testid="palm-detected-generate" disabled={submitting} onClick={() => void generateReport()}>
+                  {t(submitting ? "palm.standard.generating" : "palm.standard.generate")}
+                </Button>}
+                <Button type="button" variant="outline" onClick={() => setStage("tracing")}>{t("palm.standard.adjustLines")}</Button>
+                <Button type="button" variant="outline" onClick={reset}>{t("palm.standard.retake")}</Button>
+              </div>
+            </div>
+          </div>
+        </section>;
+      })()}
       {stage === "tracing" && processed && <PalmTraceEditor
         photo={processed.photo} lines={lines} busy={submitting} reportError={reportError}
         onLine={(id, line) => {

@@ -106,6 +106,24 @@ const meanNodeTropical = (date: Date): number => {
   );
 };
 
+/**
+ * True (osculating) ascending node of the Moon (tropical, of date): where the plane of the Moon's motion at this
+ * instant crosses the ecliptic. It swings up to about 1.75 degrees around the mean node.
+ */
+const trueNodeTropical = (date: Date): number => {
+  const time = Astronomy.MakeTime(date);
+  const s = Astronomy.RotateState(Astronomy.Rotation_EQJ_ECT(time), Astronomy.GeoMoonState(time));
+  // Orbit normal h = position x velocity; the ascending node points along (-h.y, h.x, 0).
+  const hx = s.y * s.vz - s.z * s.vy;
+  const hy = s.z * s.vx - s.x * s.vz;
+  return norm(deg(Math.atan2(hx, -hy)));
+};
+
+export interface PlanetOptions {
+  /** Rahu/Ketu from the mean node (the default, and what the app shows) or the true node. */
+  node?: "mean" | "true";
+}
+
 /** Tropical Ascendant (degrees) for an instant and geographic location. */
 export const tropicalAscendant = (
   date: Date,
@@ -143,7 +161,7 @@ export const assertValidLocation = (latitude: number, longitude: number) => {
 };
 
 /** Sidereal positions of the nine grahas (no houses). */
-export const computePlanets = (date: Date): Record<Planet, PlanetPosition> => {
+export const computePlanets = (date: Date, { node = "mean" }: PlanetOptions = {}): Record<Planet, PlanetPosition> => {
   const ayan = lahiriAyanamsa(date);
   const out = {} as Record<Planet, PlanetPosition>;
   for (const [name, body] of Object.entries(BODIES) as [
@@ -155,7 +173,7 @@ export const computePlanets = (date: Date): Record<Planet, PlanetPosition> => {
       ...toPosition(tropicalLongitudeOfDate(body, date) - ayan),
     };
   }
-  const rahu = meanNodeTropical(date) - ayan;
+  const rahu = (node === "true" ? trueNodeTropical(date) : meanNodeTropical(date)) - ayan;
   out.Rahu = { planet: "Rahu", ...toPosition(rahu) };
   out.Ketu = { planet: "Ketu", ...toPosition(rahu + 180) };
   return out;

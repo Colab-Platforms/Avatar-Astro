@@ -53,6 +53,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { to: "/admin/tool-pricing", label: "Tool Pricing", icon: Coins, mainOnly: true },
       { to: "/admin/astrology-audio", label: "Astrology Audio", icon: AudioLines, mainOnly: true },
       { to: "/admin/inner-voice", label: "Inner Voice", icon: MessageCircleHeart, mainOnly: true },
+      { to: "/admin/knowledge", label: "Knowledge Base", icon: BookOpen, mainOnly: true },
     ],
   },
   {

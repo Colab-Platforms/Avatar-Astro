@@ -69,13 +69,16 @@ export const zoneOffsetMs = (tz: string, at: Date): number => {
   return asUtc - Math.floor(at.getTime() / 1000) * 1000;
 };
 
+/** Earliest birth year accepted anywhere: forms, saved profile and calculations. */
+export const MIN_BIRTH_YEAR = 1900;
+
 export const validateLocalDateTime = (v: LocalDateTime): void => {
   const { year, month, day, hour, minute } = v;
   if (![year, month, day, hour, minute].every(Number.isInteger)) {
     throw new BirthTimeError("Date and time must be whole numbers.");
   }
-  if (year < 1800 || year > new Date().getUTCFullYear()) {
-    throw new BirthTimeError("Birth year must be between 1800 and today.");
+  if (year < MIN_BIRTH_YEAR || year > new Date().getUTCFullYear()) {
+    throw new BirthTimeError(`Birth year must be between ${MIN_BIRTH_YEAR} and today.`);
   }
   if (month < 1 || month > 12 || day < 1 || hour < 0 || hour > 23 || minute < 0 || minute > 59) {
     throw new BirthTimeError("Invalid date or time.");
@@ -89,7 +92,7 @@ export const validateLocalDateTime = (v: LocalDateTime): void => {
   }
 };
 
-/** A birth instant: the date must be a real day between 1800 and today. */
+/** A birth instant: the date must be a real day between MIN_BIRTH_YEAR and today. */
 export const resolveBirthInstant = (local: LocalDateTime, timeZone: string): ResolvedBirthInstant => {
   validateLocalDateTime(local);
   return resolveLocalInstant(local, timeZone);

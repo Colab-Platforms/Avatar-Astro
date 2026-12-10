@@ -85,9 +85,54 @@ Production code (feature flag-OFF, route unmounted, no push). Full detail: `palm
   E2E, real-image benchmark. **Frontend `PalmReading.tsx` rewire NOT done** (template display still live on the
   flag-OFF page) — remaining CP6A/CP6B frontend work.
 
-**STOP — leave CP5A/CP5B/CP5R/CP6A uncommitted for review; do NOT start CP5C.** Blockers: ⚖️ model
-training-data provenance (legal); consented pilot images; 👁️ expert rule review; Benham heart "Part 2"
-verbatim verify; Indian named-edition verify; P1/P2 extraction; frontend rewire + full builds/E2E.
+### ASTRO-CP6A completion — IN PROGRESS (2026-12-04, UNCOMMITTED). Detail: `palmistry/14_CP6A_COMPLETION.md`.
+Prior-agent work already present: catalogue expanded to **74 rules** (`catalogueExpansion.ts`), `PalmReading.tsx`
+rewired to the new pipeline (tracing→observation→standard-report), `/api/palm-reading/standard-report` endpoint,
+local books added under `palmistry/books/` (gitignored).
+- **Workstream A (frontend) ✅ Done+Verified:** template-free (consumes only user-traced paths; never
+  `analyze()`/`lineEstimator`), schema-valid observation (handDominance explicit, mountsSupported:false),
+  rejects responses unless `usedLLM===false`. Dev-access instructions in `14_...`.
+- **Verification ✅ ran:** backend tsc + `npm run build` PASS; frontend tsc + **Vite build PASS**; 21/21
+  palmistry+tracing unit tests; validateCatalogue clean; CP1 gate + CP2 tests PASS. **BLOCKED (Docker daemon
+  off):** DB-backed suite + full-workflow E2E — exact errors recorded in `14_...`; ready E2E spec at
+  `frontend/e2e/palmistry.spec.ts`.
+- **Agent D ✅:** no commercially-clear palm-line model (all have AGPL or scraped-provenance defects) →
+  `13_DETECTION_INVESTIGATION.md`; palm-line-reader stays blocked; tracing is the working path.
+- **Agent B (local-book extraction) ✅ DONE:** wrote `SOURCE_MANIFEST.md`, `extraction-tracker.md`, and 16
+  `extracted-knowledge/*.md` (rule-ready, EN+HI, exact refs). ~120 interpretations; ~44 ACTIVE on traceable
+  major lines; Samudrika/mounts/secondary = inactive. Metadata corrections to apply: local Heron-Allen book =
+  *Practical Cheirosophy* (1887), NOT "Manual of Cheirosophy" (1885); local Cheiro book = `cheiro-loth-1897`
+  (Language of the Hand), distinct from `cheiro-pfa-1916`. (PDF plates unseen — no renderer; OCR noisy.)
+- **Agent C (rule integration) ✅ DONE (inline, 2026-12-07, UNCOMMITTED):** integrated local-book knowledge
+  into `catalogueExpansion.ts`. Catalogue now **77 rules** (`validateCatalogue()` []; `catalogueStats()` in
+  `14_...`). Per the directive's "dedupe, retain all source refs, don't blind-append ~120": the local books
+  (Cheiro *Language of the Hand* `cheiro-loth-1897`, Heron-Allen *Practical Cheirosophy*
+  `heron-allen-practical-1887`) **corroborate** the existing observable head rules, so they were attached as
+  `additionalReferences` to the 5 observable head rules (cross-source verification) rather than duplicated; 3
+  genuinely-new local-book interpretations (`loth.head.continuity.chained`, `heron.head.fork.moon`,
+  `loth.head.branch.to-mount`) were added **inactive-unsupported** (§3: a traced polyline can't establish a
+  chain/fork/branch target). production/internalEligible unchanged at 12; publicEligible 0.
+- **§2 source fix ✅:** added `heron-allen-practical-1887` (1887) distinct from `heron-allen-1885` (1885).
+- **§5 release gate ✅ FAIL-CLOSED + tested:** `palmPreviewAllowed` (dev + `PALMISTRY_LOCAL_PREVIEW=1` +
+  loopback, else 404); `releaseGate.node-test.ts` 4/4 (enabled/disabled/missing/failed matrix).
+- **§6 DB-backed ✅ (Docker 29.9.3 up):** full suite 201/201; new `standardReportApi.node-test.ts` 4/4
+  (mounted; anon→401; malformed→400; valid→200 `usedLLM:false` source-grounded; admin-disable→503).
+- **§7 Browser E2E ◑:** landing + report-render contract 2/2 in real Chromium vs live Vite (screenshot
+  captured). Full CV workflow on a real palm photo NOT RUN — needs a **consented real palm image** (ask user).
+- **§11 regression ✅:** backend+frontend builds PASS; CP1 golden 346/346; CP2 5/5; 16/16 palmistry unit.
+
+### RESUME POINT — CP6A COMPLETE incl. real-image acceptance round (uncommitted)
+Acceptance round (consented `test-images/` supplied, git-ignored): LIVE browser workflow proven end-to-end on
+real photos — upload → **real MediaPipe** → trace → authenticated backend → report (EN + Hindi) — `palmistry.spec.ts`
+3/3 in real Chromium, **18 screenshots** in `frontend/e2e/reports/live/`. Integration extended to heart/life/fate
+(78 rules, +`fate.origin.wrist` new production rule). §8 hardened: `/check` now fail-closed; 120kb body guard
+added + tested. Full reconciliation `15_KNOWLEDGE_RECONCILIATION.md` (all 176 items) + capability-gap plan
+`16_OBSERVATION_CAPABILITY_GAPS.md`. All builds/tests green (see `14_`). Remaining: 👁️ practitioner review
+(publicEligible stays 0); optional capability unlocks (`16_`, approval-gated); automatic detection stays blocked
+(`13_`). Live-test command: `cd frontend && npm run test:palm:live` (needs Docker test DB up + the test images).
+
+**STOP — everything UNCOMMITTED for review; do NOT deploy/push/change pricing/access Neon/enable Palmistry
+publicly; do NOT start CP5C.**
 
 > **ASTRO-CP0 results (2026-12-02):**
 > - **C (audits)** ✅ all 15 features traced to source; Muhurat ranking, chart-chat, Groq AI-proxy, scripture
