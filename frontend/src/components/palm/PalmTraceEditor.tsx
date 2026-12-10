@@ -170,7 +170,7 @@ export function PalmTraceEditor({ photo, lines, busy, reportError, onLine, onSub
           <p className="text-sm" aria-live="polite">{t(`palm.standard.guide.${active}`)}</p>
           {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
           <div className="flex flex-wrap gap-2">
-            <Button type="button" onClick={() => confirm(current)} disabled={busy || current.length < TRACE.MIN_POINTS}>
+            <Button type="button" data-testid="palm-confirm-trace" onClick={() => confirm(current)} disabled={busy || current.length < TRACE.MIN_POINTS}>
               {t("palm.standard.confirmTrace")}
             </Button>
             <Button type="button" variant="outline" disabled={busy || !current.length}
@@ -207,7 +207,7 @@ export function PalmTraceEditor({ photo, lines, busy, reportError, onLine, onSub
         </p>
         {reportError && <p className="text-sm text-destructive" role="alert">{reportError}</p>}
         <div className="flex flex-wrap gap-2">
-          <Button type="button" onClick={onSubmit} disabled={busy || dirty || !detectedCount}>
+          <Button type="button" data-testid="palm-generate" onClick={onSubmit} disabled={busy || dirty || !detectedCount}>
             {t(busy ? "palm.standard.generating" : reportError ? "palm.standard.retryReport" : "palm.standard.generate")}
           </Button>
           <Button type="button" variant="outline" onClick={onRetake}>{t("palm.standard.retake")}</Button>
