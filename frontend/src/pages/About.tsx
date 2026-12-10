@@ -53,7 +53,7 @@ const About = () => {
         <Wrap className="grid items-center gap-10 pb-14 pt-6 md:pb-20 md:pt-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
           <div>
             <Eyebrow>About MyBhagya</Eyebrow>
-            <h1 className="font-home-serif text-[2.1rem] font-semibold leading-[1.15] sm:text-5xl lg:text-[3.2rem]">
+            <h1 className="t-hero">
               Vedic astrology, explained with clarity and care
             </h1>
             <p className="mt-6 max-w-[36rem] text-lg leading-[1.75] text-[#4A2E1F]">
@@ -85,7 +85,7 @@ const About = () => {
           <div className="grid gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
             <div>
               <Eyebrow>Our story</Eyebrow>
-              <h2 id="story-h" className="font-home-serif text-3xl font-semibold leading-tight sm:text-4xl">
+              <h2 id="story-h" className="t-h2">
                 Why MyBhagya exists
               </h2>
             </div>
@@ -115,7 +115,7 @@ const About = () => {
         <Wrap className="grid gap-8 py-14 md:py-20 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
           <div>
             <Eyebrow>Our philosophy</Eyebrow>
-            <h2 id="philosophy-h" className="font-home-serif text-3xl font-semibold leading-tight sm:text-4xl">
+            <h2 id="philosophy-h" className="t-h2">
               What guides every reading
             </h2>
           </div>
@@ -139,7 +139,7 @@ const About = () => {
       <section aria-labelledby="commitment-h" className="border-t border-[#E0C8B0] bg-[#FBF5EC]">
         <Wrap className="py-14 md:py-20">
           <Eyebrow>Our commitment</Eyebrow>
-          <h2 id="commitment-h" className="font-home-serif text-3xl font-semibold leading-tight sm:text-4xl">
+          <h2 id="commitment-h" className="t-h2">
             What you can expect from us
           </h2>
           <div className="mt-8 grid gap-6 md:grid-cols-3">
@@ -162,7 +162,7 @@ const About = () => {
           <div className="relative overflow-hidden bg-[#592209] px-6 py-12 text-center text-[#F5E9D6] sm:px-12 md:py-14">
             <div className="pointer-events-none absolute inset-3 border border-[#E9B887]/30" aria-hidden="true" />
             <div className="relative mx-auto max-w-[36rem]">
-              <h2 id="cta-h" className="font-home-serif text-3xl font-semibold leading-tight text-[#FBF5EC] sm:text-4xl">
+              <h2 id="cta-h" className="t-h2 text-[#FBF5EC]">
                 Begin with your own chart
               </h2>
               <p className="mt-3 text-lg text-[#EADBC6]">Create your Janma Kundali and explore what it shows.</p>

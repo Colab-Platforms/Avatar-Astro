@@ -64,13 +64,13 @@ const Hero = () => {
       {/* ── Copy ────────────────────────────────────────────────── */}
       <div className="container relative mx-auto flex flex-1 flex-col justify-center px-4 pb-16 pt-6 md:px-6 lg:pb-28 lg:pt-24">
         <div className="hl-rise max-w-[640px] lg:max-w-[min(60vw,860px)]">
-          <h1 className="hl-serif mb-5 text-[1.85rem] font-semibold leading-[1.14] tracking-[-0.005em] text-home-ink sm:text-[2.4rem] lg:mb-7 lg:whitespace-nowrap lg:text-[clamp(2.4rem,3.3vw,3.4rem)] lg:leading-[1.1]">
+          <h1 className="hl-serif t-hero mb-5 text-home-ink lg:mb-7 lg:whitespace-nowrap">
             <span className="block"><Tx k="home.hero.line1" /></span>
             <span className="block"><Tx k="home.hero.line2" /></span>
             <span className="block text-home-gerua"><Tx k="home.hero.line3" /></span>
           </h1>
 
-          <p className="mb-6 max-w-[34rem] font-home-sans text-base leading-relaxed text-home-muted md:text-lg lg:mb-7">
+          <p className="mb-6 max-w-[34rem] font-home-sans t-lead text-home-muted lg:mb-7">
             <Tx k="home.hero.body" />
           </p>
 

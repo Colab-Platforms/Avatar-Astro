@@ -87,7 +87,7 @@ export default function MuhuratFinder() {
         <p className="mb-3 flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-[0.3em] text-[#592209]">
           <span lang="hi" className="text-sm font-bold normal-case tracking-normal">शुभ मुहूर्त</span>
         </p>
-        <h1 className="mb-4 text-4xl text-[#301607] sm:text-6xl" style={{ fontFamily: "'Astra','Cinzel',serif" }}>{heading}</h1>
+        <h1 className="t-h1 mb-4 text-[#301607]">{heading}</h1>
         <p className="mx-auto max-w-2xl text-base leading-relaxed text-[#4A2E1F] sm:text-lg">{t("features.muhurat-finder.subtitle", { defaultValue: MUHURAT_FEATURE.subtitle })}</p>
         {!event && !shown && <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-[#6B4A37]">{t("muhurat.page.intro")}</p>}
       </header>

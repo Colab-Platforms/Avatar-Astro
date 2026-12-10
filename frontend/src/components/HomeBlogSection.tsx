@@ -47,7 +47,7 @@ const HomeBlogSection = () => {
             </p>
             <h2
               id="home-blog-h"
-              className="hl-serif text-3xl font-semibold normal-case leading-[1.15] tracking-[0.02em] text-home-ink sm:text-4xl md:text-[2.6rem]"
+              className="hl-serif t-h2 normal-case text-home-ink"
             >
               <Tx k="home.blog.lead" /> <span className="text-home-gerua"><Tx k="home.blog.accent" /></span>
             </h2>

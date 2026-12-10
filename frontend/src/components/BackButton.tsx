@@ -85,9 +85,10 @@ const BackButton = () => {
   };
 
   return (
-    // Fixed below the navbar (navbar is ~64-72px tall).
-    // pointer-events-none on the wrapper so it never blocks scroll events outside the button.
-    <div className="fixed top-[76px] left-4 md:left-6 z-40 pointer-events-none">
+    // Placed under the navbar at the top of the page (Layout's root is position:relative) and scrolls away with
+    // the page heading, instead of floating over headings, dividers and fields while the page scrolls.
+    // pointer-events-none on the wrapper so it never blocks clicks outside the button.
+    <div className="absolute top-[82px] left-4 md:left-6 z-40 pointer-events-none">
       <AnimatePresence mode="wait">
         <motion.button
           key={location.pathname}

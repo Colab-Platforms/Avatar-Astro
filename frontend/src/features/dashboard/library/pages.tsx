@@ -438,6 +438,4 @@ function NotAvailable({ kind, title, sub, icon, action }: { kind: "bookings" | "
   );
 }
 export const MyBookings = () => <NotAvailable kind="bookings" title="My Bookings" sub="Puja and Darshan bookings." icon={ScrollText} action={<Link to="/puja" className={btn}>Browse pujas <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>} />;
-// Shop disabled: "Visit the shop" button removed
-// export const MyOrders = () => <NotAvailable kind="orders" title="My Orders" sub="Purchases from the Divine Shop." icon={PackageOpen} action={<Link to="/shop" className={btn}>Visit the shop <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>} />;
-export const MyOrders = () => <NotAvailable kind="orders" title="My Orders" sub="Your orders will appear here." icon={PackageOpen} action={null} />;
+export const MyOrders = () => <NotAvailable kind="orders" title="My Orders" sub="Purchases from the Divine Shop." icon={PackageOpen} action={null} /* SHOP TEMPORARILY HIDDEN: action={<Link to="/shop" className={btn}>Visit the shop</Link>} */ />;

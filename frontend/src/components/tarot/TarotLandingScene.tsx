@@ -259,6 +259,33 @@ const LANDING_CSS = `
 .tls-reco{margin:16px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .tls-reco li{padding:12px 14px;border-radius:12px;background:#F5E9D6;border-left:4px solid #C9873A;font-size:15px;line-height:1.55;color:#301607}
 .tls-foot{margin-top:clamp(22px,4vw,34px);text-align:center}
+/* Compact landing typography and spacing (scoped to this page via .tls-root) */
+.tls-root.tarot-landing-root{padding-top:64px;padding-bottom:28px}
+.tls-root .tarot-eyebrow{font-size:13px;letter-spacing:.24em}
+.tls-root .tarot-headline{font-size:clamp(28px,2.8vw,36px);line-height:1.12;letter-spacing:.015em;margin-bottom:10px!important}
+.tls-root .tls-sub{font-size:15px;line-height:1.5;margin-bottom:clamp(16px,2vw,20px)}
+.tls-root .tls-grid{gap:clamp(14px,2vw,22px)}
+.tls-root .tls-card{gap:9px;padding:clamp(16px,1.6vw,20px)}
+.tls-root .tls-card-top{gap:14px}
+.tls-root .tls-fan{flex-basis:96px;height:100px}
+.tls-root .tls-fan-card{width:50px}
+.tls-root .tls-fan-card--1{left:23px}
+.tls-root .tls-fan-card--2{left:46px}
+.tls-root .tls-fan-name{font-size:6px}
+.tls-root .tls-badge{font-size:11px;padding:2px 10px;margin-bottom:4px}
+.tls-root .tls-card h2{font-size:clamp(20px,1.9vw,24px)}
+.tls-root .tls-intro{font-size:14.5px;line-height:1.55}
+.tls-root .tls-steps{gap:6px}
+.tls-root .tls-steps li{font-size:14px;line-height:1.45;gap:10px}
+.tls-root .tls-step-n{flex-basis:22px;height:22px;font-size:12px}
+.tls-root .tls-purpose{font-size:14px;line-height:1.5;padding:9px 12px}
+.tls-root .tls-cta{min-height:44px;padding:10px 18px;font-size:15px}
+.tls-root .tls-compare{margin-top:clamp(22px,3vw,32px)}
+.tls-root .tls-compare h2{font-size:clamp(19px,2vw,23px)}
+.tls-root .tls-compare table{font-size:14.5px}
+.tls-root .tls-compare th,.tls-root .tls-compare td{padding:10px 12px}
+.tls-root .tls-reco li{font-size:14px}
+@media (max-width:600px){.tls-root.tarot-landing-root{padding-top:28px}}
 @media (max-width:820px){
   .tls-grid{grid-template-columns:1fr}
   .tls-reco{grid-template-columns:1fr}

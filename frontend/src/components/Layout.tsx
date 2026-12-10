@@ -32,7 +32,9 @@ const Layout = ({ children }: LayoutProps) => {
         {!chromeless && <Navbar />}
         <BackButton />
 
-        <main className="pt-8">
+        {/* On phones the page heading is centred across the full width, so it would run under the Back
+            button: reserve that band at the top of every page that shows the button. */}
+        <main className={pathname === '/' || chromeless ? 'pt-8' : 'pt-8 max-sm:pt-14'}>
           {children}
         </main>
 

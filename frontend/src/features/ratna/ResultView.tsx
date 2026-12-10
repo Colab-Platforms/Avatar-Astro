@@ -6,7 +6,7 @@ import ProfilePanels from "./ProfilePanels";
 import GemStage, { GemIllustration } from "./GemStage";
 import RatnaCard, { FactGrid, StoneName } from "./RatnaCard";
 import ResultHero from "./ResultHero";
-// import ShopSections from "./ShopSections"; // Shop disabled
+// SHOP TEMPORARILY HIDDEN: import ShopSections from "./ShopSections";
 import RatnaSummary from "./RatnaSummary";
 import { stoneLabel } from "./ratnaCatalog";
 import { SCIENCE_NOTICE, ordinal, utcLabel } from "./format";
@@ -338,8 +338,8 @@ export const ResultView = ({ result }: { result: RatnaResult }) => (
   <div className="space-y-4 sm:space-y-5">
     <ResultHero result={result} />
     <RatnaSummary result={result} />
-    {/* Shop disabled
-    <ShopSections
+    {/* SHOP TEMPORARILY HIDDEN — restore by removing this comment wrapper
+<ShopSections
       compact
       stoneKey={result.primary.stone.key}
       stoneName={result.primary.stone.name}

@@ -76,7 +76,9 @@ const fill = async () => {
   fireEvent.change(screen.getByLabelText(/Date of birth/), { target: { value: "1990-05-17" } });
   await pickPlace();
 };
-const submit = () => fireEvent.click(screen.getByRole("button", { name: /generate|reveal|read|path/i }));
+// FAQ questions are accordion buttons too (they carry aria-expanded), so they are excluded here.
+const submit = () =>
+  fireEvent.click(screen.getAllByRole("button", { name: /generate|reveal|read|path/i }).find((b) => !b.hasAttribute("aria-expanded"))!);
 const bodyOf = () => JSON.parse((vi.mocked(authedFetch).mock.calls[0][1] as RequestInit).body as string);
 
 beforeEach(() => {

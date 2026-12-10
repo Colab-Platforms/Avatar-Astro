@@ -62,21 +62,21 @@ export default function CelebrityCarousel() {
   );
 
   const arrowBtn =
-    "absolute z-20 top-[38%] flex h-10 w-10 items-center justify-center rounded-full border border-[#592209]/25 bg-[#FBF5EC]/95 text-[#592209] shadow-lg transition-colors hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9873A]";
+    "absolute z-20 top-[38%] sm:top-1/2 sm:-translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full border border-[#592209]/25 bg-[#FBF5EC]/95 text-[#592209] shadow-lg transition-colors hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9873A]";
 
   return (
-    <section data-testid="celebrity-section" aria-labelledby="celeb-h" className="px-2 py-12 sm:px-6">
-      <h2 id="celeb-h" className="mb-2 text-center text-2xl font-bold uppercase tracking-wide text-[#301607] sm:text-3xl" style={{ fontFamily: "'DM Sans', system-ui, sans-serif" }}>
+    <section data-testid="celebrity-section" aria-labelledby="celeb-h" className="px-2 py-6 sm:px-6 sm:py-8">
+      <h2 id="celeb-h" className="t-h2 mb-2 text-center text-[#301607]">
         {t("namank.celeb.heading")}
       </h2>
-      <p className="mx-auto mb-1 max-w-2xl text-center text-base italic text-[#6B4A37]">
+      <p className="mx-auto mb-1 max-w-2xl text-center text-[15px] italic text-[#6B4A37]">
         {t("namank.celeb.sub1")}
       </p>
-      <p className="mx-auto mb-8 max-w-2xl text-center text-sm text-[#4A2E1F]">
+      <p className="mx-auto mb-5 max-w-2xl text-center text-[14px] text-[#4A2E1F]">
         {t("namank.celeb.sub2")}
       </p>
 
-      <div className="relative mx-auto max-w-[460px]" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocusCapture={() => setPaused(true)} onBlurCapture={() => setPaused(false)} onTouchStart={() => setPaused(true)} onTouchEnd={() => setPaused(false)}>
+      <div className="relative mx-auto max-w-[400px] sm:max-w-[660px]" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocusCapture={() => setPaused(true)} onBlurCapture={() => setPaused(false)} onTouchStart={() => setPaused(true)} onTouchEnd={() => setPaused(false)}>
         <button type="button" onClick={prev} aria-label={t("namank.celeb.prev")} className={`${arrowBtn} left-1 sm:-left-14`}>
           <ChevronLeft size={20} />
         </button>
@@ -99,35 +99,35 @@ export default function CelebrityCarousel() {
               dragConstraints={{ left: 0, right: 0 }}
               dragElastic={0.2}
               onDragEnd={handleDragEnd}
-              className="cursor-grab overflow-hidden rounded-3xl border border-[#592209]/20 bg-[#FBF5EC] shadow-xl active:cursor-grabbing"
+              className="cursor-grab overflow-hidden rounded-3xl border border-[#592209]/20 bg-[#FBF5EC] shadow-xl active:cursor-grabbing sm:grid sm:grid-cols-[minmax(0,280px)_1fr]"
             >
-              <div className="relative aspect-[4/5] w-full bg-[#301607]">
+              <div className="relative aspect-[4/5] w-full bg-[#301607] sm:aspect-auto sm:h-full sm:min-h-[340px]">
                 <img src={c.photo} alt={t("namank.celeb.photoAlt", { name: c.currentName, profession: profession })} loading="lazy" draggable={false} className="pointer-events-none h-full w-full select-none object-cover object-top" />
                 <span className="absolute left-4 top-4 rounded-full bg-black/45 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white backdrop-blur">{profession}</span>
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/65 to-transparent px-5 pb-5 pt-20 text-center text-white">
-                  <p data-testid="celebrity-before" className="text-lg font-medium leading-tight text-white/85">{c.previousSpelling}</p>
+                  <p data-testid="celebrity-before" className="text-[16px] font-medium leading-tight text-white/85">{c.previousSpelling}</p>
                   <ArrowDown size={18} className="mx-auto my-1.5 text-[#F7DC8A]" aria-label={t("namank.celeb.changedTo")} role="img" />
-                  <p data-testid="celebrity-after" className="text-3xl font-extrabold uppercase leading-tight tracking-wide sm:text-4xl" style={{ fontFamily: "'DM Sans', system-ui, sans-serif" }}>
+                  <p data-testid="celebrity-after" className="text-[26px] font-extrabold uppercase leading-tight tracking-wide sm:text-[28px]" style={{ fontFamily: "'DM Sans', system-ui, sans-serif" }}>
                     {c.currentName}
                   </p>
                 </div>
               </div>
 
-              <div className="p-4 text-[#301607]">
+              <div className="flex flex-col justify-center p-4 text-[#301607] sm:p-6">
                 {calc.change.summary && (
-                  <p data-testid="celebrity-change" className="mb-3 text-center text-sm font-semibold text-[#592209]">{t("namank.celeb.spellingChange", { summary: changeText(calc.change.summary) })}</p>
+                  <p data-testid="celebrity-change" className="mb-3 text-center text-[14px] font-semibold text-[#592209]">{t("namank.celeb.spellingChange", { summary: changeText(calc.change.summary) })}</p>
                 )}
                 {calc.before && calc.after && (
-                  <dl data-testid="celebrity-numbers" className="mb-3 grid grid-cols-2 gap-2 text-center text-sm">
+                  <dl data-testid="celebrity-numbers" className="mb-3 grid grid-cols-2 gap-2 text-center text-[14px]">
                     {([["chaldeanNumber", calc.before.chaldean, calc.after.chaldean], ["destinyNumber", calc.before.destiny, calc.after.destiny]] as const).map(([label, a, b]) => (
                       <div key={label} className="rounded-xl border border-[#592209]/15 bg-white/70 p-2">
                         <dt className="text-[11px] font-bold uppercase tracking-wide text-[#6B4A37]">{t(`namank.celeb.${label}`)}</dt>
-                        <dd className="mt-0.5 font-semibold">{a} → {b}</dd>
+                        <dd className="mt-0.5 text-[16px] font-semibold">{a} → {b}</dd>
                       </div>
                     ))}
                   </dl>
                 )}
-                <p className="text-center text-sm leading-relaxed text-[#4A2E1F]">{description}</p>
+                <p className="text-center text-[14px] leading-relaxed text-[#4A2E1F]">{description}</p>
               </div>
             </motion.div>
           </AnimatePresence>
@@ -150,7 +150,7 @@ export default function CelebrityCarousel() {
         ))}
       </div>
 
-      <p className="mx-auto mt-3 max-w-2xl text-center text-xs italic leading-relaxed text-[#6B4A37]">
+      <p className="mx-auto mt-2 max-w-2xl text-center text-[12.5px] italic leading-relaxed text-[#6B4A37]">
         {t("namank.celeb.footnote")}
       </p>
     </section>

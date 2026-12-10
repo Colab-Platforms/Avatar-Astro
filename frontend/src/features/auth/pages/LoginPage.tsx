@@ -77,7 +77,7 @@ export default function LoginPage() {
       title="Welcome Back"
       subtitle="Sign in to continue your spiritual journey."
     >
-      <form onSubmit={onSubmit} className="space-y-4" noValidate>
+      <form onSubmit={onSubmit} className="space-y-4 [@media(max-height:700px)]:space-y-2.5" noValidate>
         <AuthTextField
           label="Email"
           type="email"
@@ -111,7 +111,7 @@ export default function LoginPage() {
 
       <GoogleAuthButton onCredential={handleGoogle} disabled={busy} />
 
-      <p className="mt-5 text-center text-sm text-muted-foreground">
+      <p className="mt-5 [@media(max-height:700px)]:mt-3 text-center text-sm text-muted-foreground">
         New here?{" "}
         <Link
           to="/register"
