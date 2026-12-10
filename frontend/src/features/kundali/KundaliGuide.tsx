@@ -1,4 +1,7 @@
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { publishedRules } from "@/lib/knowledge";
+import { buildFactKey } from "@/lib/knowledgeForm";
 import type { KundaliResult } from "./types";
 import { buildKundaliGuide, type Insight } from "./kundaliInsights";
 
@@ -29,8 +32,20 @@ const Block = ({ title, question, items, testId }: { title: string; question: st
 };
 
 export const KundaliGuide = ({ k }: { k: KundaliResult }) => {
-  const { t } = useTranslation(); // re-renders on a language change, so the sentences built below follow it
-  const g = buildKundaliGuide(k);
+  const { t, i18n } = useTranslation(); // re-renders on a language change, so the sentences built below follow it
+  const lang = i18n?.language?.slice(0, 2) ?? "en";
+  const facts = [
+    k.lagna ? buildFactKey("lagna", k.lagna.rashi.sign) : "",
+    k.moon?.rashi ? buildFactKey("moon", k.moon.rashi.sign) : "",
+    k.dasha?.mahadasha ? buildFactKey("dasha", k.dasha.mahadasha.lord) : "",
+  ].filter(Boolean).join(",");
+  const [reviewed, setReviewed] = useState<{ key: string; rules: Record<string, string> }>({ key: "", rules: {} });
+  useEffect(() => {
+    let current = true;
+    void publishedRules(facts ? facts.split(",") : [], lang).then((rules) => { if (current) setReviewed({ key: `${lang}|${facts}`, rules }); });
+    return () => { current = false; };
+  }, [facts, lang]);
+  const g = buildKundaliGuide(k, reviewed.key === `${lang}|${facts}` ? reviewed.rules : {});
   return (
     <div className="space-y-4" data-testid="kundali-guide">
       <section className="rounded-2xl border border-[#C9873A]/50 bg-[#FFF7E6] p-4 sm:p-5" data-testid="kundali-intro">

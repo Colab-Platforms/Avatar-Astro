@@ -1,5 +1,6 @@
 import { Router, type Request, type Response } from "express";
 import prisma from "@root/prisma.js";
+import { geocoderStatus } from "@/modules/gemstone/locations.js";
 
 const router = Router();
 
@@ -16,7 +17,7 @@ router.get("/ready", async (_req: Request, res: Response) => {
       prisma.$queryRaw`SELECT 1`,
       new Promise((_, reject) => setTimeout(() => reject(new Error("database ping timed out")), 3_000).unref()),
     ]);
-    res.json({ success: true, message: "Ready" });
+    res.json({ success: true, message: "Ready", geocoder: geocoderStatus() });
   } catch {
     res.status(503).json({ success: false, message: "Database unreachable" });
   }

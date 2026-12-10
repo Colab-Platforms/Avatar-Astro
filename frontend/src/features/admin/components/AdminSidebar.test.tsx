@@ -21,7 +21,7 @@ const OLD_SIDEBAR_DESTINATIONS = [
   "/admin/reports", "/admin/tools", "/admin/tool-pricing", "/admin/billing-failures", "/admin/astrology-audio", "/admin/inner-voice",
   "/admin/chat-escalations", "/admin/devotion", "/admin/shop-orders", "/admin/content", "/admin/payments", "/admin/integrations",
   "/admin/settings", "/admin/astrologers", "/admin/astrologers/applications", "/admin/astrologers/settings", "/admin/puja",
-  "/admin/chadhawa", "/admin/shop/categories", "/admin/shop/products", "/admin/devotion-library",
+  "/admin/chadhawa", "/admin/shop/categories", "/admin/shop/products", "/admin/devotion-library", "/admin/knowledge",
 ];
 
 function Where() { const l = useLocation(); return <p data-testid="where">{l.pathname}</p>; }
@@ -63,7 +63,7 @@ describe("navigation config", () => {
     expect(labels.slice(0, 3)).toEqual(["Overview", "Customers", "Astrology & Tools"]);
     expect(labels).toContain("Administration");
     expect(NAV_GROUPS.find((g) => g.id === "customers")!.items.map((i) => i.label)).toEqual(["Customers", "Customer Activity", "Readings & Library", "Chat Escalations"]);
-    expect(NAV_GROUPS.find((g) => g.id === "astrology")!.items.map((i) => i.label)).toEqual(["Astrology Tools", "Tool Pricing", "Astrology Audio", "Inner Voice"]);
+    expect(NAV_GROUPS.find((g) => g.id === "astrology")!.items.map((i) => i.label)).toEqual(["Astrology Tools", "Tool Pricing", "Astrology Audio", "Inner Voice", "Knowledge Base"]);
     const admin = NAV_GROUPS.find((g) => g.id === "administration")!.items.map((i) => i.label);
     for (const l of ["Admin Management", "Activity & Audit", "Reports", "Billing Failures"]) expect(admin).toContain(l);
   });

@@ -7,6 +7,7 @@ import { requireSignIn } from "@/lib/authedFetch";
 import { useAuthStore } from "@/store/authStore";
 import { fetchTodayCalendar, type TodayCalendar } from "@/lib/karmaCalendar";
 import { BASE_QUESTION_KEYS, calendarMeaning, localizedFacts, tithiQuestion } from "@/lib/karmaLanguage";
+import RelatedVerse from "./RelatedVerse";
 import { replyLanguage } from "@/i18n/aiLanguage";
 import { LOCALES } from "@/i18n/languages";
 import { askKarma, KarmaReadingError, MAX_SITUATION_CHARS, MIN_SITUATION_CHARS, type KarmaAnswer, type KarmaTurn } from "@/lib/karmaReading";
@@ -105,6 +106,9 @@ export default function KarmaBot({ onAnswered }: { onAnswered?: (summary: string
   useEffect(() => { bottomRef.current?.scrollIntoView?.({ behavior: reduce ? "auto" : "smooth", block: "end" }); }, [messages, loading, reduce]);
 
   const calendarData = calendar.status === "ready" ? calendar.data : null;
+  // The related verse is shown under the newest answer only.
+  const latestAnswerId = [...messages].reverse().find((m) => m.role === "bot")?.id;
+  const latestQuestion = [...messages].reverse().flatMap((m) => (m.role === "user" ? [m.text] : []))[0];
   const asked = useMemo(() => new Set(messages.filter((m) => m.role === "user").map((m) => (m as { text: string }).text)), [messages]);
   const suggestions = useMemo(() => {
     const base = BASE_QUESTION_KEYS.map((k) => t(k));
@@ -209,6 +213,7 @@ export default function KarmaBot({ onAnswered }: { onAnswered?: (summary: string
                 <BotAvatar />
                 <div className="max-w-[92%] rounded-2xl rounded-tl-sm border border-[#592209]/12 bg-white/85 px-4 py-4 shadow-sm">
                   <BotAnswer answer={m.answer} hasCalendar={m.hasCalendar} />
+                  {m.id === latestAnswerId && latestQuestion && <div className="mt-3"><RelatedVerse question={latestQuestion} /></div>}
                 </div>
               </motion.div>
             ) : (

@@ -58,7 +58,8 @@ describe("scripture references", () => {
 
   it("the prompt asks for very simple words, short answers and verified-only scripture", () => {
     expect(GURU_CONSULTATION_SYSTEM).toMatch(/as if talking to a child/);
-    expect(GURU_CONSULTATION_SYSTEM).toMatch(/What our scriptures teach/);
+    expect(GURU_CONSULTATION_SYSTEM).toMatch(/no headings/i);
+    expect(GURU_CONSULTATION_SYSTEM).not.toMatch(/What our scriptures teach/);
     expect(GURU_CONSULTATION_SYSTEM).toMatch(/Never invent or guess a verse, chapter number, story, tithi/);
   });
   it("shows a reply that cites only the verified verse", async () => {
@@ -74,4 +75,22 @@ describe("scripture references", () => {
     vi.mocked(aiChat).mockImplementation(() => ok("Take a slow breath and do one small kind thing today."));
     expect((await askGuru([], "q", "")).message).toMatch(/slow breath/);
   });
+});
+
+it("tells the guide not to predict or assume, and to ask before advising", () => {
+  expect(GURU_CONSULTATION_SYSTEM).toMatch(/cannot know what will happen/);
+  expect(GURU_CONSULTATION_SYSTEM).toMatch(/Never assume a feeling/);
+  expect(GURU_CONSULTATION_SYSTEM).toMatch(/ask exactly ONE question/);
+});
+
+it("never narrows personal concerns to the area of emphasis", () => {
+  expect(GURU_CONSULTATION_SYSTEM).toMatch(/Love, relationships[^.]*never refuse one/);
+});
+
+it("chats in short bubbles, keeps the conversation going, and never invents outcomes", () => {
+  expect(GURU_CONSULTATION_SYSTEM).toMatch(/separated by a single line break/);
+  expect(GURU_CONSULTATION_SYSTEM).toMatch(/End almost every reply with ONE short, easy question/);
+  expect(GURU_CONSULTATION_SYSTEM).toMatch(/do not open with a refusal/);
+  expect(GURU_CONSULTATION_SYSTEM).toMatch(/Never give salary or money figures, company names/);
+  expect(GURU_CONSULTATION_SYSTEM).toMatch(/Never claim to see cards/);
 });

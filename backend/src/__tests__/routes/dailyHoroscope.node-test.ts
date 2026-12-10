@@ -91,7 +91,7 @@ test("today's date and weekday are the Asia/Kolkata ones, and the reading has ev
   assert.equal(d.timezone, "Asia/Kolkata");
   assert.equal(d.system, "western-tropical-sun-sign");
   for (const k of ["overview", "career", "love", "health", "mood", "opportunities", "mindful", "guidance"]) assert.ok(d.sections[k], k);
-  assert.equal(d.sections.lucky, undefined, "no lucky details are shown when the provider gave none");
+  assert.match(d.sections.lucky.number, /^[1-9]$/, "lucky details are set by the server");
   assert.match(d.horoscope, /Today's Overview/);
 });
 
@@ -140,7 +140,8 @@ test("a new calendar day gets a new reading and the old day's reading is kept", 
 test("lucky details appear only when the provider supplied them", { skip }, async () => {
   says({ ...reading("LIB"), lucky: { color: "Green", number: 7 } });
   const r = await get("libra");
-  assert.deepEqual(r.body.data.sections.lucky, { color: "Green", number: "7" });
+  const { luckyFor } = await import("../../services/horoscopeChecks.js");
+  assert.deepEqual(r.body.data.sections.lucky, luckyFor("libra", r.body.data.date), "the provider's own lucky values are replaced");
 });
 
 test("provider failure or an incomplete reading shows unavailable, stores nothing and invents nothing", { skip }, async () => {

@@ -5,6 +5,9 @@ import { join } from "node:path";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
+// The knowledge base and accuracy log are separate services; without these mocks the test would make real requests.
+vi.mock("@/lib/accuracyReport", () => ({ logRejection: vi.fn() }));
+vi.mock("@/lib/knowledge", async (orig) => ({ ...(await orig<object>()), relatedVerse: vi.fn().mockResolvedValue(null) }));
 vi.mock("@/lib/aiClient", () => ({ aiChat: vi.fn() }));
 vi.mock("@/lib/karmaCalendar", async (orig) => ({ ...(await orig<object>()), fetchTodayCalendar: vi.fn() }));
 vi.mock("@/features/auth/components/GoogleAuthButton", () => ({ GoogleAuthButton: () => <button type="button">Google</button> }));
