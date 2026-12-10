@@ -5,6 +5,7 @@ import { Baby } from "lucide-react";
 import LocationPicker from "@/features/ratna/LocationPicker";
 import type { PlaceResult } from "@/features/ratna/types";
 import type { NamePreference } from "./types";
+import { cleanNameInput, localToday } from "@/lib/inputRules";
 
 export interface BabyNameFormValues {
   preferredName: string;
@@ -26,7 +27,7 @@ const input = "w-full rounded-xl border border-[#592209]/25 bg-[#FBF5EC] px-4 py
 const label = "mb-2 block text-[15px] font-bold text-[#592209]";
 const NAME_RE = /^[A-Za-z][A-Za-z .'’-]{1,59}$/;
 
-export const todayIso = () => new Date().toISOString().slice(0, 10);
+export const todayIso = () => localToday(); // local date: UTC would still be "yesterday" in India before 5:30 am
 
 /** Every required field is validated here; nothing is assumed (no default time, no default place). */
 export function validateBabyForm(v: { preferredName: string; dateOfBirth: string; timeOfBirth: string; place: PlaceResult | null }, today = todayIso()): Record<string, string> {
@@ -71,7 +72,7 @@ export default function BabyNameForm({ onSubmit, busy, serverError }: { onSubmit
 
       <div className="mb-5">
         <label htmlFor="baby-name" className={label}>{t("babyName.form.preferredName")} <span className="font-normal opacity-60">({t("common.optional")})</span></label>
-        <input id="baby-name" className={input} maxLength={60} value={preferredName} onChange={(e) => setPreferredName(e.target.value)} placeholder={t("babyName.form.preferredPlaceholder")} aria-invalid={!!errors.preferredName} aria-describedby={errors.preferredName ? "baby-preferredName-err" : undefined} autoComplete="off" />
+        <input id="baby-name" className={input} maxLength={60} value={preferredName} onChange={(e) => setPreferredName(cleanNameInput(e.target.value, { latinOnly: true }))} placeholder={t("babyName.form.preferredPlaceholder")} aria-invalid={!!errors.preferredName} aria-describedby={errors.preferredName ? "baby-preferredName-err" : undefined} autoComplete="off" />
         {err("preferredName")}
       </div>
 

@@ -5,6 +5,7 @@ import { authRequest, AuthApiError } from "@/lib/authClient";
 import { authApi } from "@/features/auth/api/authApi";
 import { useAuthStore } from "@/store/authStore";
 import { useMyDashboard } from "./useMyDashboard";
+import { cleanNameInput, isValidName } from "@/lib/inputRules";
 import BirthDetailsForm from "@/features/profile/BirthDetailsForm";
 import { PROFILE_QUERY_PREFIX } from "@/features/profile/useUserProfile";
 import { btn, card, ErrorBox, field, focusRing, ghost, IconChip, labelCls, Loading, PageHeader } from "./library/ui";
@@ -195,11 +196,21 @@ export function ProfileSettings() {
                 </Section>
 
                 <Section id="edit-h" icon={Settings2} tone="gold" title="Your details" desc="Used to personalise your readings.">
-                  <form className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); setMsg(null); save.mutate(form); }}>
+                  <form className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => {
+                    e.preventDefault();
+                    // Names (and city, state, country, gender) take letters only.
+                    const bad = (["firstName", "lastName", "city", "state", "country", "gender"] as const).find((k) => (k === "firstName" || form[k].trim()) && !isValidName(form[k]));
+                    if (bad) {
+                      const label = { firstName: "First name", lastName: "Last name", city: "City", state: "State", country: "Country", gender: "Gender" }[bad];
+                      setMsg({ ok: false, text: `${label}: please use letters only. Numbers and symbols are not allowed.` });
+                      return;
+                    }
+                    setMsg(null); save.mutate(form);
+                  }}>
                     {(["firstName", "lastName", "city", "state", "country", "gender"] as const).map((k) => (
                       <label key={k} className={`${labelCls} block`}>
                         {{ firstName: "First name", lastName: "Last name", city: "City", state: "State", country: "Country", gender: "Gender" }[k]}
-                        <input className={`${field} mt-1.5`} value={form[k]} maxLength={80} required={k === "firstName"} onChange={(e) => setEdit({ ...form, [k]: e.target.value })} />
+                        <input className={`${field} mt-1.5`} value={form[k]} maxLength={80} required={k === "firstName"} onChange={(e) => setEdit({ ...form, [k]: cleanNameInput(e.target.value) })} />
                       </label>
                     ))}
                     <div className="flex flex-wrap items-center gap-3 sm:col-span-2">

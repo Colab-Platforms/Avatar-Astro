@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { Send, Mail, Check } from 'lucide-react';
 import { submitContact } from '@/lib/inquiry';
+import { cleanNameInput, isValidName, NAME_FORMAT_MESSAGE } from '@/lib/inputRules';
 
 const Contact = () => {
   const [formData, setFormData] = useState({
@@ -29,6 +30,10 @@ const Contact = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSubmitting) return;
+    if (!isValidName(formData.name)) {
+      setError(NAME_FORMAT_MESSAGE);
+      return;
+    }
     setIsSubmitting(true);
     setError('');
     try {
@@ -81,7 +86,9 @@ const Contact = () => {
                   <input
                     type="text"
                     value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    maxLength={80}
+                    autoComplete="name"
+                    onChange={(e) => setFormData({ ...formData, name: cleanNameInput(e.target.value) })}
                     className="w-full input-cosmic px-4 py-3 rounded-lg text-foreground"
                     required
                   />

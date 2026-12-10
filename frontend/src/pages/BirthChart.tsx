@@ -1093,6 +1093,7 @@ import zodiacCapricorn from "@/assets/zodiac-gold/capricorn.png";
 import zodiacAquarius from "@/assets/zodiac-gold/aquarius.png";
 import zodiacPisces from "@/assets/zodiac-gold/pisces.png";
 import { requireSignIn } from "@/lib/authedFetch";
+import { cleanNameInput, isValidName, NAME_FORMAT_MESSAGE } from "@/lib/inputRules";
 import { useTranslation } from "react-i18next";
 import i18n from "@/i18n";
 import { useGlossary } from "@/i18n/glossary";
@@ -1794,11 +1795,14 @@ export default function App(){
 
   const generate=useCallback(async()=>{
     if(phase!=="form")return; // ignore double submits
-    if(!requireSignIn(()=>{void generate();}))return; // signed out: ask, keep the form, then run this once
     setError("");
     const day=+form.day, month=+form.month, year=+form.year;
     if(!form.firstName.trim()||!form.day||!form.month||!form.year){
       setError(i18n.t("birthChart.form.errFirstName"));
+      return;
+    }
+    if(!isValidName(form.firstName)||(form.lastName.trim()&&!isValidName(form.lastName))){
+      setError(NAME_FORMAT_MESSAGE);
       return;
     }
     const dt=new Date(year,month-1,day);
@@ -1820,6 +1824,8 @@ export default function App(){
       return;
     }
     setPlaceError(undefined);
+    // Checked above first, so a wrong name or date is reported before any sign-in prompt.
+    if(!requireSignIn(()=>{void generate();}))return; // signed out: ask, keep the form, then run this once
     saveNew({fullName:[form.firstName.trim(),form.lastName.trim()].filter(Boolean).join(" "),gender:"",dateOfBirth:`${form.year}-${String(form.month).padStart(2,"0")}-${String(form.day).padStart(2,"0")}`,birthTime:form.hour&&form.min?`${String((+form.hour%12)+(form.ampm==="PM"?12:0)).padStart(2,"0")}:${String(form.min).padStart(2,"0")}`:"",birthTimeUnknown:false,birthPlace:form.place});
     const run=++runRef.current;
     setPhase("loading");
@@ -1882,11 +1888,11 @@ export default function App(){
             <div style={{display:"grid", gridTemplateColumns:"1fr 1fr", gap:20, marginBottom:8}}>
               <div>
                 <label htmlFor="bc-first" style={{display:"block", color:"#592209", fontWeight:700, fontSize:15, marginBottom:10}}>{t("birthChart.form.firstName")}</label>
-                <input id="bc-first" maxLength={60} autoComplete="given-name" style={bcInputStyle} value={form.firstName} onChange={e=>up("firstName",e.target.value)} placeholder={t("birthChart.form.firstNamePh")}/>
+                <input id="bc-first" maxLength={60} autoComplete="given-name" style={bcInputStyle} value={form.firstName} onChange={e=>up("firstName",cleanNameInput(e.target.value))} placeholder={t("birthChart.form.firstNamePh")}/>
               </div>
               <div>
                 <label htmlFor="bc-last" style={{display:"block", color:"#592209", fontWeight:700, fontSize:15, marginBottom:10}}>{t("birthChart.form.lastName")} <span style={{opacity:0.6, fontWeight:400}}>{t("birthChart.form.optional")}</span></label>
-                <input id="bc-last" maxLength={60} autoComplete="family-name" style={bcInputStyle} value={form.lastName} onChange={e=>up("lastName", e.target.value)} placeholder={t("birthChart.form.lastNamePh")}/>
+                <input id="bc-last" maxLength={60} autoComplete="family-name" style={bcInputStyle} value={form.lastName} onChange={e=>up("lastName", cleanNameInput(e.target.value))} placeholder={t("birthChart.form.lastNamePh")}/>
               </div>
             </div>
 

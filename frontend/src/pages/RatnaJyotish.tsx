@@ -9,6 +9,7 @@ import LocationPicker from "@/features/ratna/LocationPicker";
 import { ratnaApi } from "@/features/ratna/api";
 import { MIN_LOADER_MS } from "@/features/ratna/loaderTiming";
 import { requireSignIn } from "@/lib/authedFetch";
+import { cleanNameInput, NAME_FORMAT_MESSAGE } from "@/lib/inputRules";
 import { clearResult, loadDraft, saveDraft, saveResult } from "@/features/ratna/storage";
 import type { Gender, PlaceResult } from "@/features/ratna/types";
 import { useUserProfile } from "@/features/profile/useUserProfile";
@@ -19,7 +20,7 @@ import "@/features/ratna/ratna.css";
 export const RATNA_TITLE = FEATURES.ratna.name;
 export const RATNA_SUBTITLE = FEATURES.ratna.subtitle;
 export const RATNA_DESCRIPTION =
-  "Explore personalized Vedic astrology interpretations, traditional Ratna significance, customary wearing guidance, and related products from the Bhagya Shop.";
+  "Explore personalized Vedic astrology interpretations, traditional Ratna significance, and customary wearing guidance."; // Shop disabled (was: "..., customary wearing guidance, and related products from the Bhagya Shop.")
 
 const GENDERS: Gender[] = ["Male", "Female", "Other", "Prefer not to say"];
 const NAME_RE = /^[\p{L}\p{M}][\p{L}\p{M} .'’-]*$/u;
@@ -125,7 +126,7 @@ const RatnaJyotish = () => {
     const e: Errors = {};
     const name = fullName.trim().replace(/\s+/g, " ");
     if (name.length < 2) e.name = "Please enter your full name.";
-    else if (name.length > 80 || !NAME_RE.test(name)) e.name = "Use letters, spaces, dots, hyphens and apostrophes only.";
+    else if (name.length > 80 || !NAME_RE.test(name)) e.name = NAME_FORMAT_MESSAGE;
     if (!gender) e.gender = "Please select an option.";
     if (weight.trim()) {
       const w = Number(weight);
@@ -238,7 +239,7 @@ const RatnaJyotish = () => {
                 aria-invalid={!!errors.name}
                 aria-describedby={errors.name ? "ratna-name-err" : undefined}
                 onChange={(e) => {
-                  setFullName(e.target.value);
+                  setFullName(cleanNameInput(e.target.value));
                   setErrors((p) => ({ ...p, name: undefined }));
                 }}
               />
