@@ -10,11 +10,11 @@ interface AuthLayoutProps {
 
 export function AuthLayout({ children, title, subtitle }: AuthLayoutProps) {
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-background">
+    <div className="relative min-h-[100svh] overflow-x-hidden bg-background">
       <div className="grain-overlay" />
 
-      <div className="relative z-10 flex min-h-screen flex-col px-4 py-10 md:py-16">
-        <div className="mb-10 flex justify-center">
+      <div className="relative z-10 flex min-h-[100svh] flex-col px-4 py-4 md:py-2">
+        <div className="mb-3 flex justify-center md:mb-2">
           <Link to="/" className="group flex items-center gap-2 select-none">
             <svg
               viewBox="0 0 24 24"
@@ -29,19 +29,19 @@ export function AuthLayout({ children, title, subtitle }: AuthLayoutProps) {
           </Link>
         </div>
 
-        <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center">
+        <div className="mx-auto flex w-full max-w-[540px] flex-1 flex-col justify-center">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="glass-card rounded-3xl border border-border/60 p-6 shadow-[0_10px_40px_rgba(89,34,9,0.10)] md:p-8"
+            className="glass-card rounded-3xl border border-border/60 p-5 shadow-[0_10px_40px_rgba(89,34,9,0.10)] md:px-8 md:py-5"
           >
-            <div className="mb-8 text-center">
-              <h1 className="font-display text-2xl text-primary md:text-3xl">
+            <div className="mb-5 text-center md:mb-3">
+              <h1 className="font-display text-[38px] leading-tight text-primary md:text-[40px]">
                 {title}
               </h1>
               {subtitle ? (
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                <p className="mt-1 text-[17px] leading-snug text-muted-foreground">
                   {subtitle}
                 </p>
               ) : null}

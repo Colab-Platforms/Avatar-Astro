@@ -1482,7 +1482,7 @@ export default function InnerVoiceChat(){
   );
 
   return(
-    <div className="relative flex h-screen w-full overflow-hidden bg-[#FBF5EC] font-['DM Sans', system-ui, sans-serif] text-foreground">
+    <div className="fixed inset-0 z-30 flex h-[100dvh] w-full overflow-hidden bg-[#FBF5EC] font-['DM Sans', system-ui, sans-serif] text-foreground">
       <style>{CSS}</style>
       <div className="pointer-events-none absolute inset-0">
         <StarCanvas/>
@@ -1514,7 +1514,7 @@ export default function InnerVoiceChat(){
                 content OR the message thread, never both, never split
                 across a side panel. */}
             <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-              <div ref={mainScrollRef} className="flex-1 overflow-y-auto px-4 py-6 md:px-8">
+              <div ref={mainScrollRef} className="flex-1 overflow-y-auto px-4 pb-10 pt-6 md:px-8">
                 <div className="mx-auto flex max-w-3xl flex-col gap-8">
                   <AnimatePresence mode="wait">
                     {restoring&&messages.length===0 ? (
