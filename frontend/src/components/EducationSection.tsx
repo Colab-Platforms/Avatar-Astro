@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import AboutAudioPlayer from "@/components/astrology/AboutAudioPlayer";
+import AccordionItem from "@/components/AccordionItem";
 
 export interface EducationBlock {
   heading: string;
@@ -61,19 +62,22 @@ export default function EducationSection({ title, blocks, faqs, disclaimer, idPr
 
       {audioToolSlug && <AboutAudioPlayer toolSlug={audioToolSlug} />}
 
-      <div className="space-y-4">
+      <div className="space-y-2.5">
         {blocks.map((b, i) => (
-          <article key={b.heading} className="rounded-2xl border border-[#592209]/10 bg-white/[0.04] p-4 sm:p-6">
-            <h2
-              className="mb-2 text-xl leading-snug text-[#592209] sm:text-2xl"
-              style={{ fontFamily: "'Cinzel', Georgia, serif" }}
-            >
-              <span aria-hidden="true" className="mr-2 text-[#592209]/70">
-                {i + 1}.
-              </span>
-              {b.heading}
-            </h2>
-            <div className="space-y-2.5 text-base leading-[1.6] text-[#4A2E1F]">
+          <AccordionItem
+            key={b.heading}
+            variant="section"
+            as="h2"
+            title={
+              <>
+                <span aria-hidden="true" className="mr-2 text-[#592209]/70">
+                  {i + 1}.
+                </span>
+                {b.heading}
+              </>
+            }
+          >
+            <div className="space-y-2.5 text-[15px] leading-[1.6] text-[#4A2E1F] sm:text-[15.5px]">
               {b.paragraphs?.map((p) => (
                 <p key={p}>{p}</p>
               ))}
@@ -122,13 +126,13 @@ export default function EducationSection({ title, blocks, faqs, disclaimer, idPr
                 <p key={p}>{p}</p>
               ))}
             </div>
-          </article>
+          </AccordionItem>
         ))}
 
         {!!faqs?.length && (
-          <article className="rounded-2xl border border-[#592209]/10 bg-white/[0.04] p-4 sm:p-6">
+          <article className="rounded-2xl border border-[#592209]/15 bg-[#FBF5EC]/60 px-4 pb-1 pt-3.5 sm:px-5">
             <h2
-              className="mb-2 text-xl leading-snug text-[#592209] sm:text-2xl"
+              className="mb-1 text-[16px] leading-snug text-[#592209] sm:text-[18px]"
               style={{ fontFamily: "'Cinzel', Georgia, serif" }}
             >
               <span aria-hidden="true" className="mr-2 text-[#592209]/70">
@@ -136,17 +140,11 @@ export default function EducationSection({ title, blocks, faqs, disclaimer, idPr
               </span>
               {t("gunaText.faq.heading")}
             </h2>
-            <div className="divide-y divide-[#592209]/15">
+            <div>
               {faqs.map((f) => (
-                <details key={f.question} className="group py-2.5">
-                  <summary className="flex cursor-pointer list-none items-start justify-between gap-4 text-base font-semibold text-[#301607] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#592209] [&::-webkit-details-marker]:hidden">
-                    <span>{f.id ? t(`${f.id}.question`, { defaultValue: f.question }) : f.question}</span>
-                    <span aria-hidden="true" className="mt-0.5 text-[#592209] transition group-open:rotate-45">
-                      +
-                    </span>
-                  </summary>
-                  <p className="mt-1.5 text-base leading-[1.6] text-[#4A2E1F]">{f.id ? t(`${f.id}.answer`, { defaultValue: f.answer }) : f.answer}</p>
-                </details>
+                <AccordionItem key={f.question} title={f.id ? t(`${f.id}.question`, { defaultValue: f.question }) : f.question}>
+                  <p className="text-[15px] leading-[1.6] text-[#4A2E1F] sm:text-[15.5px]">{f.id ? t(`${f.id}.answer`, { defaultValue: f.answer }) : f.answer}</p>
+                </AccordionItem>
               ))}
             </div>
           </article>

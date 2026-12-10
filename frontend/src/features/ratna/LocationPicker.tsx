@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { ratnaApi } from "./api";
 import type { PlaceResult } from "./types";
 
@@ -7,11 +7,18 @@ interface Props {
   onSelect: (place: PlaceResult | null) => void;
   error?: string;
   disabled?: boolean;
+  /** Caps the results list to the visible space (about 40% of the viewport, at most 16rem). Off by default. */
+  compactList?: boolean;
+  /** Optional id for the text input so an outside <label htmlFor> can point at it. Defaults to a generated id. */
+  inputId?: string;
+  /** Hides the dropdown arrow on the right of the input. Off by default. */
+  hideChevron?: boolean;
 }
 
 /** Searchable birthplace combobox. Typed text alone is never a selection. */
-const LocationPicker = ({ value, onSelect, error, disabled }: Props) => {
-  const id = useId();
+const LocationPicker = ({ value, onSelect, error, disabled, compactList, inputId, hideChevron }: Props) => {
+  const generatedId = useId();
+  const id = generatedId;
   const [text, setText] = useState(value?.label ?? "");
   const [options, setOptions] = useState<PlaceResult[]>([]);
   const [open, setOpen] = useState(false);
@@ -21,6 +28,8 @@ const LocationPicker = ({ value, onSelect, error, disabled }: Props) => {
   const [retryTick, setRetryTick] = useState(0);
   const reqId = useRef(0);
   const wrapRef = useRef<HTMLDivElement>(null);
+  // compactList only: the list is sized to the visible space and opens upward when there is more room above.
+  const [fit, setFit] = useState<{ maxHeight: number; up: boolean } | null>(null);
 
   // A place set from outside (for example the saved profile arriving after this appeared) must show in the box.
   useEffect(() => {
@@ -94,10 +103,29 @@ const LocationPicker = ({ value, onSelect, error, disabled }: Props) => {
 
   const showList = open && !value && text.trim().length >= 2;
 
+  useLayoutEffect(() => {
+    if (!compactList || !showList || !wrapRef.current) return;
+    const measure = () => {
+      const rect = wrapRef.current!.getBoundingClientRect();
+      const cap = Math.min(256, window.innerHeight * 0.4);
+      const below = window.innerHeight - rect.bottom - 12;
+      const above = rect.top - 12;
+      const up = below < Math.min(cap, 160) && above > below;
+      setFit({ maxHeight: Math.max(96, Math.min(cap, up ? above : below)), up });
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    window.addEventListener("scroll", measure, true);
+    return () => {
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("scroll", measure, true);
+    };
+  }, [compactList, showList, options.length, state]);
+
   return (
     <div ref={wrapRef} className="relative">
       <input
-        id={id}
+        id={inputId ?? id}
         type="text"
         role="combobox"
         aria-label="Birthplace"
@@ -108,7 +136,7 @@ const LocationPicker = ({ value, onSelect, error, disabled }: Props) => {
         aria-describedby={error ? `${id}-err` : undefined}
         aria-activedescendant={active >= 0 ? `${id}-opt-${active}` : undefined}
         autoComplete="off"
-        className="ratna-input pr-11"
+        className={hideChevron ? "ratna-input" : "ratna-input pr-11"}
         placeholder="Search city or town"
         value={text}
         disabled={disabled}
@@ -120,7 +148,7 @@ const LocationPicker = ({ value, onSelect, error, disabled }: Props) => {
         onFocus={() => setOpen(true)}
         onKeyDown={onKeyDown}
       />
-      <span className="ratna-combo-chevron" aria-hidden="true" />
+      {!hideChevron && <span className="ratna-combo-chevron" aria-hidden="true" />}
       {value && (
         <p className="mt-1 text-sm font-medium text-[#2F6B3A]">
           Selected: {value.label} ({value.timezone})
@@ -130,7 +158,8 @@ const LocationPicker = ({ value, onSelect, error, disabled }: Props) => {
         <ul
           id={`${id}-list`}
           role="listbox"
-          className="ratna-listbox absolute z-30 mt-1 max-h-64 w-full overflow-auto"
+          className={`ratna-listbox absolute z-30 w-full overflow-auto ${compactList ? "" : "mt-1 max-h-64"}`}
+          style={compactList ? { maxHeight: fit?.maxHeight ?? 256, ...(fit?.up ? { bottom: "100%", marginBottom: 4 } : { marginTop: 4 }) } : undefined}
         >
           {state === "loading" && <li className="px-4 py-3 text-[#4A2E1F]">Searching…</li>}
           {state === "empty" && <li className="px-4 py-3 text-[#4A2E1F]">No places found. Try a nearby larger town.</li>}

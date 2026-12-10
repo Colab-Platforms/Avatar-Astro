@@ -26,10 +26,10 @@ const About = () => {
       <div className="container mx-auto px-4">
         {/* Header */}
         <div className="text-center mb-8">
-          <h1 className="page-title font-display text-4xl md:text-5xl lg:text-6xl text-glow text-primary mb-4">
+          <h1 className="page-title t-h1 text-primary mb-4">
             About Bhagya Astro
           </h1>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
+          <p className="t-lead text-muted-foreground max-w-2xl mx-auto">
             Your guide to the mysteries of the cosmos
           </p>
         </div>
@@ -38,7 +38,7 @@ const About = () => {
         <div className="about-section glass-card rounded-3xl p-6 md:p-8 max-w-4xl mx-auto mb-8 text-center">
           <Sparkles className="w-10 h-10 text-primary mx-auto mb-3" />
           <h2 className="font-display text-2xl md:text-3xl text-foreground mb-3">Our Mission</h2>
-          <p className="text-muted-foreground text-lg leading-relaxed">
+          <p className="t-lead text-muted-foreground">
             At Bhagya Astro, we believe that the stars hold profound wisdom for those who seek to understand. 
             Our mission is to make astrology accessible, meaningful, and practical for modern life. 
             Whether you're a curious beginner or a seasoned star-gazer, we're here to illuminate your cosmic journey.
@@ -52,7 +52,7 @@ const About = () => {
             {values.map((value) => (
               <div key={value.title} className="glass-card rounded-2xl p-5 text-center">
                 <value.icon className="w-9 h-9 text-primary mx-auto mb-3" />
-                <h3 className="font-display text-lg text-foreground mb-2">{value.title}</h3>
+                <h3 className="t-card-title text-foreground mb-2">{value.title}</h3>
                 <p className="text-muted-foreground text-sm">{value.description}</p>
               </div>
             ))}

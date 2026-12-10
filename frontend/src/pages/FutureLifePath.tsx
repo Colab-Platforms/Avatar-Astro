@@ -248,7 +248,7 @@ export default function FutureLifePath() {
             className="mx-auto mb-2 h-20 w-auto select-none mix-blend-multiply sm:h-24"
             draggable={false}
           />
-          <h1 className="mb-3 text-3xl leading-tight text-[#592209] sm:text-5xl" style={{ fontFamily: "'DM Sans', system-ui, sans-serif" }}>
+          <h1 className="t-h1 mb-3 text-[#592209]">
             {featName}
           </h1>
           {/* A quote in place of the two plain intro lines. The catalog subtitle itself (used elsewhere) is not changed. */}

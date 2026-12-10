@@ -22,7 +22,7 @@ const WhyAstrologySection = () => {
       <div className="grid gap-8 lg:grid-cols-[0.8fr_1.4fr] lg:gap-16">
         <div className="text-center lg:text-left">
           <p className="hl-eyebrow mb-3"><Tx k="home.why.eyebrow" /></p>
-          <h2 id="home-why-h" className="hl-serif text-3xl font-bold leading-tight text-home-ink sm:text-4xl md:text-[2.5rem]">
+          <h2 id="home-why-h" className="hl-serif t-h2 text-home-ink">
             <Tx k="home.why.lead" /> <span className="text-home-gerua"><Tx k="home.why.accent" /></span> <Tx k="home.why.tail" />
           </h2>
           <div
@@ -31,10 +31,10 @@ const WhyAstrologySection = () => {
           />
         </div>
 
-        <div className="space-y-5 border-home-gold font-home-sans text-base leading-relaxed text-home-muted lg:border-l-2 lg:pl-10">
+        <div className="space-y-5 border-home-gold font-home-sans t-body text-home-muted lg:border-l-2 lg:pl-10">
           <div id="home-why-body" className="space-y-5">
             {shown.map((p, i) => (
-              <p key={i} className={i === 0 ? "text-lg text-home-ink" : undefined}>
+              <p key={i} className={i === 0 ? "t-lead text-home-ink" : undefined}>
                 {p}
               </p>
             ))}

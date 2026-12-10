@@ -20,7 +20,7 @@ export const AuthTextField = React.forwardRef<
     <div>
       <label
         htmlFor={inputId}
-        className="mb-1.5 block text-sm text-muted-foreground"
+        className="mb-1.5 block text-sm text-muted-foreground [@media(max-height:700px)]:mb-1 [@media(max-height:700px)]:text-[14px]"
       >
         {label}
       </label>
@@ -29,7 +29,7 @@ export const AuthTextField = React.forwardRef<
         id={inputId}
         name={name}
         className={cn(
-          "input-cosmic w-full rounded-xl px-4 py-[7px] text-sm text-foreground",
+          "input-cosmic w-full rounded-xl px-4 py-[7px] [@media(max-height:700px)]:py-[5px] text-sm text-foreground",
           error && "ring-1 ring-red-400/60",
           className,
         )}

@@ -226,7 +226,7 @@ import { useFeatureTitle } from "@/hooks/useFeatureTitle";
 
 //           {/* Section header */}
 //           <div className="text-center mb-12">
-//             <h1 className="page-title font-display text-4xl md:text-5xl lg:text-6xl text-glow text-primary mb-4">
+//             <h1 className="page-title t-h1 text-primary mb-4">
 //               The Twelve Zodiac Signs
 //             </h1>
 //             <p className="text-muted-foreground text-lg md:text-xl max-w-2xl mx-auto">
@@ -722,7 +722,7 @@ const ZodiacSigns = () => {
 
           {/* Section header */}
           <div className="text-center mb-12">
-            <h1 className="page-title font-display text-4xl md:text-5xl lg:text-6xl text-glow text-primary mb-4">
+            <h1 className="page-title t-h1 text-primary mb-4">
               {FEATURES.zodiac.name}
             </h1>
             <p className="text-muted-foreground text-lg md:text-xl max-w-2xl mx-auto">

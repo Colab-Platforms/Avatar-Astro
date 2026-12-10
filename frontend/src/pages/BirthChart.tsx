@@ -1371,6 +1371,29 @@ const css = `
 .r-hcard:hover{transform:translateY(-4px);border-color:rgba(89,34,9,0.45)!important;}
 @keyframes energy-glow-pulse{0%,100%{opacity:0.98;}50%{opacity:1;filter:brightness(1.02);}}
 .energy-badge{animation:energy-glow-pulse 3.5s ease-in-out infinite;}
+/* Janma Kundali form: responsive type scale (Cinzel heading, DM Sans body), scoped to .bc-form */
+.bc-form .bc-eyebrow{font-size:15px;}
+@media (max-width:480px){.bc-form .bc-orn{display:none;}}
+.bc-form .bc-h1{font-family:Cinzel,Georgia,serif;font-weight:600;font-size:clamp(24px,2.4vw,30px);line-height:1.2;letter-spacing:.03em;text-transform:uppercase;}
+.bc-form .bc-sub{font-size:15px;line-height:1.5;}
+.bc-form .bc-intro{font-size:14px;line-height:1.5;}
+.bc-form .bc-input{font-size:16px;padding:10px 14px;min-height:46px;}
+.bc-form .ratna-input{font-size:16px;min-height:46px;}
+.bc-form .ratna-option{font-size:15.5px;}
+.bc-form .bc-submit{font-size:15px;padding:13px;}
+@media (min-width:1024px){
+  .bc-form .bc-input{font-size:15px;padding:8px 12px;min-height:42px;}
+  .bc-form .ratna-input{font-size:15px;min-height:42px;}
+}
+/* Short laptop screens (720-768px tall, or scaled displays): trim vertical space a little */
+@media (min-width:640px) and (max-height:780px){
+  .bc-form{padding-top:44px!important;padding-bottom:40px!important;}
+  .bc-form .bc-h1{font-size:clamp(22px,2.1vw,26px);}
+  .bc-form .bc-eyebrow{font-size:14px;}
+  .bc-form .bc-input{padding:7px 12px;min-height:40px;}
+  .bc-form .ratna-input{min-height:40px;}
+  .bc-form .bc-submit{padding:11px;}
+}
 `;
 
 const styleEl = document.createElement("style");
@@ -1743,13 +1766,13 @@ const emptyForm=()=>({firstName:"",lastName:"",day:"",month:"",year:"",hour:"",m
 
 const bcInputStyle={
   width:"100%", background:"#FBF5EC", border:"1px solid rgba(89,34,9,0.2)",
-  borderBottom:"2px solid rgba(89,34,9,0.5)", borderRadius:10, padding:"14px 18px",
-  color:"#301607", fontFamily:"'DM Sans', system-ui, sans-serif", fontSize:16, outline:"none",
+  borderBottom:"2px solid rgba(89,34,9,0.5)", borderRadius:10,
+  color:"#301607", fontFamily:"'DM Sans', system-ui, sans-serif", outline:"none",
 };
 
 function BcDivider(){
   return (
-    <div style={{display:"flex", alignItems:"center", gap:12, margin:"22px 0"}}>
+    <div style={{display:"flex", alignItems:"center", gap:12, margin:"9px 0"}}>
       <div style={{flex:1, height:1, background:"rgba(89,34,9,0.3)"}}></div>
       <span style={{color:"#592209", fontSize:14}}>✦</span>
       <div style={{flex:1, height:1, background:"rgba(89,34,9,0.3)"}}></div>
@@ -1794,7 +1817,6 @@ export default function App(){
 
   const generate=useCallback(async()=>{
     if(phase!=="form")return; // ignore double submits
-    if(!requireSignIn(()=>{void generate();}))return; // signed out: ask, keep the form, then run this once
     setError("");
     const day=+form.day, month=+form.month, year=+form.year;
     if(!form.firstName.trim()||!form.day||!form.month||!form.year){
@@ -1820,6 +1842,8 @@ export default function App(){
       return;
     }
     setPlaceError(undefined);
+    // Sign-in is asked for only once the form is complete (signed out: keep the form, then run this once).
+    if(!requireSignIn(()=>{void generate();}))return;
     saveNew({fullName:[form.firstName.trim(),form.lastName.trim()].filter(Boolean).join(" "),gender:"",dateOfBirth:`${form.year}-${String(form.month).padStart(2,"0")}-${String(form.day).padStart(2,"0")}`,birthTime:form.hour&&form.min?`${String((+form.hour%12)+(form.ampm==="PM"?12:0)).padStart(2,"0")}:${String(form.min).padStart(2,"0")}`:"",birthTimeUnknown:false,birthPlace:form.place});
     const run=++runRef.current;
     setPhase("loading");
@@ -1861,94 +1885,93 @@ export default function App(){
 
       <div className="content" style={{display:phase==="loading"?"none":"block"}}>
         {phase==="form"&&(
-          <div style={{maxWidth:700, margin:"0 auto", padding:"60px 24px 100px", fontFamily:"'DM Sans', system-ui, sans-serif"}}>
-            <div style={{textAlign:"center", marginBottom:56}}>
-              <div style={{display:"flex", alignItems:"center", justifyContent:"center", gap:16, marginBottom:24}}>
-                <div style={{width:80, height:1, background:"linear-gradient(90deg, transparent, rgba(89,34,9,0.6))"}}></div>
-                <div style={{color:"#301607", fontStyle:"italic", fontSize:18, whiteSpace:"nowrap"}}>
+          <div className="bc-form" style={{maxWidth:720, margin:"0 auto", padding:"56px 24px 56px", fontFamily:"'DM Sans', system-ui, sans-serif"}}>
+            <div style={{textAlign:"center", marginBottom:16}}>
+              <div style={{display:"flex", alignItems:"center", justifyContent:"center", gap:16, marginBottom:12}}>
+                <div className="bc-orn" style={{width:80, height:1, background:"linear-gradient(90deg, transparent, rgba(89,34,9,0.6))"}}></div>
+                <div className="bc-eyebrow" style={{color:"#301607", fontStyle:"italic", whiteSpace:"nowrap"}}>
                   <span style={{color:"#592209"}}>✦</span> {FEATURES.birthChart.name} <span style={{color:"#592209"}}>✦</span>
                 </div>
-                <div style={{width:80, height:1, background:"linear-gradient(90deg, rgba(89,34,9,0.6), transparent)"}}></div>
+                <div className="bc-orn" style={{width:80, height:1, background:"linear-gradient(90deg, rgba(89,34,9,0.6), transparent)"}}></div>
               </div>
-              <h1 style={{fontFamily:"'DM Sans', system-ui, sans-serif", fontSize:"clamp(30px,5vw,48px)", fontWeight:700, color:"#301607", letterSpacing:"0.06em", textTransform:"uppercase", lineHeight:1.25, marginBottom:20}}>
+              <h1 className="bc-h1" style={{color:"#301607", marginBottom:10}}>
                 {t("birthChart.form.heading1")}<br/><span style={{color:"#592209"}}>{t("birthChart.form.heading2")}</span>
               </h1>
-              <p style={{color:"#301607", fontStyle:"italic", fontSize:18, maxWidth:620, margin:"0 auto 8px"}}>{FEATURES.birthChart.subtitle}</p>
-              <p style={{color:"#301607", fontStyle:"italic", fontSize:16}}>{t("birthChart.form.intro")}</p>
+              <p className="bc-sub" style={{color:"#301607", fontStyle:"italic", maxWidth:620, margin:"0 auto 4px"}}>{FEATURES.birthChart.subtitle}</p>
+              <p className="bc-intro" style={{color:"#301607", fontStyle:"italic"}}>{t("birthChart.form.intro")}</p>
             </div>
 
-            {error&&<div role="alert" style={{background:"rgba(248,113,113,0.08)", border:"1px solid rgba(248,113,113,0.3)", borderRadius:10, padding:"12px 16px", color:"#9B2C1D", fontSize:14, marginBottom:24, textAlign:"center"}}>⚠ {error}</div>}
+            {error&&<div role="alert" style={{background:"rgba(248,113,113,0.08)", border:"1px solid rgba(248,113,113,0.3)", borderRadius:10, padding:"10px 16px", color:"#9B2C1D", fontSize:14, marginBottom:14, textAlign:"center"}}>⚠ {error}</div>}
 
-            <div style={{display:"grid", gridTemplateColumns:"1fr 1fr", gap:20, marginBottom:8}}>
+            <div style={{display:"grid", gridTemplateColumns:"1fr 1fr", gap:14, marginBottom:4}}>
               <div>
-                <label htmlFor="bc-first" style={{display:"block", color:"#592209", fontWeight:700, fontSize:15, marginBottom:10}}>{t("birthChart.form.firstName")}</label>
-                <input id="bc-first" maxLength={60} autoComplete="given-name" style={bcInputStyle} value={form.firstName} onChange={e=>up("firstName",e.target.value)} placeholder={t("birthChart.form.firstNamePh")}/>
+                <label htmlFor="bc-first" style={{display:"block", color:"#592209", fontWeight:600, fontSize:14, marginBottom:6}}>{t("birthChart.form.firstName")}</label>
+                <input id="bc-first" maxLength={60} autoComplete="given-name" className="bc-input" style={bcInputStyle} value={form.firstName} onChange={e=>up("firstName",e.target.value)} placeholder={t("birthChart.form.firstNamePh")}/>
               </div>
               <div>
-                <label htmlFor="bc-last" style={{display:"block", color:"#592209", fontWeight:700, fontSize:15, marginBottom:10}}>{t("birthChart.form.lastName")} <span style={{opacity:0.6, fontWeight:400}}>{t("birthChart.form.optional")}</span></label>
-                <input id="bc-last" maxLength={60} autoComplete="family-name" style={bcInputStyle} value={form.lastName} onChange={e=>up("lastName", e.target.value)} placeholder={t("birthChart.form.lastNamePh")}/>
+                <label htmlFor="bc-last" style={{display:"block", color:"#592209", fontWeight:600, fontSize:14, marginBottom:6}}>{t("birthChart.form.lastName")} <span style={{opacity:0.6, fontWeight:400}}>{t("birthChart.form.optional")}</span></label>
+                <input id="bc-last" maxLength={60} autoComplete="family-name" className="bc-input" style={bcInputStyle} value={form.lastName} onChange={e=>up("lastName", e.target.value)} placeholder={t("birthChart.form.lastNamePh")}/>
               </div>
             </div>
 
             <BcDivider/>
 
-            <div style={{display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:20, marginBottom:8}}>
+            <div className="grid grid-cols-3 gap-x-3 gap-y-3 sm:grid-cols-6 sm:gap-x-3" style={{marginBottom:4}}>
               <div>
-                <label htmlFor="bc-day" style={{display:"block", color:"#592209", fontWeight:700, fontSize:15, marginBottom:10}}>{t("birthChart.form.day")}</label>
-                <select id="bc-day" style={bcInputStyle} value={form.day} onChange={e=>up("day",e.target.value)}>
+                <label htmlFor="bc-day" style={{display:"block", color:"#592209", fontWeight:600, fontSize:14, marginBottom:6}}>{t("birthChart.form.day")}</label>
+                <select id="bc-day" className="bc-input" style={bcInputStyle} value={form.day} onChange={e=>up("day",e.target.value)}>
                   <option value="">{t("birthChart.form.ddPh")}</option>{DAYS.map(d=><option key={d} value={d}>{String(d).padStart(2,"0")}</option>)}
                 </select>
               </div>
               <div>
-                <label htmlFor="bc-month" style={{display:"block", color:"#592209", fontWeight:700, fontSize:15, marginBottom:10}}>{t("birthChart.form.month")}</label>
-                <select id="bc-month" style={bcInputStyle} value={form.month} onChange={e=>up("month",e.target.value)}>
+                <label htmlFor="bc-month" style={{display:"block", color:"#592209", fontWeight:600, fontSize:14, marginBottom:6}}>{t("birthChart.form.month")}</label>
+                <select id="bc-month" className="bc-input" style={bcInputStyle} value={form.month} onChange={e=>up("month",e.target.value)}>
                   <option value="">{t("birthChart.form.mmPh")}</option>{MONTHS.map((m,i)=><option key={m} value={i+1}>{t(`birthChart.months.${i}`,{defaultValue:m})}</option>)}
                 </select>
               </div>
               <div>
-                <label htmlFor="bc-year" style={{display:"block", color:"#592209", fontWeight:700, fontSize:15, marginBottom:10}}>{t("birthChart.form.year")}</label>
-                <select id="bc-year" style={bcInputStyle} value={form.year} onChange={e=>up("year", e.target.value)}>
+                <label htmlFor="bc-year" style={{display:"block", color:"#592209", fontWeight:600, fontSize:14, marginBottom:6}}>{t("birthChart.form.year")}</label>
+                <select id="bc-year" className="bc-input" style={bcInputStyle} value={form.year} onChange={e=>up("year", e.target.value)}>
                   <option value="">{t("birthChart.form.yyyyPh")}</option>{YEARS.map(y=><option key={y} value={y}>{y}</option>)}
                 </select>
               </div>
-            </div>
-
-            <BcDivider/>
-
-            <div style={{display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:20, marginBottom:10}}>
+            {/* time of birth: same grid row on sm+ (see wrapper below) */}
+            <div className="contents">
               <div>
-                <label htmlFor="bc-hour" style={{display:"block", color:"#592209", fontWeight:700, fontSize:15, marginBottom:10}}>{t("birthChart.form.hour")}</label>
-                <select id="bc-hour" style={bcInputStyle} value={form.hour} onChange={e=>up("hour",e.target.value)}>
+                <label htmlFor="bc-hour" style={{display:"block", color:"#592209", fontWeight:600, fontSize:14, marginBottom:6}}>{t("birthChart.form.hour")}</label>
+                <select id="bc-hour" className="bc-input" style={bcInputStyle} value={form.hour} onChange={e=>up("hour",e.target.value)}>
                   <option value="">{t("birthChart.form.hhPh")}</option>{HOURS.map(h=><option key={h} value={h}>{h}</option>)}
                 </select>
               </div>
               <div>
-                <label htmlFor="bc-min" style={{display:"block", color:"#592209", fontWeight:700, fontSize:15, marginBottom:10}}>{t("birthChart.form.minute")}</label>
-                <select id="bc-min" style={bcInputStyle} value={form.min} onChange={e=>up("min",e.target.value)}>
+                <label htmlFor="bc-min" style={{display:"block", color:"#592209", fontWeight:600, fontSize:14, marginBottom:6}}>{t("birthChart.form.minute")}</label>
+                <select id="bc-min" className="bc-input" style={bcInputStyle} value={form.min} onChange={e=>up("min",e.target.value)}>
                   <option value="">{t("birthChart.form.mmPh")}</option>{(form.min&&!MINS.includes(form.min)?[...MINS,form.min].sort():MINS).map(m=><option key={m} value={m}>{m}</option>)}
                 </select>
               </div>
               <div>
-                <label htmlFor="bc-ampm" style={{display:"block", color:"#592209", fontWeight:700, fontSize:15, marginBottom:10}}>{t("birthChart.form.period")}</label>
-                <select id="bc-ampm" style={bcInputStyle} value={form.ampm} onChange={e=>up("ampm",e.target.value)}>
+                <label htmlFor="bc-ampm" style={{display:"block", color:"#592209", fontWeight:600, fontSize:14, marginBottom:6}}>{t("birthChart.form.period")}</label>
+                <select id="bc-ampm" className="bc-input" style={bcInputStyle} value={form.ampm} onChange={e=>up("ampm",e.target.value)}>
                   <option value="AM">{t("birthChart.form.am")}</option><option value="PM">{t("birthChart.form.pm")}</option>
                 </select>
               </div>
             </div>
-            <div style={{color:"#592209", fontStyle:"italic", fontSize:14, opacity:0.85, marginBottom:8}}>{t("birthChart.form.timeHint")}</div>
+            </div>
+            <div style={{color:"#592209", fontStyle:"italic", fontSize:13, opacity:0.85, marginBottom:0, marginTop:8}}>{t("birthChart.form.timeHint")}</div>
 
             <BcDivider/>
 
-            <div style={{marginBottom:40}}>
-              <label htmlFor="bc-place" style={{display:"block", color:"#592209", fontWeight:700, fontSize:15, marginBottom:10}}>{t("birthChart.form.place")}</label>
-              <LocationPicker value={form.place} onSelect={v=>up("place",v)} error={placeError}/>
+            <div style={{marginBottom:14}}>
+              <label htmlFor="bc-place" style={{display:"block", color:"#592209", fontWeight:600, fontSize:14, marginBottom:6}}>{t("birthChart.form.place")}</label>
+              <LocationPicker value={form.place} onSelect={v=>up("place",v)} error={placeError} compactList hideChevron inputId="bc-place"/>
             </div>
 
             <button
               onClick={generate}
+              className="bc-submit"
               style={{
-                width:"100%", padding:"20px", background:"#592209", border:"none", borderRadius:40,
-                color:"#F5E9D6", fontWeight:800, fontSize:18, letterSpacing:"0.05em", textTransform:"uppercase",
+                width:"100%", background:"#592209", border:"none", borderRadius:40,
+                color:"#F5E9D6", fontWeight:700, letterSpacing:"0.05em", textTransform:"uppercase",
                 cursor:"pointer", transition:"transform 0.2s ease, box-shadow 0.2s ease",
                 boxShadow:"0 0 30px rgba(89,34,9,0.35)",
               }}

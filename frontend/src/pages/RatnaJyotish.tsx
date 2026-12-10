@@ -19,7 +19,7 @@ import "@/features/ratna/ratna.css";
 export const RATNA_TITLE = FEATURES.ratna.name;
 export const RATNA_SUBTITLE = FEATURES.ratna.subtitle;
 export const RATNA_DESCRIPTION =
-  "Explore personalized Vedic astrology interpretations, traditional Ratna significance, customary wearing guidance, and related products from the Bhagya Shop.";
+  "Explore personalized Vedic astrology interpretations, traditional Ratna significance, and customary wearing guidance."; // SHOP TEMPORARILY HIDDEN: original ended "…wearing guidance, and related products from the Bhagya Shop."
 
 const GENDERS: Gender[] = ["Male", "Female", "Other", "Prefer not to say"];
 const NAME_RE = /^[\p{L}\p{M}][\p{L}\p{M} .'’-]*$/u;
@@ -209,7 +209,7 @@ const RatnaJyotish = () => {
       <section className="mx-auto w-full max-w-3xl px-4 pb-16 pt-12 sm:px-6" aria-hidden={loading}>
         <header className="text-center">
           <RatnaEmblem size={84} className="mx-auto h-[64px] w-[64px] sm:h-[84px] sm:w-[84px]" />
-          <h1 className="mt-4 font-home-serif text-4xl font-semibold tracking-[0.01em] text-[#592209] sm:text-5xl">{RATNA_TITLE}</h1>
+          <h1 className="mt-4 font-home-serif t-h1 text-[#592209]">{RATNA_TITLE}</h1>
           <span aria-hidden="true" className="mx-auto mt-3 block h-[3px] w-14 rounded-full bg-[#E58A45]" />
           <p className="mx-auto mt-4 max-w-xl text-lg leading-snug text-[#4A2E1F] sm:text-xl">{RATNA_SUBTITLE}</p>
         </header>

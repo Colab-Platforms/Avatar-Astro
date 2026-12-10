@@ -56,10 +56,10 @@ const Blog = () => {
       <div className="container mx-auto px-4">
         {/* Header */}
         <div className="text-center mb-12">
-          <h1 className="page-title font-display text-4xl md:text-5xl lg:text-6xl text-glow text-primary mb-4">
+          <h1 className="page-title t-h1 text-primary mb-4">
             Celestial Blog
           </h1>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
+          <p className="t-lead text-muted-foreground max-w-2xl mx-auto">
             Explore the wisdom of the stars through our curated articles and guides
           </p>
         </div>
@@ -82,7 +82,7 @@ const Blog = () => {
                   <span className="text-xs text-muted-foreground">{post.readTime}</span>
                 </div>
                 
-                <h2 className="font-display text-lg text-foreground mb-2 group-hover:text-primary transition-colors">
+                <h2 className="t-card-title text-foreground mb-2 group-hover:text-primary transition-colors">
                   {post.title}
                 </h2>
                 

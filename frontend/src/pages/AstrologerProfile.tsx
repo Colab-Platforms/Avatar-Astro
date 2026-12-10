@@ -38,7 +38,7 @@ const AstrologerProfile = () => {
   if (!a) {
     return (
       <section className="mx-auto max-w-xl px-4 pb-20 pt-12 text-center" data-testid="astrologer-missing">
-        <h1 className="font-home-serif text-3xl font-semibold text-[#592209]">Astrologer not found</h1>
+        <h1 className="t-h1 text-[#592209]">Astrologer not found</h1>
         <p className="mt-3 text-lg text-[#4A2E1F]">This profile does not exist or is no longer listed.</p>
         <Link to="/astrologers" className="mt-5 inline-block rounded-lg bg-[#592209] px-6 py-3 font-semibold text-[#F5E9D6] hover:bg-[#461B07]">
           Consult Astrologers
@@ -61,7 +61,7 @@ const AstrologerProfile = () => {
                   </span>
                 )}
               </div>
-              <h1 className="mt-2 flex flex-wrap items-center justify-center gap-2 font-home-serif text-3xl font-semibold text-[#301607] sm:justify-start sm:text-4xl">
+              <h1 className="mt-2 flex flex-wrap items-center justify-center gap-2 t-h1 text-[#301607] sm:justify-start">
                 {a.name}
                 {a.verified && <BadgeCheck className="h-6 w-6 text-[#592209]" aria-label="Verified" />}
               </h1>
@@ -123,7 +123,7 @@ const AstrologerProfile = () => {
 
         <aside className="lg:sticky lg:top-24 lg:self-start" aria-label="Consultation">
           <div className="rounded-2xl border border-[#592209]/25 bg-[#FBF5EC] p-5 shadow-[0_6px_24px_rgba(89,34,9,0.08)]">
-            <h2 className="font-home-serif text-xl font-semibold text-[#592209]">Consultation</h2>
+            <h2 className="t-card-title text-[#592209]">Consultation</h2>
             <div className="mt-2">
               <PriceLine a={a} />
             </div>

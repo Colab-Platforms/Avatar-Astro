@@ -304,7 +304,6 @@ const Navbar = () => {
   // Labels in the Indian languages are much longer than English, so the full bar needs more room before it replaces the menu button.
   const roomy = i18n.language !== "en";
   const [isOpen, setIsOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
@@ -333,12 +332,6 @@ const Navbar = () => {
     await logoutMutation.mutateAsync();
     navigate("/login");
   };
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 50);
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   useEffect(() => {
     if (isOpen) {
@@ -375,14 +368,14 @@ const Navbar = () => {
 
   return (
     <nav
-      className={`navbar-gerua fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
+      // One fixed height at every scroll position: the bar used to shrink (py-5 -> py-3) and gain a card border
+      // after 50px of scroll, which made headings and ornaments under it jump. Only colours animate now.
+      className={`navbar-gerua fixed top-0 left-0 right-0 z-50 transition-colors duration-300 ${
         isDevotionPage
           ? "py-4 border-b"
           : isHome
             ? "py-3 border-b"
-            : scrolled
-              ? "glass-card py-3"
-              : "py-5 bg-transparent"
+            : "py-5"
       }`}
     >
       <div className="mx-auto w-full max-w-[1536px] px-4 md:px-6">
@@ -427,6 +420,7 @@ const Navbar = () => {
               lightNav={lightNav}
             />
 
+            {/* SHOP TEMPORARILY HIDDEN — restore by removing this comment wrapper
             <Link
               to={shopLink.path}
               className={desktopLinkCls(
@@ -438,6 +432,8 @@ const Navbar = () => {
                 <span className="absolute -bottom-1 left-0 right-0 h-[2px] bg-[#BC6A4D] rounded-full" />
               )}
             </Link>
+
+            */}
 
             {/* Live — goes straight to Live Darshan */}
             <Link to={liveLink.path} className={desktopLinkCls(location.pathname.startsWith("/avatar-live"))}>
@@ -545,7 +541,8 @@ const Navbar = () => {
                 onNavigate={() => setIsOpen(false)}
               />
 
-              <Link
+              {/* SHOP TEMPORARILY HIDDEN — restore by removing this comment wrapper
+            <Link
                 to={shopLink.path}
                 onClick={() => setIsOpen(false)}
                 className={`mobile-nav-link font-display text-base font-medium px-2 py-2 rounded-lg transition-colors duration-300 ${
@@ -556,6 +553,8 @@ const Navbar = () => {
               >
                 {linkName(shopLink)}
               </Link>
+
+              */}
 
               {/* Live — goes straight to Live Darshan */}
               <Link

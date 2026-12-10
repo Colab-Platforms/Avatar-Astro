@@ -26,9 +26,10 @@ const inputStyle: React.CSSProperties = {
   border: "1px solid rgba(89,34,9,0.2)",
   borderBottom: "2px solid rgba(89,34,9,0.5)",
   borderRadius: 10,
-  padding: "14px 18px",
+  padding: "10px 14px",
   color: "#301607",
   fontSize: 16,
+  minHeight: 46,
   outline: "none",
 };
 
@@ -90,18 +91,18 @@ export default function NameDestinyReportPage() {
   }
 
   return (
-    <div style={{ maxWidth: 1200, margin: "0 auto", padding: "20px 24px 40px" }}>
+    <div style={{ maxWidth: 1200, margin: "0 auto", padding: "8px 20px 32px" }}>
       {!profile && (
         <>
-          <header className="mx-auto mb-8 max-w-3xl px-4 pt-10 text-center">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.3em] text-[#592209]">{t("namank.page.eyebrow")}</p>
-            <h1 className="mb-4 text-4xl text-[#301607] sm:text-6xl" style={{ fontFamily: "'Astra','Cinzel',serif" }}>
+          <header className="mx-auto mb-4 max-w-3xl px-4 pt-[88px] text-center sm:pt-12">
+            <p className="mb-2 text-[12.5px] font-semibold uppercase tracking-[0.3em] text-[#592209]">{t("namank.page.eyebrow")}</p>
+            <h1 className="t-h1 mb-3 text-[#301607]">
               {FEATURES.numerology.name}
             </h1>
-            <p className="mx-auto max-w-2xl text-base leading-relaxed text-[#4A2E1F] sm:text-lg">{FEATURES.numerology.subtitle}</p>
+            <p className="t-lead mx-auto max-w-2xl text-[#4A2E1F]">{FEATURES.numerology.subtitle}</p>
           </header>
 
-          <p className="mx-auto mb-4 max-w-2xl px-4 text-center text-base leading-relaxed text-foreground/75 sm:text-lg">
+          <p className="t-body mx-auto mb-2 max-w-2xl px-4 text-center text-foreground/75">
             {t("namank.page.intro")}
           </p>
 
@@ -109,42 +110,42 @@ export default function NameDestinyReportPage() {
             <CelebrityCarousel />
           </div>
 
-          <form id="destiny-form" onSubmit={handleSubmit} noValidate style={{ maxWidth: 600, margin: "0 auto", padding: "32px 0 20px", scrollMarginTop: 100 }}>
-            <div style={{ textAlign: "center", marginBottom: 36 }}>
-              <h2 style={{ fontFamily: "'DM Sans', system-ui, sans-serif", fontSize: "clamp(24px,3.5vw,34px)", fontWeight: 700, color: "#301607", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 10 }}>
+          <form id="destiny-form" onSubmit={handleSubmit} noValidate style={{ maxWidth: 600, margin: "0 auto", padding: "16px 0 12px", scrollMarginTop: 100 }}>
+            <div style={{ textAlign: "center", marginBottom: 18 }}>
+              <h2 className="t-h2" style={{ color: "#301607", marginBottom: 6 }}>
                 {t("namank.page.detailsTitle")}
               </h2>
-              <p style={{ color: "#6B4A37", fontStyle: "italic", fontSize: 16 }}>{t("namank.page.freeNote")}</p>
+              <p style={{ color: "#6B4A37", fontStyle: "italic", fontSize: 15 }}>{t("namank.page.freeNote")}</p>
             </div>
 
             {error && (
-              <div role="alert" style={{ background: "rgba(248,113,113,0.08)", border: "1px solid rgba(248,113,113,0.3)", borderRadius: 10, padding: "12px 16px", color: "#9B2C1D", fontSize: 14, marginBottom: 24, textAlign: "center" }}>
+              <div role="alert" style={{ background: "rgba(248,113,113,0.08)", border: "1px solid rgba(248,113,113,0.3)", borderRadius: 10, padding: "12px 16px", color: "#9B2C1D", fontSize: 14, marginBottom: 14, textAlign: "center" }}>
                 ⚠ {error}
               </div>
             )}
 
-            <div style={{ background: "rgba(89,34,9,0.2)", border: "1px solid rgba(89,34,9,0.2)", borderRadius: 20, padding: "32px 28px", backdropFilter: "blur(16px)" }}>
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2" style={{ marginBottom: 20 }}>
+            <div className="px-4 py-5 sm:px-7 sm:py-6" style={{ background: "#F5E9D6", border: "1px solid rgba(89,34,9,0.22)", borderRadius: 20, boxShadow: "0 8px 26px rgba(89,34,9,0.10)" }}>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2" style={{ marginBottom: 16 }}>
                 <div>
-                  <label htmlFor="nd-first" style={{ display: "block", color: "#592209", fontWeight: 700, fontSize: 15, marginBottom: 10 }}>{t("namank.page.firstName")}</label>
+                  <label htmlFor="nd-first" style={{ display: "block", color: "#592209", fontWeight: 700, fontSize: 14, marginBottom: 6 }}>{t("namank.page.firstName")}</label>
                   <input id="nd-first" style={inputStyle} maxLength={60} autoComplete="given-name" value={form.firstName} onChange={(e) => up("firstName", e.target.value)} placeholder={t("namank.page.firstPlaceholder")} />
                 </div>
                 <div>
-                  <label htmlFor="nd-last" style={{ display: "block", color: "#592209", fontWeight: 700, fontSize: 15, marginBottom: 10 }}>{t("namank.page.lastName")} <span style={{ opacity: 0.6, fontWeight: 400 }}>{t("namank.page.optional")}</span></label>
+                  <label htmlFor="nd-last" style={{ display: "block", color: "#592209", fontWeight: 700, fontSize: 14, marginBottom: 6 }}>{t("namank.page.lastName")} <span style={{ opacity: 0.6, fontWeight: 400 }}>{t("namank.page.optional")}</span></label>
                   <input id="nd-last" style={inputStyle} maxLength={60} autoComplete="family-name" value={form.lastName} onChange={(e) => up("lastName", e.target.value)} placeholder={t("namank.page.lastPlaceholder")} />
                 </div>
               </div>
 
-              <div style={{ marginBottom: 28 }}>
-                <label htmlFor="nd-dob" style={{ display: "block", color: "#592209", fontWeight: 700, fontSize: 15, marginBottom: 10 }}>{t("namank.page.dob")}</label>
+              <div style={{ marginBottom: 20 }}>
+                <label htmlFor="nd-dob" style={{ display: "block", color: "#592209", fontWeight: 700, fontSize: 14, marginBottom: 6 }}>{t("namank.page.dob")}</label>
                 <input id="nd-dob" type="date" min="1900-01-01" max={today} style={inputStyle} value={form.dob} onChange={(e) => up("dob", e.target.value)} />
               </div>
 
               <button
                 type="submit"
                 style={{
-                  width: "100%", padding: "20px", background: "#592209", border: "none", borderRadius: 40,
-                  color: "#F5E9D6", fontWeight: 800, fontSize: 18, letterSpacing: "0.05em", textTransform: "uppercase",
+                  width: "100%", padding: "14px 18px", background: "#592209", border: "none", borderRadius: 40,
+                  color: "#F5E9D6", fontWeight: 800, fontSize: 15, letterSpacing: "0.05em", textTransform: "uppercase",
                   cursor: "pointer", boxShadow: "0 0 30px rgba(89,34,9,0.35)",
                 }}
               >
