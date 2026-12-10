@@ -85,7 +85,7 @@ const Blog = () => {
     <div className="relative z-10 min-h-screen pb-12 pt-24">
       <div className="container mx-auto px-4">
         <div className="mb-10 text-center">
-          <h1 className="mb-4 font-display text-4xl text-glow text-primary md:text-5xl lg:text-6xl">Celestial Blog</h1>
+          <h1 className="t-h1 mb-4 text-primary">Celestial Blog</h1>
           <p className="mx-auto max-w-2xl text-muted-foreground">Explore the wisdom of the stars through our curated articles and guides</p>
         </div>
 
