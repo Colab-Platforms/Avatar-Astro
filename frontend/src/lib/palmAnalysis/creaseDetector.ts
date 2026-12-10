@@ -15,7 +15,7 @@ import type { HandLandmarks } from "./types";
 import type { PalmFrame } from "./geometry";
 import type { LineId, LineObservation } from "../../../../backend/src/modules/palmistry/observation";
 
-export const CREASE_DETECTOR_VERSION = "crease-cv@0.1.0";
+export const CREASE_DETECTOR_VERSION = "crease-cv@0.2.0"; // 0.2.0: crease-extent trimming + honest separated signals (confidence held <0.6 until validated)
 const U_MIN = -0.05, U_MAX = 1.18, V_MIN = -0.22, V_MAX = 1.08;
 const OW = 360, OH = 460;
 
@@ -246,21 +246,50 @@ function trimToCrease(contrasts: number[], maxGap = 10): { start: number; end: n
   }
   return bestStart < 0 ? null : { start: bestStart, end: bestEnd };
 }
+export interface CreaseSignals {
+  creaseEvidence: number;        // pixel groove depth (mean perpendicular contrast), 0..1
+  coverageScore: number;         // fraction of path points over the ON contrast, 0..1
+  pathCompleteness: number;      // how much of the anatomical corridor the crease fills, 0..1
+  anatomicalConsistency: number; // how straight/on-axis the path is for its expected orientation, 0..1
+  confidence: number;            // UNVALIDATED aggregate, capped < 0.6 on purpose (see below)
+}
+const sd = (xs: number[]) => { if (xs.length < 2) return 0; const m = xs.reduce((a, b) => a + b, 0) / xs.length; return Math.sqrt(xs.reduce((a, b) => a + (b - m) ** 2, 0) / xs.length); };
 /**
- * Calibrate the uncalibrated groove score to the detector's OWN accept decision so it lines up with the engine's
- * definitive-evidence threshold (0.6): a line the detector accepts as DETECTED reads ≥0.6; an UNCERTAIN line
- * reads in [0.35,0.6). This is NOT lowering the engine threshold — it maps the detector's decision onto the
- * existing contract so a genuinely-detected crease can actually match a rule, while uncertain stays non-definitive.
+ * Separate the signals the directive (§1) requires be kept distinct, instead of one fabricated "confidence".
+ * CRUCIALLY, the emitted `confidence` is UNVALIDATED and deliberately capped BELOW the engine's 0.6 definitive
+ * gate: there is no reference-annotation calibration yet and the overlays show the detector is not anatomically
+ * faithful, so an auto-detected line must be an observation to SHOW, never definitive evidence. A truly
+ * calibrated confidence ≥0.6 can only be emitted once validation (Workstreams 6–7) supports it.
  */
-function calibratedConfidence(meanContrast: number, coverage: number, detected: boolean): number {
-  const raw = detected
-    ? 0.6 + Math.min(0.3, (meanContrast - 7.5) / 25 + (coverage - 0.6) * 0.5)
-    : 0.35 + Math.min(0.24, (meanContrast - 5.5) / 40 + (coverage - 0.45) * 0.4);
-  return +clamp(raw, 0.05, 0.9).toFixed(3);
+function creaseSignals(pathUV: { u: number; v: number }[], meanContrast: number, coverage: number, spanFrac: number, horizontal: boolean): CreaseSignals {
+  const perp = pathUV.map((p) => (horizontal ? p.u : p.v));   // should stay ~constant for a clean on-axis line
+  const along = pathUV.map((p) => (horizontal ? p.v : p.u));
+  const alongSpan = Math.max(1e-3, Math.max(...along) - Math.min(...along));
+  const anatomicalConsistency = +clamp(1 - (sd(perp) / alongSpan) * 2, 0, 1).toFixed(3);
+  const creaseEvidence = +clamp(meanContrast / 15, 0, 1).toFixed(3);
+  const pathCompleteness = +clamp(spanFrac, 0, 1).toFixed(3);
+  const coverageScore = +clamp(coverage, 0, 1).toFixed(3);
+  const confidence = +clamp(0.15 + 0.4 * (creaseEvidence + pathCompleteness + anatomicalConsistency) / 3, 0.05, 0.55).toFixed(3);
+  return { creaseEvidence, coverageScore, pathCompleteness, anatomicalConsistency, confidence };
 }
 
 /** Lines that may be auto-asserted as DETECTED. Life/Fate stay UNCERTAIN at most (feasibility finding). */
 const AUTO_RELIABLE: Record<LineId, boolean> = { heart: true, head: true, life: false, fate: false };
+
+/** Shared enhancement pipeline (reused by the graph-based detector). Produces the flattened image, the
+ *  valley response + orientation, and the palm mask, all in the OW×OH normalized palm frame. */
+export function enhancePalm(source: HTMLImageElement | HTMLCanvasElement, landmarks: HandLandmarks, frame: PalmFrame) {
+  const { data, sw, sh } = toImageData(source);
+  const gray = rectify(data, sw, sh, frame);
+  const mask = palmMask(frame, landmarks);
+  const flat = flatten(gray);
+  const enhanced = localContrast(flat);
+  const { resp, ori } = valleyness(enhanced);
+  return { flat, enhanced, resp, ori, mask };
+}
+export { pixelToUV, pointContrasts, creaseSignals as deriveCreaseSignals, ON_CONTRAST };
+export const PALM_OW = OW, PALM_OH = OH;
+export type { Field };
 
 function toImageData(source: HTMLImageElement | HTMLCanvasElement): { data: Uint8ClampedArray; sw: number; sh: number } {
   const W = source instanceof HTMLImageElement ? source.naturalWidth : source.width;
@@ -321,12 +350,15 @@ export function autoDetectLines(
     if (detected && !AUTO_RELIABLE[id]) detected = false; // honest cap for life/fate
 
     if (path.length < 3) { lines[id] = { status: "NOT_VISIBLE", provenance: "NOT_VISIBLE" }; return; }
-    const confidence = calibratedConfidence(meanContrast, coverage, detected);
+    const sig = creaseSignals(path, meanContrast, coverage, spanFrac, horizontal);
+    const limitations = [
+      `unvalidated auto-detection: confidence ${sig.confidence} is below the 0.6 evidence gate by design (no reference calibration yet) → shown, not used as definitive proof`,
+      `signals — crease:${sig.creaseEvidence} coverage:${sig.coverageScore} completeness:${sig.pathCompleteness} anatomical:${sig.anatomicalConsistency}`,
+    ];
     lines[id] = detected
-      ? { status: "DETECTED", provenance: "AUTOMATICALLY_DETECTED", confidence, path,
-          limitations: ["confidence calibrated to the detector's accept decision, not a probability (feasibility, n=3)"] }
-      : { status: "UNCERTAIN", provenance: "AUTOMATICALLY_DETECTED", confidence, path,
-          limitations: [AUTO_RELIABLE[id] ? "weak crease evidence" : "longitudinal lines are not reliably auto-detected yet"] };
+      ? { status: "DETECTED", provenance: "AUTOMATICALLY_DETECTED", confidence: sig.confidence, path, limitations }
+      : { status: "UNCERTAIN", provenance: "AUTOMATICALLY_DETECTED", confidence: sig.confidence, path,
+          limitations: [...limitations, AUTO_RELIABLE[id] ? "weak crease evidence" : "longitudinal lines are not reliably auto-detected yet"] };
   });
 
   return { lines, detectorVersion: CREASE_DETECTOR_VERSION, ms: performance.now() - t0 };
@@ -367,11 +399,12 @@ export function autoDetectDiagnostic(
     const low = meanContrast >= LOW.c && coverage >= LOW.cov && spanFrac >= minFrac * 0.7;
     const uSpan = { lo: Math.min(...uv.map((q) => q.u)), hi: Math.max(...uv.map((q) => q.u)) };
     const vSpan = { lo: Math.min(...uv.map((q) => q.v)), hi: Math.max(...uv.map((q) => q.v)) };
+    const sig = creaseSignals(inPalm, meanContrast, coverage, spanFrac, horizontal);
     perLine[id] = {
       corridor: { axis: cfg.axis, vLo: cfg.vLo, vHi: cfg.vHi, uLo: cfg.uLo, uHi: cfg.uHi },
       meanContrast: +meanContrast.toFixed(2), coverage: +coverage.toFixed(3),
       spanFrac: +spanFrac.toFixed(3), spanTrimmedFrom: full.length, spanTrimmedTo: pts.length,
-      confidence: calibratedConfidence(meanContrast, coverage, detected),
+      signals: sig, confidence: sig.confidence,
       autoReliable: AUTO_RELIABLE[id],
       finalStatus: (!detected && !low) ? "NOT_OBSERVED(omitted)" : detected ? "DETECTED" : "UNCERTAIN",
       pathPointsInPalm: inPalm.length,
