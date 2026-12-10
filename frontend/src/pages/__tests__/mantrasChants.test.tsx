@@ -11,9 +11,10 @@ const rec = (id: string, title: string, over: Record<string, unknown> = {}) => (
 const RECORDS = [
   rec("r1", "Gayatri Mantra", { audioUrl: "https://cdn.example/gayatri.mp3", lyricsText: "Om Bhur Bhuvah Svah", meaning: "A prayer to the Sun" }),
   rec("r2", "Om Namah Shivaya", { audioUrl: "https://cdn.example/shiva.mp3" }),
-  rec("r3", "Maha Mrityunjaya Mantra"), // uploaded record with no audio yet
+  rec("r3", "Maha Mrityunjaya Mantra", { audioUrl: "https://cdn.example/mrityunjaya.mp3" }),
   rec("r4", "Hanuman Chalisa", { audioUrl: "https://cdn.example/chalisa.mp3", category: "Chalisa" }),
-  rec("r5", "Evening Peace Chant", { category: "Something new" }),
+  rec("r5", "Evening Peace Chant", { category: "Something new", audioUrl: "https://cdn.example/evening.mp3" }),
+  ...["Hare Krishna Mahamantra", "Om Gam Ganapataye Namah", "Hanuman Mantra", "Mahalakshmi Mantra", "Saraswati Vandana", "Vishnu Mantra", "Shri Ram Jai Ram"].map((title, i) => rec(`c${i}`, title, { audioUrl: `https://cdn.example/c${i}.mp3` })),
 ];
 const state = { data: RECORDS as unknown[], isLoading: false, isError: false };
 vi.mock("@/features/devotionLibrary/hooks", () => ({ useMantrasChants: () => state, useSpiritualBooks: () => ({ data: [], isLoading: false, isError: false }) }));
@@ -74,14 +75,10 @@ describe("Mantras & Chants page", () => {
     expect(names()).toHaveLength(12);
   });
 
-  it("plays only a mantra that has an uploaded audio file; the rest say Audio coming soon", () => {
+  it("lists only mantras that have uploaded audio", () => {
+    state.data = [RECORDS[0], rec("x", "Saraswati Vandana", { lyricsText: "words" }), rec("y", "Evening Peace Chant")];
     mount();
-    expect(within(card("gayatri")).getByTestId("mantra-play")).toBeInTheDocument();
-    expect(within(card("omnamahshivaya")).getByTestId("mantra-play")).toBeInTheDocument();
-    for (const id of ["mahamrityunjaya", "harekrishna", "gamganapataye", "hanuman", "mahalakshmi", "saraswati", "vishnu", "shriramjairam"]) {
-      expect(within(card(id)).queryByTestId("mantra-play"), id).toBeNull();
-      expect(within(card(id)).getByTestId("mantra-soon"), id).toHaveTextContent("Audio coming soon");
-    }
+    expect(names()).toEqual(["Gayatri Mantra"]);
   });
 
   it("Play loads that mantra's real upload, only one plays at a time, pressing again pauses, and a play is counted once", () => {
@@ -120,12 +117,11 @@ describe("Mantras & Chants page", () => {
     expect(within(card("gayatri")).getByRole("button", { name: /Hide lyrics/ })).toHaveAttribute("aria-expanded", "true");
   });
 
-  it("with no uploads at all, all ten still show, each with Audio coming soon and nothing playable", () => {
+  it("with no uploads at all, nothing is listed and the empty message shows", () => {
     state.data = [];
     mount();
-    expect(names()).toEqual(TEN);
-    expect(screen.queryAllByTestId("mantra-play")).toHaveLength(0);
-    expect(screen.getAllByTestId("mantra-soon")).toHaveLength(10);
+    expect(screen.queryAllByTestId("mantra-card")).toHaveLength(0);
+    expect(screen.getByTestId("mantra-empty")).toBeInTheDocument();
   });
 
   it("a load failure shows an error, not ten cards that claim to have no audio", () => {
@@ -137,7 +133,7 @@ describe("Mantras & Chants page", () => {
 
   it("uploaded records are matched to the right mantra: a Hanuman Chalisa is not the Hanuman Mantra", () => {
     const { matched, extras } = matchRecords(RECORDS);
-    expect([...matched].map(([k, r]) => [k, r.id])).toEqual([["gayatri", "r1"], ["mahamrityunjaya", "r3"], ["omnamahshivaya", "r2"]]);
+    expect([...matched].map(([k, r]) => [k, r.id])).toEqual([["gayatri", "r1"], ["mahamrityunjaya", "r3"], ["omnamahshivaya", "r2"], ["harekrishna", "c0"], ["gamganapataye", "c1"], ["hanuman", "c2"], ["mahalakshmi", "c3"], ["saraswati", "c4"], ["vishnu", "c5"], ["shriramjairam", "c6"]]);
     expect(extras.map((r) => r.id)).toEqual(["r4", "r5"]);
   });
 

@@ -1,7 +1,7 @@
 /**
  * The Mantras & Chants page lists these ten mantras and eleven categories. Only the names, categories and the words used to find
  * each mantra's uploaded record live here; audio, lyrics, meaning and cover art always come from the Devotion Library records the
- * admin uploaded. Nothing here supplies audio or text for a mantra, so a mantra with no upload shows "Audio coming soon".
+ * admin uploaded. Nothing here supplies audio or text for a mantra, so a mantra with no uploaded audio is not listed.
  */
 export const MANTRA_CATEGORIES = ["vedic", "shiva", "ganesha", "krishna", "hanuman", "devi", "morning", "meditation", "aarti", "stotras", "chalisa"] as const;
 export type MantraCategory = (typeof MANTRA_CATEGORIES)[number];

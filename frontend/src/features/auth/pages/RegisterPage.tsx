@@ -12,7 +12,7 @@ import { PasswordField } from "../components/PasswordField";
 import { AuthSubmitButton } from "../components/AuthSubmitButton";
 import { AuthDivider } from "../components/AuthDivider";
 import { GoogleAuthButton } from "../components/GoogleAuthButton";
-import { StateSelect } from "../components/StateSelect";
+import { StateCityFields } from "../components/StateCityFields";
 import {
   VerificationMethodPicker,
   type VerificationMethod,
@@ -54,6 +54,8 @@ export default function RegisterPage() {
 
   const {
     register,
+    control,
+    setValue,
     handleSubmit,
     formState: { errors },
   } = useForm<RegisterFormValues>({
@@ -154,29 +156,29 @@ export default function RegisterPage() {
             exit={{ opacity: 0, x: -12 }}
             transition={{ duration: 0.28 }}
           >
-            <form onSubmit={onSubmitDetails} className="space-y-4" noValidate>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <form onSubmit={onSubmitDetails} className="grid grid-cols-1 gap-x-4 gap-y-2.5 sm:grid-cols-2" noValidate>
+              <AuthTextField
+                label="First Name"
+                autoComplete="given-name"
+                error={errors.firstName?.message}
+                {...register("firstName")}
+              />
+              <AuthTextField
+                label="Last Name"
+                autoComplete="family-name"
+                error={errors.lastName?.message}
+                {...register("lastName")}
+              />
+
+              <div className="sm:col-span-2">
                 <AuthTextField
-                  label="First Name"
-                  autoComplete="given-name"
-                  error={errors.firstName?.message}
-                  {...register("firstName")}
-                />
-                <AuthTextField
-                  label="Last Name"
-                  autoComplete="family-name"
-                  error={errors.lastName?.message}
-                  {...register("lastName")}
+                  label="Email"
+                  type="email"
+                  autoComplete="email"
+                  error={errors.email?.message}
+                  {...register("email")}
                 />
               </div>
-
-              <AuthTextField
-                label="Email"
-                type="email"
-                autoComplete="email"
-                error={errors.email?.message}
-                {...register("email")}
-              />
 
               <PasswordField
                 label="Password"
@@ -203,19 +205,6 @@ export default function RegisterPage() {
                 {...register("phoneNo")}
               />
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <StateSelect
-                  error={errors.state?.message}
-                  {...register("state")}
-                />
-                <AuthTextField
-                  label="City"
-                  autoComplete="address-level2"
-                  error={errors.city?.message}
-                  {...register("city")}
-                />
-              </div>
-
               <AuthTextField
                 label="Country"
                 autoComplete="country-name"
@@ -223,10 +212,12 @@ export default function RegisterPage() {
                 {...register("country")}
               />
 
+              <StateCityFields control={control} setValue={setValue} errors={errors} />
+
               <AuthSubmitButton
                 loading={registerMutation.isPending}
                 loadingText="Creating account…"
-                className="mt-2"
+                className="mt-1 sm:col-span-2"
               >
                 Continue
               </AuthSubmitButton>
@@ -238,7 +229,7 @@ export default function RegisterPage() {
               disabled={registerMutation.isPending || googleMutation.isPending}
             />
 
-            <p className="mt-8 text-center text-sm text-muted-foreground">
+            <p className="mt-3 text-center text-sm text-muted-foreground">
               Already have an account?{" "}
               <Link
                 to="/login"

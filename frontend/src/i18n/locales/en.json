@@ -6363,6 +6363,19 @@
     "loadError": "Could not load mantras right now. Please try again shortly.",
     "audioError": "This audio could not be played.",
     "download": "Download",
+    "nowPlaying": "Now playing",
+    "about": {
+      "gayatri": "A Vedic prayer to the Sun for clarity and wisdom.",
+      "mahamrityunjaya": "A Shiva mantra chanted for healing and protection.",
+      "omnamahshivaya": "The five-syllable chant of devotion to Lord Shiva.",
+      "harekrishna": "A joyful chant of the names of Krishna and Rama.",
+      "gamganapataye": "An invocation to Ganesha before new beginnings.",
+      "hanuman": "A mantra to Hanuman for strength and courage.",
+      "mahalakshmi": "A prayer to Lakshmi for abundance and well-being.",
+      "saraswati": "A prayer to Saraswati for learning and the arts.",
+      "vishnu": "A mantra to Vishnu, the preserver, for peace.",
+      "shriramjairam": "A simple chant in praise of Lord Rama."
+    },
     "downloadAria": "Download {{name}}",
     "categories": {
       "vedic": "Vedic Mantras",
