@@ -1,5 +1,11 @@
 import { API_BASE_URL } from "@/lib/api";
 
+/** The API root always ends in /api; a local .env may give only the host (e.g. http://localhost:5001). */
+const BLOG_API_BASE = (() => {
+  const base = API_BASE_URL.replace(/\/+$/, "");
+  return /\/api$/.test(base) ? base : `${base}/api`;
+})();
+
 /** Public, read-only blog API (/api/blog). Only published articles are ever returned by the server. */
 
 export interface BlogCard {
@@ -51,7 +57,7 @@ export class BlogApiError extends Error {
 async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`${API_BASE_URL}/blog${path}`, { signal });
+    res = await fetch(`${BLOG_API_BASE}/blog${path}`, { signal });
   } catch (e) {
     if ((e as Error)?.name === "AbortError") throw e;
     throw new BlogApiError("Could not reach the server.", 0);

@@ -124,6 +124,9 @@ describe("/blog/:slug article", () => {
     api.article.mockResolvedValue(article({ related: [card(2)] }));
     renderBlog("/blog/article-1");
     expect(await screen.findByRole("heading", { name: /keep reading/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Article 2" })).toHaveAttribute("href", "/blog/article-2");
+    // Listed twice: in the sidebar ("More to read") and in "Keep reading". Both must open the same article.
+    const links = screen.getAllByRole("link", { name: "Article 2" });
+    expect(links).toHaveLength(2);
+    for (const l of links) expect(l).toHaveAttribute("href", "/blog/article-2");
   });
 });

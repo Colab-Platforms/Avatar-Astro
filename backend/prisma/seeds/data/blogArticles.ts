@@ -30,7 +30,7 @@ export const blogArticles: SeedArticle[] = [
     category: "Lunar Phases & Nakshatras",
     tags: ["new moon", "amavasya", "scorpio", "jyeshtha", "nakshatra", "december 2026"],
     coverImageUrl: "/images/blog/new-moon-scorpio-jyeshtha.jpg",
-    coverImageAlt: "A dark new-moon disc with a golden rim beside the hooked line of stars that forms the constellation Scorpius",
+    coverImageAlt: "The Milky Way's bright galactic centre in the region of Scorpius, with the colourful Antares and Rho Ophiuchi clouds, photographed under a dark new-moon sky",
     publishedAt: "2026-12-09T00:30:00.000Z",
     seoTitle: "December 2026 New Moon in Scorpio & Jyeshtha Nakshatra",
     seoDescription:
@@ -88,7 +88,7 @@ export const blogArticles: SeedArticle[] = [
     category: "Planetary Transits",
     tags: ["rahu", "ketu", "capricorn", "cancer", "nodes", "transit", "december 2026"],
     coverImageUrl: "/images/blog/rahu-ketu-transit-2026.jpg",
-    coverImageAlt: "Two lunar nodes, one dark violet and one amber, on opposite ends of a tilted orbit around a pale central disc",
+    coverImageAlt: "A total solar eclipse: the Moon fully covers the Sun, leaving only its pale white corona glowing in a black sky",
     publishedAt: "2026-12-06T04:30:00.000Z",
     seoTitle: "Rahu in Capricorn, Ketu in Cancer: 2026 Transit Explained",
     seoDescription:
@@ -150,7 +150,7 @@ export const blogArticles: SeedArticle[] = [
     category: "Planetary Transits",
     tags: ["saturn", "shani", "pisces", "retrograde", "sade sati", "december 2026"],
     coverImageUrl: "/images/blog/saturn-direct-pisces.jpg",
-    coverImageAlt: "Saturn with its golden rings, with a forward-pointing arrow suggesting a planet resuming direct motion",
+    coverImageAlt: "Saturn and its wide ring system, photographed by NASA's Cassini spacecraft",
     publishedAt: "2026-12-08T04:30:00.000Z",
     seoTitle: "Saturn Direct in Pisces on 11 December 2026: Meaning",
     seoDescription:
@@ -208,7 +208,7 @@ export const blogArticles: SeedArticle[] = [
     category: "Planetary Transits",
     tags: ["jupiter", "guru", "leo", "retrograde", "magha", "december 2026"],
     coverImageUrl: "/images/blog/jupiter-retrograde-leo.jpg",
-    coverImageAlt: "Banded Jupiter with its Great Red Spot and small moons, and a looping dotted line showing retrograde motion",
+    coverImageAlt: "Close-up of Jupiter's Great Red Spot and swirling cloud bands, photographed by NASA's Voyager 1 spacecraft",
     publishedAt: "2026-12-08T10:30:00.000Z",
     seoTitle: "Jupiter Retrograde in Leo, 13 December 2026: Meaning",
     seoDescription:
@@ -255,6 +255,125 @@ export const blogArticles: SeedArticle[] = [
 
 <h2>Conclusion</h2>
 <p>On 13 December 2026, Jupiter turns retrograde at about 2°47' of Leo in Magha, beginning a roughly four-month period of review for the planet of wisdom. Traditional astrology links it with reflection on beliefs, learning, guidance, lineage and generosity, while leaving the real impact to each person's chart. Used well, the months ahead can be a calm opportunity to revisit what you have learned, and to decide what deserves to grow in the new year.</p>
+`,
+  },
+
+  // ───────────────────────────────────────────────────────────────────────────────────────────── 5
+  {
+    slug: "dhanu-sankranti-2026-sun-enters-sagittarius-kharmas",
+    title: "Dhanu Sankranti 2026: Sun Enters Sagittarius and Kharmas Begins",
+    excerpt:
+      "On 16 December 2026 the Sun moves into Sagittarius at Dhanu Sankranti, starting the month known as Kharmas or Dhanurmasa. Here is what the date means, how traditions differ, and how to use the month well.",
+    category: "Planetary Transits",
+    tags: ["dhanu sankranti", "sun transit", "sagittarius", "kharmas", "mula", "december 2026"],
+    coverImageUrl: "/images/blog/dhanu-sankranti-2026.jpg",
+    coverImageAlt: "The Sun's glowing orange surface imaged in ultraviolet light by NASA's Solar Dynamics Observatory",
+    publishedAt: "2026-12-10T02:30:00.000Z",
+    seoTitle: "Dhanu Sankranti 2026: Sun in Sagittarius & Kharmas Explained",
+    seoDescription:
+      "The Sun enters Sagittarius on 16 December 2026 (Dhanu Sankranti). Understand Kharmas, Mula nakshatra, regional customs and how to use the month, without fear.",
+    content: `
+<p>Every month the Sun moves into a new zodiac sign, and in Vedic tradition each of these moments is called a <strong>Sankranti</strong>. The one that falls in mid-December is Dhanu Sankranti, when the Sun enters Sagittarius (Dhanu). It marks the beginning of a month that some communities call Kharmas and others call Dhanurmasa or Margazhi, and it is observed very differently across India. This article explains the date, the astrology of the Sun in Sagittarius, and the customs attached to the month. It offers general information, not predictions for any individual.</p>
+
+<h2>When is Dhanu Sankranti in 2026?</h2>
+<p>Using the Lahiri (Chitrapaksha) ayanamsa, the Sun enters Sagittarius on <strong>16 December 2026 at about 10:25 IST</strong>, which is around 04:55 UTC. At that moment it also enters the nakshatra Mula, which begins at the very first degree of Sagittarius. Before that, from 3 December, the Sun passes through Jyeshtha, the last nakshatra of Scorpio.</p>
+<p>A few cautions about dates. A Sankranti is a precise instant, but festivals and observances follow local rules about which day to keep, and about the "punya kaal", the auspicious window around the ingress. Some regional calendars treat the next sunrise as the start of the new solar month. If you want to follow a custom, check a panchang prepared for your own city and tradition.</p>
+
+<h2>What is a Sankranti?</h2>
+<p>The Sun takes about a year to travel through the twelve signs, spending roughly thirty days in each. The moment it crosses into the next sign is a Sankranti, so there are twelve in a year. The best known is Makar Sankranti in January, when the Sun enters Capricorn, but all twelve are traditionally treated as good days for bathing, charity and prayer. Dhanu Sankranti is the ninth in the sequence and opens the last stretch of the solar year before Makar Sankranti.</p>
+
+<h2>The Sun in Sagittarius</h2>
+<p>Sagittarius is a mutable fire sign ruled by Jupiter, the planet of wisdom, teachers and dharma. The Sun and Jupiter are traditionally friendly, so the Sun is considered comfortable here. The sign's themes are higher learning, belief, ethics, long journeys, mentors and the search for meaning, and it is pictured as an archer aiming an arrow at a distant goal.</p>
+<h3>Mula nakshatra</h3>
+<p>The first nakshatra of Sagittarius is <strong>Mula</strong>, whose name means "the root". It is ruled by Ketu, its deity is Nirrti, the goddess of dissolution, and its symbol is a bunch of roots tied together. Traditional writers link it with getting to the foundation of things: investigation, uprooting what no longer works, and facing hard truths. Please read this as symbolism. It is not a forecast that anything will be lost or broken.</p>
+
+<h2>What is Kharmas?</h2>
+<p>In North Indian tradition the month in which the Sun is in Sagittarius (and, later in the year, in Pisces) is called <strong>Kharmas</strong>. Both signs belong to Jupiter. According to a common explanation, during these months the Sun is in the sign of the teacher and not at its full strength, so new beginnings are best postponed. As a result many families avoid starting major auspicious events such as weddings, the engagement ceremony, housewarming or buying a first home, and they wait for the Sun to enter Capricorn at Makar Sankranti in mid-January 2027.</p>
+<p>This is a custom, not a law. It is stronger in some regions and communities than in others, and some astrologers feel that other factors in a muhurta (auspicious timing) matter more. If an important date is already fixed, speak to your family priest or astrologer, because there are traditions that make exceptions.</p>
+
+<h2>Dhanurmasa and Margazhi in the south</h2>
+<p>In South India the same period is regarded very positively for devotion. In Tamil Nadu, the month of <strong>Margazhi</strong> begins around the day of Dhanu Sankranti, and many people rise before dawn, draw kolam patterns at the doorstep and recite the Tiruppavai of the saint Andal and the Thiruvempavai. In Karnataka and Andhra Pradesh the month is called <strong>Dhanurmasa</strong> and temples hold early morning worship of Vishnu, often with special offerings. In these traditions the month is seen as a time to deepen spiritual practice rather than to wait. The Bhagavad Gita (10.35) also speaks of Margashirsha, the month leading into this one, as the best of months, which is one reason the season is cherished.</p>
+
+<h2>Ways people use the month</h2>
+<p>None of the following is required. They are simply the practices that appear again and again across regions:</p>
+<ul>
+<li><strong>Morning discipline.</strong> Waking early, taking a bath and offering water to the Sun (arghya) while facing east.</li>
+<li><strong>Scripture and study.</strong> Reading a few verses of the Gita or another text each day, a good match for Sagittarius and Jupiter.</li>
+<li><strong>Charity.</strong> Giving food, warm clothing or blankets, which is natural in the colder weeks of the year.</li>
+<li><strong>Quiet remembrance.</strong> Some people light a lamp at sunrise and sunset and keep a few minutes of silence.</li>
+</ul>
+
+<h2>Reflection prompts for the Sagittarius month</h2>
+<ul>
+<li>What do I actually believe, and does the way I spend my days reflect it?</li>
+<li>Who has taught me something important this year, and have I thanked them?</li>
+<li>Which one subject would I like to study properly in the new year?</li>
+<li>What is the "root" issue behind a problem that keeps returning?</li>
+</ul>
+
+<h2>How it might apply to your chart</h2>
+<p>Only a birth chart can show which part of life the Sun's month touches for you. Counting from your ascendant (lagna), Sagittarius is the 9th house for Aries, the 8th for Taurus, the 7th for Gemini, the 6th for Cancer, the 5th for Leo and the 4th for Virgo, and so on. Many astrologers also read the Sun's transit from the Moon sign. The Sun's ingress is a regular monthly event, and it does not by itself promise good or bad results. Your planetary periods (dashas), natal Sun and Jupiter and other transits all affect the reading.</p>
+
+<h2>In short</h2>
+<p>Dhanu Sankranti on 16 December 2026 opens a month in which the Sun travels through Jupiter's fire sign, starting in Mula. Depending on where you live, it may be treated as a time to pause new ventures or as a season of devotion. Either way, it is a natural moment for study, gratitude and honest reflection about what you believe. For anything specific to your life, consult your own chart and a qualified astrologer.</p>
+`,
+  },
+
+  // ───────────────────────────────────────────────────────────────────────────────────────────── 6
+  {
+    slug: "december-2026-full-moon-gemini-ardra-nakshatra",
+    title: "December 2026 Full Moon in Gemini: Ardra Nakshatra Explained",
+    excerpt:
+      "The full moon of 24 December 2026 falls in Gemini, in the nakshatra of Ardra, with the Sun in Sagittarius opposite. Here is what Ardra and the Purnima mean in Vedic astrology, and how to approach the night.",
+    category: "Lunar Phases & Nakshatras",
+    tags: ["full moon", "purnima", "gemini", "ardra", "nakshatra", "december 2026"],
+    coverImageUrl: "/images/blog/full-moon-gemini-ardra.jpg",
+    coverImageAlt: "The full Moon with its dark plains and bright craters, photographed from space by NASA",
+    publishedAt: "2026-12-10T03:30:00.000Z",
+    seoTitle: "December 2026 Full Moon in Gemini: Ardra Nakshatra Meaning",
+    seoDescription:
+      "The 24 December 2026 Purnima falls in Gemini and Ardra nakshatra. Learn its timing, symbolism, Purnima customs and reflective practices, without fear or fatalism.",
+    content: `
+<p>The full moon, or <strong>Purnima</strong>, is the point in the lunar month when the Moon stands directly opposite the Sun and shows its whole face. The Purnima at the end of December 2026 is a particularly interesting one. It falls in the airy sign of Gemini and in the nakshatra of Ardra, a mansion known for storms, tears and sudden clarity. This article explains the timing, the symbolism of the sign and the nakshatra, the customs of Purnima, and some quiet ways to use the night. It is general information, not a prediction for any individual.</p>
+
+<h2>When is the December 2026 Full Moon?</h2>
+<p>Using the Lahiri (Chitrapaksha) ayanamsa, the Moon is exactly opposite the Sun on <strong>24 December 2026 at about 06:58 IST</strong> (01:28 UTC), when it stands at roughly 8 degrees of Gemini. In the Americas this is still the evening of 23 December, so convert the time for your own location. The Sun at that moment is at about the same degree of Sagittarius, in the nakshatra Mula. The monthly ephemeris we checked notes that there are no eclipses in December 2026, so this is an ordinary full moon without eclipse symbolism.</p>
+<p>The tithi of Purnima begins a little before the exact opposition and lasts into the next day, so religious observances may be kept on 23 or 24 December depending on your local panchang. The name of the Hindu month attached to this Purnima also depends on whether your calendar is amanta or purnimanta, so please check a regional source.</p>
+
+<h2>The Moon in Gemini</h2>
+<p>Gemini (Mithuna) is a mutable air sign ruled by Mercury. Traditional themes are communication, curiosity, learning, writing, trade, siblings and quick movement between ideas. The Moon in this sign is usually described as mentally active: a restless, talkative and inquisitive mood rather than a deeply emotional one. A full moon here is a good moment to notice what you have been thinking about and saying, and whether your words and your intentions match.</p>
+
+<h2>Understanding Ardra nakshatra</h2>
+<p>Ardra, whose name means "moist" or "the wet one", is the sixth nakshatra and spans 6°40' to 20°00' of Gemini. The Moon at this full moon is in its first pada (quarter), so near the start of the nakshatra.</p>
+<ul>
+<li><strong>Planetary ruler:</strong> Rahu, the lunar node, which adds intensity, curiosity and a desire to break through limits.</li>
+<li><strong>Deity:</strong> Rudra, the fierce, storm-bringing form of Shiva, who destroys in order to renew.</li>
+<li><strong>Symbol:</strong> a teardrop, and in some texts a diamond or a human head, suggesting feeling and intellect together.</li>
+</ul>
+<h3>Traditional themes</h3>
+<p>Ardra is linked with storms that clear the air. Writers describe sharp intelligence, persistence in research, and the capacity to be changed by difficult experiences. The teardrop speaks of compassion, and the sense that grief and clarity are often connected. Its shadow side, in the traditional descriptions, includes restlessness, blunt speech and a tendency to overthink. These are archetypes and not certainties: a nakshatra describes a style of attention, not a destiny.</p>
+
+<h2>The Sun–Moon axis: Sagittarius and Gemini</h2>
+<p>A full moon always joins two opposite signs, and this one pairs Gemini, the sign of facts and details, with Sagittarius, the sign of beliefs and the bigger picture. The Sun is in Mula, "the root", while the Moon is in Ardra, "the storm". It is a combination that traditional commentators link with questioning what you have taken for granted: the root of a belief tested by the storm of a new idea. That is one way to read it, and you are free to find the symbolism useful or not.</p>
+
+<h2>How Purnima is traditionally observed</h2>
+<p>Purnima is considered an auspicious day across many traditions, and customs vary widely. Many households observe a vrat (fast), keep a Satyanarayana puja, bathe in a river or at home with a prayer, give food or clothes to those in need, or simply look at the moon in the evening and recite a mantra. Some light a lamp for Lakshmi or offer water to the Moon. Families have their own habits, and these are always the best guide. None of this is obligatory, and a few quiet minutes of gratitude are enough.</p>
+
+<h2>Reflection prompts for a Gemini–Ardra full moon</h2>
+<ul>
+<li>What have I been repeating in my head, or to others, and is it still true?</li>
+<li>Which conversation have I been avoiding, and what would a kind, honest version look like?</li>
+<li>What did I learn this year that I should write down before I forget it?</li>
+<li>What storm in my life this year, looking back, cleared something away?</li>
+<li>Who deserves a message of thanks before the year ends?</li>
+</ul>
+<p>Writing for ten minutes by hand, then closing the notebook, is a simple and effective way to use the evening.</p>
+
+<h2>General sky, not a personal forecast</h2>
+<p>A full moon is a public event in the sky, and it affects each chart differently. Astrologers look at which houses Gemini and Sagittarius occupy for you, the strength of Mercury and Jupiter, whether your natal planets sit near 8 degrees of either sign, and which dasha you are running. People born with a Moon in Ardra, or with the Moon in Gemini, may find the day more personal, and even then the interpretation differs between traditions and between teachers. Please do not treat this article, or any article, as advice about health, money, relationships or legal matters.</p>
+
+<h2>A closing thought</h2>
+<p>The Gemini–Ardra full moon of 24 December 2026 arrives just before the year closes, in the sign of communication and the nakshatra of clearing storms. Whether you observe a fast, say a prayer or simply sit by a window with a notebook, it is a natural moment to look back, say what needs saying and let go of what has been weighing on your mind. For a reading that relates to your own birth chart, a consultation with a qualified Vedic astrologer is the right next step.</p>
 `,
   },
 ];
