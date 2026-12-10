@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
+vi.mock("@/lib/knowledge", () => ({ withKnowledge: vi.fn(async (_question: string, base: unknown) => base) }));
 vi.mock("@/lib/guruChat", async (orig) => ({ ...(await orig<object>()), askGuru: vi.fn() }));
 vi.mock("@/lib/chatScreen", () => ({ screenChatMessage: vi.fn() }));
 vi.mock("@/lib/dailyChatLimit", async (orig) => ({ ...(await orig<object>()), fetchDailyChatStatus: vi.fn(), consumeDailyChatSession: vi.fn() }));

@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
+vi.mock("@/lib/knowledge", () => ({ withKnowledge: vi.fn(async (_question: string, base: unknown) => base) }));
 vi.mock("@/lib/guruChat", async (orig) => ({ ...(await orig<object>()), askGuru: vi.fn() }));
 // The server-side checks around every message (screening and the free daily session) are MOCKED so the chat can be tested without a server.
 vi.mock("@/lib/chatScreen", () => ({ screenChatMessage: vi.fn() }));

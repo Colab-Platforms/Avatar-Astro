@@ -40,7 +40,8 @@ const innerVoiceLinks = INNER_VOICE_NAV;
 // Avatar Live sub-pages — used by mobile accordion + isActive check
 const liveLink = { name: "Live", path: "/avatar-live/darshan", key: "nav.live" };
 
-const shopLink = { name: "Shop", path: "/shop", key: "nav.shop" };
+// Shop disabled
+// const shopLink = { name: "Shop", path: "/shop", key: "nav.shop" };
 
 const booksAndMantrasLinks = [
   {
@@ -432,7 +433,6 @@ const Navbar = () => {
                 <span className="absolute -bottom-1 left-0 right-0 h-[2px] bg-[#BC6A4D] rounded-full" />
               )}
             </Link>
-
             */}
 
             {/* Live — goes straight to Live Darshan */}
@@ -553,7 +553,6 @@ const Navbar = () => {
               >
                 {linkName(shopLink)}
               </Link>
-
               */}
 
               {/* Live — goes straight to Live Darshan */}

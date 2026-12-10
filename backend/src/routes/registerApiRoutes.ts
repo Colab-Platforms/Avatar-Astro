@@ -24,9 +24,11 @@ import { createDevotionLibraryPublicRouter } from "../modules/devotionLibrary/de
 import publicChadhawaRoutes from "../modules/chadhawa/chadhawa.public.route.js";
 import publicShopRoutes from "../modules/shop/shop.public.route.js";
 import gemstoneRoutes from "../modules/gemstone/gemstone.route.js";
+import { createKnowledgeRouter } from "../modules/knowledge/knowledge.route.js";
 import { createWalletRouter } from "../modules/payment/wallet.route.js";
 import { createChatRouter } from "../modules/chat/chat.route.js";
 import { createAstrologerChatRouter } from "../modules/chat/chat.astrologer.route.js";
+import { createBlogPublicRouter } from "../modules/blog/blog.public.route.js";
 
 export function registerApiRoutes(app: Express) {
   app.use("/api", healthRoutes);
@@ -68,10 +70,16 @@ export function registerApiRoutes(app: Express) {
   app.use("/api/name-analysis", ...feature("name-analysis"), optionalAuth(), nameAnalysisRoutes);
   app.use("/api/inner-voice", ...feature("inner-voice"), innerVoiceRoutes);
 
+  // Published knowledge base entries (signed-in, read-only).
+  app.use("/api/knowledge", createKnowledgeRouter());
+
   // Signed-in user dashboard data and what the main admin publishes (public, read-only).
   app.use("/api/me", createMeRouter());
   app.use("/api/public", createPublicContentRouter());
   app.use("/api/darshan", darshanRoutes);
+
+  // Published blog articles (public, read-only; drafts and scheduled posts are never returned).
+  app.use("/api/blog", createBlogPublicRouter());
 
   // Astrologer onboarding: applicant application/document flow (signed-in USER), and the
   // public published-astrologer directory (read-only, no auth). SUPERADMIN review/approval

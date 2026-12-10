@@ -35,6 +35,17 @@ function MessageText({ text }: { text: string }) {
   );
 }
 
+const textOf = (m: GuruMessage): string => (typeof m.content === "string" ? m.content : m.content?.message || m.content?.guidance || "…");
+
+/** A guide reply is written as short lines; each line becomes its own chat bubble, like a person texting. */
+export const bubblesOf = (m: GuruMessage): string[] => {
+  const text = textOf(m);
+  if (m.role === "user" || m.error) return [text];
+  const lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+  // A bulleted list stays together in one bubble.
+  return lines.length > 1 && !lines.some((l) => /^[-•*]\s+/.test(l)) ? lines : [text];
+};
+
 interface GuruConversationProps {
   messages: GuruMessage[];
   loading: boolean;
@@ -72,23 +83,36 @@ const GuruConversation = forwardRef<HTMLDivElement, GuruConversationProps>(
             >
               {msg.role === "user" ? <User className="h-4 w-4 text-[#592209]" aria-hidden="true" /> : <Flower2 className="h-4 w-4 text-[#592209]" aria-hidden="true" />}
             </div>
-            <div
-              className={`max-w-[85%] rounded-2xl px-4 py-3 text-[15px] leading-relaxed ${
-                msg.role === "user"
-                  ? "rounded-tr-sm bg-gradient-to-br from-[#592209] to-[#592209] text-[#F5E9D6]"
-                  : "rounded-tl-sm border border-primary/15 bg-[#FBF5EC] text-[#301607] shadow-[0_2px_16px_rgba(89,34,9,0.12)] [&_a]:text-[#592209] [&_a]:underline [&_strong]:font-semibold [&_strong]:text-[#301607] [&_em]:text-[#301607] [&_blockquote]:border-l-2 [&_blockquote]:border-[#E58A45] [&_blockquote]:pl-3"
-              }`}
-            >
-              <MessageText text={typeof msg.content === "string" ? msg.content : msg.content?.message || msg.content?.guidance || "…"} />
-              {msg.error && msg.retryText && onRetry && (
-                <button
-                  type="button"
-                  onClick={() => onRetry(msg.retryText as string)}
-                  className="mt-2 rounded-full border border-[#FF9D4D]/40 px-3 py-1 text-sm text-[#FF9D4D] hover:bg-[#FF9D4D]/10"
+            <div className={`flex min-w-0 flex-1 flex-col gap-2 ${msg.role === "user" ? "items-end" : "items-start"}`}>
+              {bubblesOf(msg).map((line, j) => (
+                <motion.div
+                  key={j}
+                  // Only the newest reply appears line by line; earlier ones (and a restored chat) show at once.
+                  initial={i === messages.length - 1 ? { opacity: 0, y: 6 } : false}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.25, delay: j * 0.6 }}
+                  className="flex max-w-[85%]"
                 >
-                  {t("common.retry")}
-                </button>
-              )}
+                <div
+                  className={`rounded-2xl px-4 py-3 text-[15px] leading-relaxed ${
+                    msg.role === "user"
+                      ? "rounded-tr-sm bg-gradient-to-br from-[#592209] to-[#592209] text-[#F5E9D6]"
+                      : "rounded-tl-sm border border-primary/15 bg-[#FBF5EC] text-[#301607] shadow-[0_2px_16px_rgba(89,34,9,0.12)] [&_a]:text-[#592209] [&_a]:underline [&_strong]:font-semibold [&_strong]:text-[#301607] [&_em]:text-[#301607] [&_blockquote]:border-l-2 [&_blockquote]:border-[#E58A45] [&_blockquote]:pl-3"
+                  }`}
+                >
+                  <MessageText text={line} />
+                  {j === bubblesOf(msg).length - 1 && msg.error && msg.retryText && onRetry && (
+                    <button
+                      type="button"
+                      onClick={() => onRetry(msg.retryText as string)}
+                      className="mt-2 rounded-full border border-[#FF9D4D]/40 px-3 py-1 text-sm text-[#FF9D4D] hover:bg-[#FF9D4D]/10"
+                    >
+                      {t("common.retry")}
+                    </button>
+                  )}
+                </div>
+                </motion.div>
+              ))}
             </div>
           </motion.div>
         ))}

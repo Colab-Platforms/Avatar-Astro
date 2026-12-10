@@ -152,7 +152,7 @@ describe("birthplace and time zone", () => {
 describe("invalid unknown-time input is handled honestly", () => {
   test("rejects impossible, future and out-of-range dates", async () => {
     await assert.rejects(calculateRatna(unknown("2023-02-31")), BirthTimeError);
-    await assert.rejects(calculateRatna(unknown("1700-01-01")), /between 1800/);
+    await assert.rejects(calculateRatna(unknown("1700-01-01")), /between 1900/);
     const next = new Date().getUTCFullYear() + 1;
     await assert.rejects(calculateRatna(unknown(`${next}-01-01`)), BirthTimeError);
   });

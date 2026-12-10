@@ -1093,6 +1093,7 @@ import zodiacCapricorn from "@/assets/zodiac-gold/capricorn.png";
 import zodiacAquarius from "@/assets/zodiac-gold/aquarius.png";
 import zodiacPisces from "@/assets/zodiac-gold/pisces.png";
 import { requireSignIn } from "@/lib/authedFetch";
+import { cleanNameInput, isValidName, NAME_FORMAT_MESSAGE } from "@/lib/inputRules";
 import { useTranslation } from "react-i18next";
 import i18n from "@/i18n";
 import { useGlossary } from "@/i18n/glossary";
@@ -1823,6 +1824,10 @@ export default function App(){
       setError(i18n.t("birthChart.form.errFirstName"));
       return;
     }
+    if(!isValidName(form.firstName)||(form.lastName.trim()&&!isValidName(form.lastName))){
+      setError(NAME_FORMAT_MESSAGE);
+      return;
+    }
     const dt=new Date(year,month-1,day);
     if(dt.getFullYear()!==year||dt.getMonth()!==month-1||dt.getDate()!==day){
       setError(i18n.t("birthChart.form.errDate"));
@@ -1906,11 +1911,11 @@ export default function App(){
             <div style={{display:"grid", gridTemplateColumns:"1fr 1fr", gap:14, marginBottom:4}}>
               <div>
                 <label htmlFor="bc-first" style={{display:"block", color:"#592209", fontWeight:600, fontSize:14, marginBottom:6}}>{t("birthChart.form.firstName")}</label>
-                <input id="bc-first" maxLength={60} autoComplete="given-name" className="bc-input" style={bcInputStyle} value={form.firstName} onChange={e=>up("firstName",e.target.value)} placeholder={t("birthChart.form.firstNamePh")}/>
+                <input id="bc-first" maxLength={60} autoComplete="given-name" className="bc-input" style={bcInputStyle} value={form.firstName} onChange={e=>up("firstName",cleanNameInput(e.target.value))} placeholder={t("birthChart.form.firstNamePh")}/>
               </div>
               <div>
                 <label htmlFor="bc-last" style={{display:"block", color:"#592209", fontWeight:600, fontSize:14, marginBottom:6}}>{t("birthChart.form.lastName")} <span style={{opacity:0.6, fontWeight:400}}>{t("birthChart.form.optional")}</span></label>
-                <input id="bc-last" maxLength={60} autoComplete="family-name" className="bc-input" style={bcInputStyle} value={form.lastName} onChange={e=>up("lastName", e.target.value)} placeholder={t("birthChart.form.lastNamePh")}/>
+                <input id="bc-last" maxLength={60} autoComplete="family-name" className="bc-input" style={bcInputStyle} value={form.lastName} onChange={e=>up("lastName", cleanNameInput(e.target.value))} placeholder={t("birthChart.form.lastNamePh")}/>
               </div>
             </div>
 

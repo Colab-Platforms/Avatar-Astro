@@ -1,0 +1,92 @@
+/// Verified knowledge base: scripture, stories, mantras, astrology rules and remedies.
+/// Only PUBLISHED entries are ever retrieved; publishing requires a named reviewer.
+enum KbEntryType {
+  PASSAGE
+  STORY
+  MANTRA
+  ASTRO_RULE
+  REMEDY
+}
+
+enum KbStatus {
+  DRAFT
+  REVIEWED
+  PUBLISHED
+}
+
+model KbSource {
+  id      String  @id @default(cuid())
+  slug    String  @unique
+  title   String
+  edition String?
+  licence String?
+  url     String?
+
+  entries   KbEntry[]
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  @@map("kb_sources")
+}
+
+model KbEntry {
+  id       String      @id @default(cuid())
+  /// Stable public id, e.g. "bg-2-47". Replies are validated against it.
+  key      String      @unique
+  type     KbEntryType
+  sourceId String      @map("source_id")
+  source   KbSource    @relation(fields: [sourceId], references: [id])
+
+  title          String
+  /// Human citation, e.g. "Bhagavad Gita, Chapter 2, Verse 47".
+  citation       String?
+  originalText   String? @map("original_text")
+  transliteration String?
+  /// Meaning or retelling per language code: { "en": "...", "hi": "..." }.
+  meanings       Json
+  note           String?
+  themes         String[]
+  /// Computed chart fact an ASTRO_RULE applies to, e.g. "planet:saturn:house:7".
+  factKey        String? @map("fact_key")
+  /// SHA-256 of originalText, to detect accidental edits of the Sanskrit.
+  checksum       String?
+
+  /// Search vector of the published text and the model that made it; empty until created.
+  embedding      Float[] @default([])
+  embeddingModel String? @map("embedding_model")
+
+  status     KbStatus  @default(DRAFT)
+  reviewedBy String?   @map("reviewed_by")
+  reviewedAt DateTime? @map("reviewed_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  revisions KbRevision[]
+
+  @@index([status, type])
+  @@index([factKey])
+  @@map("kb_entries")
+}
+
+/// The text of an entry as it was before an edit, so a reviewed wording is never lost.
+model KbRevision {
+  id        String   @id @default(cuid())
+  entryId   String   @map("entry_id")
+  entry     KbEntry  @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  snapshot  Json
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([entryId, createdAt])
+  @@map("kb_revisions")
+}
+
+/// A model reply the app refused, counted to see how often checks fail. No message text and no user id.
+model KbRejection {
+  id        String   @id @default(cuid())
+  feature   String
+  reason    String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@map("kb_rejections")
+}

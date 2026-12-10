@@ -14,6 +14,7 @@ import { HOROSCOPE_TIMEZONE, HoroscopeUnavailableError, todayKey, type Sign } fr
 export { weekRangeOf, sanitizeWeekly, type WeeklySections, type WeeklyHoroscope } from "./weeklyHoroscopeCore.js";
 import { weekRangeOf, sanitizeWeekly, type WeeklySections, type WeeklyHoroscope } from "./weeklyHoroscopeCore.js";
 import { plainAstrologyRule } from "../utils/plainAstrology.js";
+import { claimsPlanets, luckyFor } from "./horoscopeChecks.js";
 
 /** The provider answered, but not with a complete weekly reading. Nothing is stored. */
 export class WeeklyInvalidResponseError extends HoroscopeUnavailableError {}
@@ -61,7 +62,11 @@ export async function generateWeekly(sign: Sign, start: string, end: string): Pr
     console.error("Weekly horoscope provider returned an unusable reading");
     throw new WeeklyInvalidResponseError("The horoscope provider returned an incomplete reading");
   }
-  return { sections, model: OPENROUTER_MODEL };
+  if (claimsPlanets(sections)) {
+    console.error("Weekly horoscope provider claimed planetary events that were not calculated");
+    throw new WeeklyInvalidResponseError("The horoscope provider returned an unusable reading");
+  }
+  return { sections: { ...sections, lucky: luckyFor(sign, start) }, model: OPENROUTER_MODEL };
 }
 
 const view = (sign: Sign, start: string, end: string, sections: WeeklySections, cached: boolean): WeeklyHoroscope => ({

@@ -67,7 +67,11 @@ export function PalmStandardReport({ report, photo, observation, onRetake, onEdi
             return <div key={id} className="py-3">
               <dt className="font-semibold">{t(`palm.standard.lines.${id}`)}</dt>
               <dd className="space-y-2 text-sm">
-                <p className="text-muted-foreground">{t(`palm.standard.status.${status}`)}</p>
+                <p className="text-muted-foreground">{
+                  line?.status === "DETECTED" && line.provenance === "AUTOMATICALLY_DETECTED"
+                    ? t("palm.standard.status.autoDetected", { defaultValue: "Automatically detected (unconfirmed)" })
+                    : t(`palm.standard.status.${status}`)
+                }</p>
                 {line?.status === "DETECTED" && <>
                   {measure && <p>{t("palm.standard.arcLength", { length: number.format(measure.arcLength) })}</p>}
                   <ul className="flex flex-wrap gap-x-4 gap-y-1">

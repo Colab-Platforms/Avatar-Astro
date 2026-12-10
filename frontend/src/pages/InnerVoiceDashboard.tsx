@@ -9,6 +9,7 @@ import { useFeatureTitle } from "@/hooks/useFeatureTitle";
 import { Link } from "react-router-dom";
 import { useAuthStore } from "@/store/authStore";
 import { requireSignIn } from "@/lib/authedFetch";
+import { cleanNameInput, isValidBirthDate, isValidName, localToday } from "@/lib/inputRules";
 import LocationPicker from "@/features/ratna/LocationPicker";
 import type { PlaceResult } from "@/features/ratna/types";
 import "@/features/ratna/ratna.css";
@@ -419,7 +420,10 @@ export default function InnerVoiceDashboard() {
 
   useEffect(()=>{ const s=document.createElement("style"); s.textContent=CSS; document.head.appendChild(s); return()=>{ document.head.removeChild(s); }; },[]);
 
-  const saveProfile=()=>{ if(!form.name.trim()) return; saveNew({fullName:form.name,gender:"",dateOfBirth:form.dob,birthTime:"",birthTimeUnknown:false,birthPlace:form.place}); const p={...form,name:form.name.trim(),pob:(form.place?form.place.label:form.pob).trim(),reason:form.reason.trim()}; try{localStorage.setItem("iv_profile",JSON.stringify(p));}catch{/* storage unavailable */} setProfile(p); setEditing(false); };
+  // A name of letters only, and (when given) a real date of birth that is not in the future.
+  const setupDobBad=!!form.dob&&!isValidBirthDate(form.dob);
+  const setupOk=isValidName(form.name)&&!setupDobBad;
+  const saveProfile=()=>{ if(!setupOk) return; saveNew({fullName:form.name,gender:"",dateOfBirth:form.dob,birthTime:"",birthTimeUnknown:false,birthPlace:form.place}); const p={...form,name:form.name.trim(),pob:(form.place?form.place.label:form.pob).trim(),reason:form.reason.trim()}; try{localStorage.setItem("iv_profile",JSON.stringify(p));}catch{/* storage unavailable */} setProfile(p); setEditing(false); };
   const openEditor=()=>{ setForm({name:"",dob:"",pob:"",place:null,reason:"",sign:"",nakshatra:"",dasha:"",...(profile||{})}); setEditing(true); };
 
   const toggleAction=(id:string)=>{ if(!requireSignIn()) return; const key=localDateKey(); const next=done.includes(id)?done.filter(d=>d!==id):[...done,id]; setDone(next); setSaved(false); try{localStorage.setItem(`iv_done_${key}`,JSON.stringify(next));}catch{/* storage unavailable */} };
@@ -483,8 +487,8 @@ export default function InnerVoiceDashboard() {
           <div className="ivd-setup-sub">{t("innerVoice.dashboard.setup.body")}</div>
           {prefilled && !editing && <p role="status" data-testid="iv-prefilled" style={{fontSize:13,color:"#6B4A37",margin:"0 2px 12px"}}>{t("savedProfile.innerVoiceNote")}</p>}
           <div className="ivd-grid2">
-            <div className="ivd-field"><label>{t("innerVoice.dashboard.setup.name")}</label><input className="ivd-input" placeholder={t("innerVoice.dashboard.setup.namePlaceholder")} maxLength={60} value={form.name} onChange={e=>setForm(f=>({...f,name:e.target.value}))}/></div>
-            <div className="ivd-field"><label>{t("innerVoice.dashboard.setup.dob")}</label><input className="ivd-input" type="date" value={form.dob} onChange={e=>setForm(f=>({...f,dob:e.target.value}))}/></div>
+            <div className="ivd-field"><label>{t("innerVoice.dashboard.setup.name")}</label><input className="ivd-input" placeholder={t("innerVoice.dashboard.setup.namePlaceholder")} maxLength={60} value={form.name} onChange={e=>setForm(f=>({...f,name:cleanNameInput(e.target.value)}))}/></div>
+            <div className="ivd-field"><label>{t("innerVoice.dashboard.setup.dob")}</label><input className="ivd-input" type="date" min="1900-01-01" max={localToday()} value={form.dob} onChange={e=>setForm(f=>({...f,dob:e.target.value}))} aria-invalid={setupDobBad}/>{setupDobBad&&<p role="alert" style={{fontSize:13,color:"#9B2C1D",margin:"6px 2px 0"}}>Please enter a real date of birth that is not in the future.</p>}</div>
             <div className="ivd-field"><label id="ivd-pob-label">{t("innerVoice.dashboard.setup.pob")}</label>
               <LocationPicker value={form.place} onSelect={(place)=>setForm(f=>({...f,place,pob:place?place.label:f.pob}))}/>
               {!form.place&&form.pob&&<p style={{fontSize:12,color:"#6B4A37",margin:"6px 2px 0"}}>{t("innerVoice.dashboard.setup.savedAs", { place: form.pob })}</p>}
@@ -493,7 +497,7 @@ export default function InnerVoiceDashboard() {
             <div className="ivd-field"><label>{t("innerVoice.dashboard.setup.nakshatra")}</label><select className="ivd-select" value={form.nakshatra} onChange={e=>setForm(f=>({...f,nakshatra:e.target.value}))}><option value="">{t("innerVoice.dashboard.setup.select")}</option>{NAKSHATRA.map(n=><option key={n} value={n}>{g("nakshatra", n)}</option>)}</select></div>
           </div>
           <div className="ivd-field" style={{marginBottom:18}}><label>{t("innerVoice.dashboard.setup.reason")}</label><textarea className="ivd-input" rows={3} maxLength={200} placeholder={t("innerVoice.dashboard.setup.reasonPlaceholder")} value={form.reason} onChange={e=>setForm(f=>({...f,reason:e.target.value}))} style={{resize:"vertical",fontSize:16}}/></div>
-          <button className="ivd-setup-btn" onClick={saveProfile} disabled={!form.name.trim()}>{profile?t("innerVoice.dashboard.setup.save"):t("innerVoice.dashboard.setup.start")}</button>
+          <button className="ivd-setup-btn" onClick={saveProfile} disabled={!setupOk}>{profile?t("innerVoice.dashboard.setup.save"):t("innerVoice.dashboard.setup.start")}</button>
           {profile&&<button type="button" className="ivd-setup-btn" style={{background:"transparent",color:"#592209",border:"1px solid rgba(89,34,9,.3)",marginTop:10}} onClick={()=>setEditing(false)}>{t("innerVoice.dashboard.setup.cancel")}</button>}
         </div>
       </div>

@@ -33,3 +33,9 @@ docs/research/*.zip
 
 # Original Palmistry books are local research inputs only.
 /docs/research/astrology-engine/palmistry/books/
+
+# Private Palmistry test photographs are local-only (never tracked, never uploaded, never used for training).
+/docs/research/astrology-engine/palmistry/test-images/
+
+# CV experiment outputs are DERIVED from private palm photos — local-only, never tracked.
+/docs/research/astrology-engine/palmistry/cv-experiments/out/

@@ -11,6 +11,7 @@ import prisma from "@root/prisma.js";
 import { OPENROUTER_MODEL } from "../config/aiModels.js";
 import { DAILY_CHAT_TIMEZONE } from "../config/dailyChatLimit.js";
 import { plainAstrologyRule } from "../utils/plainAstrology.js";
+import { claimsPlanets, luckyFor } from "./horoscopeChecks.js";
 
 export const HOROSCOPE_TIMEZONE = DAILY_CHAT_TIMEZONE; // Asia/Kolkata: the same product-wide "today" as the daily chat limit
 export const SIGNS = ["aries", "taurus", "gemini", "cancer", "leo", "virgo", "libra", "scorpio", "sagittarius", "capricorn", "aquarius", "pisces"] as const;
@@ -104,7 +105,11 @@ async function generate(sign: Sign, dateKey: string): Promise<{ sections: Horosc
     console.error("Daily horoscope provider returned an unusable reading");
     throw new HoroscopeUnavailableError("The horoscope provider returned an incomplete reading");
   }
-  return { sections, model: OPENROUTER_MODEL };
+  if (claimsPlanets(sections)) {
+    console.error("Daily horoscope provider claimed planetary events that were not calculated");
+    throw new HoroscopeUnavailableError("The horoscope provider returned an unusable reading");
+  }
+  return { sections: { ...sections, lucky: luckyFor(sign, dateKey) }, model: OPENROUTER_MODEL };
 }
 
 const view = (sign: Sign, dateKey: string, sections: HoroscopeSections, cached: boolean): DailyHoroscope => ({

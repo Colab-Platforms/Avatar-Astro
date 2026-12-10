@@ -120,7 +120,7 @@ describe("birth time to UTC", () => {
     assert.throws(() => resolveBirthInstant({ ...ok, month: 2, day: 30 }, "Asia/Kolkata"), /does not exist/);
     assert.throws(() => resolveBirthInstant({ ...ok, hour: 24 }, "Asia/Kolkata"), /Invalid/);
     assert.throws(() => resolveBirthInstant({ ...ok, minute: 60 }, "Asia/Kolkata"), /Invalid/);
-    assert.throws(() => resolveBirthInstant({ ...ok, year: 2999 }, "Asia/Kolkata"), /between 1800/);
+    assert.throws(() => resolveBirthInstant({ ...ok, year: 2999 }, "Asia/Kolkata"), /between 1900/);
     assert.throws(() => resolveBirthInstant(ok, "Not/AZone"), /time zone/);
   });
 });

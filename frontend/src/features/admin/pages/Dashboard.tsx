@@ -181,7 +181,9 @@ export default function AdminOverviewPage() {
                     <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
                       <Kpi icon={Activity} label="Live Darshan channels" value={`${platform.data.devotion.liveNow} / ${platform.data.devotion.channels}`} hint="live now / tracked" to="/admin/devotion" />
                       <Kpi icon={Sparkles} label="Temples · pujas · chadhawas" value={`${platform.data.devotion.temples} · ${platform.data.devotion.pujas} · ${platform.data.devotion.chadhawas}`} hint="catalogue entries" to="/admin/devotion" />
+                      {/* Shop disabled
                       <Kpi icon={Coins} label="Shop products" value={fmtCount(platform.data.commerce.products)} hint={`${platform.data.commerce.categories} categories`} to="/admin/shop-orders" />
+                      */}
                       <Kpi icon={BookOpen} label="Content published" value={fmtCount(sum(platform.data.content.filter((c) => c.status === "PUBLISHED"), (c) => c.count))} hint={`${fmtCount(sum(platform.data.content.filter((c) => c.status === "DRAFT"), (c) => c.count))} drafts`} to="/admin/content" />
                     </div>
                   )}

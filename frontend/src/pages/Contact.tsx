@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Check, Loader2, Mail, Orbit, Send, Sparkles, Flower2 } from 'lucide-react';
 import { submitContact } from '@/lib/inquiry';
+import { cleanNameInput, isValidName, NAME_FORMAT_MESSAGE } from '@/lib/inputRules';
 
 const CATEGORIES = [
   'Astrologer Consultation',
@@ -26,6 +27,7 @@ const MAX = { name: 100, email: 254, subject: 120, message: 2000 } as const;
 function validate(f: Form): Errors {
   const e: Errors = {};
   if (f.name.trim().length < 2) e.name = 'Please enter your name.';
+  else if (!isValidName(f.name)) e.name = NAME_FORMAT_MESSAGE;
   if (!EMAIL_RE.test(f.email.trim())) e.email = 'Please enter a valid email address.';
   if (!f.category) e.category = 'Please choose what your enquiry is about.';
   if (f.subject.trim().length < 2) e.subject = 'Please enter a subject.';
@@ -166,7 +168,7 @@ const Contact = () => {
                 <div className="grid gap-3.5 sm:grid-cols-2">
                   <div>
                     <label htmlFor="contact-name" className={labelCls}>Your Name *</label>
-                    <input {...fieldProps('name')} type="text" autoComplete="name" maxLength={MAX.name} className={inputCls} value={form.name} onChange={(e) => set('name', e.target.value)} />
+                    <input {...fieldProps('name')} type="text" autoComplete="name" maxLength={MAX.name} className={inputCls} value={form.name} onChange={(e) => set('name', cleanNameInput(e.target.value))} />
                     {err('name')}
                   </div>
                   <div>

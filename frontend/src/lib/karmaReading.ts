@@ -1,3 +1,4 @@
+import { logRejection } from "@/lib/accuracyReport";
 import { aiChat } from "@/lib/aiClient";
 import { SignInRequiredError } from "@/lib/authedFetch";
 import { calendarFacts, namesAnyCalendarTerm, type TodayCalendar } from "@/lib/karmaCalendar";
@@ -137,5 +138,6 @@ export async function askKarma(question: string, calendar: TodayCalendar | null,
     failure = checked.reason ?? "bad";
   }
   // Never show an answer in another language: say so, in the reply language.
+  logRejection("karma", failure === "wrongLanguage" ? "wrong-language" : "failed-checks");
   throw failure === "wrongLanguage" ? err("wrongLanguage") : err("bad");
 }

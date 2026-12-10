@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import i18n from "@/i18n";
 import { chosenLanguage } from "@/i18n/aiLanguage";
@@ -12,7 +12,7 @@ import { useFeatureTitle } from "@/hooks/useFeatureTitle";
 import { Compass, Loader2, Sun, Moon, Lightbulb, BookOpen, Sparkles, Info } from "lucide-react";
 import { API_BASE_URL } from "@/lib/api";
 import { authedFetch, requireSignIn, SignInRequiredError } from "@/lib/authedFetch";
-import { scriptureForFocus } from "@/lib/lifePathScripture";
+import { publishedScriptureForFocus, scriptureForFocus } from "@/lib/lifePathScripture";
 import { usePrefill } from "@/features/profile/usePrefill";
 import { toPlaceResult, type ProfileNeed } from "@/features/profile/profile";
 import LocationPicker from "@/features/ratna/LocationPicker";
@@ -132,6 +132,13 @@ export default function FutureLifePath() {
   const [error, setError] = useState("");
   const [retryable, setRetryable] = useState(false); // true when the request itself failed, so the same details can be sent again
   const [result, setResult] = useState<LifePathResult | null>(null);
+  const [published, setPublished] = useState<{ focus: string; verse: Awaited<ReturnType<typeof publishedScriptureForFocus>> } | null>(null);
+  useEffect(() => {
+    if (!result) return;
+    let current = true;
+    void publishedScriptureForFocus(focus).then((v) => { if (current) setPublished({ focus, verse: v }); });
+    return () => { current = false; };
+  }, [result, focus]);
   // Saved birth details fill the empty fields; the user can still change them for this reading.
   const { saveNew } = usePrefill(["dateOfBirth", "birthTime", "birthPlace"], (p) => {
     if (p.dateOfBirth) setDob((v) => v || p.dateOfBirth!);
@@ -219,7 +226,8 @@ export default function FutureLifePath() {
 
   const birth = cleanBlock(result?.panchang?.birth);
   const todayBlock = cleanBlock(result?.panchang?.today);
-  const verse = result ? scriptureForFocus(focus) : null;
+  // The built-in verse shows at once; a published one replaces it when it arrives.
+  const verse = result ? (published?.focus === focus && published.verse) || scriptureForFocus(focus) : null;
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-gradient-to-b from-[#FBF5EC] via-[#FAF1E1] to-[#F4E2C0] px-4 pb-24 pt-24 text-[#3B1E10] sm:px-8">

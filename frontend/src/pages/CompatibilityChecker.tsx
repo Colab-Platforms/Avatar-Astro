@@ -1067,6 +1067,7 @@ import zodiacCapricorn from "@/assets/zodiac-gold/capricorn.png";
 import zodiacAquarius from "@/assets/zodiac-gold/aquarius.png";
 import zodiacPisces from "@/assets/zodiac-gold/pisces.png";
 import { authedFetch, requireSignIn, SignInRequiredError } from "@/lib/authedFetch";
+import { cleanNameInput, isValidName, isValidTime, NAME_FORMAT_MESSAGE } from "@/lib/inputRules";
 import { AdvancedDetails } from "@/components/astrology/SimpleReading";
 import { AUTH_API_BASE_URL } from "@/lib/authClient";
 import GunaMilanPanel from "@/features/kundali/GunaMilanPanel";
@@ -1555,7 +1556,7 @@ function PersonForm({ idp, title, accentColor, data, onChange }: { idp: string; 
         <label htmlFor={`${idp}-name`} style={ccLabelStyle}>{t("compat.form.name")}</label>
         <div style={{position:"relative"}}>
           <User size={16} style={{position:"absolute", left:14, top:"50%", transform:"translateY(-50%)", color:"rgba(48,22,7,0.72)", pointerEvents:"none"}}/>
-          <input id={`${idp}-name`} maxLength={60} autoComplete="off" value={data.name} onChange={e => up("name", e.target.value)} placeholder={t("compat.form.namePlaceholder")} style={{...ccInputStyle, paddingLeft:38}} />
+          <input id={`${idp}-name`} maxLength={60} autoComplete="off" value={data.name} onChange={e => up("name", cleanNameInput(e.target.value))} placeholder={t("compat.form.namePlaceholder")} style={{...ccInputStyle, paddingLeft:38}} />
         </div>
       </div>
 
@@ -1821,6 +1822,8 @@ function Results({ result, onReset, onAddDetails }: { result: Result; onReset: (
 
 function checkPerson(p: Person, who: string): string | null {
   if (!p.name.trim() || !p.day || !p.month || !p.year) return i18n.t("compat.errors.incomplete", { who });
+  if (!isValidName(p.name)) return `${who}: ${NAME_FORMAT_MESSAGE}`;
+  if (p.time && !isValidTime(p.time)) return i18n.t("compat.errors.timePlace", { who });
   const day = +p.day, month = +p.month, year = +p.year;
   const dt = new Date(year, month - 1, day);
   if (dt.getFullYear() !== year || dt.getMonth() !== month - 1 || dt.getDate() !== day) return i18n.t("compat.errors.noSuchDate", { who });
@@ -1862,10 +1865,11 @@ export default function App() {
 
   const compute = useCallback(async () => {
     if (phase !== "form") return; // ignore double submits
-    if (!requireSignIn(() => { void compute(); })) return; // signed out: ask, keep the form, then run this once
     setError("");
     const problem = checkPerson(p1, i18n.t("compat.form.person1")) || checkPerson(p2, i18n.t("compat.form.person2"));
     if (problem) { setError(problem); return; }
+    // Checked first, so a wrong name or date is reported before any sign-in prompt.
+    if (!requireSignIn(() => { void compute(); })) return; // signed out: ask, keep the form, then run this once
     saveNew({ fullName: p1.name.trim(), gender: "", dateOfBirth: `${p1.year}-${String(p1.month).padStart(2, "0")}-${String(p1.day).padStart(2, "0")}`, birthTime: p1.time, birthTimeUnknown: false, birthPlace: p1.place });
     const run = ++runRef.current;
     setPhase("loading");

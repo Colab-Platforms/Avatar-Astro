@@ -418,7 +418,7 @@ const TarotResultStyles = () => (
 .trr-instruction{margin:0 auto;max-width:620px;font-size:16px;line-height:1.7;color:#4A3022}
 .trr-cards{display:flex;gap:clamp(12px,2vw,24px);justify-content:center;align-items:flex-start;padding:10px 4px 6px}
 .trr-cards--5{--w:clamp(118px,15vw,176px)}
-.trr-cards--3{--w:clamp(96px,26vw,200px);gap:clamp(10px,3vw,32px)}
+.trr-cards--3{--w:clamp(82px,26vw,200px);gap:clamp(8px,3vw,32px)}
 .trr-card-col{display:flex;flex-direction:column;align-items:center;gap:8px;width:var(--w);flex:0 0 var(--w);perspective:900px;scroll-snap-align:center}
 .trr-card{position:relative;display:block;width:100%;aspect-ratio:2/3;padding:0;border-radius:12px;overflow:hidden;cursor:pointer;background:#2A0F04;border:2px solid #C9873A;box-shadow:0 6px 18px rgba(48,22,7,.28);transition:box-shadow .25s,border-color .25s}
 .trr-card:hover{box-shadow:0 12px 28px rgba(89,34,9,.4)}
@@ -476,7 +476,7 @@ const TarotResultStyles = () => (
 .trr-chips li{padding:4px 12px;border-radius:999px;border:1px solid rgba(89,34,9,.3);background:rgba(89,34,9,.07);font-size:14px;font-weight:500;color:#592209}
 .trr-follow{margin-top:clamp(36px,6vw,64px)}
 @media (max-width:1100px){
-  .trr-root{padding-top:72px}
+  .trr-root{padding-top:96px}
 }
 @media (max-width:900px){
   .trr-guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))}

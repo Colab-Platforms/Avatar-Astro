@@ -1,3 +1,4 @@
+import { buildFactKey } from "@/lib/knowledgeForm";
 import type { KundaliResult } from "./types";
 import { getTerm } from "@/lib/astroGlossary";
 import i18n from "@/i18n";
@@ -133,7 +134,8 @@ const lagnaText = (s: Sign) => D(`kundali.lagnaText.${s}`, LAGNA_TEXT[s]);
 const moonText = (s: Sign) => D(`kundali.moonText.${s}`, MOON_TEXT[s]);
 const grahaTopic = (p: string) => D(`kundali.grahaTopic.${p}`, GRAHA_TOPIC[p]);
 
-export function buildKundaliGuide(k: KundaliResult): KundaliGuideData {
+/** `reviewed` holds published knowledge base wording by chart fact; it replaces the built-in text where present. */
+export function buildKundaliGuide(k: KundaliResult, reviewed: Record<string, string> = {}): KundaliGuideData {
   const g: KundaliGuideData = { houses: !!k.lagna && !!k.planets, personality: [], career: [], relationships: [], strengths: [], challenges: [], important: [], notes: [] };
   const planets = k.planets ?? [];
   const where = (name: string) => planets.find((p) => p.planet === name);
@@ -154,7 +156,7 @@ export function buildKundaliGuide(k: KundaliResult): KundaliGuideData {
     g.personality.push({
       title: T("kundali.insight.lagna.title"),
       fact: T("kundali.insight.lagna.fact", { rashi: rashiName(k.lagna.rashi), hindi: k.lagna.rashi.hindi, degree: k.lagna.degreeInSign }),
-      meaning: T("kundali.insight.lagna.meaning", { text: lagnaText(lagnaSign) }),
+      meaning: T("kundali.insight.lagna.meaning", { text: reviewed[buildFactKey("lagna", lagnaSign)] ?? lagnaText(lagnaSign) }),
     });
     const lord = LORD[lagnaSign];
     const lp = where(lord);
@@ -170,7 +172,7 @@ export function buildKundaliGuide(k: KundaliResult): KundaliGuideData {
     fact: k.moon.nakshatra
       ? T("kundali.insight.moon.factWithNakshatra", { rashi: rashiName(k.moon.rashi), hindi: k.moon.rashi.hindi, nakshatra: nakshatraName(k.moon.nakshatra.name) })
       : T("kundali.insight.moon.fact", { rashi: rashiName(k.moon.rashi), hindi: k.moon.rashi.hindi }),
-    meaning: T("kundali.insight.moon.meaning", { text: moonText(moonSign) }),
+    meaning: T("kundali.insight.moon.meaning", { text: reviewed[buildFactKey("moon", moonSign)] ?? moonText(moonSign) }),
   });
   else if (k.moon.candidates.length) g.notes.push(T("kundali.insight.moon.uncertainNote", { list: k.moon.candidates.map((c) => rashiName(c)).join(T("kundali.insight.or")) }));
 
@@ -243,7 +245,7 @@ export function buildKundaliGuide(k: KundaliResult): KundaliGuideData {
       mahadasha: planetName(k.dasha.mahadasha.lord), start: k.dasha.mahadasha.start, end: k.dasha.mahadasha.end,
       antardasha: planetName(k.dasha.antardasha.lord), nakshatra: nakshatraName(k.dasha.moonNakshatra),
     }),
-    meaning: T("kundali.insight.dasha.meaning", { lord: planetName(k.dasha.mahadasha.lord), theme: dashaTheme(k.dasha.mahadasha.lord) ?? T("kundali.insight.dasha.ownThemes") }),
+    meaning: T("kundali.insight.dasha.meaning", { lord: planetName(k.dasha.mahadasha.lord), theme: reviewed[buildFactKey("dasha", k.dasha.mahadasha.lord)] ?? dashaTheme(k.dasha.mahadasha.lord) ?? T("kundali.insight.dasha.ownThemes") }),
   });
   if (k.moon.nakshatra) g.important.push({
     title: T("kundali.insight.nakshatra.title"),

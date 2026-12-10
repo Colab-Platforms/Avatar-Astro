@@ -28,5 +28,12 @@ export default defineConfig(({ mode }) => ({
     alias: {
       "@": path.resolve(__dirname, "./src"),
     },
+    // One copy of React, so the blog editor's hooks never run against a second instance.
+    dedupe: ["react", "react-dom"],
+  },
+  // The blog editor (lazy-loaded in the admin) is pre-bundled up front. Without this, the first visit to it in dev
+  // makes Vite re-optimise and reload mid-render, which shows as an "Invalid hook call" the first time only.
+  optimizeDeps: {
+    include: ["@tiptap/react", "@tiptap/starter-kit", "@tiptap/extension-image", "@tiptap/extension-placeholder"],
   },
 }));

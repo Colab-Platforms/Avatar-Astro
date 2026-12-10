@@ -55,11 +55,15 @@ describe("Ratna Jyotish form: personal details, no Panchang input", () => {
   it("validates name, weight and the Samvat range", async () => {
     renderApp();
     fillPersonalAndPanchang();
+    // Digits never get into the field: they are dropped as they are typed.
     fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "R2D2" } });
+    expect(screen.getByLabelText("Full name")).toHaveValue("RD");
+    // A name that does not start with a letter is still refused on submit.
+    fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "-Rahul" } });
     fireEvent.change(screen.getByLabelText("Weight (kg)"), { target: { value: "-4" } });
     fireEvent.change(screen.getByLabelText("Date of birth"), { target: { value: "1700-01-01" } });
     fireEvent.click(screen.getByRole("button", { name: "CALCULATE MY RATNA" }));
-    expect(await screen.findByText(/letters, spaces, dots/)).toBeInTheDocument();
+    expect(await screen.findByText(/letters only/)).toBeInTheDocument();
     expect(screen.getByText("Enter a weight between 2 and 300 kg.")).toBeInTheDocument();
     expect(screen.getByText("Please enter a year from 1800 onwards.")).toBeInTheDocument();
     expect(api.calculate).not.toHaveBeenCalled();
