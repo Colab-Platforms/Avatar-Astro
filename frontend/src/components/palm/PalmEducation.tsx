@@ -5,6 +5,7 @@ export default function PalmEducation() {
   const { t } = useTranslation();
   return <EducationSection
     idPrefix="palm"
+    layout="split"
     title={t("palm.education.title")}
     blocks={[
       { heading: t("palm.education.b0.heading"), paragraphs: [t("palm.standard.educationAbout")] },
