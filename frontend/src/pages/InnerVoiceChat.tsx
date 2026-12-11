@@ -12,34 +12,30 @@ import GuruProgressBar from "@/components/ai-guru/GuruProgressBar";
 import GuruConversation from "@/components/ai-guru/GuruConversation";
 import GuruChatInput from "@/components/ai-guru/GuruChatInput";
 import GuruChartSwitch from "@/components/ai-guru/GuruChartSwitch";
-import { chartFactsFor, chartPrompt, fetchChartRules, fetchGuruChart, type GuruChart } from "@/lib/guruChart";
+import { fetchGuruChart, type GuruChart } from "@/lib/guruChart";
 import { useTranslation } from "react-i18next";
-import { chosenLanguage, detectInputLanguage, replyLanguage } from "@/i18n/aiLanguage";
+import { chosenLanguage, replyLanguage } from "@/i18n/aiLanguage";
 import { isLocale, localeInfo } from "@/i18n/languages";
 import { detectLanguageRequest } from "@/i18n/languageRequest";
 import { setLanguage } from "@/i18n";
 import { intlTag } from "@/features/muhurat/format";
 import { aiChat } from "@/lib/aiClient";
-import { screenChatMessage } from "@/lib/chatScreen";
 import { SignInRequiredError } from "@/lib/authedFetch";
 import { authRequest, AuthApiError } from "@/lib/authClient";
 import { resolveRestoreTarget, conversationUrl } from "@/lib/guruSessionRestore";
 import { stripUncalculated } from "@/lib/guruReport";
-import { withKnowledge } from "@/lib/knowledge";
 import { askGuru, GuruChatError, MAX_GURU_INPUT_CHARS } from "@/lib/guruChat";
-import { fetchDailyChatStatus, consumeDailyChatSession, DailyChatLimitError } from "@/lib/dailyChatLimit";
+import { fetchDailyChatStatus, DailyChatLimitError } from "@/lib/dailyChatLimit";
 import { useDailyChatLimitStore, useDailyChatCountdownTicker, formatRemaining } from "@/store/dailyChatLimitStore";
 import { authedFetch, requireSignIn } from "@/lib/authedFetch";
 import { ASTROLOGERS } from "@/data/astrologers";
-import { assignPersona, lastPersonaId, personaInstruction, rememberPersona, type PersonaChoice } from "@/lib/guruPersona";
+import { assignPersona, lastPersonaId, rememberPersona, type PersonaChoice } from "@/lib/guruPersona";
 import { takeHandoff, hasPendingHandoff } from "@/lib/guruHandoff";
 import WelcomePanel from "@/components/ai-guru/WelcomePanel";
 import { type GuruTopic } from "@/components/ai-guru/topics";
 import { useAuthStore } from "@/store/authStore";
 import { SearchingGuru, GuruUnavailable } from "@/components/ai-guru/PersonaCard";
 import { guruTiming, typingDelayMs } from "@/lib/guruTiming";
-import { allowedReferences, buildGrounding, groundingPrompt, wantsCalendar } from "@/lib/guruScripture";
-import { fetchTodayCalendar } from "@/lib/karmaCalendar";
 
 
 // Configurable so a deprecated/renamed model doesn't require a code change —
@@ -1241,7 +1237,6 @@ export default function InnerVoiceChat(){
   };
 
   const autoResize=()=>{const ta=textareaRef.current;if(!ta)return;ta.style.height="auto";ta.style.height=Math.min(ta.scrollHeight,140)+"px";};
-  const lastGuruText=()=>{const g=[...messages].reverse().find(m=>m.role==="guru"&&!m.error&&!m.local);return typeof g?.content==="string"?g.content:g?.content?.message;};
   const buildHistory=()=>messages.filter(m=>!m.error&&!m.local).map(m=>({role:(m.role==="user"?"user":"assistant") as "user"|"assistant",content:typeof m.content==="string"?m.content:(m.content?.message||"[response]")}));
 
   const send=async(text,{retry=false}={})=>{
@@ -1265,36 +1260,6 @@ export default function InnerVoiceChat(){
     // No chat opens without an available profile: find one first; if there is none the message stays in the box.
     if(!personaRef.current&&!(await findGuru(msg))){setInput(msg);return;}
     setLoading(true);
-    // Screen first: personal-contact / "are you human?" messages go to the admin queue and off-topic
-    // ones are refused. Neither reaches the AI nor uses the daily timer. Retries were already screened.
-    if(!retry){
-      try{
-        const outcome=await screenChatMessage(msg,lastGuruText());
-        if(outcome.action!=="ALLOW"){
-          setInput("");if(textareaRef.current)textareaRef.current.style.height="24px";
-          setMessages(prev=>[...prev.filter(m=>!m.error),
-            {role:"user",content:msg,local:true},
-            {role:"guru",local:true,escalated:outcome.action==="ESCALATED",content:{type:"gathering",message:screenReply(outcome)}}]);
-          setLoading(false);
-          return;
-        }
-      }catch(e){
-        setLoading(false);
-        if(!(e instanceof SignInRequiredError))alert(e instanceof Error?e.message:t("guru.errors.screenFailed"));
-        return;
-      }
-    }
-    // Server-side gate: starts today's 5-minute window on the first message,
-    // rejects once it has run out. Nothing is added to the thread if rejected.
-    try{
-      const session=await consumeDailyChatSession();
-      useDailyChatLimitStore.getState().setSession(session);
-    }catch(e){
-      setLoading(false);
-      if(e instanceof DailyChatLimitError&&e.session)useDailyChatLimitStore.getState().setSession(e.session);
-      else alert(e instanceof Error?e.message:t("guru.limit.startFailed"));
-      return;
-    }
     setInput("");if(textareaRef.current)textareaRef.current.style.height="24px";
     // On retry the user's message is already shown; only drop the failed reply.
     if(!retry)setMessages(prev=>[...prev,{role:"user",content:msg}]);
@@ -1304,40 +1269,42 @@ export default function InnerVoiceChat(){
       // The typing indicator lasts at least as long as the length of the message suggests. It starts now, together with the
       // real request, so the answer is never held back beyond that and a slow answer adds nothing.
       const typingDone=new Promise<void>(r=>setTimeout(r,typingDelayMs(msg)));
-      // Scripture and calendar facts come only from verified sources: the curated verse list, a short list of Bhagavata
-      // stories, and (only when the user asks about the Hindu calendar) the calculated Panchang.
-      const asksCalendar=wantsCalendar(msg);
-      const calendar=asksCalendar?await fetchTodayCalendar().catch(()=>null):null;
-      const grounding=await withKnowledge(msg,buildGrounding(msg,calendar,asksCalendar));
-      let chartBlock="";
-      if(useChart){
-        const mine=chart??await fetchGuruChart();
-        const facts=chartFactsFor(mine,msg);
-        chartBlock=chartPrompt(mine,facts,await fetchChartRules(msg,facts));
-      }
-      const extraSystem=[
-        personaInstruction(choice),
-        authUser?.firstName?`The person's first name is ${authUser.firstName.trim().split(/\s+/)[0].slice(0,40)}.`:"",
-        groundingPrompt(grounding),
-        chartBlock,
-        topic?`Topic chosen by the user: ${topic.title}. ${topic.hint}`:"",
-        ctx&&ctx.context?`The user is asking about their own "${ctx.featureName}" result. Use these facts about it and do not invent others: ${ctx.context}`:"",
-      ].filter(Boolean).join("\n\n");
       // History excludes the failed-reply bubbles and the message being sent now.
       const history=buildHistory().filter(h=>h.content);
-      const baseHistory=retry?history.slice(0,-1):history;
-      // Typing language is detected automatically and is only a hint: the reply is always in the language chosen in the selector.
-      const detected=detectInputLanguage(msg);
-      const replyIn=replyLanguage();
-      const detectedName=detected==="hinglish"?"Hinglish (Hindi in Roman letters)":localeInfo(detected).english;
-      const inputHint=`The user's latest message appears to be written in ${detectedName}. Understand it in whatever language it is written, but write your reply only in ${localeInfo(replyIn).english}.`;
-      // The reply is shown only after the typing moment; a reply that arrives early waits for it, a late one is shown at once.
-      const [data]=await Promise.all([askGuru(baseHistory,msg,inputHint,conversationIdRef.current||undefined,extraSystem,allowedReferences(grounding),replyIn),typingDone]);
+      // Everything else (screening, the daily limit, verses, chart, prompt, model and checks) happens on the server.
+      const [result]=await Promise.all([askGuru({
+        message:msg,
+        history:retry?history.slice(0,-1):history,
+        language:replyLanguage(),
+        useChart,
+        topicId:topic?.id??null,
+        focus:choice?(choice.matched.length?choice.matched:choice.profile.expertise):[],
+        handoff:ctx&&ctx.context?{featureName:ctx.featureName,context:ctx.context}:null,
+        conversationId:conversationIdRef.current||undefined,
+      }),typingDone]);
+      if(result.action!=="REPLY"){
+        // Contact requests and off-topic messages get a fixed reply; neither is part of the AI conversation.
+        setMessages(prev=>{
+          const rest=prev.filter(m=>!m.error);
+          const last=rest[rest.length-1];
+          if(last?.role==="user")rest[rest.length-1]={...last,local:true};
+          return [...rest,{role:"guru",local:true,escalated:result.action==="ESCALATED",content:{type:"gathering",message:screenReply(result)}}];
+        });
+        return;
+      }
+      if(result.session)useDailyChatLimitStore.getState().setSession(result.session);
+      const data=result.turn;
       if(data.conversationId){conversationIdRef.current=data.conversationId;syncUrl(data.conversationId);}
       setMessages(prev=>[...prev.filter(m=>!m.error),{role:"guru",content:data}]);
       if(data.progress)setProgress(data.progress);
       if(data.readyForDiagnosis)setReadyForDiagnosis(true);
     }catch(e){
+      if(e instanceof DailyChatLimitError){
+        // Nothing is added to the thread when the daily time is used up: the message goes back into the box.
+        if(e.session)useDailyChatLimitStore.getState().setSession(e.session);
+        if(!retry){setMessages(prev=>prev.slice(0,-1));setInput(msg);}
+        return;
+      }
       console.error("[AI Guru] Consultation request failed:",e);
       const errMsg=e instanceof GuruChatError?e.message:t("common.genericError");
       setMessages(prev=>[...prev.filter(m=>!m.error),{role:"guru",error:true,retryText:msg,content:{type:"gathering",message:errMsg}}]);

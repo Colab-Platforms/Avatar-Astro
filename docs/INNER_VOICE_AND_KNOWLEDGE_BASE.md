@@ -23,18 +23,31 @@ It describes the code on branch `accuracy-kb`.
 
 ## 3. AI Guru: how one reply is made
 
-Code: `frontend/src/pages/InnerVoiceChat.tsx` (function `send`).
+Everything happens on the server, in one request: `POST /api/inner-voice/guru/reply` (`backend/src/modules/guru/`).
+The browser (`frontend/src/lib/guruChat.ts`) sends only the message, the last 14 messages, the chosen language, the
+chart switch, the topic id, the profile's expertise areas and any result carried over from another feature. It never
+sees the prompt.
+
+| File | Does |
+|---|---|
+| `guru.route.ts` | Steps 1 to 3 and billing, then calls the service |
+| `guru.service.ts` | Steps 3 to 8: verses, chart, prompt, model call, checks |
+| `guru.prompt.ts` | The main instructions (`GURU_SYSTEM`), topic hints, profile emphasis |
+| `guru.scripture.ts`, `shlokaCatalog.ts` | Built-in verses and stories, reference checker |
+| `guru.chart.ts` | Chart facts and rules turned into instructions |
+| `guru.language.ts` | Typed-language hint and the reply-language check |
+| `guru.request.ts` | Checks what the browser sent; parses the model reply |
 
 ```mermaid
 flowchart TD
-  A[User sends a message] --> B[1. Screening<br/>POST /api/inner-voice/chat/screen]
+  A[User sends a message<br/>POST /api/inner-voice/guru/reply] --> B[1. Screening]
   B -->|off topic or contact request| X[Fixed reply, no guidance]
-  B -->|allowed| C[2. Daily time limit<br/>POST /api/inner-voice/chat/consume]
+  B -->|allowed| C[2. Daily time limit, then billing<br/>chat.guru, only if a price is switched on]
   C --> D[3. Today's calendar<br/>only if the message asks]
-  D --> E[4. Knowledge search<br/>POST /api/knowledge/search]
+  D --> E[4. Knowledge search]
   E --> F[5. Birth chart and astrology rules<br/>only if the user ticked the box]
   F --> G[6. Build the prompt]
-  G --> H[7. Model call<br/>POST /api/ai/chat to Groq]
+  G --> H[7. Model call to Groq]
   H --> I{8. Checks}
   I -->|pass| J[Reply shown]
   I -->|fail| K[Error shown, reason counted]
@@ -52,8 +65,7 @@ Code: `backend/src/utils/chatScreening.ts`.
 
 ### Step 2: daily time limit
 
-Five minutes a day (India time), set in `backend/src/config/dailyChatLimit.ts`. `DAILY_CHAT_SECONDS` can lengthen it
-for local testing; it is ignored when `NODE_ENV=production`.
+Five minutes a day (India time), set in `backend/src/config/dailyChatLimit.ts`. No environment setting changes it.
 
 ### Step 3: calendar
 
@@ -99,12 +111,13 @@ Code: `backend/src/modules/gemstone/chart.guru.ts`, `frontend/src/lib/guruChart.
 
 ### Step 6: what is sent to the model
 
-1. The base instructions (`GURU_CONSULTATION_SYSTEM` in `frontend/src/lib/guruChat.ts`).
-2. A language instruction (ten languages).
+1. The base instructions (`GURU_SYSTEM` in `backend/src/modules/guru/guru.prompt.ts`).
+2. A hint naming the language the message was typed in.
 3. One block with: the chosen persona, the verified verses and story, the calendar rule, the chart block, the topic,
    and any result the user carried over from another feature.
 4. The last 14 messages.
-5. The new message (up to 1,000 characters).
+5. The reply-language instruction (ten languages).
+6. The new message (up to 1,000 characters).
 
 Main behaviour rules: chat like a friend texting, in 2 to 4 short lines, each shown as its own bubble; use the first
 name now and then; end almost every reply with one question that keeps the conversation going; for a vague personal
@@ -115,7 +128,7 @@ needed.
 
 ### Step 7 and 8: model call and checks
 
-The backend (`backend/src/routes/aiProxyRoutes.ts`) forwards the request to Groq. The model returns JSON. Then:
+The server calls Groq (`backend/src/utils/groqChat.ts`). The model returns JSON. Then:
 
 | Check | If it fails |
 |---|---|
@@ -123,7 +136,8 @@ The backend (`backend/src/routes/aiProxyRoutes.ts`) forwards the request to Groq
 | Reply is in the chosen language | Asked once more, then refused |
 | Every chapter and verse number was supplied | Refused |
 
-Refused replies are counted by feature and reason only, with no message text.
+Refused replies are counted by feature and reason only, with no message text. A refused or failed reply is not billed.
+The shown reply is saved to the user's conversations (`readingSpecs.ts`).
 
 ### Worked example
 
@@ -245,9 +259,9 @@ Cost: embeddings were observed at about $0.01 per million tokens. Model calls co
 
 ## 9. Known limits
 
-- **Guru limits can be bypassed.** Screening and the time limit are separate calls made by the browser. `/api/ai/chat`
-  checks only sign-in and a rate limit.
-- **Guru is not billed.** Billing happens only when a billing key is sent, and Guru sends none.
+- **Karma, Shloka and voice chat still build their prompts in the browser** and call `/api/ai/chat`, which checks only
+  sign-in and a rate limit. Until they move to the server too, a signed-in user can send any prompt to that endpoint.
+- Guru billing uses the `chat.guru` price, which is off until an admin switches it on.
 - Search uses only the latest message.
 - Checks confirm verse numbers and language. They do not confirm that an explanation is correct, or that planets named
   in a reply match the chart.
