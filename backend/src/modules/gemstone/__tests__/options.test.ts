@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { computePlanets } from "../chart.engine.js";
+import { computeBirthChart, computePlanets, lahiriAyanamsa } from "../chart.engine.js";
 import { computePanchang, limbsAt } from "../panchang.js";
 import { resolveBirthInstant, resolveLocalInstant } from "../birth.time.js";
 
@@ -17,6 +17,48 @@ test("the true node stays close to the mean node, and the mean node remains the 
     largest = Math.max(largest, separation(mean, t.Rahu.longitude));
   }
   assert.ok(largest > 0.5 && largest < 2, `largest difference ${largest}`);
+});
+
+// Doc 05 (B2): the Swiss-Eph/AstroSage/Jagannatha-Hora Lahiri anchor is 23.857092 deg at J2000, exactly
+// 14.52" (0.004032 deg) above MyBhagya's ICRC-official 23.85306 deg. Same precession rate, so the two modes
+// differ by that constant at every epoch. ICRC-official stays the default; "sweph" is an opt-in alignment.
+const SWEPH_MINUS_ICRC = 23.857092 - 23.85306;
+
+test("the Swiss-Eph/AstroSage Lahiri anchor is an option; ICRC-official stays the default", () => {
+  for (let i = 0; i < 50; i++) {
+    const at = new Date(Date.UTC(1950, 0, 1) + i * 500 * 86_400_000);
+    // the default is unchanged and equals the ICRC-official mode
+    assert.equal(lahiriAyanamsa(at), lahiriAyanamsa(at, "icrc"));
+    // the two modes differ by exactly the constant anchor offset at every epoch
+    assert.ok(
+      Math.abs((lahiriAyanamsa(at, "sweph") - lahiriAyanamsa(at, "icrc")) - SWEPH_MINUS_ICRC) < 1e-9,
+      `ayanamsa delta at ${at.toISOString()}`,
+    );
+    // a larger ayanamsa makes every sidereal longitude smaller by the same constant; nothing else moves
+    const icrc = computePlanets(at); // default
+    const sweph = computePlanets(at, { ayanamsa: "sweph" });
+    for (const p of ["Sun", "Moon", "Saturn", "Rahu"] as const) {
+      const d = ((icrc[p].longitude - sweph[p].longitude + 540) % 360) - 180;
+      assert.ok(Math.abs(d - SWEPH_MINUS_ICRC) < 1e-9, `${p} delta ${d}`);
+    }
+  }
+});
+
+test("the sweph Lahiri mode matches the Swiss-Eph J2000 value of 23.857092 deg", () => {
+  const a = lahiriAyanamsa(new Date("2000-01-01T12:00:00Z"), "sweph");
+  assert.ok(Math.abs(a - 23.857092) < 0.001, String(a));
+});
+
+test("computeBirthChart applies the chosen ayanamsa to both the chart value and the ascendant", () => {
+  const at = new Date("1990-08-15T07:00:00Z");
+  const lat = 28.6139, lon = 77.209;
+  const icrc = computeBirthChart(at, lat, lon); // default
+  const sweph = computeBirthChart(at, lat, lon, { ayanamsa: "sweph" });
+  // the reported ayanamsa follows the mode
+  assert.ok(Math.abs((sweph.ayanamsa - icrc.ayanamsa) - SWEPH_MINUS_ICRC) < 1e-9);
+  // the ascendant is shifted by the same constant as the planets (chart stays internally consistent)
+  const ascDelta = ((icrc.ascendant.longitude - sweph.ascendant.longitude + 540) % 360) - 180;
+  assert.ok(Math.abs(ascDelta - SWEPH_MINUS_ICRC) < 1e-9, `ascendant delta ${ascDelta}`);
 });
 
 const place = { latitude: 19.36, longitude: 72.8, timezone: "Asia/Kolkata" };
