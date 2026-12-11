@@ -23,6 +23,18 @@ import { SIGNS, type Planet, type Sign } from "./gemstone.catalogue.js";
 export const LAHIRI_AYANAMSA_J2000 = 23.85306;
 export const MAX_LATITUDE = 66;
 
+/**
+ * Lahiri anchor convention. The precession rate is identical in both; only the J2000 anchor differs by a
+ * constant 14.52" (see docs/research/astrology-engine/05_ACCURACY_BENCHMARKS.md B2):
+ *  - "icrc": existing ICRC-aligned MyBhagya default.
+ *  - "sweph": alternative anchor sampled from Swiss Ephemeris SE_SIDM_LAHIRI, with MyBhagya precession.
+ */
+export type AyanamsaMode = "icrc" | "sweph";
+export const LAHIRI_ANCHOR_J2000: Record<AyanamsaMode, number> = {
+  icrc: LAHIRI_AYANAMSA_J2000,
+  sweph: 23.857092,
+};
+
 export interface PlanetPosition {
   planet: Planet;
   longitude: number; // sidereal degrees [0, 360)
@@ -57,9 +69,9 @@ const centuries = (time: Astronomy.AstroTime): number => time.tt / 36525;
 const precessionDegrees = (T: number): number =>
   (5028.796195 * T + 1.1054348 * T * T) / 3600;
 
-/** Mean Lahiri ayanamsa (degrees) for an instant. */
-export const lahiriAyanamsa = (date: Date): number =>
-  LAHIRI_AYANAMSA_J2000 +
+/** Mean Lahiri ayanamsa (degrees) for an instant. Defaults to the ICRC-aligned anchor. */
+export const lahiriAyanamsa = (date: Date, mode: AyanamsaMode = "icrc"): number =>
+  LAHIRI_ANCHOR_J2000[mode] +
   precessionDegrees(centuries(Astronomy.MakeTime(date)));
 
 const toPosition = (
@@ -95,8 +107,8 @@ const tropicalLongitudeOfDate = (body: Astronomy.Body, date: Date): number => {
 };
 
 /** Sidereal (Lahiri) geocentric longitude of the Sun, degrees [0, 360). */
-export const siderealSunLongitude = (date: Date): number =>
-  norm(tropicalLongitudeOfDate(Astronomy.Body.Sun, date) - lahiriAyanamsa(date));
+export const siderealSunLongitude = (date: Date, ayanamsa?: AyanamsaMode): number =>
+  norm(tropicalLongitudeOfDate(Astronomy.Body.Sun, date) - lahiriAyanamsa(date, ayanamsa));
 
 /** Mean ascending node of the Moon (tropical, of date) — Meeus ch. 47. */
 const meanNodeTropical = (date: Date): number => {
@@ -122,6 +134,8 @@ const trueNodeTropical = (date: Date): number => {
 export interface PlanetOptions {
   /** Rahu/Ketu from the mean node (the default, and what the app shows) or the true node. */
   node?: "mean" | "true";
+  /** Lahiri anchor convention: "icrc" (default, Indian official) or "sweph" (AstroSage/JHora/Swiss-Eph). */
+  ayanamsa?: AyanamsaMode;
 }
 
 /** Tropical Ascendant (degrees) for an instant and geographic location. */
@@ -161,8 +175,8 @@ export const assertValidLocation = (latitude: number, longitude: number) => {
 };
 
 /** Sidereal positions of the nine grahas (no houses). */
-export const computePlanets = (date: Date, { node = "mean" }: PlanetOptions = {}): Record<Planet, PlanetPosition> => {
-  const ayan = lahiriAyanamsa(date);
+export const computePlanets = (date: Date, { node = "mean", ayanamsa = "icrc" }: PlanetOptions = {}): Record<Planet, PlanetPosition> => {
+  const ayan = lahiriAyanamsa(date, ayanamsa);
   const out = {} as Record<Planet, PlanetPosition>;
   for (const [name, body] of Object.entries(BODIES) as [
     Planet,
@@ -183,14 +197,15 @@ export const computeBirthChart = (
   date: Date,
   latitude: number,
   longitude: number,
+  { node = "mean", ayanamsa = "icrc" }: PlanetOptions = {},
 ): BirthChart => {
   assertValidLocation(latitude, longitude);
-  const ayanamsa = lahiriAyanamsa(date);
+  const ayanamsaValue = lahiriAyanamsa(date, ayanamsa);
   return {
     instant: date,
-    ayanamsa,
-    ascendant: toPosition(tropicalAscendant(date, latitude, longitude) - ayanamsa),
-    planets: computePlanets(date),
+    ayanamsa: ayanamsaValue,
+    ascendant: toPosition(tropicalAscendant(date, latitude, longitude) - ayanamsaValue),
+    planets: computePlanets(date, { node, ayanamsa }),
   };
 };
 

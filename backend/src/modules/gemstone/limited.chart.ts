@@ -4,7 +4,7 @@
  * report planetary signs that stay the same at every sampled moment of the
  * local birth date.
  */
-import { computePlanets } from "./chart.engine.js";
+import { computePlanets, type AyanamsaMode } from "./chart.engine.js";
 import { resolveBirthInstant, BirthTimeError, type LocalDateTime } from "./birth.time.js";
 import type { Planet, Sign } from "./gemstone.catalogue.js";
 
@@ -16,6 +16,7 @@ export interface StableSign {
 export const stableSignsForDate = (
   date: Pick<LocalDateTime, "year" | "month" | "day">,
   timeZone: string,
+  ayanamsa?: AyanamsaMode,
 ): StableSign[] => {
   const samples: Record<string, Sign>[] = [];
   const minutes = [...Array.from({ length: 24 }, (_, h) => h * 60), 23 * 60 + 59];
@@ -25,7 +26,7 @@ export const stableSignsForDate = (
         { ...date, hour: Math.floor(m / 60), minute: m % 60 },
         timeZone,
       );
-      const planets = computePlanets(utc);
+      const planets = computePlanets(utc, { ayanamsa });
       const snap: Record<string, Sign> = {};
       for (const p of Object.values(planets)) snap[p.planet] = p.sign;
       samples.push(snap);

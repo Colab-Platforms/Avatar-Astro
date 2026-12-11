@@ -5,7 +5,7 @@
  */
 import { computePlanets } from "./chart.engine.js";
 import { resolveBirthInstant } from "./birth.time.js";
-import { buildKundali, parseKundaliInput, type KundaliResult } from "./kundali.js";
+import { buildKundali, parseKundaliBirthDetails, type KundaliResult } from "./kundali.js";
 import { koota, type AshtakootaResult } from "./ashtakoota.js";
 import { ValidationError } from "./gemstone.service.js";
 
@@ -38,8 +38,8 @@ const mangal = (k: KundaliResult): MangalCheck => {
 };
 
 export const buildMatch = (bodyA: unknown, bodyB: unknown, now: Date = new Date()): MatchResult => {
-  const inA = parseKundaliInput(bodyA);
-  const inB = parseKundaliInput(bodyB);
+  const inA = parseKundaliBirthDetails(bodyA);
+  const inB = parseKundaliBirthDetails(bodyB);
   for (const [who, i] of [["first", inA], ["second", inB]] as const) {
     if (i.timeUnknown || !i.timeOfBirth) {
       throw new ValidationError(

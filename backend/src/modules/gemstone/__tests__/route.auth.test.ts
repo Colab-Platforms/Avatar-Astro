@@ -5,6 +5,7 @@ import type { Server } from "node:http";
 import express from "express";
 import jwt from "jsonwebtoken";
 import gemstoneRoutes from "../gemstone.route.js";
+import type { KundaliResult } from "../kundali.js";
 import { setAccountStatusChecker } from "../../../middleware/authMiddleware.js";
 
 // Exercises the real auth middleware with a test-only secret; no database is used.
@@ -35,11 +36,11 @@ const body = {
   timeUnknown: false,
   place: { name: "New Delhi", latitude: 28.6139, longitude: 77.209, timezone: "Asia/Kolkata" },
 };
-const post = (path: string, token?: string) =>
+const post = (path: string, token?: string, payload: object = body) =>
   fetch(`${base}/api/gemstone-calculator${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-    body: JSON.stringify(body),
+    body: JSON.stringify(payload),
   });
 
 for (const path of ["/calculate", "/kundali"]) {
@@ -68,6 +69,23 @@ for (const path of ["/calculate", "/kundali"]) {
     assert.ok(json.data);
   });
 }
+
+test("/kundali validates and applies the requested Lahiri convention", async () => {
+  const calculate = async (payload: object) => {
+    const res = await post("/kundali", userToken, payload);
+    assert.equal(res.status, 200);
+    return ((await res.json()) as { data: KundaliResult }).data;
+  };
+  const defaults = await calculate(body);
+  const explicit = await calculate({ ...body, ayanamsa: "icrc" });
+  const alternative = await calculate({ ...body, ayanamsa: "sweph" });
+  assert.deepEqual(defaults.method, explicit.method);
+  assert.equal(defaults.method.ayanamsaMode, "icrc");
+  assert.equal(alternative.method.ayanamsaMode, "sweph");
+  assert.ok(alternative.method.ayanamsaDegrees! > defaults.method.ayanamsaDegrees!);
+  assert.notDeepEqual(alternative.dasha, defaults.dasha);
+  assert.equal((await post("/kundali", userToken, { ...body, ayanamsa: "other" })).status, 400);
+});
 
 test("the birthplace search stays public (not a generated result)", async () => {
   const res = await fetch(`${base}/api/gemstone-calculator/locations?q=a`);

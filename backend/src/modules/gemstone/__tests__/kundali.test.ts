@@ -1,9 +1,12 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { buildKundali, parseKundaliInput, RASHI_NAMES } from "../kundali.js";
+import { buildKundali, navamsaSignIndex, parseKundaliInput, RASHI_NAMES } from "../kundali.js";
 import { ValidationError } from "../gemstone.service.js";
 import { BirthTimeError } from "../birth.time.js";
 import { SIGNS } from "../gemstone.catalogue.js";
+import { computeBirthChart, lahiriAyanamsa, wholeSignHouse } from "../chart.engine.js";
+import { nakshatraOf, vimshottari } from "../analysis.js";
+import { limbsAt } from "../panchang.js";
 
 const delhi = { name: "New Delhi", admin1: "Delhi", country: "India", latitude: 28.6139, longitude: 77.209, timezone: "Asia/Kolkata" };
 const now = new Date("2026-10-30T00:00:00Z");
@@ -15,6 +18,75 @@ const body = (dateOfBirth: string, timeOfBirth: string | null, place = delhi) =>
 });
 const run = (dateOfBirth: string, timeOfBirth: string | null, place = delhi) =>
   buildKundali(parseKundaliInput(body(dateOfBirth, timeOfBirth, place)), now);
+
+test("Lahiri mode reaches the full chart and Panchang at a Moon boundary", () => {
+  const birth = body("1990-05-06", "06:20");
+  const charts = (["icrc", "sweph"] as const).map(ayanamsa => {
+    const k = buildKundali(parseKundaliInput({ ...birth, ayanamsa }), now);
+    const instant = new Date(k.birth.resolvedInstantUtc!);
+    const c = computeBirthChart(instant, delhi.latitude, delhi.longitude, { ayanamsa });
+    assert.equal(k.lagna?.rashi.sign, c.ascendant.sign);
+    assert.equal(k.navamsa?.lagna.sign, SIGNS[navamsaSignIndex(c.ascendant.longitude)]);
+    for (const graha of k.planets!) {
+      const p = c.planets[graha.planet];
+      const nak = nakshatraOf(p.longitude);
+      assert.deepEqual([graha.rashi.sign, graha.nakshatra, graha.pada, graha.house],
+        [p.sign, nak.name, nak.pada, wholeSignHouse(c.ascendant.signIndex, p.signIndex)]);
+      const d9Sign = SIGNS[navamsaSignIndex(p.longitude)];
+      assert.equal(k.navamsa?.planets.find(g => g.planet === graha.planet)?.rashi.sign, d9Sign);
+    }
+    assert.deepEqual(k.panchang.nakshatra, k.moon.nakshatra);
+    assert.equal(k.panchang.moonRashi, k.moon.rashi?.sign);
+    assert.equal(k.panchang.yoga, limbsAt(instant, ayanamsa).yoga);
+    assert.deepEqual(k.dasha, vimshottari(c.planets.Moon.longitude, instant, now));
+    return k;
+  });
+  assert.equal(charts[0].moon.nakshatra?.name, "Hasta");
+  assert.equal(charts[1].moon.nakshatra?.name, "Uttara Phalguni");
+  assert.deepEqual(charts[0].panchang.tithi, charts[1].panchang.tithi);
+  assert.equal(charts[0].panchang.karana, charts[1].panchang.karana);
+  assert.deepEqual(run("1990-05-06", "06:20"), charts[0]);
+});
+
+test("unknown-time charts retain the selected mode and birth-date constraints", () => {
+  for (const ayanamsa of ["icrc", "sweph"] as const) {
+    const k = buildKundali(parseKundaliInput({ ...body("1900-01-01", null), ayanamsa }), now);
+    assert.equal(k.method.ayanamsaMode, ayanamsa);
+    assert.equal(k.method.ayanamsaDegrees, null);
+    assert.equal(k.lagna, null);
+    assert.equal(k.dasha, null);
+    const sunrise = limbsAt(new Date(k.panchang.reckonedAtUtc), ayanamsa);
+    assert.equal(k.panchang.nakshatra.name, sunrise.nakshatra.name);
+    assert.equal(k.panchang.nakshatra.pada, sunrise.nakshatra.pada);
+    assert.throws(() => buildKundali(parseKundaliInput({ ...body("2100-01-01", "12:00"), ayanamsa })), /between 1900 and today|future/);
+  }
+  for (const ayanamsa of [null, "", {}, "SWEph"]) {
+    assert.throws(() => parseKundaliInput({ ...body("1900-01-01", null), ayanamsa }), ValidationError);
+  }
+});
+
+test("unknown-time Sun and stable signs reflect the convention at a midnight Sankranti", () => {
+  const birth = body("1974-08-17", null);
+  const icrc = buildKundali(parseKundaliInput(birth), now);
+  const sweph = buildKundali(parseKundaliInput({ ...birth, ayanamsa: "sweph" }), now);
+  assert.equal(icrc.sun.rashi?.sign, "Leo");
+  assert.equal(icrc.stableSigns.find(p => p.planet === "Sun")?.rashi.sign, "Leo");
+  assert.equal(sweph.sun.rashi, null);
+  assert.deepEqual(sweph.sun.candidates.map(r => r.sign), ["Cancer", "Leo"]);
+  assert.equal(sweph.stableSigns.find(p => p.planet === "Sun"), undefined);
+});
+
+test("alternative mean ayanamsa agrees at the epochs sampled in Document 05 B2", () => {
+  const reference = [
+    ["1900-01-01T00:00:00Z", 22.460531],
+    ["1950-01-01T00:00:00Z", 23.158725],
+    ["2000-01-01T12:00:00Z", 23.857092],
+    ["2025-01-01T00:00:00Z", 24.206343],
+  ] as const;
+  for (const [date, degrees] of reference) {
+    assert.ok(Math.abs(lahiriAyanamsa(new Date(date), "sweph") - degrees) * 3600 < 0.1, date);
+  }
+});
 
 describe("Janma Kundali is sidereal (Vedic), not tropical", () => {
   test("India's independence, 15 Aug 1947 00:00 Delhi: Chandra Rashi Karka (Pushya), Surya Rashi Karka, Lagna Vrishabha", () => {

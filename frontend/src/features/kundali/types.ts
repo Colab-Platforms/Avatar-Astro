@@ -47,6 +47,7 @@ export interface KundaliResult {
   method: {
     zodiac: string;
     ayanamsa: string;
+    ayanamsaMode?: AyanamsaMode;
     ayanamsaDegrees: number | null;
     houses: string;
     nodes: string;
@@ -74,7 +75,10 @@ export interface KundaliResult {
   basis: string[];
 }
 
+export type AyanamsaMode = "icrc" | "sweph";
+
 export interface KundaliRequest {
+  ayanamsa?: AyanamsaMode;
   dateOfBirth: string;
   timeOfBirth: string | null;
   timeUnknown: boolean;
@@ -92,4 +96,4 @@ export interface MatchResult {
   };
   mangal: { a: { present: boolean; marsHouse: number; note: string }; b: { present: boolean; marsHouse: number; note: string }; verdict: string };
 }
-export type MatchPerson = KundaliRequest;
+export type MatchPerson = Omit<KundaliRequest, "ayanamsa">;

@@ -57,7 +57,7 @@ locally; not estimates.
 - **Conclusion:** `astronomy-engine` is accurate enough for Vedic astrology to sub-arcminute. It does **not**
   need to be replaced by Swiss Ephemeris on accuracy grounds. (Licensing reinforces this — see §07.)
 
-## B2. Lahiri ayanamsa — exact constant offset (the "biggest gap" resolved)
+## B2. Lahiri ayanamsa — observed offset at four sampled epochs
 
 First-party Swiss-Eph `SE_SIDM_LAHIRI` vs MyBhagya mean-Lahiri (`LAHIRI_AYANAMSA_J2000 = 23.85306` +
 IAU precession `(5028.796195·T + 1.1054348·T²)/3600`):
@@ -69,16 +69,18 @@ IAU precession `(5028.796195·T + 1.1054348·T²)/3600`):
 | 2000-01-01 12:00 | 23.857092° (23°51′25.5″) | 23.853060° (23°51′11.0″) | **14.52″** |
 | 2025-01-01 | 24.206343° (24°12′22.8″) | 24.202311° | **14.52″** |
 
-**The offset is constant to <0.1″ over 125 years ⇒ MyBhagya's precession rate equals Swiss-Eph's; the
-whole difference is the J2000 anchor constant.** Three candidate anchors:
+The offset varies by less than 0.1″ at these four samples over 125 years. The two references are:
 - MyBhagya: 23.85306° — within **0.6″ of the ICRC/Indian-official Lahiri** J2000 value (23.853222°, per
   published references; CONFIRMED-secondary).
 - Swiss-Eph implementation: 23.857092° (14.5″ higher; CONFIRMED first-party).
 
-So MyBhagya is **not wrong** — it tracks the *official ICRC* Lahiri, while Swiss-Eph's Lahiri implementation
-differs by a known ~14.5″. **This is a convention choice, not a defect.** If the product wants to match
-Swiss-Eph/Jagannatha-Hora/AstroSage output exactly, set `LAHIRI_AYANAMSA_J2000 = 23.857092` (one line,
-research-flagged, not applied here). Impact either way: ≤14.5″ ⇒ only matters within ~0.24′ of a boundary.
+MyBhagya retains its ICRC-aligned default and offers 23.857092° as the alternative reference anchor,
+using its existing precession polynomial in both modes. The fixed shift can move a longitude across
+a nearby classification boundary and can change timing calculations such as the Vimshottari balance.
+The sample agreement covers mean ayanamsa at the stated epochs. Planet and Ascendant comparisons
+also depend on coordinate-frame, nutation and ephemeris conventions. Astrodienst documents its
+standard Lahiri mode as used by the Indian Astronomical Ephemeris since 1985.
+[Swiss Ephemeris programming manual](https://www.astro.com/swisseph/swephprg3.htm)
 
 ## B3. Tithi is ayanamsa-INVARIANT — PROVEN
 
