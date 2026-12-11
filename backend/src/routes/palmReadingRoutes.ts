@@ -12,14 +12,19 @@ const router = Router();
 const LOOPBACK = ["127.0.0.1", "::1", "::ffff:127.0.0.1"];
 
 /**
- * §5 FAIL-CLOSED Palmistry release gate. Palmistry is PUBLICLY DISABLED. The platform feature system fails
- * OPEN (a missing admin key defaults to enabled, and a DB error is swallowed), so `featureGate("palm-reading")`
- * ALONE cannot keep Palmistry off. This predicate makes the decision independently of that config: access is
- * granted ONLY when all three hold — NODE_ENV is development, the operator set PALMISTRY_LOCAL_PREVIEW=1
- * explicitly, and the request is from loopback. Any missing/failed config therefore DENIES (returns false), it
- * never silently enables public Palmistry. Production (NODE_ENV !== "development") is always denied.
+ * FAIL-CLOSED Palmistry release gate. Access is granted in exactly two ways, and ANY missing/failed config
+ * DENIES (returns false) — the gate never silently enables Palmistry:
+ *   1. Production opt-in: the operator explicitly set PALMISTRY_PUBLIC_ENABLED=1. This is the deliberate,
+ *      documented way to serve Palmistry publicly. It is independent of NODE_ENV and loopback. It is OFF unless
+ *      the value is exactly "1", so a missing/empty/other value keeps Palmistry disabled.
+ *   2. Local dev preview: NODE_ENV is development AND PALMISTRY_LOCAL_PREVIEW=1 AND the caller is loopback.
+ *
+ * Note: the platform feature system fails OPEN (a missing admin key defaults to enabled, a DB error is
+ * swallowed), so `featureGate("palm-reading")` ALONE cannot control Palmistry — this predicate is the decisive,
+ * config-independent gate. With PALMISTRY_PUBLIC_ENABLED unset, production is denied by construction.
  */
 export function palmPreviewAllowed(env: NodeJS.ProcessEnv, remoteAddress: string | undefined): boolean {
+  if (env.PALMISTRY_PUBLIC_ENABLED === "1") return true;
   return env.NODE_ENV === "development" && env.PALMISTRY_LOCAL_PREVIEW === "1" && LOOPBACK.includes(remoteAddress ?? "");
 }
 
