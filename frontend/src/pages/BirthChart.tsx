@@ -8,6 +8,7 @@ import { usePrefill } from "@/features/profile/usePrefill";
 import { toPlaceResult } from "@/features/profile/profile";
 import "@/features/ratna/ratna.css";
 import { kundaliApi } from "@/features/kundali/api";
+import type { AyanamsaMode } from "@/features/kundali/types";
 import KundaliPanels from "@/features/kundali/KundaliPanels";
 import KundaliGuide from "@/features/kundali/KundaliGuide";
 import KundaliSummary from "@/features/kundali/KundaliSummary";
@@ -619,7 +620,11 @@ function Results({data,onReset}){
 
       {kundali&&<div className="r-sec" style={{marginBottom:40}}><KundaliSummary k={kundali}/></div>}
       {kundali&&<div className="r-sec" style={{marginBottom:40}}><KundaliGuide k={kundali}/></div>}
-      {kundali&&<div className="r-sec" style={{marginBottom:40}}><div style={{...sectionTitle,marginBottom:16}}>{t("birthChart.results.chartDetails")}</div><KundaliPanels k={kundali}/></div>}
+      {kundali&&<div className="r-sec" style={{marginBottom:40}}>
+        <div style={{...sectionTitle,marginBottom:16}}>{t("birthChart.results.chartDetails")}</div>
+        <p className="mb-4 text-sm text-[#6B4A37]">{t(`birthChart.calculation.${kundali.method.ayanamsaMode ?? "icrc"}`)}</p>
+        <KundaliPanels k={kundali}/>
+      </div>}
       {kundali&&<div className="r-sec" style={{marginBottom:40}}><KundaliAiReading k={kundali}/></div>}
 
       {/* ── SUN SIGN + LIFE PATH ── */}
@@ -707,7 +712,7 @@ function Results({data,onReset}){
 }
 
 // ── Form ──────────────────────────────────────────────────────────────────────
-const emptyForm=()=>({firstName:"",lastName:"",day:"",month:"",year:"",hour:"",min:"",ampm:"AM",place:null});
+const emptyForm=()=>({firstName:"",lastName:"",day:"",month:"",year:"",hour:"",min:"",ampm:"AM",place:null,ayanamsa:"icrc" as AyanamsaMode});
 
 const bcInputStyle={
   width:"100%", background:"#FBF5EC", border:"1px solid rgba(89,34,9,0.2)",
@@ -807,6 +812,7 @@ export default function App(){
     try{
       kundali=await kundaliApi.calculate({
         dateOfBirth:dob,timeOfBirth:time24,timeUnknown:time24===null,
+        ayanamsa:form.ayanamsa,
         place:{name:pl.name,admin1:pl.admin1,country:pl.country,latitude:pl.latitude,longitude:pl.longitude,timezone:pl.timezone},
       });
     }catch(e){
@@ -914,6 +920,26 @@ export default function App(){
               <label htmlFor="bc-place" style={{display:"block", color:"#592209", fontWeight:600, fontSize:14, marginBottom:6}}>{t("birthChart.form.place")}</label>
               <LocationPicker value={form.place} onSelect={v=>up("place",v)} error={placeError} compactList hideChevron inputId="bc-place"/>
             </div>
+
+            <details className="mb-5 rounded-xl border border-[#592209]/20 px-4 py-3 text-sm text-[#592209]">
+              <summary className="cursor-pointer font-semibold">{t("birthChart.calculation.title")}</summary>
+              <fieldset className="mt-3 space-y-3">
+                <legend className="sr-only">{t("birthChart.calculation.ayanamsa")}</legend>
+                {(["icrc", "sweph"] as const).map(mode => (
+                  <div key={mode}>
+                    <label className="flex items-center gap-2 font-medium">
+                      <input type="radio" name="bc-ayanamsa" value={mode}
+                        className="accent-[#592209]" checked={form.ayanamsa===mode}
+                        aria-describedby={`bc-ayanamsa-${mode}`} onChange={()=>up("ayanamsa",mode)}/>
+                      {t(`birthChart.calculation.${mode}`)}
+                    </label>
+                    <p id={`bc-ayanamsa-${mode}`} className="ml-5 mt-1 text-[#6B4A37]">
+                      {t(`birthChart.calculation.${mode}Description`)}
+                    </p>
+                  </div>
+                ))}
+              </fieldset>
+            </details>
 
             <button
               onClick={generate}

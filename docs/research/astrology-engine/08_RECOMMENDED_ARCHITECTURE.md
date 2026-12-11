@@ -66,7 +66,7 @@ licensing risk, or operational surface. Use Swiss Ephemeris strictly as an **off
 | Setting | Recommended default | Rationale |
 |---------|--------------------|-----------|
 | Zodiac | Sidereal (Nirayana) | Vedic standard |
-| Ayanamsa | **Lahiri**; keep ICRC-official anchor (23.85306°) **OR** switch to Swiss-Eph (23.857092°) — **one documented choice**, surfaced in metadata | ≤14.5″ either way; pick by whether product wants Swiss-Eph/AstroSage parity (§05 B2) 🔬 |
+| Ayanamsa | **Lahiri**; default ICRC-aligned anchor (23.85306°) and opt-in alternative SWEph reference anchor (23.857092°), surfaced in Kundali method and report metadata | Both use the MyBhagya precession model. See sample agreement and limits in §05 B2. |
 | Ayanamsa nutation | add true (mean+Δψ) as an option; keep mean as default | matches Swiss-Eph "true Chitrapaksha" users if desired |
 | House system | Whole sign (default) | Parashari standard; could add others later |
 | Rahu/Ketu | **Mean** default, **True** optional (labelled) | both are legitimate conventions (§02) 🔬 |

@@ -8,6 +8,7 @@ import { TOOL_KEYS } from '../modules/payment/toolKeys.js';
 import { ApiError } from '../utils/ApiError.js';
 import { logError } from '../utils/safeError.js';
 import { chartFactsFromBirth } from '../modules/gemstone/chart.facts.js';
+import type { AyanamsaMode } from '../modules/gemstone/chart.engine.js';
 
 // Generate human-readable birth chart interpretation
 export const interpretBirthChart = async (req: Request, res: Response) => {
@@ -27,9 +28,12 @@ export const interpretBirthChart = async (req: Request, res: Response) => {
 
     // When birth details are sent, the chart is recalculated here and the browser's values are ignored.
     let facts = birthData;
+    let ayanamsaMode: AyanamsaMode | undefined;
     if (birthData.birth) {
       try {
-        facts = chartFactsFromBirth(birthData.birth);
+        const { ayanamsaMode: mode, ...calculated } = chartFactsFromBirth(birthData.birth);
+        facts = calculated;
+        ayanamsaMode = mode;
       } catch {
         return res.status(400).json({ success: false, error: 'The birth details could not be used to calculate a chart' });
       }
@@ -38,14 +42,23 @@ export const interpretBirthChart = async (req: Request, res: Response) => {
     if (userId) {
       billed = await reserveToolExecution(userId, TOOL_KEYS.INTERP_BIRTH_CHART, executionId);
       if (billed.alreadySettled) {
-        return res.json({ success: true, data: billed.execution!.resultPayload });
+        const saved = billed.execution!.resultPayload;
+        const savedMode = saved && typeof saved === "object" && !Array.isArray(saved) ? saved.ayanamsaMode : undefined;
+        // Older readings predate the alternative convention.
+        if ((savedMode ?? "icrc") !== (ayanamsaMode ?? "icrc")) {
+          return res.status(409).json({ success: false, error: "This request ID is already associated with a different chart convention." });
+        }
+        return res.json({ success: true, data: saved });
       }
     }
 
     // ASTRO-CP2 (Issue B): the 402->mock fallback was removed from generateHumanReadableInterpretation.
     // Any provider failure now throws, so the catch below releases the wallet reservation (no charge) and the
     // user gets a real error instead of fabricated text settled as a genuine reading.
-    const interpretation = await generateHumanReadableInterpretation(facts, requestLanguage(req));
+    const reading = await generateHumanReadableInterpretation(facts, requestLanguage(req));
+    const interpretation: typeof reading & { ayanamsaMode?: AyanamsaMode } = { ...reading };
+    if (ayanamsaMode) interpretation.ayanamsaMode = ayanamsaMode;
+    else delete interpretation.ayanamsaMode;
 
     if (userId && billed && !billed.skip) await settleToolExecution(executionId, interpretation);
     res.json({

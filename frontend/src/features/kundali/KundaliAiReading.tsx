@@ -25,7 +25,7 @@ export function chartFacts(k: KundaliResult) {
     ...(Object.keys(houses).length ? { houses, aspects } : {}),
     timeKnown: k.timeKnown,
     // The server recalculates the chart from these, so the values above are not trusted.
-    ...(k.birth ? { birth: { dateOfBirth: k.birth.dateOfBirth, timeOfBirth: k.birth.timeOfBirth, timeUnknown: !k.timeKnown, place: { name: k.birth.place.slice(0, 120), latitude: k.birth.latitude, longitude: k.birth.longitude, timezone: k.birth.timeZone } } } : {}),
+    ...(k.birth ? { birth: { dateOfBirth: k.birth.dateOfBirth, timeOfBirth: k.birth.timeOfBirth, timeUnknown: !k.timeKnown, ayanamsa: k.method.ayanamsaMode, place: { name: k.birth.place.slice(0, 120), latitude: k.birth.latitude, longitude: k.birth.longitude, timezone: k.birth.timeZone } } } : {}),
   };
 }
 

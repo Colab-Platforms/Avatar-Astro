@@ -187,7 +187,8 @@ genuine value (fluency, localisation). Content must be **authored in-house** fro
 sources; **do not copy competitor report text** (copyright + §17). This is scheduled as **ASTRO-CP7**.
 
 ## Cross-feature decisions for the calculation standard (→ §12)
-- Ayanamsa model (ICRC-official @23.85306 vs Swiss-Eph @23.857092) — expose in metadata. 🔬
+- Kundali reports the selected Lahiri anchor in `method.ayanamsaMode`. The ICRC-aligned default is
+  23.85306° at J2000 and the optional SWEph reference is 23.857092°. Both use the documented precession formula.
 - Node default (mean, current) + optional true. 🔬
 - Geocentric Moon default (matches Drik national standard); topocentric optional. 🔬
 - Dasha year length (365.25d sidereal vs 360-savana vs tropical) — document; 🔬.

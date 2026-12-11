@@ -18,5 +18,6 @@ export function chartFactsFromBirth(birth: unknown) {
     ...(Object.keys(planets).length ? { planets } : {}),
     ...(Object.keys(houses).length ? { houses, aspects } : {}),
     timeKnown: k.timeKnown,
+    ayanamsaMode: k.method.ayanamsaMode,
   };
 }

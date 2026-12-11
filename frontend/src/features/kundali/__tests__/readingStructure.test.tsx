@@ -114,6 +114,11 @@ describe("AI Astrology reading", () => {
     expect(f.aspects).toBeUndefined();
   });
 
+  it("sends the calculated convention back for server-side report recalculation", () => {
+    expect(chartFacts(real).birth?.ayanamsa).toBeUndefined();
+    expect(chartFacts({ ...real, method: { ...real.method, ayanamsaMode: "sweph" } }).birth?.ayanamsa).toBe("sweph");
+  });
+
   it("an older reply without the new fields still works: lifeAdvice becomes the guidance, no advanced section", () => {
     const s = toStructured({ summary: "S", personality: "P", strengths: ["a"], challenges: ["b"], compatibility: "C", careerGuidance: "K", lifeAdvice: "Do X" });
     expect(s.guidance).toEqual(["Do X"]);

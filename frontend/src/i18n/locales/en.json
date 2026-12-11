@@ -1387,6 +1387,14 @@
     }
   },
   "birthChart": {
+    "calculation": {
+      "title": "Advanced Calculation Settings",
+      "ayanamsa": "Ayanamsa convention",
+      "icrc": "Lahiri — ICRC (Default)",
+      "icrcDescription": "The sidereal Lahiri convention MyBhagya uses by default for Vedic charts.",
+      "sweph": "Lahiri — Alternative Reference Convention (SWEph)",
+      "swephDescription": "A sidereal Lahiri convention used in Vedic astrology that starts from a slightly different reference value."
+    },
     "heroTraits": {
       "Aries": "boldness, energy, and pioneering spirit",
       "Taurus": "steadiness, sensuality, and quiet determination",
