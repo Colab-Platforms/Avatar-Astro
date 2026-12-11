@@ -4,12 +4,15 @@ import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
 import express from "express";
 import jwt from "jsonwebtoken";
+import prisma from "../../../../prisma.js";
 import gemstoneRoutes from "../gemstone.route.js";
 import type { KundaliResult } from "../kundali.js";
 import { setAccountStatusChecker } from "../../../middleware/authMiddleware.js";
 
-// Exercises the real auth middleware with a test-only secret; no database is used.
+// Exercises the real auth middleware with a test-only secret. Paid flows use the
+// separate PostgreSQL astrologyToolBilling suite with real user and wallet rows.
 process.env.JWT_SECRET = "test-only-jwt-secret";
+process.env.GROQ_API_KEY = "";
 setAccountStatusChecker(async (id) => id !== "gone-user");
 const userToken = jwt.sign({ id: "test-user", role: "USER" }, process.env.JWT_SECRET);
 const goneToken = jwt.sign({ id: "gone-user", role: "USER" }, process.env.JWT_SECRET);
@@ -61,7 +64,15 @@ for (const path of ["/calculate", "/kundali"]) {
     assert.ok([401, 403].includes((await post(path, goneToken)).status));
   });
 
-  test(`${path}: a signed-in user gets the result`, async () => {
+  test(`${path}: a signed-in user gets the result`, async t => {
+    if (path === "/calculate") {
+      const delegate = prisma.toolPrice;
+      // This authentication fixture represents a tool with no active price.
+      Object.defineProperty(prisma, "toolPrice", { configurable: true, get: () => ({
+        findUnique: async () => null,
+      }) });
+      t.after(() => Object.defineProperty(prisma, "toolPrice", { configurable: true, get: () => delegate }));
+    }
     const res = await post(path, userToken);
     assert.equal(res.status, 200);
     const json = (await res.json()) as { status: boolean; data: unknown };
