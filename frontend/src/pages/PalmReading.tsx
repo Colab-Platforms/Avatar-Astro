@@ -26,7 +26,10 @@ const LOOPBACK_HOSTS = ["localhost", "127.0.0.1", "[::1]"];
 type Stage = "landing" | "camera" | "preview" | "processing" | "review" | "detecting" | "detected" | "tracing" | "report" | "retake";
 type Hand = PalmObservation["handedness"];
 
-function localPreviewEnabled() {
+function palmistryEnabled() {
+  // Production opt-in: explicit build-time flag enables the workflow publicly (defaults off when unset).
+  if (import.meta.env.VITE_PALMISTRY_PUBLIC_ENABLED === "1") return true;
+  // Local dev preview: dev build + preview flag + loopback (page and API both on loopback).
   return import.meta.env.DEV && import.meta.env.VITE_PALMISTRY_LOCAL_PREVIEW === "1"
     && LOOPBACK_HOSTS.includes(window.location.hostname)
     && LOOPBACK_HOSTS.includes(new URL(AUTH_API_BASE_URL, window.location.origin).hostname);
@@ -35,7 +38,7 @@ function localPreviewEnabled() {
 export default function PalmReading() {
   useFeatureTitle(FEATURES.palm);
   const { t } = useTranslation();
-  return localPreviewEnabled() ? <PalmReadingWorkflow /> : (
+  return palmistryEnabled() ? <PalmReadingWorkflow /> : (
     <section className="mx-auto max-w-3xl space-y-3 px-5 py-12">
       <h1 className="text-3xl font-bold">{t("features.palm-reading.name")}</h1>
       <p>{t("palm.standard.disabled")}</p>
