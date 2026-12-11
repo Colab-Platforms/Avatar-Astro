@@ -41,7 +41,7 @@ export function PalmPhoto({ photo, paths, enhanced, cursor, ...input }: PhotoPro
   };
   const marker = cursor && screenPoint(cursor);
   return (
-    <div className="relative overflow-hidden rounded-xl bg-muted" style={{
+    <div className="relative max-w-full overflow-hidden rounded-2xl border border-[#592209]/15 bg-muted shadow-sm" style={{
       width: `min(100%, ${(photo.width / photo.height) * 34}rem)`,
       aspectRatio: `${photo.width}/${photo.height}`,
     }}>
