@@ -48,7 +48,7 @@ export const FEATURE_FAQS: Record<FaqKey, Faq[]> = {
     {
       question: "How can I discover my Rashi?",
       answer:
-        "Open Janma Kundali and enter your birth date, time and birthplace. It calculates your Surya Rashi and Chandra Rashi in the Vedic (sidereal) zodiac. The Daily Horoscope section here introduces all twelve signs so you can read about each one.",
+        "Open Janma Kundali and enter your birth date, time and birthplace. It calculates your Janma Rashi (Chandra Rashi, the Moon's sidereal sign) and your Surya Rashi (the Sun's sidereal sign). The Daily Horoscope section here introduces all twelve signs so you can read about each one.",
     },
     {
       question: "What does each sign describe?",
@@ -74,7 +74,7 @@ export const FEATURE_FAQS: Record<FaqKey, Faq[]> = {
     {
       question: "What can I discover from my Janma Kundali?",
       answer:
-        "Your Surya Rashi, Chandra Rashi, Janma Nakshatra with its pada, and the Panchang of your birth: Hindu month, Paksha, Tithi, Yoga, Karana and weekday. With an exact birth time you also see your Lagna, the nine grahas in their Rashis and houses, and your current Vimshottari dasha.",
+        "Your Janma Rashi (Chandra Rashi), Surya Rashi, Janma Nakshatra with its pada, and the Panchang of your birth: Hindu month, Paksha, Tithi, Yoga, Karana and weekday. With an exact birth time you also see your Lagna, the nine grahas in their Rashis and houses, and your current Vimshottari dasha.",
     },
     {
       question: "How does my birth time influence my chart?",
@@ -106,22 +106,22 @@ export const FEATURE_FAQS: Record<FaqKey, Faq[]> = {
     {
       question: "How does Love Compatibility compare two people?",
       answer:
-        "It works out each person's sun sign from their birth date, then compares the two signs' elements and the traditional aspect between them.",
+        "It calculates each person's sidereal Moon position from their birth date, time and place, finds their Rashi and Nakshatra, and scores the eight Ashtakoota Kootas to a total out of 36. Mangal Dosha is checked separately.",
     },
     {
       question: "Which details are needed for both partners?",
       answer:
-        "A name and a complete date of birth for each person. Gender is optional and is collected separately for each partner. It does not change the comparison.",
+        "A name, date of birth, exact birth time and birth place for each person. Gender is optional; if one partner is male and the other female it is used only to order the partners for the directional Kootas.",
     },
     {
       question: "What parts of a relationship does it explore?",
       answer:
-        "Your result shows the aspect between the two signs, how their elements pair, and a set of questions to talk about together.",
+        "The eight Kootas look at temperament, mutual influence, wellbeing, natural affinity, mental friendship, emotional bond and family welfare, and health and heredity. Mangal Dosha from each chart is shown alongside.",
     },
     {
       question: "How should we read the results?",
       answer:
-        "Read them as conversation starters. There is no single score, so focus on the themes you both recognise and use the questions at the end to talk things through.",
+        "A higher total means smoother traditional compatibility, but it is a guide, not a verdict. Look at which Kootas scored well or low and talk about what they point to.",
     },
     {
       question: "What can we explore to strengthen our relationship?",

@@ -4,15 +4,19 @@ import {
   computeBirthChart,
   computePlanets,
   lahiriAyanamsa,
+  lahiriAyanamsaTrue,
   wholeSignHouse,
 } from "../chart.engine.js";
 import { resolveBirthInstant, BirthTimeError } from "../birth.time.js";
 import { stableSignsForDate } from "../limited.chart.js";
 
 describe("ayanamsa and planets (independent known values)", () => {
-  test("Lahiri ayanamsa at J2000 is 23°51'11\"", () => {
-    const a = lahiriAyanamsa(new Date("2000-01-01T12:00:00Z"));
-    assert.ok(Math.abs(a - 23.853) < 0.002, String(a));
+  test("standard Lahiri (ICRC 1956 / IAE 1985): mean value at J2000 is 23.857° (23°51'25\"), true value 3.9\" lower that day", () => {
+    // 23°15'00.658" on 21 March 1956 0h TDT is a TRUE value; the mean value at J2000 follows from it by precession (see chart.engine.ts).
+    const mean = lahiriAyanamsa(new Date("2000-01-01T12:00:00Z"));
+    assert.ok(Math.abs(mean - 23.857045) < 0.00005, String(mean));
+    const tru = lahiriAyanamsaTrue(new Date("2000-01-01T12:00:00Z"));
+    assert.ok(Math.abs(tru - mean + 0.0039) < 0.0003, `true - mean = ${tru - mean}`); // nutation in longitude on that day is about -3.9 arcseconds
   });
 
   test("Lahiri ayanamsa for 2024 is about 24°11'", () => {

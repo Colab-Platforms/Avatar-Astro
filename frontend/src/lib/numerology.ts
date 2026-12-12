@@ -134,23 +134,6 @@ export const soulUrgeNumber = (name: string) => { const c = checkName(name); ret
 export const personalityNumber = (name: string) => { const c = checkName(name); return c.ok ? personalityWorking(c.letters).result : 0; };
 export const chaldeanNameNumber = (name: string) => { const c = checkName(name); return c.ok ? chaldeanWorking(c.letters).result : 0; };
 
-/** Western (tropical) Sun sign from a YYYY-MM-DD date of birth. */
-export function zodiacFromDob(dob: string): string {
-  const parts = (dob || "").split("-");
-  const month = Number(parts[1] || 0);
-  const day = Number(parts[2] || 0);
-  const cutoffs: [string, number, number][] = [
-    ["Capricorn", 1, 19], ["Aquarius", 2, 18], ["Pisces", 3, 20], ["Aries", 4, 19],
-    ["Taurus", 5, 20], ["Gemini", 6, 20], ["Cancer", 7, 22], ["Leo", 8, 22],
-    ["Virgo", 9, 22], ["Libra", 10, 22], ["Scorpio", 11, 21], ["Sagittarius", 12, 21],
-    ["Capricorn", 12, 31],
-  ];
-  for (const [zodiac, cutoffMonth, cutoffDay] of cutoffs) {
-    if (month < cutoffMonth || (month === cutoffMonth && day <= cutoffDay)) return zodiac;
-  }
-  return "Capricorn";
-}
-
 // ── Traditional correspondences (fixed text/tables) ─────────────────────────
 
 export interface PlanetInfo { planet: string; symbol: string }
@@ -206,7 +189,6 @@ export interface NameProfile {
   name: string;
   letters: string;
   dob: string;
-  zodiac: string;
   destiny: Working;
   soulUrge: Working;
   personality: Working;
@@ -222,7 +204,6 @@ export function buildProfile(name: string, dob: string): NameProfile | { error: 
     name: c.display,
     letters: c.letters,
     dob,
-    zodiac: zodiacFromDob(dob),
     destiny: destinyWorking(c.letters),
     soulUrge: soulUrgeWorking(c.letters),
     personality: personalityWorking(c.letters),

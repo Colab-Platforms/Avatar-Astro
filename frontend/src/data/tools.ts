@@ -53,7 +53,7 @@ export const tools: AstrologyTool[] = [
   {
     title: "Daily Horoscope",
     description:
-      "Read personalized daily horoscope predictions based on your zodiac sign.",
+      "Read your daily horoscope for your Janma Rashi, written from today's calculated Vedic planet positions.",
     image: "/placeholders/daily-horoscope-custom.png",
     button: "Read Now",
     path: "/horoscopes",

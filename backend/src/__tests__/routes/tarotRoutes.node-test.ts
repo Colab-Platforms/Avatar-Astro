@@ -1,4 +1,5 @@
 // Run with: npm run test:tarot   (node:test via tsx)
+import "../helpers/noDatabase.js"; // keep first: no .env, no database, no network (see the helper)
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import type { AddressInfo } from "node:net";

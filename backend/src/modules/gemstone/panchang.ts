@@ -31,7 +31,7 @@
  * published panchangs because the ayanamsa is the mean Lahiri value.
  */
 import * as Astronomy from "astronomy-engine";
-import { computePlanets, siderealSunLongitude } from "./chart.engine.js";
+import { computePlanets, siderealSunLongitude, type AyanamsaMode } from "./chart.engine.js";
 import { BirthTimeError, resolveBirthInstant, resolveLocalInstant, isValidTimeZone } from "./birth.time.js";
 import { sunriseOnLocalDate } from "./date.based.js";
 import { nakshatraOf } from "./analysis.js";
@@ -94,11 +94,12 @@ interface LunarMonth {
   vsYear: number;
 }
 
-const monthCache = new Map<number, LunarMonth[]>();
+const monthCache = new Map<string, LunarMonth[]>();
 
 /** Amanta lunar months covering Jan (G-1) to Dec (G+2) for Gregorian year G, with Chaitradi years. */
-const monthsAround = (gregorianYear: number): LunarMonth[] => {
-  const hit = monthCache.get(gregorianYear);
+const monthsAround = (gregorianYear: number, ayanamsa: AyanamsaMode): LunarMonth[] => {
+  const key = `${gregorianYear}:${ayanamsa}`;
+  const hit = monthCache.get(key);
   if (hit) return hit;
 
   const from = Date.UTC(gregorianYear - 1, 0, 1);
@@ -112,7 +113,7 @@ const monthsAround = (gregorianYear: number): LunarMonth[] => {
     cursor = new Date(t.date.getTime() + 20 * MS_DAY);
   }
 
-  const signAt = newMoons.map((d) => Math.floor(siderealSunLongitude(d) / 30));
+  const signAt = newMoons.map((d) => Math.floor(siderealSunLongitude(d, ayanamsa) / 30));
   const months: LunarMonth[] = [];
   for (let i = 0; i < newMoons.length - 1; i++) {
     months.push({
@@ -132,7 +133,7 @@ const monthsAround = (gregorianYear: number): LunarMonth[] => {
     if (anchors.some((a) => a.i === i)) year = months[i].start.getUTCFullYear() + 57;
     months[i].vsYear = year;
   }
-  monthCache.set(gregorianYear, months);
+  monthCache.set(key, months);
   return months;
 };
 
@@ -168,10 +169,10 @@ export interface Limbs {
   karana: string;
 }
 
-export const limbsAt = (instant: Date): Limbs => {
+export const limbsAt = (instant: Date, ayanamsa?: AyanamsaMode): Limbs => {
   const elongation = elongationAt(instant);
   const tithiNumber = Math.floor(elongation / 12) + 1;
-  const planets = computePlanets(instant);
+  const planets = computePlanets(instant, { ayanamsa });
   const moon = planets.Moon;
   const nak = nakshatraOf(moon.longitude);
   const yogaIndex = Math.floor(norm(planets.Sun.longitude + moon.longitude) / (360 / 27));
@@ -190,13 +191,13 @@ export const limbsAt = (instant: Date): Limbs => {
   };
 };
 
-const snapshotAt = (instant: Date): Snapshot => {
-  const months = monthsAround(instant.getUTCFullYear());
+const snapshotAt = (instant: Date, ayanamsa: AyanamsaMode): Snapshot => {
+  const months = monthsAround(instant.getUTCFullYear(), ayanamsa);
   const i = months.findIndex((m) => instant >= m.start && instant < m.end);
   if (i < 0) throw new PanchangError("Could not place that instant in a lunar month.");
   const m = months[i];
 
-  const { tithiNumber, paksha, nakshatra, moonSign, yoga, karana } = limbsAt(instant);
+  const { tithiNumber, paksha, nakshatra, moonSign, yoga, karana } = limbsAt(instant, ayanamsa);
 
   const startT = Astronomy.SearchMoonPhase(((tithiNumber - 1) * 12) % 360, new Date(instant.getTime() - 2 * MS_DAY), 2);
   const endT = Astronomy.SearchMoonPhase((tithiNumber * 12) % 360, instant, 2);
@@ -273,8 +274,8 @@ const PURNIMANTA_CONVENTION = {
 /** How close to a change a birth time must be before it is pointed out. */
 const BOUNDARY_MINUTES = 10;
 
-const boundaryNote = (instant: Date): string | null => {
-  const [a, now, b] = [-BOUNDARY_MINUTES, 0, BOUNDARY_MINUTES].map((m) => limbsAt(new Date(instant.getTime() + m * 60_000)));
+const boundaryNote = (instant: Date, ayanamsa: AyanamsaMode): string | null => {
+  const [a, now, b] = [-BOUNDARY_MINUTES, 0, BOUNDARY_MINUTES].map((m) => limbsAt(new Date(instant.getTime() + m * 60_000), ayanamsa));
   const differs = (pick: (l: Limbs) => string | number) => pick(a) !== pick(now) || pick(b) !== pick(now);
   const near = [
     differs((l) => l.tithiNumber) && "tithi",
@@ -319,9 +320,10 @@ export interface PanchangArgs {
   allowFuture?: boolean;
   /** Which month is reported as "the month". Amanta unless asked otherwise. */
   monthSystem?: "amanta" | "purnimanta";
+  ayanamsa?: AyanamsaMode;
 }
 
-export const computePanchang = ({ localDate, time, place, allowFuture = false, monthSystem = "amanta" }: PanchangArgs): PanchangDetails => {
+export const computePanchang = ({ localDate, time, place, allowFuture = false, monthSystem = "amanta", ayanamsa = "icrc" }: PanchangArgs): PanchangDetails => {
   const resolve = allowFuture ? resolveLocalInstant : resolveBirthInstant;
   const [year, month, day] = localDate.split("-").map(Number);
   const tz = place.timezone;
@@ -338,7 +340,7 @@ export const computePanchang = ({ localDate, time, place, allowFuture = false, m
   if (time) {
     instant = resolve({ ...date, ...time }, tz).utc;
     basis = "birth-time";
-    const edge = allowFuture ? null : boundaryNote(instant);
+    const edge = allowFuture ? null : boundaryNote(instant, ayanamsa);
     if (edge) notes.push(edge);
   } else {
     basis = "sunrise";
@@ -352,8 +354,8 @@ export const computePanchang = ({ localDate, time, place, allowFuture = false, m
     // Sample the whole local date: anything that changes cannot be fixed without a birth time.
     const start = resolve({ ...date, hour: 0, minute: 0 }, tz).utc;
     const end = resolve({ ...date, hour: 23, minute: 59 }, tz).utc;
-    const a = snapshotAt(start);
-    const b = snapshotAt(end);
+    const a = snapshotAt(start, ayanamsa);
+    const b = snapshotAt(end, ayanamsa);
     const pick = (label: string, x: string, y: string) => {
       if (x !== y) uncertainties.push(`${label} changes during this date (${x} to ${y}); the exact value needs your birth time.`);
     };
@@ -370,7 +372,7 @@ export const computePanchang = ({ localDate, time, place, allowFuture = false, m
     }
   }
 
-  const s = snapshotAt(instant);
+  const s = snapshotAt(instant, ayanamsa);
   const within = ((s.tithiNumber - 1) % 15) + 1;
   const tn = tithiName(s.paksha, within);
 

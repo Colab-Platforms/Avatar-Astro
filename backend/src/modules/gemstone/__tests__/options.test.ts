@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { computePlanets } from "../chart.engine.js";
+import { computeBirthChart, computePlanets, lahiriAyanamsa } from "../chart.engine.js";
 import { computePanchang, limbsAt } from "../panchang.js";
 import { resolveBirthInstant, resolveLocalInstant } from "../birth.time.js";
 
@@ -17,6 +17,34 @@ test("the true node stays close to the mean node, and the mean node remains the 
     largest = Math.max(largest, separation(mean, t.Rahu.longitude));
   }
   assert.ok(largest > 0.5 && largest < 2, `largest difference ${largest}`);
+});
+
+// The `ayanamsa` option ("icrc" | "sweph") is accepted for API compatibility, but there is ONE Lahiri calculation: the corrected convention
+// in chart.engine.ts. Doc 05 (B2) measured the Swiss Ephemeris SE_SIDM_LAHIRI anchor at 23.857092 deg at J2000. This engine gives
+// 23.857045 deg (a constant 0.17" below Swiss at every epoch); the older anchor 23.85306 deg (14.3" lower) is no longer used.
+// So the two accepted values must give IDENTICAL results, and neither may quietly revert to the old value.
+test("both accepted ayanamsa options are the same calculation (identical values, planets and ascendant)", () => {
+  for (let i = 0; i < 50; i++) {
+    const at = new Date(Date.UTC(1950, 0, 1) + i * 500 * 86_400_000);
+    assert.equal(lahiriAyanamsa(at), lahiriAyanamsa(at, "icrc"));
+    assert.equal(lahiriAyanamsa(at, "sweph"), lahiriAyanamsa(at, "icrc"));
+    assert.deepEqual(computePlanets(at, { ayanamsa: "sweph" }), computePlanets(at));
+    assert.deepEqual(computeBirthChart(at, 28.6139, 77.209, { ayanamsa: "sweph" }), computeBirthChart(at, 28.6139, 77.209));
+  }
+});
+
+test("the mean ayanamsa at J2000 is the Swiss-aligned value (23.857092 within 0.001 deg), not the old 23.85306", () => {
+  const a = lahiriAyanamsa(new Date("2000-01-01T12:00:00Z"));
+  assert.ok(Math.abs(a - 23.857092) < 0.001, String(a));
+  assert.ok(Math.abs(a - 23.85306) > 0.003, "must not have reverted to the old ICRC anchor");
+});
+
+test("the true node is measured against the TRUE ayanamsa: it stays within 1.75 deg of the mean node, and no other planet moves", () => {
+  for (const iso of ["1950-03-01T00:00:00Z", "1990-08-15T07:00:00Z", "2026-12-12T00:00:00Z"]) {
+    const at = new Date(iso); const m = computePlanets(at); const t = computePlanets(at, { node: "true" });
+    assert.ok(separation(m.Rahu.longitude, t.Rahu.longitude) < 1.76, iso);
+    for (const p of ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"] as const) assert.equal(m[p].longitude, t[p].longitude, p);
+  }
 });
 
 const place = { latitude: 19.36, longitude: 72.8, timezone: "Asia/Kolkata" };

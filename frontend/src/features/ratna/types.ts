@@ -59,7 +59,10 @@ export interface CalculationAudit {
   latitude: number;
   longitude: number;
   ayanamsa: string;
+  /** Lahiri ayanamsa, MEAN value (no nutation); kept under this name for compatibility. */
   ayanamsaDegrees: number | null;
+  /** Lahiri ayanamsa, TRUE value (mean + nutation): the value subtracted from the planets and the Ascendant. Optional: older responses lack it. */
+  ayanamsaTrueDegrees?: number | null;
 }
 
 export interface WeightGuidance {

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { ToolExecution } from "@prisma/client";
+import type { Prisma, ToolExecution } from "@prisma/client";
 import prisma from "@root/prisma.js";
 import { ApiError } from "@/utils/ApiError.js";
 import STATUS_CODES from "@/utils/statusCodes.js";
@@ -91,27 +91,48 @@ export async function reserveToolExecution(userId: string, toolKey: string, exec
   }
 }
 
-/** Charges the full quoted price and stores the result so a lost-response retry can retrieve it
- * without ever calling the provider or charging again. Idempotent and a no-op if already settled. */
-export async function settleToolExecution(executionId: string, resultPayload: unknown): Promise<void> {
-  const execution = await prisma.toolExecution.findUnique({ where: { executionId } });
-  if (!execution?.reservationId || execution.status === "SETTLED") return;
+/** Serialize finalization for one execution before touching its wallet. */
+async function lockPendingToolExecution(tx: Prisma.TransactionClient, executionId: string) {
+  await tx.$queryRaw`SELECT id FROM tool_executions WHERE execution_id = ${executionId} FOR UPDATE`;
+  const execution = await tx.toolExecution.findUnique({ where: { executionId } });
+  if (!execution?.reservationId) return null;
+  if (execution.status === "SETTLED" || execution.status === "RELEASED" ||
+      execution.status === "FAILED" || execution.status === "CANCELLED") return null;
+  return { ...execution, reservationId: execution.reservationId };
+}
 
-  await settleFromReservation(execution.reservationId, execution.quotedPriceSubunits, "TOOL_EXECUTION", {
-    referenceId: executionId,
-    idempotencyKey: `tool-exec:${executionId}`,
-    finalize: true, // one-shot: close the hold as SETTLED instead of leaving a zero-amount HELD row
+/** Commit the wallet debit and its replayable result together. */
+export async function settleToolExecution(executionId: string, resultPayload: unknown): Promise<void> {
+  await prisma.$transaction(async tx => {
+    const execution = await lockPendingToolExecution(tx, executionId);
+    if (!execution) return;
+
+    const settled = await settleFromReservation(execution.reservationId, execution.quotedPriceSubunits, "TOOL_EXECUTION", {
+      referenceId: executionId,
+      idempotencyKey: `tool-exec:${executionId}`,
+      finalize: true,
+    }, tx);
+    if (!settled.transaction || settled.exhausted) {
+      throw new ApiError("Could not settle the full tool price.", STATUS_CODES.CONFLICT);
+    }
+    // A retry of an older partial settlement can find its existing debit and a fresh hold.
+    // Normal settlement has already closed the reservation, so release is a no-op in that case.
+    await releaseReservation(execution.reservationId, tx);
+    await tx.toolExecution.update({
+      where: { id: execution.id },
+      data: { status: "SETTLED", resultPayload: resultPayload as Prisma.InputJsonValue },
+    });
   });
-  await prisma.toolExecution.update({ where: { id: execution.id }, data: { status: "SETTLED", resultPayload: resultPayload as any } });
 }
 
 /** Releases the reservation without charging — used both for genuine provider failures and for
  * the "usedAi: false" fallback case (mock/rule-based output must never be charged for). */
 export async function releaseToolExecution(executionId: string, reason: "FAILED" | "RELEASED" | "CANCELLED" = "RELEASED"): Promise<void> {
-  const execution = await prisma.toolExecution.findUnique({ where: { executionId } });
-  if (!execution?.reservationId) return;
-  if (execution.status === "SETTLED" || execution.status === "RELEASED" || execution.status === "FAILED" || execution.status === "CANCELLED") return;
+  await prisma.$transaction(async tx => {
+    const execution = await lockPendingToolExecution(tx, executionId);
+    if (!execution) return;
 
-  await releaseReservation(execution.reservationId);
-  await prisma.toolExecution.update({ where: { id: execution.id }, data: { status: reason } });
+    await releaseReservation(execution.reservationId, tx);
+    await tx.toolExecution.update({ where: { id: execution.id }, data: { status: reason } });
+  });
 }

@@ -1,6 +1,7 @@
 // Run with: npm run test:language   (node:test via tsx)
 // The language an AI reply is written in: validation of the requested language, the instruction given to the model, token budgets,
 // the script / calendar-term checks, and the routes that use them. No real AI provider is called: fetch is replaced.
+import "../helpers/noDatabase.js"; // keep first: no .env, no database, no network (see the helper)
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import type { AddressInfo } from "node:net";

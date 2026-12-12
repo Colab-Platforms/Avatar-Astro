@@ -3,6 +3,7 @@ import { Trans, useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import i18n from "@/i18n";
 import { useGlossary, glossName } from "@/i18n/glossary";
+import { rashiWithVedic } from "@/lib/rashiNames";
 import type { PlaceResult } from "@/features/ratna/types";
 import TermInfo, { ExplainTerms } from "@/components/astrology/TermInfo";
 import { findTerms } from "@/lib/astroGlossary";
@@ -163,8 +164,8 @@ const GunaMilanPanel = ({ people, onAddDetails }: { people: [MatchPersonInput, M
               <p className="mt-1 text-base leading-relaxed">{insight.summary}</p>
               <ExplainTerms terms={["Chandra Rashi", "Nakshatra", "Pada", "Guna Milan"]} label={t("gunaMilan.termsSummary")} />
               <p className="mt-1 text-sm text-[#6B4A37]">
-                {t("gunaMilan.moonLine", { name: ordered[0].name, sign: g("rashi", res.ashtakoota.moons.a.sign), nakshatra: g("nakshatra", res.ashtakoota.moons.a.nakshatra), pada: res.ashtakoota.moons.a.pada })}{" "}
-                {t("gunaMilan.moonLine", { name: ordered[1].name, sign: g("rashi", res.ashtakoota.moons.b.sign), nakshatra: g("nakshatra", res.ashtakoota.moons.b.nakshatra), pada: res.ashtakoota.moons.b.pada })}
+                {t("gunaMilan.moonLine", { name: ordered[0].name, sign: rashiWithVedic(res.ashtakoota.moons.a.sign), nakshatra: g("nakshatra", res.ashtakoota.moons.a.nakshatra), pada: res.ashtakoota.moons.a.pada })}{" "}
+                {t("gunaMilan.moonLine", { name: ordered[1].name, sign: rashiWithVedic(res.ashtakoota.moons.b.sign), nakshatra: g("nakshatra", res.ashtakoota.moons.b.nakshatra), pada: res.ashtakoota.moons.b.pada })}
               </p>
               <p className="mt-1 text-sm text-[#6B4A37]">{t("gunaMilan.convention")}</p>
             </div>
