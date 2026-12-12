@@ -2,6 +2,7 @@ import type { KundaliResult } from "./types";
 import { getTerm } from "@/lib/astroGlossary";
 import i18n from "@/i18n";
 import { glossName } from "@/i18n/glossary";
+import { rashiPrimary, rashiSecondary, rashiWithVedic } from "@/lib/rashiNames";
 
 // Plain-language reading of a calculated Janma Kundali. Every item has two parts that are kept apart on screen:
 //   fact    - read straight from the chart the server calculated (sign, house, lord, dignity, dasha). Never guessed.
@@ -14,13 +15,14 @@ const T = (key: string, values?: Record<string, string | number>): string => i18
 /** Static English text looked up by a stable key; the English text is the fallback. */
 const D = (key: string, english: string): string => i18n.t(key, { defaultValue: english }) as string;
 
-/** Displayed name of a Rashi. The server's Sanskrit name is shown as is in English; other languages use the glossary entry of the sign. */
-export const rashiName = (r: { sign: string; name: string }): string =>
-  (i18n.language ?? "en").startsWith("en") ? r.name : glossName("rashi", r.sign, r.name);
+/** Primary displayed name of a Rashi: the English name in English ("Gemini"), the language's own name elsewhere (lib/rashiNames.ts). */
+export const rashiName = (r: { sign: string; name: string }): string => rashiPrimary(r.sign || r.name);
+/** The Vedic name shown beside it: "Mithuna Rashi · मिथुन" in English. */
+export const rashiVedic = (r: { sign: string; name: string }): string => rashiSecondary(r.sign || r.name);
 /** Displayed names of calculated values (the calculated value itself never changes). */
 export const planetName = (p: string): string => glossName("planet", p);
 export const nakshatraName = (n: string): string => glossName("nakshatra", n);
-export const signName = (s: string): string => glossName("rashi", s);
+export const signName = (s: string): string => rashiPrimary(s);
 
 export interface Insight { title: string; fact: string; meaning: string }
 export interface KundaliGuideData {
@@ -153,7 +155,7 @@ export function buildKundaliGuide(k: KundaliResult): KundaliGuideData {
   if (lagnaSign && k.lagna) {
     g.personality.push({
       title: T("kundali.insight.lagna.title"),
-      fact: T("kundali.insight.lagna.fact", { rashi: rashiName(k.lagna.rashi), hindi: k.lagna.rashi.hindi, degree: k.lagna.degreeInSign }),
+      fact: T("kundali.insight.lagna.fact", { rashi: rashiName(k.lagna.rashi), hindi: rashiVedic(k.lagna.rashi), degree: k.lagna.degreeInSign }),
       meaning: T("kundali.insight.lagna.meaning", { text: lagnaText(lagnaSign) }),
     });
     const lord = LORD[lagnaSign];
@@ -168,11 +170,11 @@ export function buildKundaliGuide(k: KundaliResult): KundaliGuideData {
   if (moonSign && k.moon.rashi) g.personality.push({
     title: T("kundali.insight.moon.title"),
     fact: k.moon.nakshatra
-      ? T("kundali.insight.moon.factWithNakshatra", { rashi: rashiName(k.moon.rashi), hindi: k.moon.rashi.hindi, nakshatra: nakshatraName(k.moon.nakshatra.name) })
-      : T("kundali.insight.moon.fact", { rashi: rashiName(k.moon.rashi), hindi: k.moon.rashi.hindi }),
+      ? T("kundali.insight.moon.factWithNakshatra", { rashi: rashiName(k.moon.rashi), hindi: rashiVedic(k.moon.rashi), nakshatra: nakshatraName(k.moon.nakshatra.name) })
+      : T("kundali.insight.moon.fact", { rashi: rashiName(k.moon.rashi), hindi: rashiVedic(k.moon.rashi) }),
     meaning: T("kundali.insight.moon.meaning", { text: moonText(moonSign) }),
   });
-  else if (k.moon.candidates.length) g.notes.push(T("kundali.insight.moon.uncertainNote", { list: k.moon.candidates.map((c) => rashiName(c)).join(T("kundali.insight.or")) }));
+  else if (k.moon.candidates.length) g.notes.push(T("kundali.insight.moon.uncertainNote", { list: k.moon.candidates.map((c) => rashiWithVedic(c.sign || c.name)).join(T("kundali.insight.or")) }));
 
   if (g.houses && lagnaSign) {
     // ── Career ──

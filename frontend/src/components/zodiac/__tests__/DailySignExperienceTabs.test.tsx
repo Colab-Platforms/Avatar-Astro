@@ -4,11 +4,11 @@ import { render, screen, fireEvent, waitFor, within } from "@testing-library/rea
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import DailySignExperience from "../DailySignExperience";
-import { zodiacSigns } from "@/data/zodiacData";
+import { zodiacSigns, findRashi } from "@/data/zodiacData";
 import { todayKey } from "@/lib/dailyHoroscope";
 
-const dailyBody = (sign: string) => ({ sign, date: todayKey(), weekday: "x", timezone: "Asia/Kolkata", system: "w", cached: false, sections: { overview: `${sign} DAILY overview`, career: "c", love: "l", health: "h", mood: "m", opportunities: "o", mindful: "x", guidance: "g" } });
-const weeklyBody = (sign: string) => ({ sign: sign.toLowerCase(), weekStart: "2026-11-16", weekEnd: "2026-11-22", timezone: "Asia/Kolkata", system: "w", cached: false, sections: { overview: `${sign} WEEKLY overview`, career: `${sign} wc`, love: `${sign} wl`, finance: `${sign} wf`, health: `${sign} wh`, family: `${sign} wfam`, advice: `${sign} wadvice`, lucky: { color: "Gold", number: "7" } } });
+const dailyBody = (sign: string) => ({ sign: findRashi(sign)!.rashi, date: todayKey(), weekday: "x", timezone: "Asia/Kolkata", system: "w", cached: false, sections: { overview: `${sign} DAILY overview`, career: "c", love: "l", health: "h", mood: "m", opportunities: "o", mindful: "x", guidance: "g" } });
+const weeklyBody = (sign: string) => ({ sign: findRashi(sign)!.rashi, weekStart: "2026-11-16", weekEnd: "2026-11-22", timezone: "Asia/Kolkata", system: "w", cached: false, sections: { overview: `${sign} WEEKLY overview`, career: `${sign} wc`, love: `${sign} wl`, finance: `${sign} wf`, health: `${sign} wh`, family: `${sign} wfam`, advice: `${sign} wadvice`, lucky: { color: "Gold", number: "7" } } });
 const ok = (data: unknown) => ({ ok: true, status: 200, json: async () => ({ success: true, data }) });
 const fail = (status: number, code: string) => ({ ok: false, status, json: async () => ({ success: false, code }) });
 const lastSegment = (u: string) => u.split("/").pop()!;
@@ -22,7 +22,7 @@ const dailyUrls = () => urls().filter((u) => /\/interpretation\/horoscope\/[a-z]
 const happyNetwork = () => fetchMock.mockImplementation(async (url: string) => {
   const u = String(url);
   const sign = lastSegment(u);
-  const name = zodiacSigns.find((s) => s.name.toLowerCase() === sign)!.name;
+  const name = findRashi(sign)!.name;
   return u.includes("/horoscope/weekly/") ? ok(weeklyBody(name)) : ok(dailyBody(name));
 });
 
@@ -82,7 +82,7 @@ describe("Daily / Weekly tabs on /zodiac/:sign", () => {
     goWeekly();
     expect(await screen.findByText("Leo WEEKLY overview")).toBeInTheDocument();
     expect(weeklyUrls()).toHaveLength(1);
-    expect(weeklyUrls()[0]).toMatch(/\/interpretation\/horoscope\/weekly\/leo$/);
+    expect(weeklyUrls()[0]).toMatch(/\/interpretation\/horoscope\/weekly\/simha$/);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Weekly Horoscope – Leo");
     expect(screen.getByTestId("week-range")).toHaveTextContent("16 Nov – 22 Nov 2026");
     for (const k of ["career", "love", "finance", "health", "family"]) expect(screen.getByTestId(`weekly-${k}`)).toHaveTextContent(`Leo w`);
@@ -156,7 +156,7 @@ describe("Daily / Weekly tabs on /zodiac/:sign", () => {
     expect(await screen.findByText("Leo WEEKLY overview")).toBeInTheDocument();
     expect(screen.queryByText("Aries WEEKLY overview")).toBeNull();
     expect(tab("weekly")).toHaveAttribute("aria-selected", "true");
-    expect(weeklyUrls().map(lastSegment)).toEqual(["aries", "leo"]);
+    expect(weeklyUrls().map(lastSegment)).toEqual(["mesha", "simha"]);
   });
 
   it.each(zodiacSigns.map((s) => s.name))("%s: the toggle is there, and Weekly requests and shows only %s's own reading", async (name) => {
@@ -166,10 +166,10 @@ describe("Daily / Weekly tabs on /zodiac/:sign", () => {
     goWeekly();
     expect(await screen.findByText(`${name} WEEKLY overview`)).toBeInTheDocument();
     expect(weeklyUrls()).toHaveLength(1);
-    expect(lastSegment(weeklyUrls()[0])).toBe(name.toLowerCase());
+    expect(lastSegment(weeklyUrls()[0])).toBe(findRashi(name)!.rashi);
     expect(screen.getByTestId("weekly-advice")).toHaveTextContent(`${name} wadvice`);
     for (const other of zodiacSigns.filter((s) => s.name !== name)) expect(screen.queryByText(`${other.name} WEEKLY overview`)).toBeNull();
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(`Weekly Horoscope – ${name}`);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(`Weekly Horoscope – ${name}`); // English name first; the Vedic name is the secondary line
   });
 
   it("shows a loading state while the weekly reading is being fetched", async () => {

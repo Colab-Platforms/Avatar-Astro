@@ -63,10 +63,10 @@ const unknown: KundaliResult = {
 describe("Janma Kundali panels", () => {
   it("shows the Vedic Rashis, Nakshatra, Lagna, grahas, dasha and Panchang from the calculation", () => {
     render(<KundaliPanels k={known} />);
-    expect(screen.getByTestId("surya-rashi")).toHaveTextContent("Meena");
-    expect(screen.getByTestId("chandra-rashi")).toHaveTextContent("Karka (कर्क)");
+    expect(screen.getByTestId("surya-rashi")).toHaveTextContent("Pisces (Meena Rashi · मीन)");
+    expect(screen.getByTestId("chandra-rashi")).toHaveTextContent("Cancer (Karka Rashi · कर्क)");
     expect(screen.getByTestId("janma-nakshatra")).toHaveTextContent("Ashlesha, pada 2");
-    expect(screen.getByTestId("lagna")).toHaveTextContent("Mithuna");
+    expect(screen.getByTestId("lagna")).toHaveTextContent("Gemini (Mithuna Rashi · मिथुन)");
     const p = screen.getByTestId("kundali-panchang");
     expect(within(p).getByText("2082")).toBeInTheDocument();
     expect(within(p).getByText(/Navami/)).toBeInTheDocument();
@@ -79,7 +79,7 @@ describe("Janma Kundali panels", () => {
     expect(screen.getByTestId("lagna")).toHaveTextContent("Not calculated");
     expect(screen.queryByTestId("kundali-planets")).toBeNull();
     const moon = screen.getByTestId("chandra-rashi");
-    expect(moon).toHaveTextContent("Karka (Cancer) or Simha (Leo)");
+    expect(moon).toHaveTextContent("Cancer (Karka Rashi) or Leo (Simha Rashi)");
     expect(moon).toHaveTextContent(/birth time decides/);
     expect(screen.getByTestId("janma-nakshatra")).toHaveTextContent("Needs your exact birth time");
     expect(screen.getByTestId("kundali-panchang-uncertain")).toHaveTextContent("Moon Rashi changes");

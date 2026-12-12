@@ -90,7 +90,7 @@ export const SPECS: CaptureSpec[] = [
     build: (_req, body, m) => {
       const data = dataBody(body);
       if (!data || !data.horoscope) return null;
-      const sign = str(data.sign ?? decodeURIComponent(m[1]), 20) ?? "Daily";
+      const sign = str(data.rashi?.name ?? data.sign ?? decodeURIComponent(m[1]), 20) ?? "Daily";
       return { kind: "reading", feature: "horoscope", title: `${sign} daily horoscope`, output: data, inputMeta: { sign, date: str(data.date, 12) },
         // The day's reading is stored once and served to everyone, so a cached response has no provider call of its own; saving is keyed by sign and date so repeat views stay one entry.
         requiresProvider: false, clientRequestId: `horoscope-${String(data.sign).toLowerCase()}-${String(data.date)}` };

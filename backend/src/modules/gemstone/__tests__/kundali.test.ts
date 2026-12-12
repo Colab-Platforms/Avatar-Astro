@@ -4,6 +4,7 @@ import { buildKundali, parseKundaliInput, RASHI_NAMES } from "../kundali.js";
 import { ValidationError } from "../gemstone.service.js";
 import { BirthTimeError } from "../birth.time.js";
 import { SIGNS } from "../gemstone.catalogue.js";
+import { lahiriAyanamsa, lahiriAyanamsaTrue, nutationInLongitude } from "../chart.engine.js";
 
 const delhi = { name: "New Delhi", admin1: "Delhi", country: "India", latitude: 28.6139, longitude: 77.209, timezone: "Asia/Kolkata" };
 const now = new Date("2026-10-30T00:00:00Z");
@@ -26,6 +27,17 @@ describe("Janma Kundali is sidereal (Vedic), not tropical", () => {
     assert.equal(k.panchang.moonRashi, "Cancer");
     assert.equal(k.timeKnown, true);
     assert.ok(k.method.ayanamsaDegrees! > 23 && k.method.ayanamsaDegrees! < 24);
+  });
+
+  test("the method block states both ayanamsa values: ayanamsaDegrees is the MEAN Lahiri, ayanamsaTrueDegrees adds nutation", () => {
+    const k = run("1990-05-05", "10:00");
+    assert.equal(k.method.ayanamsa, "Lahiri (Chitrapaksha), mean"); // unchanged descriptor (shown in the UI)
+    const instant = new Date(k.birth.resolvedInstantUtc!);
+    assert.equal(k.method.ayanamsaDegrees, Math.round(lahiriAyanamsa(instant) * 1e4) / 1e4);
+    assert.equal(k.method.ayanamsaTrueDegrees, Math.round(lahiriAyanamsaTrue(instant) * 1e4) / 1e4);
+    const dpsi = nutationInLongitude(instant);
+    assert.ok(Math.abs(k.method.ayanamsaTrueDegrees! - k.method.ayanamsaDegrees! - dpsi) < 2e-4, "true - mean = nutation in longitude");
+    assert.equal(run("1990-05-05", null).method.ayanamsaTrueDegrees, null); // no exact instant without a birth time
   });
 
   test("the Vedic Sun sign differs from the Western one on 5 May 1990 (Western Taurus, Vedic Mesha)", () => {

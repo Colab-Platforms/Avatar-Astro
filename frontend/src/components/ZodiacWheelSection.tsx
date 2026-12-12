@@ -4,7 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { zodiacSigns, ZodiacSign, useZodiacText } from '@/data/zodiacData';
+import { zodiacSigns, ZodiacSign, useZodiacText, rashiPath } from '@/data/zodiacData';
+import { SunTransitDates } from '@/components/zodiac/SunTransit';
 
 import ariesImg from '@/assets/zodiac/aries.png';
 import taurusImg from '@/assets/zodiac/taurus.png';
@@ -188,8 +189,11 @@ export const ZodiacWheelSection = () => {
                 {z.sign(current.name)}
               </h3>
 
-              <p className="mb-3 font-home-sans text-base uppercase tracking-widest text-home-muted md:text-[16.5px]">
-                {z.dates(current)}
+              <p className="mb-1 font-home-sans text-base text-home-ink md:text-[17px]" data-testid="rashi-secondary">
+                {z.vedic(current.name)}
+              </p>
+              <p className="mb-3 font-home-sans text-sm uppercase tracking-widest text-home-muted md:text-[15px]">
+                <SunTransitDates sign={current} />
               </p>
 
               <div className="flex flex-wrap items-center justify-center gap-2">
@@ -203,7 +207,7 @@ export const ZodiacWheelSection = () => {
                   </span>
                 ))}
                 <button
-                  onClick={() => navigate(`/zodiac/${current.name.toLowerCase()}`)}
+                  onClick={() => navigate(rashiPath(current))}
                   className="inline-flex h-11 items-center gap-2 px-3 font-home-sans text-base font-semibold text-home-ink transition-opacity hover:opacity-70 motion-reduce:transition-none"
                   style={{ letterSpacing: '0.1em' }}
                 >

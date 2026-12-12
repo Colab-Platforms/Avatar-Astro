@@ -60,8 +60,8 @@ describe("SimpleReading", () => {
 describe("Birth Chart reading (built from the real calculated chart)", () => {
   it("summary names the real Lagna and Moon signs; positives are only classical strong signs, challenges only weak ones", () => {
     const r = buildKundaliReading(real)!;
-    expect(r.summary).toMatch(/Karka/); // Lagna Cancer
-    expect(r.summary).toMatch(/Dhanu/); // Moon Sagittarius
+    expect(r.summary).toMatch(/Cancer/); // Lagna in sidereal Cancer (Karka), shown by its English name in English
+    expect(r.summary).toMatch(/Sagittarius/); // Moon in sidereal Sagittarius (Dhanu)
     // Venus is exalted in Pisces and Saturn is in its own sign Capricorn in this chart; nothing is debilitated.
     expect(r.positives!.join(" ")).toMatch(/Venus/);
     expect(r.positives!.join(" ")).toMatch(/Saturn/);
@@ -97,11 +97,14 @@ describe("Birth Chart reading (built from the real calculated chart)", () => {
 describe("AI Astrology reading", () => {
   it("sends the model only calculated facts: real signs, houses and the server's aspects", () => {
     const f = chartFacts(real) as Record<string, any>;
-    expect(f.rising).toBe("Cancer");
-    expect(f.sign).toBe("Taurus");
-    expect(f.moon).toBe("Sagittarius");
-    expect(f.planets.Mars).toBe("Aquarius, house 8");
+    // Vedic names only: the Lagna, Janma Rashi (Moon) and Surya Rashi (Sun) by Rashi name, never Western sign names.
+    expect(f.lagna).toBe("Karka");
+    expect(f.suryaRashi).toBe("Vrishabha");
+    expect(f.janmaRashi).toBe("Dhanu");
+    expect(f.zodiac).toMatch(/sidereal, Lahiri/);
+    expect(f.planets.Mars).toBe("Kumbha, house 8");
     expect(Object.keys(f.houses)).toHaveLength(12);
+    expect(JSON.stringify(f)).not.toMatch(/(Aries|Taurus|Gemini|Cancer|Leo|Virgo|Libra|Scorpio|Sagittarius|Capricorn|Aquarius|Pisces)/);
     // Every aspect line comes from the server's aspectedBy (Rahu and Ketu never aspect).
     const expected = real.houses!.d1.reduce((n, h) => n + h.aspectedBy.length, 0);
     expect(f.aspects).toHaveLength(expected);
@@ -134,7 +137,7 @@ describe("AI Astrology reading", () => {
     expect(interpret).not.toHaveBeenCalled();
     fireEvent.click(screen.getByTestId("ai-reading-start"));
     expect(interpret).toHaveBeenCalledTimes(1);
-    expect((interpret.mock.calls[0][0] as { rising: string }).rising).toBe("Cancer");
+    expect((interpret.mock.calls[0][0] as { lagna: string }).lagna).toBe("Karka");
 
     hookState = { loading: false, error: null, data: { summary: "Calm and steady.", personality: "P", strengths: ["Patient"], challenges: ["Resists change"], compatibility: "Honest partners.", careerGuidance: "Steady work.", lifeAdvice: "x", practicalGuidance: ["Step one"], advanced: [{ term: "Lagna", plain: "Rising sign" }] } };
     rerender(<KundaliAiReading k={real} />);
@@ -182,12 +185,14 @@ describe("Ratna in short", () => {
 });
 
 describe("daily and weekly horoscope basis", () => {
-  it("is collapsed by default and explains it is Sun-sign guidance with no planet positions", () => {
+  it("is collapsed by default and explains the Vedic method: calculated positions, a general Rashi reading, traditional rules", () => {
     render(<HoroscopeBasis />);
     const d = screen.getByTestId("horoscope-basis");
     expect(d).not.toHaveAttribute("open");
-    expect(d.textContent).toMatch(/Sun sign \(Western, tropical\)/);
-    expect(d.textContent).toMatch(/No planet positions are used/);
+    expect(d.textContent).toMatch(/Vedic \(sidereal\) zodiac/);
+    expect(d.textContent).toMatch(/A general Rashi reading/);
+    expect(d.textContent).toMatch(/Traditional rules/);
+    expect(d.textContent).not.toMatch(/Western|tropical|Sun sign/i);
   });
 });
 

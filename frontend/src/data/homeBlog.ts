@@ -26,14 +26,14 @@ export const homeBlogPosts: HomeBlogPost[] = [
     date: "2026-10-24",
     readTime: "3 min read",
     image: "/images/blog/birth-chart-guide.jpg",
-    imageAlt: "A printed natal chart on a table beside a lit candle",
+    imageAlt: "A printed astrology chart on a table beside a lit candle",
     focus: "50% 55%",
   },
   {
     slug: "moon-signs-explained",
     title: "Moon Signs Explained: Understanding Your Emotional World",
     excerpt:
-      "Your Sun sign is how you shine; your Moon sign is how you feel at home in yourself. Here is how to read it.",
+      "Your Surya Rashi (the Sun's sidereal sign) shows how you shine; your Janma Rashi (the Moon's sidereal sign) shows how you feel at home in yourself. Here is how to read both.",
     category: "Moon & Emotions",
     date: "2026-10-24",
     readTime: "3 min read",

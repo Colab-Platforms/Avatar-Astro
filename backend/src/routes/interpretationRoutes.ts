@@ -2,7 +2,8 @@ import { Router } from 'express';
 import {
   interpretBirthChart,
   generateAIDailyHoroscope,
-  generateAIWeeklyHoroscope
+  generateAIWeeklyHoroscope,
+  generateAIMonthlyHoroscope
 } from '../controllers/interpretationController.js';
 import { chartChat } from '../controllers/chartChatController.js';
 import { auth } from "../middleware/authMiddleware.js";
@@ -14,6 +15,7 @@ router.post('/birth-chart', auth('USER'), interpretBirthChart);
 
 // GET /api/interpretation/horoscope/:sign - Generate AI-powered daily horoscope
 router.get('/horoscope/weekly/:sign', generateAIWeeklyHoroscope);
+router.get('/horoscope/monthly/:sign', generateAIMonthlyHoroscope);
 router.get('/horoscope/:sign', generateAIDailyHoroscope);
 
 // ASTRO-CP2 (Issue A): GET /api/interpretation/compatibility removed (AI-invented Sun-sign percentage,

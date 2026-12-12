@@ -2,7 +2,7 @@
 import type { PanchangDetails, PlaceResult } from "@/features/ratna/types";
 
 export interface RashiRef {
-  /** Western name of the same sidereal sign, shown beside the Sanskrit name. */
+  /** Internal engine id of the sidereal sign (an English sign name used as a code, e.g. "Aries" = Mesha). Not a tropical/Western sign and not shown to users; `name` is the Rashi name. */
   sign: string;
   name: string;
   hindi: string;
@@ -47,7 +47,10 @@ export interface KundaliResult {
   method: {
     zodiac: string;
     ayanamsa: string;
+    /** Lahiri ayanamsa, MEAN value (no nutation); kept under this name for compatibility. */
     ayanamsaDegrees: number | null;
+    /** Lahiri ayanamsa, TRUE value (mean + nutation): the value subtracted from the planets and the Ascendant. Optional: older responses lack it. */
+    ayanamsaTrueDegrees?: number | null;
     houses: string;
     nodes: string;
     engine: string;

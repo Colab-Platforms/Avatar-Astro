@@ -7,13 +7,25 @@ import { ApiError } from "../utils/ApiError.js";
 import { WrongLanguageError, generateInLanguage, languageRule, requestLanguage, tokenBudget } from "../utils/responseLanguage.js";
 import { logError } from "../utils/safeError.js";
 import { plainAstrologyRule } from "../utils/plainAstrology.js";
+import { buildChartChatContext, vedicChartFacts } from "../services/chartChatContext.js";
+import { buildKundali, parseKundaliInput, type KundaliResult } from "../modules/gemstone/kundali.js";
+import { ValidationError } from "../modules/gemstone/gemstone.service.js";
+import { BirthTimeError } from "../modules/gemstone/birth.time.js";
 
 class ProviderDown extends Error {}
+
+/**
+ * Both endpoints below calculate the Vedic chart on the server (sidereal, Lahiri, same engine as the Janma Kundali) from the
+ * person's birth details (`birthData`, the same shape as the Janma Kundali request). A sign name sent by the client is never
+ * used: the Janma Rashi is the server's Moon sign. Invalid birth details are answered with 400 BEFORE any wallet reservation.
+ */
+const isBirthDetailsError = (e: unknown) =>
+  e instanceof ValidationError || e instanceof BirthTimeError || (e instanceof Error && /coordinates|latitude/i.test(e.message));
 
 const router = Router();
 router.use(auth("USER"));
 
-// These AI endpoints are not called by the current Birth Chart page; keep them from being used as an open, uncapped AI relay.
+// These AI endpoints are not called by the current Birth Chart page (it uses /api/interpretation/chart-chat); keep them from being used as an open, uncapped AI relay.
 router.use(createRateLimiter({ windowMs: 60_000, max: 10 }));
 
 // ── POST /api/birthchart/analyze ─────────────────────────────────────────────
@@ -23,11 +35,19 @@ router.post("/analyze", async (req: Request, res: Response) => {
   let billed: Awaited<ReturnType<typeof reserveToolExecution>> | null = null;
 
   try {
-    const { name, zodiac, lifePath, dob, place } = req.body;
+    const { name, lifePath, birthData } = req.body;
 
-    if (!name || !zodiac) {
-      return res.status(400).json({ error: "Missing name or zodiac" });
+    if (!name || !birthData) {
+      return res.status(400).json({ error: "Missing name or birth details" });
     }
+    let kundali: KundaliResult;
+    try {
+      kundali = buildKundali(parseKundaliInput(birthData));
+    } catch (e) {
+      if (isBirthDetailsError(e)) return res.status(400).json({ error: (e as Error).message });
+      throw e;
+    }
+    const janmaRashi = kundali.moon.rashi?.name ?? `uncertain (${kundali.moon.candidates.map((c) => c.name).join(" or ")})`;
 
     const apiKey = process.env.OPENROUTER_API_KEY;
     if (!apiKey) {
@@ -39,17 +59,15 @@ router.post("/analyze", async (req: Request, res: Response) => {
       if (billed.alreadySettled) return res.json(billed.execution!.resultPayload);
     }
 
-    const prompt = `You are a world-class vedic astrologer and spiritual life coach. Generate a deeply personalized birth chart reading for:
+    const prompt = `You are a careful Vedic (Jyotish) astrologer. Write a birth chart reading for ${name} using ONLY the chart facts below, which were calculated by software (sidereal zodiac, Lahiri ayanamsa, whole-sign houses). Name Rashis and Nakshatras by their Sanskrit names; never use Western sign names, the tropical zodiac, "sun sign" astrology or Uranus/Neptune/Pluto. Do not invent placements, Yogas or Dashas. Present it as traditional guidance for reflection, not certain prediction.
 
-Name: ${name}
-Zodiac: ${zodiac}
-Life Path Number: ${lifePath}
-Date of Birth: ${dob}
-Birth Place: ${place || "unknown"}
-
+${vedicChartFacts(kundali)}
+${lifePath ? `
+Life Path Number ${lifePath} comes from Pythagorean numerology, a separate tradition that is NOT part of Vedic astrology. If you mention it, say so.
+` : ""}
 Respond ONLY with valid JSON (no markdown, no code fences) in EXACTLY this structure:
 {
-  "purpose": "A powerful, personal 1-2 sentence life mission statement for ${name}. Reference their zodiac and life path. Make it cinematic and inspiring.",
+  "purpose": "A powerful, personal 1-2 sentence life mission statement for ${name}. Reference their Janma Rashi (${janmaRashi}). Make it cinematic and inspiring.",
   "archetypes": [
     {"icon": "🦅", "name": "ArchetypeName", "desc": "Short description"},
     {"icon": "🎨", "name": "ArchetypeName2", "desc": "Short description"},
@@ -63,7 +81,7 @@ Respond ONLY with valid JSON (no markdown, no code fences) in EXACTLY this struc
     {"icon": "🎯", "name": "Power Name", "desc": "1-2 sentence personalized description"}
   ],
   "shadows": [
-    {"icon": "🌀", "name": "Challenge Name", "tip": "Growth suggestion specific to ${zodiac}"},
+    {"icon": "🌀", "name": "Challenge Name", "tip": "Growth suggestion specific to their chart"},
     {"icon": "⏳", "name": "Challenge Name", "tip": "Growth suggestion"},
     {"icon": "🛡", "name": "Challenge Name", "tip": "Growth suggestion"},
     {"icon": "💫", "name": "Challenge Name", "tip": "Growth suggestion"}
@@ -74,7 +92,7 @@ Respond ONLY with valid JSON (no markdown, no code fences) in EXACTLY this struc
   "idealPartner": "Ideal partner description",
   "emotionalNeed": "Core emotional need",
   "spiritMeaning": [
-    "Trait 1 related to their spirit animal and zodiac",
+    "Trait 1 drawn from their Janma Rashi and Nakshatra",
     "Trait 2",
     "Trait 3",
     "Trait 4"
@@ -87,7 +105,7 @@ Respond ONLY with valid JSON (no markdown, no code fences) in EXACTLY this struc
     "Action 5"
   ],
   "mustAvoid": [
-    "Thing to avoid 1 personalized for ${zodiac}",
+    "Thing to avoid 1 drawn from their chart",
     "Thing to avoid 2",
     "Thing to avoid 3",
     "Thing to avoid 4",
@@ -144,9 +162,17 @@ router.post("/chat", async (req: Request, res: Response) => {
   let billed: Awaited<ReturnType<typeof reserveToolExecution>> | null = null;
 
   try {
-    const { question, chartData } = req.body;
+    const { question, birthData } = req.body;
 
-    if (!question) return res.status(400).json({ error: "Missing question" });
+    if (typeof question !== "string" || !question.trim()) return res.status(400).json({ error: "Missing question" });
+    if (!birthData) return res.status(400).json({ error: "Missing birth details" });
+    let chart: ReturnType<typeof buildChartChatContext>;
+    try {
+      chart = buildChartChatContext(birthData, question.trim().slice(0, 1000));
+    } catch (e) {
+      if (isBirthDetailsError(e)) return res.status(400).json({ error: (e as Error).message });
+      throw e;
+    }
 
     const apiKey = process.env.OPENROUTER_API_KEY;
     if (!apiKey) return res.status(500).json({ error: "OpenRouter API key not configured" });
@@ -156,22 +182,9 @@ router.post("/chat", async (req: Request, res: Response) => {
       if (billed.alreadySettled) return res.json(billed.execution!.resultPayload);
     }
 
-    const prompt = `You are a gifted vedic astrologer and spiritual life coach. You have deeply studied the birth chart of:
+    const prompt = `${chart.context}
 
-Name: ${chartData?.name || "this person"}
-Zodiac Sign: ${chartData?.zodiac || "unknown"}
-Life Path Number: ${chartData?.lifePath || "unknown"}
-Date of Birth: ${chartData?.dob || "unknown"}
-Birth Place: ${chartData?.place || "unknown"}
-
-Answer the following question with COMPLETE SPECIFICITY to this person's zodiac, life path, and name. 
-- Mention their name (${chartData?.name}) at least once
-- Reference their zodiac sign (${chartData?.zodiac}) and how it specifically shapes your answer
-- Be warm, poetic, and insightful — but NEVER generic
-- 4-6 sentences
-- Do NOT start with "As your astrologer" or any preamble — start directly with the insight
-
-Question: "${question}"`;
+Keep the answer to 4-6 sentences and start directly with the insight.`;
 
     const lang = requestLanguage(req);
     let answer: string;

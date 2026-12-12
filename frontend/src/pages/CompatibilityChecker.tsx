@@ -1054,18 +1054,6 @@ import i18n from "@/i18n";
 import { useGlossary } from "@/i18n/glossary";
 import { zodiacSigns, useZodiacText } from "@/data/zodiacData";
 import CompatibilityEducation from "@/components/CompatibilityEducation";
-import zodiacAries from "@/assets/zodiac-gold/aries.png";
-import zodiacTaurus from "@/assets/zodiac-gold/taurus.png";
-import zodiacGemini from "@/assets/zodiac-gold/gemini.png";
-import zodiacCancer from "@/assets/zodiac-gold/cancer.png";
-import zodiacLeo from "@/assets/zodiac-gold/leo.png";
-import zodiacVirgo from "@/assets/zodiac-gold/virgo.png";
-import zodiacLibra from "@/assets/zodiac-gold/libra.png";
-import zodiacScorpio from "@/assets/zodiac-gold/scorpio.png";
-import zodiacSagittarius from "@/assets/zodiac-gold/sagittarius.png";
-import zodiacCapricorn from "@/assets/zodiac-gold/capricorn.png";
-import zodiacAquarius from "@/assets/zodiac-gold/aquarius.png";
-import zodiacPisces from "@/assets/zodiac-gold/pisces.png";
 import { authedFetch, requireSignIn, SignInRequiredError } from "@/lib/authedFetch";
 import { AdvancedDetails } from "@/components/astrology/SimpleReading";
 import { AUTH_API_BASE_URL } from "@/lib/authClient";
@@ -1411,104 +1399,6 @@ const GENDER_KEY: Record<string, string> = { Male: "male", Female: "female", Oth
 type Person = { name: string; gender: string; day: string; month: string; year: string; time: string; place: PlaceResult | null };
 const empty = (): Person => ({ name: "", gender: "", day: "", month: "", year: "", time: "", place: null });
 
-function getZodiac(day: number, month: number) {
-  const signs: [string, number, number][] = [
-    ["Capricorn",1,19],["Aquarius",2,18],["Pisces",3,20],["Aries",4,19],
-    ["Taurus",5,20],["Gemini",6,20],["Cancer",7,22],["Leo",8,22],
-    ["Virgo",9,22],["Libra",10,22],["Scorpio",11,21],["Sagittarius",12,21],["Capricorn",12,31]
-  ];
-  for (const [s, m, d] of signs) if (month < m || (month === m && day <= d)) return s;
-  return "Capricorn";
-}
-
-// ── The method (all deterministic; no scores, no randomness, no AI) ──────────
-// 1. Each person's Western (tropical) Sun sign comes from their birth date.
-// 2. Elements: same element or Fire+Air / Earth+Water are the traditionally harmonious pairings.
-// 3. Aspect: the distance between the two signs around the zodiac (0-6 signs apart) gives the traditional aspect.
-const ELEMENT_OF = Object.fromEntries(zodiacSigns.map(z => [z.name, z.element])) as Record<string, string>;
-const SIGN_INDEX = Object.fromEntries(zodiacSigns.map((z, i) => [z.name, i])) as Record<string, number>;
-
-// English data. The shown text is looked up by key (compat.aspect.<distance>.*, compat.elementNote.*, compat.elementStyle.*, ...) with this English as the fallback.
-type Aspect = { distance: number; name: string; tone: string; text: string };
-const ASPECTS: Aspect[] = [
-  { distance: 0, name: "Same sign", tone: "Mirror", text: "You share the same Sun sign, so you tend to react in similar ways and share the same blind spots. Traditionally this brings instant familiarity, and it can feel like looking in a mirror." },
-  { distance: 1, name: "Neighbouring signs", tone: "Different but close", text: "Neighbouring signs sit side by side on the zodiac but have different elements and qualities. Traditionally each partner can find the other a little puzzling at first, with plenty to learn from one another." },
-  { distance: 2, name: "Sextile (two signs apart)", tone: "Supportive", text: "Signs two apart share compatible elements (Fire with Air, or Earth with Water). Traditionally this is a supportive, cooperative link that works well when both put in some effort." },
-  { distance: 3, name: "Square (three signs apart)", tone: "Dynamic", text: "Signs three apart have clashing elements and styles. Traditionally this is a dynamic pairing with friction that can motivate growth when handled with patience." },
-  { distance: 4, name: "Trine (four signs apart)", tone: "Flowing", text: "Signs four apart share the same element. Traditionally this is the most natural fit, with a similar approach to life and an easy understanding." },
-  { distance: 5, name: "Quincunx (five signs apart)", tone: "Needs adjustment", text: "Signs five apart share neither element nor quality. Traditionally there is less common ground, so the pairing asks for more conscious adjustment on both sides." },
-  { distance: 6, name: "Opposition (opposite signs)", tone: "Magnetic opposites", text: "Opposite signs sit across the zodiac from each other. Traditionally they are strongly drawn to what the other has, and the lesson is balancing two contrasting approaches." },
-];
-
-const ELEMENT_NOTES: Record<string, string> = {
-  "Fire+Fire": "You share a fast, enthusiastic approach to life. Traditionally this is a lively match; the thing to watch is two strong wills with little patience.",
-  "Earth+Earth": "You share a practical, steady approach. Traditionally this is a stable match; the thing to watch is getting stuck in routine.",
-  "Air+Air": "You share a love of ideas and conversation. Traditionally this is a mentally stimulating match; the thing to watch is staying in the head and avoiding feelings.",
-  "Water+Water": "You share emotional depth and intuition. Traditionally this is a tender match; the thing to watch is moods feeding each other.",
-  "Air+Fire": "Air feeds Fire. Traditionally this is a lively, energetic and compatible pairing, where ideas fuel action.",
-  "Earth+Water": "Water nourishes Earth. Traditionally this is a supportive, compatible pairing, where feeling meets practicality.",
-  "Earth+Fire": "Fire is spontaneous and Earth is steady. Traditionally this is a contrasting pairing; each can ground or frustrate the other, and it works best with patience for the other's pace.",
-  "Air+Water": "Air is thoughtful and Water is feeling-led. Traditionally this is a contrasting pairing, where talk and emotion need translating for each other.",
-  "Fire+Water": "Fire is outward and Water is inward. Traditionally this is the most contrasting pairing; it asks for care with each other's sensitivities.",
-  "Air+Earth": "Earth is practical and Air is abstract. Traditionally this is a contrasting pairing, where realism and ideas can either complement or talk past each other.",
-};
-
-const HARMONIOUS = new Set(["Fire+Fire", "Earth+Earth", "Air+Air", "Water+Water", "Air+Fire", "Earth+Water"]);
-
-const CONVERSATION_STARTERS = [
-  "What does feeling cared for look like to each of us?",
-  "How do we each prefer to handle disagreements: talk straight away, or take time first?",
-  "What are we each hoping for in the next few years, and where do those hopes overlap?",
-];
-
-// Plain-language style of each element, used to describe each person and then the pair. Fixed text, no AI.
-const ELEMENT_STYLE: Record<string, { emotional: string; communication: string; strength: string; watch: string }> = {
-  Fire: { emotional: "feelings are warm and quick, and shown openly", communication: "direct and enthusiastic, saying things straight away", strength: "energy, optimism and courage", watch: "impatience and a quick temper" },
-  Earth: { emotional: "feelings are steady and slow to show, and care is shown through actions", communication: "practical and to the point", strength: "reliability and patience", watch: "stubbornness and resistance to change" },
-  Air: { emotional: "feelings are processed by thinking and talking, sometimes from a little distance", communication: "talkative, curious and full of ideas", strength: "open-mindedness and humour", watch: "overthinking and avoiding deeper feelings" },
-  Water: { emotional: "feelings are deep, sensitive and intuitive", communication: "gentle and indirect, speaking through feeling and tone", strength: "empathy and loyalty", watch: "moodiness and taking things personally" },
-};
-const ASPECT_ADVICE = [
-  "Because you share a Sun sign, notice the habits you have in common and give each other space to grow in different directions.",
-  "Be curious about how differently the other person sees things; treat the differences as things to learn, not faults to fix.",
-  "Keep using what already works between you, and put a little regular effort into the areas where you drift apart.",
-  "Expect some friction and agree how you will handle it, for example a pause before reacting, so that it becomes motivation instead of conflict.",
-  "Enjoy how naturally you understand each other, and still talk about the things that are easy to take for granted.",
-  "Name your differences early and adjust on both sides, since there is less in common to rely on by default.",
-  "Look for balance: each of you has what the other lacks, so share the decisions and appreciate the contrast.",
-];
-
-// ── Love compatibility percentages ──────────────────────────────────────────
-// A fixed, published rubric over the two factors this Seva already computes. Same inputs always give the same numbers; nothing is random
-// or written by AI. It is a Sun-sign tendency score for reflection, NOT Guna Milan and not a prediction of how a relationship will go.
-//   Aspect points (distance between the signs, 0-6):  same 70 · neighbouring 55 · sextile 75 · square 50 · trine 90 · quincunx 45 · opposition 65
-//   Element points:  same element 90 · Air+Fire or Earth+Water 80 · Earth+Fire 55 · Air+Water 55 · Air+Earth 50 · Fire+Water 45
-//   Overall = average of the two. Each person's own figure adds +4 if the partner's element traditionally feeds theirs
-//   (Air feeds Fire, Water nourishes Earth) and subtracts 4 for the feeder, so the two figures can differ a little.
-const ASPECT_POINTS = [70, 55, 75, 50, 90, 45, 65];
-const ELEMENT_POINTS: Record<string, number> = { "Fire+Fire": 90, "Earth+Earth": 90, "Air+Air": 90, "Water+Water": 90, "Air+Fire": 80, "Earth+Water": 80, "Earth+Fire": 55, "Air+Water": 55, "Air+Earth": 50, "Fire+Water": 45 };
-const FEEDS: Record<string, string> = { Air: "Fire", Water: "Earth" }; // feeder -> fed
-function loveScores(distance: number, e1: string, e2: string) {
-  const key = [e1, e2].sort().join("+");
-  const aspectPts = ASPECT_POINTS[distance], elementPts = ELEMENT_POINTS[key];
-  const overall = Math.round((aspectPts + elementPts) / 2);
-  const adj = (mine: string, theirs: string) => (FEEDS[theirs] === mine ? 4 : FEEDS[mine] === theirs ? -4 : 0);
-  const clamp = (n: number) => Math.max(0, Math.min(100, n));
-  return { aspectPts, elementPts, overall, p1: clamp(overall + adj(e1, e2)), p2: clamp(overall + adj(e2, e1)) };
-}
-const scoreBand = (n: number) => (n >= 80 ? "veryHarmonious" : n >= 65 ? "comfortable" : n >= 50 ? "mixed" : "conscious"); // key suffix of compat.band.*
-
-function comparePair(sign1: string, sign2: string) {
-  const d = (SIGN_INDEX[sign2] - SIGN_INDEX[sign1] + 12) % 12;
-  const distance = Math.min(d, 12 - d);
-  const aspect = ASPECTS[distance];
-  const e1 = ELEMENT_OF[sign1], e2 = ELEMENT_OF[sign2];
-  const key = [e1, e2].sort().join("+");
-  return { aspect, e1, e2, elementKey: key, elementNote: ELEMENT_NOTES[key], harmonious: HARMONIOUS.has(key) };
-}
-
-const ZODIAC_IMAGES: Record<string, string> = {Aries:zodiacAries,Taurus:zodiacTaurus,Gemini:zodiacGemini,Cancer:zodiacCancer,Leo:zodiacLeo,Virgo:zodiacVirgo,Libra:zodiacLibra,Scorpio:zodiacScorpio,Sagittarius:zodiacSagittarius,Capricorn:zodiacCapricorn,Aquarius:zodiacAquarius,Pisces:zodiacPisces};
-
 function Starfield() {
   const stars = Array.from({ length: 120 }, (_, i) => ({
     id: i, x: Math.random() * 100, y: Math.random() * 100,
@@ -1606,45 +1496,14 @@ function LoadingScreen() {
   return <FullScreenLoader title={t("compat.loading.title")} description={t("compat.loading.description")} steps={steps} testId="compatibility-loader" />;
 }
 
-function ZodiacPortrait({ zodiac, color }: { zodiac: string; color: string }) {
-  const { t } = useTranslation();
-  const { g } = useGlossary();
-  return (
-    <div className="cc-portrait">
-      <div style={{position:"absolute", inset:0, borderRadius:"50%", background:`radial-gradient(circle, ${color}12, transparent 65%)`}}></div>
-      <img src={ZODIAC_IMAGES[zodiac]} alt={t("compat.results.symbolAlt", { sign: g("rashi", zodiac) })} style={{position:"relative", width:"96%", height:"96%", objectFit:"contain", filter:`drop-shadow(0 0 14px ${color}33)`}}/>
-    </div>
-  );
-}
+type Result = { p1: Person; p2: Person };
 
-type Result = { p1: Person & { zodiac: string }; p2: Person & { zodiac: string } };
-
+/** The result is the Vedic Ashtakoota Guna Milan (and Mangal Dosha) from both people's sidereal Moon positions: see GunaMilanPanel. */
 function Results({ result, onReset, onAddDetails }: { result: Result; onReset: () => void; onAddDetails: () => void }) {
   const { t } = useTranslation();
-  const { g } = useGlossary();
-  const zt = useZodiacText();
   const { p1, p2 } = result;
-  const c = comparePair(p1.zodiac, p2.zodiac);
-  const info1 = zodiacSigns.find(z => z.name === p1.zodiac);
-  const info2 = zodiacSigns.find(z => z.name === p2.zodiac);
-
-  // Displayed text for the fixed English data above (the data and its ids never change).
-  const dist = c.aspect.distance;
-  const aspectName = t(`compat.aspect.${dist}.name`, { defaultValue: c.aspect.name });
-  const aspectTone = t(`compat.aspect.${dist}.tone`, { defaultValue: c.aspect.tone });
-  const aspectText = t(`compat.aspect.${dist}.text`, { defaultValue: c.aspect.text });
-  const elName = (e: string) => zt.element(e);
-  const styleOf = (e: string, field: "emotional" | "communication" | "strength" | "watch") => t(`compat.elementStyle.${e}.${field}`, { defaultValue: ELEMENT_STYLE[e][field] });
-  const elementNote = t(`compat.elementNote.${c.elementKey.replace("+", "_")}`, { defaultValue: c.elementNote });
-  const harmonyLower = c.harmonious ? t("compat.harmony.harmoniousLower") : t("compat.harmony.contrastingLower");
-  const harmonyPill = c.harmonious ? t("compat.harmony.harmonious") : t("compat.harmony.contrasting");
-  const traitsOf = (i: typeof info1) => (i ? i.traits.slice(0, 3).map((_, idx) => zt.trait(i, idx)) : []);
-
   const cardStyle: CSSProperties = { background:"#FBF5EC", border:"1px solid rgba(89,34,9,0.2)", borderRadius:16, padding:28 };
-  const sectionTitle: CSSProperties = { fontFamily:"'DM Sans', system-ui, sans-serif", fontSize:"clamp(20px,4vw,26px)", color:"#301607", fontWeight:700, textAlign:"center", textTransform:"uppercase", letterSpacing:"0.05em", marginBottom:28 };
   const label: CSSProperties = { color:"#6B4A37", fontWeight:700, fontSize:13, letterSpacing:"0.08em", textTransform:"uppercase", marginBottom:10 };
-  const pill = (good: boolean): CSSProperties => ({ display:"inline-block", padding:"6px 16px", borderRadius:20, fontSize:14, fontWeight:700, border:`1px solid ${good ? "rgba(47,107,58,0.5)" : "rgba(89,34,9,0.5)"}`, color: good ? "#2F6B3A" : "#9B2C1D", background: good ? "rgba(47,107,58,0.08)" : "rgba(89,34,9,0.08)" });
-
   return (
     <div data-testid="cc-results" style={{maxWidth:1100, margin:"0 auto", padding:"20px 20px 100px", color:"#301607", fontFamily:"'DM Sans', system-ui, sans-serif"}}>
       <style>{formCss}</style>
@@ -1653,165 +1512,24 @@ function Results({ result, onReset, onAddDetails }: { result: Result; onReset: (
           {p1.name} <span style={{color:"#592209"}}>✦</span> {p2.name}
         </h1>
         <div style={{color:"#592209", fontWeight:600, fontSize:15, letterSpacing:"0.05em", textTransform:"uppercase", marginTop:10}}>
-          {t("features.compatibility.name", { defaultValue: FEATURES.compatibility.name })} · {t("compat.sunSignTitle")} · {g("rashi", p1.zodiac)} &amp; {g("rashi", p2.zodiac)}
+          {t("features.compatibility.name", { defaultValue: FEATURES.compatibility.name })} · {t("compat.vedicTitle")}
         </div>
-      </div>
-
-      <div className="cc-hero">
-        <ZodiacPortrait zodiac={p1.zodiac} color="#592209"/>
-        <div aria-hidden="true" style={{fontSize:32, color:"#592209"}}>✦</div>
-        <ZodiacPortrait zodiac={p2.zodiac} color="#E58A45"/>
       </div>
 
       <GunaMilanPanel people={[p1,p2]} onAddDetails={onAddDetails}/>
 
       <div className="r-note" style={{...cardStyle, marginBottom:40, borderColor:"rgba(89,34,9,0.35)"}}>
         <div style={{...label, color:"#592209"}}>{t("compat.results.howMadeTitle")}</div>
-        <p style={{fontSize:16, lineHeight:1.7, color:"#4A2E1F"}}>
-          {t("compat.results.howMadeBody")}
+        <p style={{fontSize:16, lineHeight:1.7, color:"#4A2E1F"}}>{t("compat.results.howMadeBody")}</p>
+        <p style={{fontSize:15, lineHeight:1.7, color:"#4A2E1F", margin:"10px 0 0"}}>
+          <Trans i18nKey="compat.vedic.link" components={{ kundali: <Link to="/birth-chart" style={{color:"#592209", fontWeight:700}}>x</Link> }} />
         </p>
-      </div>
-
-      <div className="cc-two">
-        {[{p:p1, i:info1}, {p:p2, i:info2}].map(({p,i}) => (
-          <div key={p.name + p.zodiac} style={cardStyle}>
-            <div style={label}>{p.name}</div>
-            <div style={{color:"#301607", fontWeight:800, fontSize:24, marginBottom:6}}>{g("rashi", p.zodiac)}</div>
-            {i && <div style={{color:"#6B4A37", fontSize:15, lineHeight:1.6}}>{zt.dates(i)} · {elName(i.element)} · {traitsOf(i).join(", ")}</div>}
-          </div>
-        ))}
-      </div>
-
-      {(() => {
-        const sc = loveScores(c.aspect.distance, c.e1, c.e2);
-        const ring = (n: number, big: boolean) => (
-          <div style={{width: big ? 150 : 96, height: big ? 150 : 96, borderRadius:"50%", margin:"0 auto", display:"grid", placeItems:"center",
-            background:`conic-gradient(#E9B872 ${n * 3.6}deg, rgba(245,233,214,0.22) 0)`}}>
-            <div style={{width: big ? 122 : 76, height: big ? 122 : 76, borderRadius:"50%", background: big ? "#3b1706" : "#FBF5EC", display:"grid", placeItems:"center", color: big ? "#F5E9D6" : "#592209", fontWeight:800, fontSize: big ? 38 : 24}}>{n}%</div>
-          </div>
-        );
-        const person = (who: typeof p1, n: number, e: string, i: typeof info1, k: "p1" | "p2") => {
-          const values = { sign: g("rashi", who.zodiac), element: elName(e), name: who.name, emotional: styleOf(e, "emotional"), communication: styleOf(e, "communication"), strength: styleOf(e, "strength"), watch: styleOf(e, "watch"), traits: traitsOf(i).join(", ").toLowerCase() };
-          return (
-            <div data-testid={`cc-${k}-love`} style={{...cardStyle, textAlign:"center"}}>
-              <div style={label}>{who.name} · {g("rashi", who.zodiac)}</div>
-              {ring(n, false)}
-              <div style={{fontWeight:800, fontSize:18, color:"#592209", margin:"10px 0 4px"}}>{t("compat.love.personTitle", { name: who.name })}</div>
-              <div style={{fontSize:14, color:"#6B4A37", marginBottom:10}}>{t(`compat.band.${scoreBand(n)}`)}</div>
-              <p style={{fontSize:16, lineHeight:1.65, color:"#301607", margin:0, textAlign:"left"}}>
-                {t(i ? "compat.love.personTextWithTraits" : "compat.love.personText", values)}
-              </p>
-            </div>
-          );
-        };
-        return (
-          <div style={{marginBottom:40}} data-testid="cc-love">
-            <div data-testid="cc-overall" style={{...cardStyle, marginBottom:20, textAlign:"center", background:"linear-gradient(150deg,#592209,#3b1706)", color:"#F5E9D6", borderColor:"#592209"}}>
-              <div style={{...label, color:"#E9B872"}}>{t("compat.love.overallTitle")}</div>
-              <div data-testid="cc-overall-pct">{ring(sc.overall, true)}</div>
-              <div style={{fontWeight:800, fontSize:"clamp(20px,4vw,26px)", margin:"12px 0 6px"}}>{p1.name} &amp; {p2.name}: {t(`compat.band.${scoreBand(sc.overall)}`)}</div>
-              <p style={{fontSize:16, lineHeight:1.7, margin:"0 auto", maxWidth:660}}>
-                {t("compat.love.overallBody", { harmony: harmonyLower, elementPts: sc.elementPts, aspect: aspectName, aspectPts: sc.aspectPts })}
-              </p>
-            </div>
-            <div className="cc-two" style={{marginBottom:12}}>
-              {person(p1, sc.p1, c.e1, info1, "p1")}
-              {person(p2, sc.p2, c.e2, info2, "p2")}
-            </div>
-            <details data-testid="cc-score-method" style={{...cardStyle, padding:18}}>
-              <summary style={{cursor:"pointer", fontWeight:700, color:"#592209"}}>{t("compat.love.methodTitle")}</summary>
-              <p style={{fontSize:15, lineHeight:1.7, color:"#4A2E1F", margin:"10px 0 0"}}>
-                {t("compat.love.methodBody")}{" "}{t("compat.love.methodExample", { aspectPts: sc.aspectPts, elementPts: sc.elementPts, overall: sc.overall })}
-              </p>
-            </details>
-          </div>
-        );
-      })()}
-
-      <div style={{marginBottom:40}}>
-        <div style={sectionTitle}>{t("compat.factors.title")}</div>
-        <p style={{textAlign:"center", color:"#4A2E1F", fontSize:15, margin:"-14px auto 20px", maxWidth:600}}>{t("compat.factors.subtitle")}</p>
-        <div className="cc-two" style={{marginBottom:0}}>
-          <div data-testid="cc-aspect" style={cardStyle}>
-            <div style={label}>{t("compat.factors.aspectLabel")}</div>
-            <div style={{color:"#301607", fontWeight:800, fontSize:22, marginBottom:10}}>{aspectName}</div>
-            <div style={{marginBottom:14}}><span style={pill(["Flowing","Supportive","Mirror"].includes(c.aspect.tone))}>{aspectTone}</span></div>
-            <p style={{fontSize:16, lineHeight:1.7, color:"#4A2E1F"}}>{aspectText}</p>
-          </div>
-          <div data-testid="cc-elements" style={cardStyle}>
-            <div style={label}>{t("compat.factors.elementLabel")}</div>
-            <div style={{color:"#301607", fontWeight:800, fontSize:22, marginBottom:10}}>{c.e1 === c.e2 ? t("compat.factors.twoSigns", { element: elName(c.e1) }) : t("compat.factors.withOther", { element1: elName(c.e1), element2: elName(c.e2) })}</div>
-            <div style={{marginBottom:14}}><span style={pill(c.harmonious)}>{harmonyPill}</span></div>
-            <p style={{fontSize:16, lineHeight:1.7, color:"#4A2E1F"}}>{elementNote}</p>
-          </div>
-        </div>
-      </div>
-
-      {(() => {
-        const same = c.e1 === c.e2;
-        const v = {
-          name1: p1.name, name2: p2.name, element1: elName(c.e1), element2: elName(c.e2),
-          strength1: styleOf(c.e1, "strength"), strength2: styleOf(c.e2, "strength"),
-          communication1: styleOf(c.e1, "communication"), communication2: styleOf(c.e2, "communication"),
-          emotional1: styleOf(c.e1, "emotional"), emotional2: styleOf(c.e2, "emotional"),
-          watch1: styleOf(c.e1, "watch"), watch2: styleOf(c.e2, "watch"),
-          aspect: aspectName.toLowerCase(), tone: aspectTone.toLowerCase(),
-          closing: c.harmonious ? t("compat.guide.strengths.closingHarmonious") : t("compat.guide.strengths.closingContrast"),
-        };
-        const sd = same ? "same" : "different";
-        const blocks: { key: string; title: string; ask: string; text: string }[] = [
-          { key:"strengths", title:t("compat.guide.strengths.title"), ask:t("compat.guide.strengths.ask"), text: t(`compat.guide.strengths.${sd}`, v) },
-          { key:"differences", title:t("compat.guide.differences.title"), ask:t("compat.guide.differences.ask"), text: t(`compat.guide.differences.${sd}`, v) },
-          { key:"emotional", title:t("compat.guide.emotional.title"), ask:t("compat.guide.emotional.ask"), text: t(`compat.guide.emotional.${sd}`, v) },
-          { key:"communication", title:t("compat.guide.communication.title"), ask:t("compat.guide.communication.ask"), text: t(`compat.guide.communication.${sd}`, v) },
-          { key:"challenges", title:t("compat.guide.challenges.title"), ask:t("compat.guide.challenges.ask"), text: t(`compat.guide.challenges.${sd}`, v) },
-          { key:"guidance", title:t("compat.guide.guidance.title"), ask:t("compat.guide.guidance.ask"), text: t(`compat.advice.${c.aspect.distance}`, { defaultValue: ASPECT_ADVICE[c.aspect.distance] }) },
-        ];
-        return (
-          <div style={{marginBottom:40}} data-testid="cc-guide">
-            <div style={sectionTitle}>{t("compat.guide.title")}</div>
-            <div data-testid="cc-in-short" style={{...cardStyle, marginBottom:16, borderColor:"rgba(201,135,58,0.6)", background:"#FFF7E6"}}>
-              <div style={{...label, color:"#592209"}}>{t("reading.inShort")}</div>
-              <p style={{fontSize:16.5, lineHeight:1.7, color:"#301607", margin:0}}>{t(c.harmonious ? "compat.guide.shortHarmonious" : "compat.guide.shortContrast", { name1: p1.name, name2: p2.name, element1: elName(c.e1), element2: elName(c.e2), aspect: aspectName.toLowerCase() })}</p>
-            </div>
-            <div style={{display:"grid", gap:16, gridTemplateColumns:"repeat(auto-fit,minmax(280px,1fr))"}}>
-              {blocks.map(b => (
-                <div key={b.key} data-testid={`cc-${b.key}`} style={{...cardStyle, padding:22}}>
-                  <div style={{fontWeight:800, fontSize:18, color:"#592209"}}>{b.title}</div>
-                  <div style={{fontSize:13.5, fontStyle:"italic", color:"#6B4A37", marginBottom:10}}>{b.ask}</div>
-                  <p style={{fontSize:16.5, lineHeight:1.7, color:"#301607", margin:0}}>{b.text}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        );
-      })()}
-
-      <div data-testid="cc-vedic-note" style={{marginBottom:40}}>
-        <AdvancedDetails hint={t("compat.vedic.title")}>
-          <p style={{fontSize:16, lineHeight:1.7, color:"#301607", margin:"0 0 10px"}}>
-            <Trans i18nKey="compat.vedic.body" components={{ strong: <strong /> }} />
-          </p>
-          <p style={{fontSize:15, lineHeight:1.7, color:"#4A2E1F", margin:0}}>
-            <Trans i18nKey="compat.vedic.link" components={{ kundali: <Link to="/birth-chart" style={{color:"#592209", fontWeight:700}}>x</Link> }} />
-          </p>
-        </AdvancedDetails>
-      </div>
-
-      <div style={{marginBottom:40}}>
-        <div style={sectionTitle}>{t("compat.starters.title")}</div>
-        <div style={cardStyle}>
-          <p style={{fontSize:14, color:"#6B4A37", marginBottom:14}}>{t("compat.starters.intro")}</p>
-          <ul style={{paddingLeft:20, display:"grid", gap:10, fontSize:16, lineHeight:1.6, color:"#301607"}}>
-            {CONVERSATION_STARTERS.map((q, idx) => <li key={q}>{t(`compat.starters.${idx}`, { defaultValue: q })}</li>)}
-          </ul>
-        </div>
       </div>
 
       <p style={{maxWidth:680, margin:"0 auto 28px", textAlign:"center", fontSize:14, lineHeight:1.7, fontStyle:"italic", color:"#6B4A37"}}>
         {t("compat.results.disclaimer")}
       </p>
-      <AskDivyaSection feature="compatibility" context={`${p1.name} (${p1.zodiac}) and ${p2.name} (${p2.zodiac}). Element pairing: ${c.e1} with ${c.e2}. Aspect between the signs: ${c.aspect.name}. This compares sun signs only.`} />
+      <AskDivyaSection feature="compatibility" context={`${p1.name} and ${p2.name}. Vedic Ashtakoota Guna Milan from both people's sidereal Moon sign and Nakshatra, with Mangal Dosha: see the result on this page. It is traditional guidance for reflection, not a prediction.`} />
       <button onClick={onReset} style={{display:"block", margin:"28px auto 0", padding:"16px 44px", background:"#592209", border:"none", borderRadius:40, color:"#F5E9D6", fontWeight:700, fontSize:16, cursor:"pointer"}}>
         {t("compat.results.compareAnother")}
       </button>
@@ -1825,7 +1543,7 @@ function checkPerson(p: Person, who: string): string | null {
   const dt = new Date(year, month - 1, day);
   if (dt.getFullYear() !== year || dt.getMonth() !== month - 1 || dt.getDate() !== day) return i18n.t("compat.errors.noSuchDate", { who });
   if (dt > new Date()) return i18n.t("compat.errors.future", { who });
-  if ((p.time && !p.place) || (!p.time && p.place)) return i18n.t("compat.errors.timePlace", { who });
+  if (!p.time || !p.place) return i18n.t("compat.errors.needTimePlace", { who });
   return null;
 }
 
@@ -1884,11 +1602,10 @@ export default function App() {
       if (!(err instanceof SignInRequiredError)) setError(i18n.t("compat.errors.usageLimit"));
       return;
     }
-    const z1 = getZodiac(+p1.day, +p1.month), z2 = getZodiac(+p2.day, +p2.month);
     // Short pause so the progress steps can be read; the comparison itself is computed instantly.
     await new Promise(r => setTimeout(r, 1300));
     if (run !== runRef.current) return; // user went back while loading
-    setResult({ p1: { ...p1, name: p1.name.trim(), zodiac: z1 }, p2: { ...p2, name: p2.name.trim(), zodiac: z2 } });
+    setResult({ p1: { ...p1, name: p1.name.trim() }, p2: { ...p2, name: p2.name.trim() } });
     setPhase("results");
   },[p1,p2,phase]);
 
@@ -1908,7 +1625,7 @@ export default function App() {
                 <span style={{color:"#592209"}}>✦</span> {t("features.compatibility.name", { defaultValue: FEATURES.compatibility.name })} <span style={{color:"#592209"}}>✦</span>
               </div>
               <h1 style={{fontFamily:"'DM Sans', system-ui, sans-serif", fontSize:"clamp(28px,5vw,48px)", fontWeight:700, color:"#301607", letterSpacing:"0.05em", textTransform:"uppercase", lineHeight:1.25, marginBottom:20}}>
-                {t("features.compatibility.name", { defaultValue: FEATURES.compatibility.name })}<br/><span style={{color:"#592209"}}>{t("compat.sunSignTitle")}</span>
+                {t("features.compatibility.name", { defaultValue: FEATURES.compatibility.name })}<br/><span style={{color:"#592209"}}>{t("compat.vedicTitle")}</span>
               </h1>
               <p style={{color:"#301607", fontStyle:"italic", fontSize:18, maxWidth:620, margin:"0 auto 8px"}}>{t("features.compatibility.subtitle", { defaultValue: FEATURES.compatibility.subtitle })}</p>
               <p style={{color:"#301607", fontStyle:"italic", fontSize:16, maxWidth:560, margin:"0 auto"}}>{t("compat.form.intro")}</p>

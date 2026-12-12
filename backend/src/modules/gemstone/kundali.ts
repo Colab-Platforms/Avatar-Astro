@@ -12,7 +12,7 @@
  * A sign that does not change that day is stated as certain; one that changes is returned as two
  * candidates and flagged uncertain. No Lagna, houses or house placements are produced.
  */
-import { computeBirthChart, computePlanets, wholeSignHouse } from "./chart.engine.js";
+import { computeBirthChart, computePlanets, lahiriAyanamsaTrue, wholeSignHouse } from "./chart.engine.js";
 import { nakshatraOf, vimshottari, type DashaResult } from "./analysis.js";
 import { resolveBirthInstant } from "./birth.time.js";
 import { buildHouseInfo, type HouseInfo } from "./houses.js";
@@ -37,7 +37,7 @@ export const RASHI_NAMES: Record<Sign, { name: string; hindi: string }> = {
 };
 
 export interface RashiRef {
-  /** Western name of the same sidereal sign, shown beside the Vedic name for clarity. */
+  /** Internal engine id of the sidereal sign (the English sign name used as a code, e.g. "Aries" = Mesha). It is an identifier only: it is NOT a tropical/Western sign and is never shown to users; `name` is the Rashi name. */
   sign: Sign;
   name: string;
   hindi: string;
@@ -69,7 +69,10 @@ export interface KundaliResult {
   method: {
     zodiac: string;
     ayanamsa: string;
+    /** MEAN Lahiri ayanamsa in degrees (no nutation). Kept under this name for API compatibility. */
     ayanamsaDegrees: number | null;
+    /** TRUE Lahiri ayanamsa in degrees (mean + nutation in longitude). This is the value actually subtracted from the planets and the Ascendant; the MEAN value is subtracted from the mean Rahu/Ketu. */
+    ayanamsaTrueDegrees: number | null;
     houses: string;
     nodes: string;
     engine: string;
@@ -141,7 +144,7 @@ export const buildKundali = (input: CalculateInput, now: Date = new Date()): Kun
         resolvedInstantUtc: inst.utc.toISOString(),
         utcOffsetMinutes: inst.offsetMinutes,
       },
-      method: methodInfo(chart.ayanamsa, "Whole sign (Lagna sign = 1st house)"),
+      method: methodInfo(chart.ayanamsa, "Whole sign (Lagna sign = 1st house)", lahiriAyanamsaTrue(inst.utc)),
       sun: { rashi: rashi(sun.sign), candidates: [rashi(sun.sign)], certain: true, degreeInSign: round1(sun.degreeInSign), nakshatra: nakOf(sun.longitude) },
       moon: { rashi: rashi(moon.sign), candidates: [rashi(moon.sign)], certain: true, degreeInSign: round1(moon.degreeInSign), nakshatra: nakOf(moon.longitude) },
       lagna: {
@@ -257,10 +260,11 @@ export const buildKundali = (input: CalculateInput, now: Date = new Date()): Kun
   };
 };
 
-const methodInfo = (ayanamsa: number | null, houses: string): KundaliResult["method"] => ({
+const methodInfo = (ayanamsa: number | null, houses: string, ayanamsaTrue: number | null = null): KundaliResult["method"] => ({
   zodiac: "Sidereal (Nirayana)",
   ayanamsa: "Lahiri (Chitrapaksha), mean",
   ayanamsaDegrees: ayanamsa == null ? null : Math.round(ayanamsa * 10000) / 10000,
+  ayanamsaTrueDegrees: ayanamsaTrue == null ? null : Math.round(ayanamsaTrue * 10000) / 10000,
   houses,
   nodes: "Mean lunar node",
   engine: "astronomy-engine ephemeris",

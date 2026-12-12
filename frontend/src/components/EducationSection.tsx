@@ -32,6 +32,8 @@ interface EducationSectionProps {
   idPrefix: string;
   /** Tool slug (a featureCatalog id). When set, a "Listen to this section" audio player is shown. */
   audioToolSlug?: string;
+  /** Wide layout for full-width pages: a 6xl container with the blocks in two columns (a table block spans both). */
+  wide?: boolean;
 }
 
 /**
@@ -40,13 +42,13 @@ interface EducationSectionProps {
  * read them. Content is supplied by each tool so it can describe that tool's
  * real method.
  */
-export default function EducationSection({ title, blocks, faqs, disclaimer, idPrefix, audioToolSlug }: EducationSectionProps) {
+export default function EducationSection({ title, blocks, faqs, disclaimer, idPrefix, audioToolSlug, wide = false }: EducationSectionProps) {
   const { t } = useTranslation();
   return (
     <section
       aria-labelledby={`${idPrefix}-edu-title`}
       data-testid="education-section"
-      className="relative mx-auto w-full max-w-3xl px-4 pb-14 pt-10 text-left text-[#301607]"
+      className={`relative mx-auto w-full ${wide ? "max-w-6xl px-0 pb-10 pt-8" : "max-w-3xl px-4 pb-14 pt-10"} text-left text-[#301607]`}
     >
       <div className="mb-6 text-center">
         <p
@@ -61,9 +63,9 @@ export default function EducationSection({ title, blocks, faqs, disclaimer, idPr
 
       {audioToolSlug && <AboutAudioPlayer toolSlug={audioToolSlug} />}
 
-      <div className="space-y-4">
+      <div className={wide ? "grid items-start gap-4 lg:grid-cols-2" : "space-y-4"}>
         {blocks.map((b, i) => (
-          <article key={b.heading} className="rounded-2xl border border-[#592209]/10 bg-white/[0.04] p-4 sm:p-6">
+          <article key={b.heading} className={`rounded-2xl border border-[#592209]/10 bg-white/[0.04] ${wide ? "p-4" : "p-4 sm:p-6"} ${wide && b.table ? "lg:col-span-2" : ""}`}>
             <h2
               className="mb-2 text-xl leading-snug text-[#592209] sm:text-2xl"
               style={{ fontFamily: "'Cinzel', Georgia, serif" }}
@@ -126,7 +128,7 @@ export default function EducationSection({ title, blocks, faqs, disclaimer, idPr
         ))}
 
         {!!faqs?.length && (
-          <article className="rounded-2xl border border-[#592209]/10 bg-white/[0.04] p-4 sm:p-6">
+          <article className={`rounded-2xl border border-[#592209]/10 bg-white/[0.04] p-4 sm:p-6 ${wide ? "lg:col-span-2" : ""}`}>
             <h2
               className="mb-2 text-xl leading-snug text-[#592209] sm:text-2xl"
               style={{ fontFamily: "'Cinzel', Georgia, serif" }}

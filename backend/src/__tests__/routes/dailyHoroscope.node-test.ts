@@ -89,7 +89,7 @@ test("today's date and weekday are the Asia/Kolkata ones, and the reading has ev
   assert.equal(d.date, istToday());
   assert.equal(d.weekday, istWeekday());
   assert.equal(d.timezone, "Asia/Kolkata");
-  assert.equal(d.system, "western-tropical-sun-sign");
+  assert.equal(d.system, "vedic-sidereal-gochar");
   for (const k of ["overview", "career", "love", "health", "mood", "opportunities", "mindful", "guidance"]) assert.ok(d.sections[k], k);
   assert.equal(d.sections.lucky, undefined, "no lucky details are shown when the provider gave none");
   assert.match(d.horoscope, /Today's Overview/);
@@ -102,7 +102,7 @@ test("the same sign on the same day never changes, however many refreshes and wh
   const results = await Promise.all([get("taurus"), get("taurus"), get("taurus")]);
   for (const r of results) assert.deepEqual(r.body.data.sections, first.body.data.sections);
   assert.equal(providerCalls(), calls, "no further provider call for a stored day");
-  assert.equal((await sql("SELECT count(*)::int n FROM daily_horoscopes WHERE sign='taurus'")).rows[0].n, 1);
+  assert.equal((await sql("SELECT count(*)::int n FROM daily_horoscopes WHERE sign='vrishabha'")).rows[0].n, 1);
   says(reading("A"));
 });
 
@@ -112,29 +112,29 @@ test("concurrent first requests share one generation and one stored row", { skip
   const rs = await Promise.all([get("gemini"), get("gemini"), get("gemini"), get("gemini")]);
   assert.ok(rs.every((r) => r.status === 200 && r.body.data.sections.overview === "Overview GEM"));
   assert.equal(providerCalls() - before, 1, "one provider call for four simultaneous requests");
-  assert.equal((await sql("SELECT count(*)::int n FROM daily_horoscopes WHERE sign='gemini'")).rows[0].n, 1);
+  assert.equal((await sql("SELECT count(*)::int n FROM daily_horoscopes WHERE sign='mithuna'")).rows[0].n, 1);
 });
 
 test("different signs get their own readings", { skip }, async () => {
-  says(reading("CANCER"));
+  says(reading("KARKA"));
   const c = await get("cancer");
-  says(reading("LEO"));
+  says(reading("SIMHA"));
   const l = await get("leo");
-  assert.equal(c.body.data.sections.overview, "Overview CANCER");
-  assert.equal(l.body.data.sections.overview, "Overview LEO");
-  assert.equal(c.body.data.sign, "cancer");
+  assert.equal(c.body.data.sections.overview, "Overview KARKA");
+  assert.equal(l.body.data.sections.overview, "Overview SIMHA");
+  assert.equal(c.body.data.sign, "karka");
 });
 
 test("a new calendar day gets a new reading and the old day's reading is kept", { skip }, async () => {
   const before = await get("virgo");
-  assert.equal(before.body.data.sections.overview, "Overview LEO"); // generated on first request today
+  assert.equal(before.body.data.sections.overview, "Overview SIMHA"); // generated on first request today
   // Move that stored reading to yesterday: for the server, today has no reading for virgo yet.
-  await sql("UPDATE daily_horoscopes SET horoscope_date = horoscope_date - interval '1 day' WHERE sign = 'virgo'");
+  await sql("UPDATE daily_horoscopes SET horoscope_date = horoscope_date - interval '1 day' WHERE sign = 'kanya'");
   says(reading("TOMORROW"));
   const after = await get("virgo");
   assert.equal(after.body.data.sections.overview, "Overview TOMORROW");
   assert.equal(after.body.data.date, istToday());
-  assert.equal((await sql("SELECT count(*)::int n FROM daily_horoscopes WHERE sign='virgo'")).rows[0].n, 2);
+  assert.equal((await sql("SELECT count(*)::int n FROM daily_horoscopes WHERE sign='kanya'")).rows[0].n, 2);
 });
 
 test("lucky details appear only when the provider supplied them", { skip }, async () => {
@@ -155,7 +155,10 @@ test("provider failure or an incomplete reading shows unavailable, stores nothin
   assert.equal(partial.status, 503);
   says("not json at all");
   assert.equal((await get("scorpio")).status, 503);
-  assert.equal((await sql("SELECT count(*)::int n FROM daily_horoscopes WHERE sign='scorpio'")).rows[0].n, 0);
+  // A reading that invents a Dasha, a Yoga or a Western sign is not supported by the verified facts: refused, never stored.
+  says({ ...reading("INVENTED"), overview: "Your Venus mahadasha and Gajakesari yoga bring luck to this Aries." });
+  assert.equal((await get("scorpio")).status, 503);
+  assert.equal((await sql("SELECT count(*)::int n FROM daily_horoscopes WHERE sign='vrishchika'")).rows[0].n, 0);
   says(reading("RECOVERED"));
   const ok = await get("scorpio");
   assert.equal(ok.status, 200, "recovers on the next request once the provider is back");

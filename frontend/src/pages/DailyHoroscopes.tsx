@@ -4,10 +4,9 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ChevronDown, Heart, Briefcase, Activity, Sparkles, Loader } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { zodiacSigns, useZodiacText } from '@/data/zodiacData';
+import { SunTransitDates } from '@/components/zodiac/SunTransit';
 import { intlTag } from '@/features/muhurat/format';
 import { useAIDailyHoroscope } from '@/hooks/useInterpretation';
-import { usePrefill } from '@/features/profile/usePrefill';
-import { sunSignForDate } from '@/features/profile/sunSign';
 import WeeklyHoroscopePanel from '@/features/horoscope/WeeklyHoroscopePanel';
 import HoroscopeTabs from '@/features/horoscope/HoroscopeTabs';
 
@@ -19,18 +18,6 @@ const DailyHoroscopes = () => {
   const [tab, setTab] = useState<'daily' | 'weekly'>('daily');
   const [selectedSign, setSelectedSign] = useState<string | null>(null);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  // Whether the sign on screen came from the saved date of birth (so the page can say so), not from a click.
-  const [fromProfile, setFromProfile] = useState(false);
-  // A saved date of birth selects the user's own sign. Only the date of birth is used; a sign they already chose is kept.
-  usePrefill(['dateOfBirth'], (p) => {
-    const sign = sunSignForDate(p.dateOfBirth)?.toLowerCase();
-    if (!sign) return;
-    setSelectedSign((cur) => {
-      if (cur) return cur;
-      setFromProfile(true);
-      return sign;
-    });
-  });
   const pageRef = useRef<HTMLDivElement>(null);
   const readingRef = useRef<HTMLDivElement>(null);
   
@@ -103,7 +90,8 @@ const DailyHoroscopes = () => {
                   </span>
                   <div>
                     <div className="font-display text-foreground">{z.sign(selectedZodiac.name)}</div>
-                    <div className="text-sm text-muted-foreground">{z.dates(selectedZodiac)}</div>
+                    <div className="text-sm text-primary/85">{z.vedic(selectedZodiac.name)}</div>
+                    <SunTransitDates sign={selectedZodiac} className="block text-xs text-muted-foreground" />
                   </div>
                 </div>
               ) : (
@@ -119,7 +107,6 @@ const DailyHoroscopes = () => {
                     key={sign.name}
                     onClick={() => {
                       setSelectedSign(sign.name.toLowerCase());
-                      setFromProfile(false);
                       setIsDropdownOpen(false);
                     }}
                     className={`w-full p-3 flex items-center gap-3 hover:bg-primary/10 transition-colors ${
@@ -129,14 +116,14 @@ const DailyHoroscopes = () => {
                     <span className="text-2xl">{sign.symbol}</span>
                     <div className="text-left">
                       <div className="font-display text-sm text-foreground">{z.sign(sign.name)}</div>
-                      <div className="text-xs text-muted-foreground">{z.dates(sign)}</div>
+                      <div className="text-xs text-primary/85">{z.vedic(sign.name)}</div>
+                      <SunTransitDates sign={sign} className="block text-xs text-muted-foreground" />
                     </div>
                   </button>
                 ))}
               </div>
             )}
           </div>
-          {fromProfile && selectedSign && <p className="mt-3 text-center text-sm text-muted-foreground" data-testid="sign-from-profile">{t('savedProfile.signFromDob')}</p>}
         </div>
 
         <div id="horoscope-tabpanel" role="tabpanel" aria-labelledby={`horoscope-tab-${tab}`}>
@@ -144,6 +131,7 @@ const DailyHoroscopes = () => {
           <div className="mx-auto mb-8 text-center">
             <div className="mb-2 text-6xl" style={{ textShadow: `0 0 30px ${selectedZodiac.color}` }}>{selectedZodiac.symbol}</div>
             <h2 className="font-display text-3xl text-foreground">{z.sign(selectedZodiac.name)}</h2>
+            <p className="text-primary/85" data-testid="rashi-secondary">{z.vedic(selectedZodiac.name)}</p>
           </div>
         )}
         {tab === 'weekly' && <WeeklyHoroscopePanel sign={selectedSign} />}
@@ -159,7 +147,8 @@ const DailyHoroscopes = () => {
               >
                 {selectedZodiac.symbol}
               </div>
-              <h2 className="font-display text-3xl text-foreground mb-2">{z.sign(selectedZodiac.name)}</h2>
+              <h2 className="font-display text-3xl text-foreground mb-1">{z.sign(selectedZodiac.name)}</h2>
+              <p className="text-primary/85 mb-2" data-testid="rashi-secondary">{z.vedic(selectedZodiac.name)}</p>
               <p className="text-muted-foreground">{new Date().toLocaleDateString(!i18n.language || i18n.language === 'en' ? 'en-US' : intlTag(), { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
             </div>
 

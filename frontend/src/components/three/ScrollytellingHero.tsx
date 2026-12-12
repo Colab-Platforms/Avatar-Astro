@@ -164,7 +164,7 @@ export const ScrollytellingHero = () => {
             </h1>
 
             <p className="text-base md:text-lg text-foreground/90 font-astra font-normal max-w-xl mx-auto tracking-wider mb-6">
-              Discover daily planetary wisdom aligned with your zodiac sign
+              Discover daily planetary wisdom for your Rashi (Vedic Moon sign)
             </p>
           </motion.div>
         </div>

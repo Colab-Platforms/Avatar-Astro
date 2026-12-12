@@ -145,7 +145,7 @@ const CASES: { name: string; feature: string; run: () => Promise<{ status: numbe
   { name: "Birth chart analyze", feature: "birth-chart", run: () => call("POST", "/api/birthchart/analyze", t.alice, { name: "A", zodiac: "Aries", lifePath: 1, dob: "1990-01-01", place: "Delhi" }), provider: "openrouter", model: "stub/openrouter-model", basis: "actual", customer: true },
   { name: "Name analysis narrative", feature: "name-analysis", run: () => call("POST", "/api/name-analysis/narrative", t.alice, { name: "Asha", dob: "1990-01-01", lifePath: 1, destiny: 2 }), provider: "openrouter", model: "stub/openrouter-model", basis: "actual", customer: true },
   { name: "Daily horoscope (anonymous, axios)", feature: "interpretation", run: () => call("GET", "/api/interpretation/horoscope/aries"), provider: "openrouter", model: "stub/openrouter-model", basis: "actual", customer: false },
-  { name: "Chart chat (axios)", feature: "interpretation", run: () => call("POST", "/api/interpretation/chart-chat", t.alice, { question: "What about my career?", birthData: { sign: "Aries", moon: "Leo", rising: "Virgo", birthDate: "1990-01-01", birthTime: "10:30", birthPlace: "Delhi" } }), provider: "openrouter", model: "stub/openrouter-model", basis: "actual", customer: true },
+  { name: "Chart chat (axios)", feature: "interpretation", run: () => call("POST", "/api/interpretation/chart-chat", t.alice, { question: "What about my career?", birthData: { fullName: "Asha Verma", gender: "Female", dateOfBirth: "1990-05-05", timeOfBirth: "10:00", timeUnknown: false, place: { name: "New Delhi", latitude: 28.6139, longitude: 77.209, timezone: "Asia/Kolkata" } } }), provider: "openrouter", model: "stub/openrouter-model", basis: "actual", customer: true },
   { name: "Gemstone explanation (Groq via axios)", feature: "gemstone", run: () => call("POST", "/api/gemstone-calculator/calculate", undefined, GEM), provider: "groq", model: "stub-groq-model", basis: "estimated", customer: false },
 ];
 
@@ -229,7 +229,7 @@ for (const m of ["network", "network-ws"]) {
     const calls0 = providerCalls().length;
     const r1 = await call("POST", "/api/tarot/reading", t.alice, TAROT); // fetch -> OpenRouter
     const r2 = await call("POST", "/api/ai/chat", t.alice, { messages: [{ role: "user", content: "slow" }] }); // fetch -> Groq
-    const r3 = await call("POST", "/api/interpretation/chart-chat", t.alice, { question: "career?", birthData: { sign: "Aries", moon: "Leo", rising: "Virgo" } }); // axios -> OpenRouter
+    const r3 = await call("POST", "/api/interpretation/chart-chat", t.alice, { question: "career?", birthData: { fullName: "Asha Verma", gender: "Female", dateOfBirth: "1990-05-05", timeOfBirth: "10:00", timeUnknown: false, place: { name: "New Delhi", latitude: 28.6139, longitude: 77.209, timezone: "Asia/Kolkata" } } }); // axios -> OpenRouter
     assert.ok(r1.status > 0 && r2.status === 200 && r3.status === 200, `statuses ${r1.status}/${r2.status}/${r3.status}`);
     assert.equal(providerCalls().length - calls0, 3, "three real-socket provider calls");
     const tarot = (await rowsFor("tarot", before.tarot + 1))[0];

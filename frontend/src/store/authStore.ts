@@ -7,12 +7,19 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { AuthSession, AuthUser } from "@/features/auth/types";
+import { STREAK_STORAGE_KEY } from "@/lib/horoscopeStreak";
 
 /** Browser-stored personal results. Removed on sign-out so the next person on this device cannot see them. */
 const PERSONAL_KEY_PREFIXES = ["iv_"];
+/**
+ * Device-local data that belongs to the BROWSER, not to an account, so signing out must not remove it. The Daily Horoscope streak is
+ * saved "on this device" and works without signing in; clearing it on sign-out would silently erase completed days.
+ */
+const DEVICE_LOCAL_KEYS: readonly string[] = [STREAK_STORAGE_KEY];
 export function clearPersonalLocalData(): void {
   try {
     for (const key of Object.keys(localStorage)) {
+      if (DEVICE_LOCAL_KEYS.includes(key)) continue;
       if (PERSONAL_KEY_PREFIXES.some((p) => key.startsWith(p))) localStorage.removeItem(key);
     }
   } catch {
