@@ -1,4 +1,5 @@
 import type { RatnaResult } from "./types";
+import { rashiWithVedic } from "@/lib/rashiNames";
 
 const Row = ({ label, children, testId }: { label: string; children: React.ReactNode; testId?: string }) => (
   <li className="min-w-0 rounded-xl border border-[#592209]/20 bg-[#FBF5EC] p-3" data-testid={testId}>
@@ -58,7 +59,7 @@ export const ProfilePanels = ({ result }: { result: RatnaResult }) => {
             <Row label="Nakshatra">
               {panchang.nakshatra.name}, pada {panchang.nakshatra.pada}
             </Row>
-            <Row label="Moon Rashi">{panchang.moonRashi}</Row>
+            <Row label="Moon Rashi">{rashiWithVedic(panchang.moonRashi)}</Row>
             <Row label="Yoga">{panchang.yoga}</Row>
             <Row label="Karana">{panchang.karana}</Row>
             <Row label="Vara (weekday)">{panchang.vara.name}</Row>
@@ -126,7 +127,7 @@ export const ProfilePanels = ({ result }: { result: RatnaResult }) => {
               ? `The Moon stayed in ${moonStable.sign} (sidereal) throughout your birth date, but the nakshatra pada and dasha need an exact birth time.`
               : "The Moon changed sign during your birth date, so your Rashi cannot be stated without an exact birth time. Nakshatra and dasha are not calculated."}
             {panchang && !moonStable
-              ? ` At sunrise the Moon was in ${panchang.moonRashi} (${panchang.nakshatra.name}); treat this as uncertain.`
+              ? ` At sunrise the Moon was in ${rashiWithVedic(panchang.moonRashi)} (${panchang.nakshatra.name}); treat this as uncertain.`
               : ""}
           </p>
         )}

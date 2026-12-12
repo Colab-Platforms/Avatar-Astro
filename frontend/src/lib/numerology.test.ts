@@ -13,7 +13,6 @@ import {
   reduceNumber,
   reductionChain,
   soulUrgeWorking,
-  zodiacFromDob,
   birthNumberWorking,
 } from "./numerology";
 
@@ -164,12 +163,6 @@ describe("correspondences", () => {
     expect(datesForNumber(9)).toEqual([9, 18, 27]);
     expect(datesForNumber(11)).toEqual([2, 11, 20, 29]);
   });
-  it("Sun sign boundaries", () => {
-    expect(zodiacFromDob("1990-01-19")).toBe("Capricorn");
-    expect(zodiacFromDob("1990-01-20")).toBe("Aquarius");
-    expect(zodiacFromDob("1990-12-21")).toBe("Sagittarius");
-    expect(zodiacFromDob("1990-12-22")).toBe("Capricorn");
-  });
 });
 
 describe("buildProfile", () => {
@@ -178,7 +171,6 @@ describe("buildProfile", () => {
     if ("error" in p) throw new Error(p.error);
     expect(p.destiny.result).toBe(8);
     expect(p.lifePath.result).toBe(5);
-    expect(p.zodiac).toBe("Taurus");
   });
   it("returns an error object for an invalid name", () => {
     expect(buildProfile("1234", "1990-05-17")).toHaveProperty("error");

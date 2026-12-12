@@ -14,13 +14,15 @@ const fmt = (s: number) => {
 interface Props {
   /** Tool slug, e.g. "tarot". Must match the feature id in featureCatalog. */
   toolSlug: string;
+  /** Layout classes for the outer box. Default: centred, 36rem wide, with space below (the About block). */
+  className?: string;
 }
 
 /**
  * Listen-to-this-section player for a tool's About block. It only asks the API which audio is published;
  * the MP3 (hosted on Cloudinary) is not downloaded until Play is pressed, and ElevenLabs is never involved.
  */
-export default function AboutAudioPlayer({ toolSlug }: Props) {
+export default function AboutAudioPlayer({ toolSlug, className = "mx-auto mb-6 w-full max-w-xl" }: Props) {
   const { t } = useTranslation();
   const [language, setLanguage] = useState<AudioLanguage>("en");
   const [playing, setPlaying] = useState(false);
@@ -106,7 +108,7 @@ export default function AboutAudioPlayer({ toolSlug }: Props) {
       data-testid="about-audio-player"
       role="group"
       aria-label={t("gunaText.audio.listen")}
-      className="mx-auto mb-6 w-full max-w-xl rounded-2xl border border-[#592209]/15 bg-white/[0.06] p-3 sm:p-4"
+      className={`${className} rounded-2xl border border-[#592209]/15 bg-white/[0.06] p-3 sm:p-4`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="flex items-center gap-1.5 text-sm font-semibold text-[#592209]">
@@ -120,7 +122,7 @@ export default function AboutAudioPlayer({ toolSlug }: Props) {
               role="radio"
               aria-checked={language === l.code}
               onClick={() => setLanguage(l.code)}
-              className={`rounded-full px-2.5 py-1 text-xs font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#592209] ${
+              className={`inline-flex min-h-[40px] items-center rounded-full px-3 text-xs font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#592209] ${
                 language === l.code ? "bg-[#592209] text-white" : "border border-[#592209]/25 text-[#592209] hover:bg-[#592209]/10"
               }`}
             >

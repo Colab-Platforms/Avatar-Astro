@@ -2,6 +2,7 @@ import { Calendar, MapPin } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { FEATURES } from "@/data/featureCatalog";
 import { useGlossary } from "@/i18n/glossary";
+import { rashiPrimary, rashiWithVedic } from "@/lib/rashiNames";
 import {
   LIFE_PATH_TRAITS,
   MONTHS,
@@ -18,7 +19,8 @@ export default function ResultsHero({ name, zodiac, lifePath, dob, time, place, 
   const { t } = useTranslation();
   const { g } = useGlossary();
 
-  const rashiOf = (sign: string, fallback: string) => t(`birthChart.rashiName.${sign}`, { defaultValue: fallback });
+  // Primary display name (English "Leo" in English, the language's own name elsewhere); the Vedic name is shown beside it.
+  const rashiOf = (sign: string, fallback: string) => rashiPrimary(sign || fallback);
   const rashiName = rashiOf(zodiac, RASHI_BY_SIGN[zodiac] || zodiac);
   const zodiacImg = ZODIAC_IMAGES[zodiac] ?? ZODIAC_IMAGES.Leo;
 
@@ -27,7 +29,7 @@ export default function ResultsHero({ name, zodiac, lifePath, dob, time, place, 
   const dobFormatted = `${dd} ${t(`birthChart.months.${monthIdx}`, { defaultValue: MONTHS[monthIdx] })} ${dy}`;
 
   const heroDesc = t("birthChart.hero.desc", {
-    rashi: rashiName,
+    rashi: rashiWithVedic(zodiac),
     traits: ZODIAC_HERO_TRAITS[zodiac]
       ? t(`birthChart.heroTraits.${zodiac}`, { defaultValue: ZODIAC_HERO_TRAITS[zodiac] })
       : t("birthChart.heroTraitsFallback"),

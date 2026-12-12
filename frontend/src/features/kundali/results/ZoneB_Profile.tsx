@@ -24,11 +24,16 @@ export default function ZoneB_Profile({ name, zodiac, lifePath, dob, kundali }: 
         caption={t("kundali.results.zoneB.caption", { defaultValue: "General guidance for your sign & number" })}
       />
       <div style={{ display: "flex", flexDirection: "column", gap: 36 }}>
-        <SunSignLifePathCards zodiac={zodiac} lifePath={lifePath} dob={dob} />
+        <SunSignLifePathCards zodiac={zodiac} lifePath={lifePath} dob={dob} kundali={kundali} />
         <LifeAreaInsights zodiac={zodiac} name={name} lifePath={lifePath} />
         {kundali && (
           <div className="r-sec">
-            <KundaliGrowthGuide k={kundali} sunSign={zodiac} lifePath={lifePath} name={name} />
+            <KundaliGrowthGuide
+              k={kundali}
+              sunSign={(kundali.sun.rashi || kundali.sun.candidates[0] || { sign: zodiac }).sign}
+              lifePath={lifePath}
+              name={name}
+            />
           </div>
         )}
       </div>

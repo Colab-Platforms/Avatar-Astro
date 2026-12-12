@@ -3,6 +3,7 @@ import GemStage from "./GemStage";
 import { StoneName } from "./RatnaCard";
 import { stoneLabel } from "./ratnaCatalog";
 import { formatBirthDate } from "./format";
+import { rashiWithVedic } from "@/lib/rashiNames";
 import type { RatnaResult } from "./types";
 import RatnaInShort from "./RatnaInShort";
 
@@ -82,7 +83,7 @@ export const RatnaSummary = ({ result }: { result: RatnaResult }) => {
             ["Date", formatBirthDate(birth.dateOfBirth)],
             ["Time", birth.timeOfBirth ?? "Not provided"],
             ["Place", birth.place],
-            ...(panchang ? [["Tithi", `${panchang.paksha === "shukla" ? "Shukla" : "Krishna"} ${panchang.tithi.name}`], ["Nakshatra", `${panchang.nakshatra.name}, pada ${panchang.nakshatra.pada}`], ["Moon sign", panchang.moonRashi]] : []),
+            ...(panchang ? [["Tithi", `${panchang.paksha === "shukla" ? "Shukla" : "Krishna"} ${panchang.tithi.name}`], ["Nakshatra", `${panchang.nakshatra.name}, pada ${panchang.nakshatra.pada}`], ["Moon sign", rashiWithVedic(panchang.moonRashi)]] : []),
           ].map(([l, v]) => (
             <li key={l} className="min-w-0 rounded-xl border border-[#592209]/20 bg-[#FBF5EC] p-3">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#6B4A37]">{l}</p>

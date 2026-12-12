@@ -26,7 +26,7 @@ export type ToolKey = (typeof TOOL_KEYS)[keyof typeof TOOL_KEYS];
 
 /** interp.horoscope is deliberately NOT billable: generateAIDailyHoroscope (interpretationController.ts)
  * actually serves `dailyHoroscopeService.ts`'s once-per-sign-per-day cached reading, not a per-request
- * AI call — chatgptService.ts's own generateDailyHoroscope export is unused dead code. Billing a shared
+ * AI call (chatgptService.ts's old, unused generateDailyHoroscope export has been removed). Billing a shared
  * daily asset per user request would charge for something that cost nothing marginal to serve.
  *
  * palm.reading is deliberately NOT included: confirmed dormant (Section "Finalized decisions") —

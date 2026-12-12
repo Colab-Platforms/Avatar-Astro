@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { zodiacSigns, useZodiacText } from "@/data/zodiacData";
 import { useGlossary } from "@/i18n/glossary";
+import { rashiPrimary } from "@/lib/rashiNames";
+import type { KundaliResult } from "../types";
 import {
   LIFE_PATH_TRAITS,
   RASHI_BY_SIGN,
@@ -14,6 +16,7 @@ export interface SunSignLifePathCardsProps {
   zodiac: string;
   lifePath: number;
   dob: string;
+  kundali?: KundaliResult | null;
 }
 
 const cardStyle: CSSProperties = {
@@ -32,34 +35,41 @@ const smallLabel: CSSProperties = {
   marginBottom: 10,
 };
 
-export default function SunSignLifePathCards({ zodiac, lifePath, dob }: SunSignLifePathCardsProps) {
+export default function SunSignLifePathCards({ zodiac, lifePath, dob, kundali }: SunSignLifePathCardsProps) {
   const { t } = useTranslation();
   const { g } = useGlossary();
   const zt = useZodiacText();
 
-  const rashiName = t(`birthChart.rashiName.${zodiac}`, { defaultValue: RASHI_BY_SIGN[zodiac] || zodiac });
+  const rashiOf = (sign: string, fallback: string) => rashiPrimary(sign || fallback);
+  const rashiName = rashiOf(zodiac, RASHI_BY_SIGN[zodiac] || zodiac);
   const sign = zodiacSigns.find((z) => z.name === zodiac);
   const working = lifePathWorking(dob);
 
   return (
     <div className="r-sec bcp-two">
       <div className="r-hcard" style={cardStyle}>
-        <div style={smallLabel}>{t("birthChart.card.suryaLabel")}</div>
-        <div style={{ color: "#301607", fontWeight: 800, fontSize: 26, marginBottom: 4 }}>
-          {rashiName} ({g("rashi", zodiac)}) {ZODIAC_SYMBOLS[zodiac]}
+        <div style={smallLabel}>{t("birthChart.card.chandraLabel")}</div>
+        <div style={{ color: "#301607", fontWeight: 800, fontSize: 26, marginBottom: 2 }}>
+          {rashiName} {ZODIAC_SYMBOLS[zodiac]}
         </div>
+        <div data-testid="rashi-secondary" style={{ color: "#592209", fontSize: 16, marginBottom: 6 }}>
+          {zt.vedic(zodiac)}
+        </div>
+        {kundali && !kundali.moon.certain && kundali.moon.candidates.length > 1 && (
+          <p
+            data-testid="moon-uncertain"
+            style={{ fontSize: 14, lineHeight: 1.5, color: "#6B4A37", margin: "0 0 12px" }}
+          >
+            {t("birthChart.card.moonUncertain", {
+              signs: kundali.moon.candidates.map((c) => rashiOf(c.sign, c.name)).join(" / "),
+              first: rashiName,
+            })}
+          </p>
+        )}
         {sign && (
           <>
             <div style={{ color: "rgba(48,22,7,0.85)", fontSize: 15, marginBottom: 14 }}>
-              {zt.element(sign.element)} ·{" "}
-              {t("birthChart.card.ruler", {
-                ruler: sign.traditionalRuling
-                  ? t("birthChart.card.rulerPair", {
-                      modern: zt.planet(sign.ruling),
-                      traditional: zt.planet(sign.traditionalRuling),
-                    })
-                  : zt.planet(sign.ruling),
-              })}
+              {zt.element(sign.element)} · {t("birthChart.card.ruler", { ruler: zt.lord(sign.ruling) })}
             </div>
             <p style={{ fontSize: 16, lineHeight: 1.65, color: "#4A2E1F", marginBottom: 16 }}>
               {zt.description(sign)}
@@ -79,7 +89,7 @@ export default function SunSignLifePathCards({ zodiac, lifePath, dob }: SunSignL
               {sign.weaknesses.map((_, i) => zt.weakness(sign, i)).join(", ")}.
             </div>
             <Link
-              to={`/zodiac/${zodiac.toLowerCase()}`}
+              to={`/zodiac/${sign.rashi}`}
               style={{ display: "inline-block", marginTop: 16, color: "#592209", fontWeight: 700, fontSize: 14 }}
             >
               {t("birthChart.card.readFull", { sign: g("rashi", zodiac) })}

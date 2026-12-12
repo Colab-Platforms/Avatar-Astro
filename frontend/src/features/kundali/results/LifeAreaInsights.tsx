@@ -2,7 +2,8 @@ import { useState, type CSSProperties } from "react";
 import { Compass, Heart, Star, Target } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useGlossary } from "@/i18n/glossary";
-import { INSIGHT_EXTRA, INSIGHT_TABS, getInsightText } from "./resultsData";
+import { rashiPrimary } from "@/lib/rashiNames";
+import { INSIGHT_EXTRA, INSIGHT_TABS, RASHI_BY_SIGN, getInsightText } from "./resultsData";
 
 export interface LifeAreaInsightsProps {
   zodiac: string;
@@ -34,7 +35,9 @@ export default function LifeAreaInsights({ zodiac, name, lifePath }: LifeAreaIns
   const [insightTab, setInsightTab] = useState<string>("love");
 
   const activeTab = INSIGHT_TABS.find((tb) => tb.key === insightTab) ?? INSIGHT_TABS[0];
-  const insightText = getInsightText(insightTab, zodiac, name, lifePath);
+  const rashiName = rashiPrimary(zodiac || RASHI_BY_SIGN[zodiac] || zodiac);
+  // The written insights are keyed by sign id; show them under the Vedic Rashi name, never the Western sign name.
+  const insightText = getInsightText(insightTab, zodiac, name, lifePath).replace(new RegExp("\\b" + zodiac + "\\b", "g"), rashiName);
   const insightExtra = INSIGHT_EXTRA[insightTab] ?? INSIGHT_EXTRA.love;
 
   const sideItems = [

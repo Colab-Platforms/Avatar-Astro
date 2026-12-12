@@ -19,46 +19,32 @@ test("the true node stays close to the mean node, and the mean node remains the 
   assert.ok(largest > 0.5 && largest < 2, `largest difference ${largest}`);
 });
 
-// Doc 05 (B2): the Swiss-Eph/AstroSage/Jagannatha-Hora Lahiri anchor is 23.857092 deg at J2000, exactly
-// 14.52" (0.004032 deg) above MyBhagya's ICRC-official 23.85306 deg. Same precession rate, so the two modes
-// differ by that constant at every epoch. ICRC-official stays the default; "sweph" is an opt-in alignment.
-const SWEPH_MINUS_ICRC = 23.857092 - 23.85306;
-
-test("the Swiss-Eph/AstroSage Lahiri anchor is an option; ICRC-official stays the default", () => {
+// The `ayanamsa` option ("icrc" | "sweph") is accepted for API compatibility, but there is ONE Lahiri calculation: the corrected convention
+// in chart.engine.ts. Doc 05 (B2) measured the Swiss Ephemeris SE_SIDM_LAHIRI anchor at 23.857092 deg at J2000. This engine gives
+// 23.857045 deg (a constant 0.17" below Swiss at every epoch); the older anchor 23.85306 deg (14.3" lower) is no longer used.
+// So the two accepted values must give IDENTICAL results, and neither may quietly revert to the old value.
+test("both accepted ayanamsa options are the same calculation (identical values, planets and ascendant)", () => {
   for (let i = 0; i < 50; i++) {
     const at = new Date(Date.UTC(1950, 0, 1) + i * 500 * 86_400_000);
-    // the default is unchanged and equals the ICRC-official mode
     assert.equal(lahiriAyanamsa(at), lahiriAyanamsa(at, "icrc"));
-    // the two modes differ by exactly the constant anchor offset at every epoch
-    assert.ok(
-      Math.abs((lahiriAyanamsa(at, "sweph") - lahiriAyanamsa(at, "icrc")) - SWEPH_MINUS_ICRC) < 1e-9,
-      `ayanamsa delta at ${at.toISOString()}`,
-    );
-    // a larger ayanamsa makes every sidereal longitude smaller by the same constant; nothing else moves
-    const icrc = computePlanets(at); // default
-    const sweph = computePlanets(at, { ayanamsa: "sweph" });
-    for (const p of ["Sun", "Moon", "Saturn", "Rahu"] as const) {
-      const d = ((icrc[p].longitude - sweph[p].longitude + 540) % 360) - 180;
-      assert.ok(Math.abs(d - SWEPH_MINUS_ICRC) < 1e-9, `${p} delta ${d}`);
-    }
+    assert.equal(lahiriAyanamsa(at, "sweph"), lahiriAyanamsa(at, "icrc"));
+    assert.deepEqual(computePlanets(at, { ayanamsa: "sweph" }), computePlanets(at));
+    assert.deepEqual(computeBirthChart(at, 28.6139, 77.209, { ayanamsa: "sweph" }), computeBirthChart(at, 28.6139, 77.209));
   }
 });
 
-test("the sweph Lahiri mode matches the Swiss-Eph J2000 value of 23.857092 deg", () => {
-  const a = lahiriAyanamsa(new Date("2000-01-01T12:00:00Z"), "sweph");
+test("the mean ayanamsa at J2000 is the Swiss-aligned value (23.857092 within 0.001 deg), not the old 23.85306", () => {
+  const a = lahiriAyanamsa(new Date("2000-01-01T12:00:00Z"));
   assert.ok(Math.abs(a - 23.857092) < 0.001, String(a));
+  assert.ok(Math.abs(a - 23.85306) > 0.003, "must not have reverted to the old ICRC anchor");
 });
 
-test("computeBirthChart applies the chosen ayanamsa to both the chart value and the ascendant", () => {
-  const at = new Date("1990-08-15T07:00:00Z");
-  const lat = 28.6139, lon = 77.209;
-  const icrc = computeBirthChart(at, lat, lon); // default
-  const sweph = computeBirthChart(at, lat, lon, { ayanamsa: "sweph" });
-  // the reported ayanamsa follows the mode
-  assert.ok(Math.abs((sweph.ayanamsa - icrc.ayanamsa) - SWEPH_MINUS_ICRC) < 1e-9);
-  // the ascendant is shifted by the same constant as the planets (chart stays internally consistent)
-  const ascDelta = ((icrc.ascendant.longitude - sweph.ascendant.longitude + 540) % 360) - 180;
-  assert.ok(Math.abs(ascDelta - SWEPH_MINUS_ICRC) < 1e-9, `ascendant delta ${ascDelta}`);
+test("the true node is measured against the TRUE ayanamsa: it stays within 1.75 deg of the mean node, and no other planet moves", () => {
+  for (const iso of ["1950-03-01T00:00:00Z", "1990-08-15T07:00:00Z", "2026-12-12T00:00:00Z"]) {
+    const at = new Date(iso); const m = computePlanets(at); const t = computePlanets(at, { node: "true" });
+    assert.ok(separation(m.Rahu.longitude, t.Rahu.longitude) < 1.76, iso);
+    for (const p of ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"] as const) assert.equal(m[p].longitude, t[p].longitude, p);
+  }
 });
 
 const place = { latitude: 19.36, longitude: 72.8, timezone: "Asia/Kolkata" };

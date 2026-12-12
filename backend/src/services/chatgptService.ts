@@ -4,7 +4,16 @@ import { WrongLanguageError, generateInLanguage, languageRule, tokenBudget, type
 import { logError } from '../utils/safeError.js';
 import { plainAstrologyRule } from "../utils/plainAstrology.js";
 
+/**
+ * Chart facts the Janma Kundali page sends (calculated by the server's sidereal engine, named the Vedic way):
+ * janmaRashi = the Moon's sidereal sign, suryaRashi = the Sun's sidereal sign, lagna = the rising sign.
+ * The older keys sign / moon / rising are still accepted from older clients.
+ */
 interface BirthChartData {
+  zodiac?: string;
+  janmaRashi?: string;
+  suryaRashi?: string;
+  lagna?: string;
   sign?: string;
   moon?: string;
   rising?: string;
@@ -40,7 +49,7 @@ export const generateHumanReadableInterpretation = async (
       throw new Error('OPENROUTER_API_KEY is not set in environment variables');
     }
 
-    const prompt = `You are an expert astrologer. Based on the following birth chart data, provide a detailed but easy-to-understand interpretation${lang ? '' : ' in simple Hindi-English mix (Hinglish)'}. Make it relatable and practical.
+    const prompt = `You are an expert Vedic (Jyotish) astrologer. The chart below is Vedic: sidereal zodiac, Lahiri ayanamsa, whole-sign houses; janmaRashi is the Moon's sign and is the person's main Rashi, suryaRashi is the Sun's sign, lagna is the rising sign. Use ONLY these facts, name Rashis by their Sanskrit names, and never use Western sign names, the tropical zodiac, "sun sign" astrology or Uranus/Neptune/Pluto. Based on the following birth chart data, provide a detailed but easy-to-understand interpretation${lang ? '' : ' in simple Hindi-English mix (Hinglish)'}. Make it relatable and practical.
 
 Birth Chart Data:
 ${JSON.stringify(birthData, null, 2)}
@@ -70,7 +79,7 @@ Use simple, conversational language. Avoid complex astrological jargon. Make it 
           messages: [
             {
               role: 'system',
-              content: 'You are a friendly astrologer who explains birth charts in simple, easy-to-understand language. Always respond with valid JSON.'
+              content: 'You are a friendly Vedic (Jyotish) astrologer who explains sidereal birth charts in simple, easy-to-understand language. Always respond with valid JSON.'
             },
             {
               role: 'user',
@@ -111,56 +120,8 @@ Use simple, conversational language. Avoid complex astrological jargon. Make it 
   }
 };
 
-export const generateDailyHoroscope = async (sign: string): Promise<string> => {
-  try {
-    const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
-    
-    if (!OPENROUTER_API_KEY) {
-      throw new Error('OPENROUTER_API_KEY is not set in environment variables');
-    }
-
-    const prompt = `Generate a personalized daily horoscope for ${sign} in simple, encouraging language. Include:
-1. Overall energy for the day
-2. Love/Relationships
-3. Career/Finance
-4. Health/Wellness
-5. Lucky tip
-
-Keep it positive, practical, and easy to understand. Use Hinglish (Hindi-English mix) for better relatability.`;
-
-    const response = await axios.post(
-      `${OPENROUTER_BASE_URL}/chat/completions`,
-      {
-        model: OPENROUTER_MODEL,
-        messages: [
-          {
-            role: 'system',
-            content: 'You are a friendly astrologer providing daily horoscopes in simple, encouraging language.'
-          },
-          {
-            role: 'user',
-            content: prompt
-          }
-        ],
-        temperature: 0.8,
-        max_tokens: 800
-      },
-      {
-        headers: {
-          'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
-          'Content-Type': 'application/json',
-          'HTTP-Referer': 'http://localhost:8081',
-          'X-Title': 'Astrology App'
-        }
-      }
-    );
-
-    return response.data.choices[0].message.content;
-  } catch (error: any) {
-    logError('OpenRouter Horoscope Error:', error);
-    throw new Error(`Failed to generate horoscope: ${error.response?.data?.error?.message || error.message}`);
-  }
-};
+// generateDailyHoroscope was removed: it was unused, and asked a model for a "personalized" horoscope for a sign name with no
+// calculated positions. The live Vedic daily horoscope is services/dailyHoroscopeService.ts (Gochar facts from the engine).
 
 // ASTRO-CP2 (Issue A): generateCompatibilityAnalysis was removed. It asked the model to invent an
 // "overall compatibility percentage" from two Sun signs — an AI-fabricated score with no deterministic

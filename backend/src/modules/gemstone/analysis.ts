@@ -301,6 +301,8 @@ export interface DashaResult {
   moonNakshatra: string;
   mahadasha: DashaPeriod;
   antardasha: DashaPeriod;
+  /** The third level (Pratyantar), the sub-period of the antardasha running at `asOf`. */
+  pratyantardasha: DashaPeriod;
 }
 
 const YEAR_MS = 365.25 * 86_400_000;
@@ -324,12 +326,23 @@ export const vimshottari = (moonLongitude: number, birth: Date, now: Date): Dash
         const adLord = DASHA_ORDER[(mdIdx + j) % 9];
         const adMs = (mdMs * DASHA_YEARS[adLord]) / 120;
         if (t < ad + adMs) {
-          return {
-            asOf: iso(t),
-            moonNakshatra: nak.name,
-            mahadasha: { lord: md, start: iso(cursor), end: iso(cursor + mdMs) },
-            antardasha: { lord: adLord, start: iso(ad), end: iso(ad + adMs) },
-          };
+          // Pratyantar: the antardasha is split among the nine lords in the same order, starting with the antardasha lord.
+          let pd = ad;
+          const adIdx = DASHA_ORDER.indexOf(adLord);
+          for (let k = 0; k < 9; k++) {
+            const pdLord = DASHA_ORDER[(adIdx + k) % 9];
+            const pdMs = (adMs * DASHA_YEARS[pdLord]) / 120;
+            if (t < pd + pdMs || k === 8) {
+              return {
+                asOf: iso(t),
+                moonNakshatra: nak.name,
+                mahadasha: { lord: md, start: iso(cursor), end: iso(cursor + mdMs) },
+                antardasha: { lord: adLord, start: iso(ad), end: iso(ad + adMs) },
+                pratyantardasha: { lord: pdLord, start: iso(pd), end: iso(pd + pdMs) },
+              };
+            }
+            pd += pdMs;
+          }
         }
         ad += adMs;
       }

@@ -133,11 +133,6 @@ const YEARS  = Array.from({length:120},(_,i)=>new Date().getFullYear()-i);
 const HOURS  = Array.from({length:12},(_,i)=>String(i+1).padStart(2,"0"));
 const MINS   = ["00","05","10","15","20","25","30","35","40","45","50","55"];
 
-function getZodiac(d,m){
-  const s=[["Capricorn",1,19],["Aquarius",2,18],["Pisces",3,20],["Aries",4,19],["Taurus",5,20],["Gemini",6,20],["Cancer",7,22],["Leo",8,22],["Virgo",9,22],["Libra",10,22],["Scorpio",11,21],["Sagittarius",12,21],["Capricorn",12,31]];
-  for(const[z,mo,dy]of s)if(m<mo||(m===mo&&d<=dy))return z;
-  return "Capricorn";
-}
 // Nominatim place search
 async function searchPlaces(q){
   if(!q||q.length<2)return[];
@@ -296,9 +291,9 @@ export default function App(){
       return;
     }
     if(run!==runRef.current)return; // user went back while loading
-    // The Vedic Surya Rashi (sidereal Sun sign) drives the sign text and artwork. On a Sankranti date with no
-    // birth time it can be either of two signs; the first is shown and the result says so.
-    const zodiac=(kundali.sun.rashi||kundali.sun.candidates[0]).sign;
+    // The Janma Rashi (Chandra Rashi: the sidereal Moon sign) drives the sign text and artwork. With no exact birth time
+    // the Moon can be in more than one sign; the first is shown and the result says so.
+    const zodiac=(kundali.moon.rashi||kundali.moon.candidates[0]||kundali.sun.rashi||kundali.sun.candidates[0]).sign;
     setChartData({name,zodiac,lifePath,dob,time,place:pl,kundali});
     setPhase("results");
   },[form,phase]);
@@ -395,25 +390,6 @@ export default function App(){
               <LocationPicker value={form.place} onSelect={v=>up("place",v)} error={placeError} compactList hideChevron inputId="bc-place"/>
             </div>
 
-            <details className="mb-5 rounded-xl border border-[#592209]/20 px-4 py-3 text-sm text-[#592209]">
-              <summary className="cursor-pointer font-semibold">{t("birthChart.calculation.title")}</summary>
-              <fieldset className="mt-3 space-y-3">
-                <legend className="sr-only">{t("birthChart.calculation.ayanamsa")}</legend>
-                {(["icrc", "sweph"] as const).map(mode => (
-                  <div key={mode}>
-                    <label className="flex items-center gap-2 font-medium">
-                      <input type="radio" name="bc-ayanamsa" value={mode}
-                        className="accent-[#592209]" checked={form.ayanamsa===mode}
-                        aria-describedby={`bc-ayanamsa-${mode}`} onChange={()=>up("ayanamsa",mode)}/>
-                      {t(`birthChart.calculation.${mode}`)}
-                    </label>
-                    <p id={`bc-ayanamsa-${mode}`} className="ml-5 mt-1 text-[#6B4A37]">
-                      {t(`birthChart.calculation.${mode}Description`)}
-                    </p>
-                  </div>
-                ))}
-              </fieldset>
-            </details>
 
             <button
               onClick={generate}

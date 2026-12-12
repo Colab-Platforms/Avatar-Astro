@@ -1,5 +1,7 @@
+import type { PublicFacts } from "../modules/gochar/facts.js";
+
 // Pure helpers for the weekly horoscope (no database, no network) so they can be tested on their own.
-export const HOROSCOPE_SYSTEM = "western-tropical-sun-sign" as const;
+export const HOROSCOPE_SYSTEM = "vedic-sidereal-gochar" as const;
 
 export interface WeeklySections {
   overview: string; career: string; love: string; finance: string; health: string; family: string; advice: string;
@@ -8,6 +10,9 @@ export interface WeeklySections {
 
 export interface WeeklyHoroscope {
   sign: string;
+  rashi: { key: string; name: string };
+  /** The calculated positions and events the reading was written from. */
+  facts: PublicFacts;
   weekStart: string; // Monday, YYYY-MM-DD
   weekEnd: string;   // Sunday, YYYY-MM-DD
   timezone: string;

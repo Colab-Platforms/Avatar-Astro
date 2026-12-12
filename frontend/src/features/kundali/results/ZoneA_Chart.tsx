@@ -43,7 +43,7 @@ export default function ZoneA_Chart({ kundali }: ZoneAChartProps) {
         <div className="r-sec">
           <h3 style={chartHeadingStyle}>{t("birthChart.results.chartDetails")}</h3>
           <p className="mb-4 text-center text-sm text-[#6B4A37]">
-            {t(`birthChart.calculation.${kundali.method.ayanamsaMode ?? "icrc"}`)}
+            {t("birthChart.calculation.method")}
           </p>
           <KundaliPanels k={kundali} />
         </div>

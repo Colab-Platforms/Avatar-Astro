@@ -7,7 +7,7 @@ describe("feature catalog", () => {
   it("holds the twelve approved names, subtitles and unchanged routes", () => {
     const expected: [string, string, string][] = [
       ["Tarot Prediction", "/tarot", "Discover the messages within the cards and find clarity for the questions on your mind."],
-      ["Daily Horoscope", "/zodiac", "Explore your zodiac sign, planetary influences and the qualities that shape your personality."],
+      ["Daily Horoscope", "/zodiac", "Explore the twelve Vedic Rashis, their lords and elements, and a daily Gochar reading for each Rashi."],
       ["Janma Kundali", "/birth-chart", "Understand your life's cosmic blueprint through the positions of planets at your birth."],
       ["Love Compatibility", "/compatibility", "Explore your connection, compatibility and relationship harmony through Vedic astrology."],
       ["Hasta Rekha (Palmistry)", "/palm-reading", "Discover what the lines and patterns of your palm reveal in traditional palmistry."],
