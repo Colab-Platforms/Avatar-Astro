@@ -4,7 +4,8 @@ import type { TFunction } from "i18next";
 import type { KundaliResult, LuminaryResult } from "./types";
 import { D1Chart, D9Chart } from "./BirthChartDiagram";
 import { useGlossary } from "@/i18n/glossary";
-import { rashiName } from "./kundaliInsights";
+import { rashiName, rashiVedic } from "./kundaliInsights";
+import { rashiWithVedic } from "@/lib/rashiNames";
 import { tb } from "./backendText";
 
 const Card = ({ label, children, testId }: { label: ReactNode; children: ReactNode; testId?: string }) => (
@@ -26,11 +27,11 @@ type Gloss = ReturnType<typeof useGlossary>["g"];
 const rashiLine = (l: LuminaryResult, whenUncertain: string, g: Gloss, t: TFunction): ReactNode =>
   l.rashi ? (
     <>
-      {rashiName(l.rashi)} ({l.rashi.hindi}) <span className="text-base text-[#805B58]">· {g("rashi", l.rashi.sign)}</span>
+      {rashiName(l.rashi)} ({rashiVedic(l.rashi)})
     </>
   ) : (
     <span className="text-base">
-      {l.candidates.map((c) => `${rashiName(c)} (${g("rashi", c.sign)})`).join(t("kundali.panels.or"))}
+      {l.candidates.map((c) => rashiWithVedic(c.sign || c.name)).join(t("kundali.panels.or"))}
       <span className="block text-sm text-[#805B58]">{whenUncertain}</span>
     </span>
   );
@@ -100,7 +101,7 @@ export const KundaliPanels = ({ k }: { k: KundaliResult }) => {
           <Card label={t("kundali.panels.rashi.lagna")} testId="lagna">
             {k.lagna ? (
               <>
-                {rashiName(k.lagna.rashi)} ({k.lagna.rashi.hindi})
+                {rashiName(k.lagna.rashi)} ({rashiVedic(k.lagna.rashi)})
                 <span className="block text-sm text-[#805B58]">
                   {k.lagna.degreeInSign}° · {t("kundali.panels.nakshatraPada", { nakshatra: g("nakshatra", k.lagna.nakshatra.name), pada: k.lagna.nakshatra.pada })}
                 </span>

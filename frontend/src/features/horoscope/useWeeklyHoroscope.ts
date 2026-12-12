@@ -2,13 +2,15 @@ import { useQuery } from "@tanstack/react-query";
 import { API_BASE_URL } from "@/lib/api";
 import { useAuthStore } from "@/store/authStore";
 import { currentWeek } from "./week";
+import { findRashi } from "@/data/zodiacData";
+import type { VedicFactsPublic } from "@/lib/vedicFacts";
 
 export interface WeeklySections {
   overview: string; career: string; love: string; finance: string; health: string; family: string; advice: string;
   lucky?: { color?: string; number?: string };
 }
 export interface WeeklyHoroscopeData {
-  sign: string; weekStart: string; weekEnd: string; timezone: string; system: string; sections: WeeklySections; cached: boolean;
+  sign: string; rashi?: { key: string; name: string }; facts?: VedicFactsPublic; weekStart: string; weekEnd: string; timezone: string; system: string; sections: WeeklySections; cached: boolean;
 }
 
 /** Why a weekly reading could not be shown. Each one has its own message (horoscope.weekly.errors.<kind>). */
@@ -30,7 +32,8 @@ export function classifyFailure(status: number, code?: string): WeeklyErrorKind 
 
 const TIMEOUT_MS = 70_000; // a first reading of the week is generated on request; the server allows up to 45s
 
-async function fetchWeekly(sign: string): Promise<WeeklyHoroscopeData> {
+async function fetchWeekly(signId: string): Promise<WeeklyHoroscopeData> {
+  const sign = findRashi(signId)?.rashi ?? signId.toLowerCase(); // the server keys readings by Vedic Rashi ("mesha")
   const token = useAuthStore.getState().accessToken;
   // AbortController + timer rather than AbortSignal.timeout, which older browsers do not have.
   const controller = new AbortController();

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useGlossary } from "@/i18n/glossary";
+import { rashiWithVedic } from "@/lib/rashiNames";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle, ChevronDown, Heart, Moon, Search, Sparkles, Star } from "lucide-react";
 import { BABY_NAMES, type BabyName } from "./names";
@@ -120,7 +121,7 @@ export default function BabyNameResults({ result, preference, preferredName }: {
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
           <Fact label={g("term", "Janma Nakshatra")} value={g("nakshatra", nakshatra.name)} sub={t("babyName.results.lord", { planet: g("planet", nakshatra.lord) })} />
           <Fact label={g("term", "Nakshatra Pada")} value={t("babyName.results.pada", { n: nakshatra.pada })} />
-          <Fact label={g("term", "Chandra Rashi")} value={g("rashi", moonRashi)} />
+          <Fact label={g("term", "Chandra Rashi")} value={rashiWithVedic(moonRashi)} />
           <Fact label={g("term", "Tithi")} value={g("tithi", tithi.name)} sub={`${g("paksha", paksha === "shukla" ? "Shukla" : "Krishna")} ${g("term", "Paksha")}`} />
           <Fact label={t("babyName.results.hinduMonth")} value={`${masa.adhika ? t("babyName.results.adhika") + " " : ""}${g("masa", masa.name)}`} sub={`${g("term", "Vikram Samvat")} ${vikramSamvat}`} />
           <Fact label={t("babyName.results.vedicWeekday")} value={g("weekday", vara.name)} />

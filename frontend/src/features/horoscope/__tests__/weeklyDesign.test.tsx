@@ -7,7 +7,7 @@ import HoroscopeTabs from "../HoroscopeTabs";
 
 const body = (sign: string, lucky: object | null = { color: "Gold", number: "7" }) => ({ success: true, data: { sign, weekStart: "2026-11-16", weekEnd: "2026-11-22", timezone: "Asia/Kolkata", system: "w", cached: false, sections: { overview: "O text", career: "C text", love: "L text", finance: "F text", health: "H text", family: "Fam text", advice: "A text", ...(lucky ? { lucky } : {}) } } });
 const mount = () => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><WeeklyHoroscopePanel sign="leo" /></QueryClientProvider>);
-beforeEach(() => vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => body("leo") }))));
+beforeEach(() => vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => body("simha") }))));
 afterEach(() => vi.unstubAllGlobals());
 
 describe("weekly horoscope design", () => {
@@ -89,7 +89,7 @@ describe("weekly horoscope design", () => {
   });
 
   it("no lucky badges when the reading has none", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => body("leo", null) })));
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => body("simha", null) })));
     mount();
     await screen.findByTestId("weekly-overview");
     expect(screen.queryByTestId("weekly-lucky")).toBeNull();

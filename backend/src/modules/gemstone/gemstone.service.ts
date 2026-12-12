@@ -11,7 +11,7 @@ import {
   type ExplainOptions,
 } from "./explanation.service.js";
 import { computePanchang, type PanchangDetails } from "./panchang.js";
-import { lahiriAyanamsa } from "./chart.engine.js";
+import { lahiriAyanamsa, lahiriAyanamsaTrue } from "./chart.engine.js";
 import { GEMSTONES, PLANETS, type GemstoneInfo, type Planet, type Sign } from "./gemstone.catalogue.js";
 
 export const GENDERS = ["Male", "Female", "Other", "Prefer not to say"] as const;
@@ -173,7 +173,10 @@ export interface CalculationAudit {
   latitude: number;
   longitude: number;
   ayanamsa: string;
+  /** MEAN Lahiri ayanamsa in degrees (no nutation). Kept under this name for API compatibility. */
   ayanamsaDegrees: number | null;
+  /** TRUE Lahiri ayanamsa in degrees (mean + nutation in longitude). This is the value actually subtracted from the planets and the Ascendant; the MEAN value is subtracted from the mean Rahu/Ketu. */
+  ayanamsaTrueDegrees: number | null;
 }
 
 export interface RatnaResult {
@@ -278,6 +281,7 @@ export const calculateRatna = async (
     longitude,
     ayanamsa: "Lahiri (Chitrapaksha), mean",
     ayanamsaDegrees: instant ? Math.round(lahiriAyanamsa(instant) * 10000) / 10000 : null,
+    ayanamsaTrueDegrees: instant ? Math.round(lahiriAyanamsaTrue(instant) * 10000) / 10000 : null,
   });
 
   const baseBirth = {

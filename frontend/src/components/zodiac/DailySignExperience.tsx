@@ -10,6 +10,7 @@ import { MAJOR_ARCANA, shuffleDeck, type TarotCard } from "@/data/tarotData";
 import TarotArt from "@/components/tarot/TarotArt";
 import TarotCardBack from "@/components/tarot/TarotCardBack";
 import HoroscopeStreakPanel from "@/features/horoscopeStreak/HoroscopeStreakPanel";
+import { reportReadingSeen } from "@/lib/horoscopeStreak";
 import HoroscopeTabs, { type HoroscopeTab } from "@/features/horoscope/HoroscopeTabs";
 import WeeklyHoroscopePanel from "@/features/horoscope/WeeklyHoroscopePanel";
 import HoroscopeBasis from "@/features/horoscope/HoroscopeBasis";
@@ -20,14 +21,14 @@ import { fetchDailyHoroscope, formatDateLabel, HoroscopeError, msUntilNextDay, t
 // The horoscope text always comes from the daily horoscope service (one stored reading per sign per day). The card is a
 // reflective prompt taken from the Tarot deck's own card meanings; it never changes or adds to the horoscope text.
 
-type Load =
+export type Load =
   | { state: "loading" }
   | { state: "ready"; data: DailyHoroscope }
   | { state: "unavailable" }
   | { state: "error"; message: string };
 
 /** The date line: English keeps its fixed layout; other languages use Intl (Latin digits) for the same calendar date. */
-const dateLabel = (dateKey: string): string =>
+export const dateLabel = (dateKey: string): string =>
   !i18n.language || i18n.language === "en"
     ? formatDateLabel(dateKey)
     : new Intl.DateTimeFormat(intlTag(), { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date(`${dateKey}T00:00:00Z`));
@@ -75,9 +76,9 @@ export function useDailyReading(signName: string, today: string): { load: Load; 
 // ─── Deck ────────────────────────────────────────────────────────────────────
 
 const DECK_SIZE = 5;
-const drawDeck = (): TarotCard[] => shuffleDeck(MAJOR_ARCANA).slice(0, DECK_SIZE);
+export const drawDeck = (): TarotCard[] => shuffleDeck(MAJOR_ARCANA).slice(0, DECK_SIZE);
 
-const DeckCard = ({ card, slot, flipped, phase, disabled, onFlip }: {
+export const DeckCard = ({ card, slot, flipped, phase, disabled, onFlip }: {
   card: TarotCard; slot: number; flipped: boolean; phase: "idle" | "gather" | "spread"; disabled: boolean; onFlip: () => void;
 }) => {
   const { t } = useTranslation();
@@ -219,16 +220,13 @@ const DailySignExperience = ({ sign }: { sign: ZodiacSign }) => {
   const [picked, setPicked] = useState<number | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const reduce = useReducedMotion();
-  // What the visitor has done on this page for this sign; the Complete button unlocks once all three are done.
-  const [steps, setSteps] = useState({ read: false, shuffled: false, revealed: false });
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
-  useEffect(() => { setPicked(null); setDeck(drawDeck()); setSteps({ read: false, shuffled: false, revealed: false }); }, [sign.name]);
+  useEffect(() => { setPicked(null); setDeck(drawDeck()); }, [sign.name]);
 
   const shuffling = phase !== "idle";
   const shuffle = useCallback(() => {
     if (shuffling) return;
     setPicked(null); // every card goes face-down again
-    setSteps((s) => (s.shuffled ? s : { ...s, shuffled: true }));
     setPhase("gather");
     const t = reduce ? 0 : 1;
     timers.current.push(setTimeout(() => { setDeck(drawDeck()); setPhase("spread"); }, 650 * t));
@@ -239,11 +237,10 @@ const DailySignExperience = ({ sign }: { sign: ZodiacSign }) => {
   const pick = (slot: number) => {
     if (shuffling || blocked) return;
     setPicked((cur) => (cur === slot ? null : slot));
-    setSteps((s) => (s.revealed ? s : { ...s, revealed: true }));
   };
   // The reading counts as read once it is on screen.
   const readingShown = picked !== null && load.state === "ready";
-  useEffect(() => { if (readingShown) setSteps((s) => (s.read ? s : { ...s, read: true })); }, [readingShown]);
+  useEffect(() => { if (readingShown) reportReadingSeen(); }, [readingShown]);
   const date = load.state === "ready" ? load.data.date : today;
 
   return (
@@ -253,6 +250,7 @@ const DailySignExperience = ({ sign }: { sign: ZodiacSign }) => {
       {/* 1. header */}
       <div className="mb-6 text-center">
         <h1 id="daily-h" className="text-3xl font-bold text-foreground md:text-5xl">{tab === "weekly" ? t("horoscope.weekly.heading", { sign: z.sign(sign.name) }) : t("horoscope.daily.heading", { sign: z.sign(sign.name) })}</h1>
+        <p className="mt-1 text-lg text-primary/90" data-testid="rashi-secondary">{z.vedic(sign.name)}</p>
         {tab === "daily" && <p className="mt-2 text-lg text-muted-foreground" data-testid="reading-date">{dateLabel(date)}</p>}
       </div>
 
@@ -306,12 +304,12 @@ const DailySignExperience = ({ sign }: { sign: ZodiacSign }) => {
       {/* 13. disclaimer */}
       {picked !== null && load.state === "ready" && (
         <p className="mx-auto mt-8 max-w-2xl rounded-xl border border-[#B96F58]/50 bg-[#FFF4EC] p-4 text-center text-sm leading-relaxed text-[#45232a]" data-testid="system-note">
-          <Trans i18nKey="horoscope.daily.systemNote" values={{ sign: z.sign(sign.name) }} components={{ b: <strong />, i: <em />, l: <Link to="/birth-chart" className="font-semibold text-[#54202e] underline" /> }} />
+          <Trans i18nKey="horoscope.daily.systemNote" values={{ sign: z.withVedic(sign.name) }} components={{ b: <strong />, i: <em />, l: <Link to="/birth-chart" className="font-semibold text-[#54202e] underline" /> }} />
         </p>
       )}
 
       {/* 14. daily streak (kept in this browser, like Karma Sankhya) */}
-      <HoroscopeStreakPanel steps={steps} />
+      <HoroscopeStreakPanel />
       </div>
       </div>
     </section>

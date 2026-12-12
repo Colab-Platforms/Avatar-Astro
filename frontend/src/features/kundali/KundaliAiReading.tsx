@@ -3,29 +3,38 @@ import { Sparkles } from "lucide-react";
 import { useInterpretBirthChart, type HumanReadableInterpretation } from "@/hooks/useInterpretation";
 import { SimpleReading, hasReading, type StructuredReading } from "@/components/astrology/SimpleReading";
 import type { KundaliResult } from "./types";
+import { zodiacSigns } from "@/data/zodiacData";
 
 // "AI Astrology": an AI-written reading of THIS calculated chart, shown in the same layout as every other result. The model is
 // handed only what the server calculated (signs, houses, aspects); it is never asked to work out a position itself.
 
-/** The calculated facts sent to the model. Aspects come from the server's house data, never from drawing positions. */
+/** Engine sign id ("Aries") -> Rashi name ("Mesha"). The engine id is an internal code for the SIDEREAL sign, never a tropical sign. */
+const RASHI_OF: Record<string, string> = Object.fromEntries(zodiacSigns.map((z) => [z.name, z.rashi.charAt(0).toUpperCase() + z.rashi.slice(1)]));
+const rashiName = (sign: string | undefined) => (sign ? RASHI_OF[sign] ?? sign : undefined);
+
+/**
+ * The calculated facts sent to the model, named the Vedic way: Rashi names, Janma Rashi = the Moon's sidereal sign, Surya Rashi =
+ * the Sun's sidereal sign, Lagna = the rising sign. Aspects come from the server's house data, never from drawing positions.
+ */
 export function chartFacts(k: KundaliResult) {
   const planets: Record<string, string> = {};
-  for (const p of k.planets ?? []) planets[p.planet] = `${p.rashi.sign}, house ${p.house}`;
+  for (const p of k.planets ?? []) planets[p.planet] = `${p.rashi.name}, house ${p.house}`;
   const houses: Record<string, string> = {};
   const aspects: string[] = [];
   for (const h of k.houses?.d1 ?? []) {
-    houses[String(h.house)] = h.sign;
+    houses[String(h.house)] = rashiName(h.sign) as string;
     for (const a of h.aspectedBy) aspects.push(`${a.planet} in house ${a.fromHouse} aspects house ${h.house} (its ${a.aspect}th-house aspect)`);
   }
   return {
-    sign: k.sun.rashi?.sign,
-    moon: k.moon.rashi?.sign,
-    rising: k.lagna?.rashi.sign,
+    zodiac: "Vedic (sidereal, Lahiri ayanamsa), whole-sign houses",
+    janmaRashi: k.moon.rashi?.name,
+    suryaRashi: k.sun.rashi?.name,
+    lagna: k.lagna?.rashi.name,
     ...(Object.keys(planets).length ? { planets } : {}),
     ...(Object.keys(houses).length ? { houses, aspects } : {}),
     timeKnown: k.timeKnown,
     // The server recalculates the chart from these, so the values above are not trusted.
-    ...(k.birth ? { birth: { dateOfBirth: k.birth.dateOfBirth, timeOfBirth: k.birth.timeOfBirth, timeUnknown: !k.timeKnown, place: { name: k.birth.place.slice(0, 120), latitude: k.birth.latitude, longitude: k.birth.longitude, timezone: k.birth.timeZone } } } : {}),
+    ...(k.birth ? { birth: { dateOfBirth: k.birth.dateOfBirth, timeOfBirth: k.birth.timeOfBirth, timeUnknown: !k.timeKnown, ayanamsa: k.method.ayanamsaMode, place: { name: k.birth.place.slice(0, 120), latitude: k.birth.latitude, longitude: k.birth.longitude, timezone: k.birth.timeZone } } } : {}),
   };
 }
 

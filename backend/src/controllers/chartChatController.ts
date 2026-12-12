@@ -7,6 +7,9 @@ import { ApiError } from '../utils/ApiError.js';
 import { WrongLanguageError, generateInLanguage, languageRule, requestLanguage, tokenBudget } from '../utils/responseLanguage.js';
 import { logError } from '../utils/safeError.js';
 import { plainAstrologyRule } from "../utils/plainAstrology.js";
+import { buildChartChatContext } from "../services/chartChatContext.js";
+import { ValidationError } from "../modules/gemstone/gemstone.service.js";
+import { BirthTimeError } from "../modules/gemstone/birth.time.js";
 
 const OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
 
@@ -26,11 +29,22 @@ export const chartChat = async (req: Request, res: Response) => {
       });
     }
 
-    if (!question || !birthData) {
+    if (typeof question !== 'string' || !question.trim() || !birthData) {
       return res.status(400).json({
         success: false,
-        error: 'Question and birth data are required'
+        error: 'Question and birth details are required'
       });
+    }
+
+    // The chart is calculated here (Vedic: sidereal, Lahiri) from the birth details; sign names sent by the client are never used.
+    let chart;
+    try {
+      chart = buildChartChatContext(birthData, question.trim().slice(0, 1000));
+    } catch (e) {
+      if (e instanceof ValidationError || e instanceof BirthTimeError || (e instanceof Error && /coordinates|latitude/i.test(e.message))) {
+        return res.status(400).json({ success: false, error: (e as Error).message });
+      }
+      throw e;
     }
 
     if (userId) {
@@ -43,20 +57,7 @@ export const chartChat = async (req: Request, res: Response) => {
     // The visitor's chosen language, if any; otherwise Hinglish as before.
     const lang = requestLanguage(req);
 
-    // Create context from birth data
-    const context = `
-User's Birth Chart Information:
-- Sun Sign (Core Identity): ${birthData.sign}
-- Moon Sign (Emotions): ${birthData.moon}
-- Rising Sign (How Others See You): ${birthData.rising}
-- Birth Date: ${birthData.birthDate}
-- Birth Time: ${birthData.birthTime}
-- Birth Place: ${birthData.birthPlace}
-
-User's Question: ${question}
-
-Please answer the user's question about their birth chart in a helpful, friendly, and personalized way. Use simple language and relate the answer to their specific astrological placements.${plainAstrologyRule()}${languageRule(lang, " Respond in Hinglish (Hindi-English mix) for better relatability.")}
-    `;
+    const context = `${chart.context}${plainAstrologyRule()}`;
 
     const responseText = await generateInLanguage(lang, async (retryNote) => {
       const response = await axios.post(
@@ -66,7 +67,7 @@ Please answer the user's question about their birth chart in a helpful, friendly
           messages: [
             {
               role: 'system',
-              content: 'You are a friendly astrologer who answers questions about birth charts in simple, personalized language. Always relate answers to the user\'s specific astrological placements.'
+              content: 'You are a friendly Vedic astrologer who answers questions about a Janma Kundali in simple, personalized language, using only the calculated chart facts you are given.'
             },
             {
               role: 'user',

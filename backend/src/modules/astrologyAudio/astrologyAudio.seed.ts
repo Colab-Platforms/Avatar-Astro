@@ -25,10 +25,10 @@ export const ENGLISH_SEED: Record<ToolSlug, SeedEntry> = {
   },
   zodiac: {
     title: "About Rashi Chakra",
-    heading: "What Are Zodiac Signs?",
+    heading: "What Are the Twelve Rashis?",
     paragraphs: [
-      "The zodiac is a belt of sky that the Sun, Moon and planets appear to travel through. Astrology divides that belt into twelve equal parts of 30 degrees each, and each part is called a sign. The signs carry the names of Aries, Taurus, Gemini and the rest, and each is associated with an element and a traditional set of themes.",
-      "Your Sun sign is the sign the Sun was in when you were born. It is the sign most people mean when they say \"I'm a Leo\". It is a popular starting point for exploring astrology, and this page is useful if you are curious about the personality themes traditionally linked with each sign, or about the signs of people you know.",
+      "The Rashis are the twelve equal parts of 30 degrees into which Vedic (Indian) astrology divides the zodiac, the belt of sky that the Sun, Moon and planets appear to travel through: Mesha, Vrishabha, Mithuna, Karka, Simha, Kanya, Tula, Vrishchika, Dhanu, Makara, Kumbha and Meena. Each Rashi is associated with an element, a lord among the grahas and a traditional set of themes.",
+      "In Vedic astrology your Rashi is your Janma Rashi: the sidereal sign the Moon was in when you were born. It can only be found from your birth details. This page shows each Rashi's traditional profile and a daily reading written from today's calculated planet positions (Gochar).",
     ],
     source: "components/ZodiacEducation.tsx",
   },
@@ -43,10 +43,10 @@ export const ENGLISH_SEED: Record<ToolSlug, SeedEntry> = {
   },
   compatibility: {
     title: "About Jodi Jyotish",
-    heading: "What Is Astrological Compatibility?",
+    heading: "What Is Vedic Compatibility Matching?",
     paragraphs: [
-      "Astrological compatibility is the traditional practice of comparing two people's astrology to see how their themes fit together. The simplest form compares Sun signs. Fuller methods compare whole birth charts (called synastry in Western astrology) or, in Vedic astrology, use the Guna Milan or Ashtakoota system, which scores matches using the Moon sign and nakshatra.",
-      "This Seva uses the simplest method, a comparison of two Sun signs. It suits you if you are curious how two signs traditionally relate, for a partner, friend, family member or colleague. It gives a written reading and no score.",
+      "In Vedic astrology, compatibility is traditionally judged by Ashtakoota Guna Milan, also called Kundali Matching. It compares the Moon sign (Rashi) and Janma Nakshatra of the two people and scores eight factors, called Kootas, out of a total of 36 points.",
+      "The Moon is used because it stands for the mind and moves into a new Nakshatra about every day, so the result depends on the exact birth time and place of both people. This Seva also checks Mangal Dosha from Mars in each chart.",
     ],
     source: "components/CompatibilityEducation.tsx",
   },

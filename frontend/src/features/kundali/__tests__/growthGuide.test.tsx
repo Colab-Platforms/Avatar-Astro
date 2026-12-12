@@ -55,7 +55,7 @@ describe("Personal Growth Guide: structure", () => {
 
   it("ends with a personal message that uses this person's own Rashi, Life Path and first action", () => {
     expect(g.message).toContain("Asha,");
-    expect(g.message).toContain(`${known.moon.rashi!.name} Moon`);
+    expect(g.message).toContain(`${known.moon.rashi!.sign} Moon`); // English name first in English
     expect(g.message).toContain("Life Path 11");
     expect(g.message).toMatch(/Start with one good step today: /);
     expect(g.message).toMatch(/period/);

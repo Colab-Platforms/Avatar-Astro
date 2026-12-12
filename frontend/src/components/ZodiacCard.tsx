@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { ZodiacSign, useZodiacText } from '@/data/zodiacData';
+import { ZodiacSign, useZodiacText, rashiPath } from '@/data/zodiacData';
+import { SunTransitDates } from '@/components/zodiac/SunTransit';
 
 import ariesImg        from '@/assets/zodiac/aries.png';
 import taurusImg       from '@/assets/zodiac/taurus.png';
@@ -34,7 +35,7 @@ const ZodiacCard = ({ sign, index, compact = false }: ZodiacCardProps) => {
   if (compact) {
     return (
       <Link
-        to={`/zodiac/${sign.name.toLowerCase()}`}
+        to={rashiPath(sign)}
         className="glass-card-hover rounded-2xl p-4 text-center block group"
       >
         <div className="w-16 h-16 mx-auto mb-3 transition-all duration-300 group-hover:scale-110 group-hover:drop-shadow-[0_0_15px_rgba(245,195,106,0.5)]">
@@ -43,14 +44,15 @@ const ZodiacCard = ({ sign, index, compact = false }: ZodiacCardProps) => {
         <h3 className="font-display text-lg tracking-wider text-foreground mb-1 group-hover:text-primary transition-colors">
           {z.sign(sign.name)}
         </h3>
-        <p className="text-xs text-muted-foreground">{z.dates(sign)}</p>
+        <p className="text-xs text-primary/80 mb-0.5" data-testid="rashi-secondary">{z.vedic(sign.name)}</p>
+        <SunTransitDates sign={sign} className="block text-xs text-muted-foreground" />
       </Link>
     );
   }
 
   return (
     <Link
-      to={`/zodiac/${sign.name.toLowerCase()}`}
+      to={rashiPath(sign)}
       className="group block relative mx-auto"
       style={{ animationDelay: `${index * 0.1}s` }}
     >
@@ -85,10 +87,12 @@ const ZodiacCard = ({ sign, index, compact = false }: ZodiacCardProps) => {
           <h3 className="zodiac-card-name flex-shrink-0 text-foreground mb-1 group-hover:text-primary transition-colors duration-300">
             {z.sign(sign.name)}
           </h3>
+          {/* 3b — Vedic name: "Mithuna Rashi · मिथुन" */}
+          <p className="flex-shrink-0 text-sm text-primary/85 mb-1" data-testid="rashi-secondary">{z.vedic(sign.name)}</p>
 
-          {/* 4 — Date Range */}
+          {/* 4 — Dates the Sun is in this sidereal Rashi this year (calculated, IST) */}
           <p className="flex-shrink-0 text-xs text-muted-foreground mb-3 tracking-[0.06em]">
-            {z.dates(sign)}
+            <SunTransitDates sign={sign} />
           </p>
 
           {/* 5 — Personality Traits (4 tags, centered) */}

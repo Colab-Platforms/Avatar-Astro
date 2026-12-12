@@ -88,7 +88,7 @@ describe("results", () => {
   it("shows the calculated Nakshatra, Pada, Rashi, Tithi, Paksha, month and weekday with the syllable", () => {
     render(<BabyNameResults result={result("Anuradha", 1)} preference="all" preferredName="" />);
     const birth = screen.getByRole("region", { name: /Birth Star/ });
-    for (const t of ["Anuradha", "Pada 1", "Kanya", "Pratipada", "Shukla Paksha", "Chaitra", "Sunday"]) expect(within(birth).getByText(t)).toBeInTheDocument();
+    for (const t of ["Anuradha", "Pada 1", "Virgo (Kanya Rashi)", "Pratipada", "Shukla Paksha", "Chaitra", "Sunday"]) expect(within(birth).getByText(t)).toBeInTheDocument();
     expect(screen.getByTestId("baby-syllable")).toHaveTextContent("ना");
     expect(screen.getByTestId("baby-syllable-basis")).toHaveTextContent("Anuradha, Pada 1");
     expect(screen.getByTestId("baby-syllable-basis")).toHaveTextContent("“Na”");

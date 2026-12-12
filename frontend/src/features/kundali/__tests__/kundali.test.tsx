@@ -1,10 +1,36 @@
-import { describe, it, expect } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import KundaliPanels from "../KundaliPanels";
 import type { KundaliResult } from "../types";
 import type { PanchangDetails } from "@/features/ratna/types";
+import BirthChart from "@/pages/BirthChart";
+import { authRequest } from "@/lib/authClient";
+import { MemoryRouter } from "react-router-dom";
+import i18n, { setLanguage } from "@/i18n";
+
+vi.mock("@/lib/authClient", async importOriginal => ({
+  ...await importOriginal<typeof import("@/lib/authClient")>(),
+  authRequest: vi.fn(),
+}));
+vi.mock("@/lib/authedFetch", async importOriginal => ({
+  ...await importOriginal<typeof import("@/lib/authedFetch")>(),
+  requireSignIn: () => true,
+}));
+vi.mock("@/features/ratna/LocationPicker", () => ({
+  default: ({ onSelect }) => <button onClick={() => onSelect({
+    name: "Delhi", latitude: 28.6, longitude: 77.2, timezone: "Asia/Kolkata",
+  })}>Select Delhi</button>,
+}));
+vi.mock("@/features/profile/usePrefill", () => ({ usePrefill: () => ({ saveNew: vi.fn() }) }));
+vi.mock("@/features/guru/AskDivyaSection", () => ({ default: () => null }));
+vi.mock("@/components/BirthChartEducation", () => ({ default: () => null }));
+
+afterEach(async () => {
+  vi.mocked(authRequest).mockReset();
+  await setLanguage("en");
+});
 
 const panchang: PanchangDetails = {
   convention: { id: "amanta-chaitradi", label: "Amanta months · Vikram Samvat (Chaitradi) · Lahiri sidereal", note: "" },
@@ -63,10 +89,10 @@ const unknown: KundaliResult = {
 describe("Janma Kundali panels", () => {
   it("shows the Vedic Rashis, Nakshatra, Lagna, grahas, dasha and Panchang from the calculation", () => {
     render(<KundaliPanels k={known} />);
-    expect(screen.getByTestId("surya-rashi")).toHaveTextContent("Meena");
-    expect(screen.getByTestId("chandra-rashi")).toHaveTextContent("Karka (कर्क)");
+    expect(screen.getByTestId("surya-rashi")).toHaveTextContent("Pisces (Meena Rashi · मीन)");
+    expect(screen.getByTestId("chandra-rashi")).toHaveTextContent("Cancer (Karka Rashi · कर्क)");
     expect(screen.getByTestId("janma-nakshatra")).toHaveTextContent("Ashlesha, pada 2");
-    expect(screen.getByTestId("lagna")).toHaveTextContent("Mithuna");
+    expect(screen.getByTestId("lagna")).toHaveTextContent("Gemini (Mithuna Rashi · मिथुन)");
     const p = screen.getByTestId("kundali-panchang");
     expect(within(p).getByText("2082")).toBeInTheDocument();
     expect(within(p).getByText(/Navami/)).toBeInTheDocument();
@@ -79,7 +105,7 @@ describe("Janma Kundali panels", () => {
     expect(screen.getByTestId("lagna")).toHaveTextContent("Not calculated");
     expect(screen.queryByTestId("kundali-planets")).toBeNull();
     const moon = screen.getByTestId("chandra-rashi");
-    expect(moon).toHaveTextContent("Karka (Cancer) or Simha (Leo)");
+    expect(moon).toHaveTextContent("Cancer (Karka Rashi) or Leo (Simha Rashi)");
     expect(moon).toHaveTextContent(/birth time decides/);
     expect(screen.getByTestId("janma-nakshatra")).toHaveTextContent("Needs your exact birth time");
     expect(screen.getByTestId("kundali-panchang-uncertain")).toHaveTextContent("Moon Rashi changes");
@@ -105,5 +131,30 @@ describe("Janma Kundali page source", () => {
     expect(generate).toContain("kundaliApi.calculate");
     expect(generate).not.toContain("getZodiac(");
     expect(generate).toContain("timezone");
+  });
+});
+
+describe("Birth chart calculation method", () => {
+  // "icrc" and "sweph" are the same Lahiri calculation in the merged engine, so the form offers no choice between them
+  // (the API still accepts the parameter), and the result shows ONE statement whichever value the server echoes.
+  it.each([
+    ["en", "icrc"], ["en", "sweph"], ["hi", "icrc"], ["hi", "sweph"],
+  ] as const)("offers no ayanamsa choice, submits the default, and describes one calculation in %s (server echoed %s)", async (locale, mode) => {
+    await setLanguage(locale);
+    vi.mocked(authRequest).mockResolvedValue({ ...known, method: { ...known.method, ayanamsaMode: mode } });
+    const { container } = render(<MemoryRouter><BirthChart /></MemoryRouter>);
+    expect(container.querySelector('input[name="bc-ayanamsa"]')).toBeNull();
+    expect(screen.queryByText(/SWEph/)).toBeNull();
+    for (const [id, value] of [["first", "Asha"], ["day", "6"], ["month", "4"], ["year", "2000"]]) {
+      fireEvent.change(container.querySelector(`#bc-${id}`)!, { target: { value } });
+    }
+    fireEvent.click(screen.getByRole("button", { name: "Select Delhi" }));
+    fireEvent.click(screen.getByRole("button", { name: i18n.t("birthChart.form.submit") }));
+    expect(authRequest).toHaveBeenCalledWith("/gemstone-calculator/kundali", {
+      method: "POST", body: expect.objectContaining({ ayanamsa: "icrc" }),
+    });
+    const line = i18n.t("birthChart.calculation.method");
+    expect(await screen.findByText(line)).toBeInTheDocument();
+    expect(line).not.toMatch(/alternative|slightly different|वैकल्पिक/i);
   });
 });

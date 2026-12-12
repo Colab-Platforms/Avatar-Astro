@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, Loader2, Mail, Orbit, Send, Sparkles, Flower2 } from 'lucide-react';
+import { Check, Loader2, Mail, Orbit, Phone, Send, Sparkles, Flower2 } from 'lucide-react';
 import { submitContact } from '@/lib/inquiry';
 import { cleanNameInput, isValidName, NAME_FORMAT_MESSAGE } from '@/lib/inputRules';
 
@@ -14,6 +14,7 @@ const CATEGORIES = [
 ] as const;
 
 const SUPPORT_EMAIL = 'support@mybhagya.com';
+const SUPPORT_PHONE = '81088655655';
 
 type Field = 'name' | 'email' | 'phone' | 'category' | 'subject' | 'message';
 type Form = Record<Field, string>;
@@ -156,7 +157,29 @@ const Contact = () => {
               <ContactIllustration />
             </div>
 
-            <aside aria-label="How we can help" className="mt-2 grid gap-3 sm:grid-cols-2">
+            <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-3 sm:flex-nowrap sm:gap-x-0">
+              <a href={`tel:${SUPPORT_PHONE}`} className="group flex items-center gap-3 sm:flex-1">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#722E40]">
+                  <Phone className="h-[18px] w-[18px] text-[#FFF4EC]" aria-hidden="true" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block font-semibold leading-snug text-[#54202e]">Call Us</span>
+                  <span className="block text-[14.5px] text-[#805B58] group-hover:underline">{SUPPORT_PHONE}</span>
+                </span>
+              </a>
+              <span aria-hidden="true" className="hidden h-10 w-px bg-[#D9A38F] sm:block" />
+              <a href={`mailto:${SUPPORT_EMAIL}`} className="group flex items-center gap-3 sm:flex-1 sm:pl-6">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#722E40]">
+                  <Mail className="h-[18px] w-[18px] text-[#FFF4EC]" aria-hidden="true" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block font-semibold leading-snug text-[#54202e]">Email Us</span>
+                  <span className="block break-all text-[14.5px] text-[#805B58] group-hover:underline">{SUPPORT_EMAIL}</span>
+                </span>
+              </a>
+            </div>
+
+            <aside aria-label="How we can help" className="mt-4 grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
               {TOPICS.map(({ icon: Icon, title, text }) => (
                 <div key={title} className="flex items-start gap-3 rounded-2xl border border-[#EBCBBE] bg-[#FFF8F3] p-3.5 shadow-[0_6px_18px_rgba(84,32,46,0.06)]">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#B8862F]/40 bg-[#B8862F]/10">
@@ -168,18 +191,6 @@ const Contact = () => {
                   </div>
                 </div>
               ))}
-              <a
-                href={`mailto:${SUPPORT_EMAIL}`}
-                className="group flex items-start gap-3 rounded-2xl border border-[#B8862F]/45 bg-[#FCEAE1] p-3.5 shadow-[0_6px_18px_rgba(84,32,46,0.08)] transition-colors hover:border-[#B8862F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B96F58]"
-              >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#54202e]">
-                  <Mail className="h-[17px] w-[17px] text-[#FCEAE1]" aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <h3 className="font-home-serif text-[15px] font-semibold leading-snug text-[#45232a]">Email</h3>
-                  <p className="mt-0.5 break-all text-[13.5px] font-medium text-[#54202e] underline-offset-2 group-hover:underline">{SUPPORT_EMAIL}</p>
-                </div>
-              </a>
             </aside>
           </div>
 

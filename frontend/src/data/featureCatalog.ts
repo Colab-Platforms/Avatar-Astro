@@ -35,7 +35,7 @@ export const FEATURES = {
     id: "zodiac",
     name: "Daily Horoscope",
     get subtitle() {
-      return localizedSubtitle("zodiac", "Explore your zodiac sign, planetary influences and the qualities that shape your personality.");
+      return localizedSubtitle("zodiac", "Explore the twelve Vedic Rashis, their lords and elements, and a daily Gochar reading for each Rashi.");
     },
     path: "/zodiac",
     category: "astrology",

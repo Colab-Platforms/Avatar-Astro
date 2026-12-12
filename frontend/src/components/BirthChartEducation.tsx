@@ -8,7 +8,7 @@ const blocks: EducationBlock[] = [
     heading: "What Is a Janma Kundali?",
     paragraphs: [
       "A Janma Kundali is the Vedic birth chart: a map of the sky at the exact moment and place you were born. Vedic astrologers read it from the signs (Rashis), lunar mansions (Nakshatras) and houses that the Sun, Moon and planets occupied.",
-      "This Seva calculates the key parts of that chart: your Surya Rashi (Sun sign), Chandra Rashi (Moon sign), Janma Nakshatra and its pada, the Lagna (ascendant) with the planets in their Rashis and houses when you give an exact birth time, and the Panchang of your birth. It also shows a numerology Life Path number, which is a separate tradition.",
+      "This Seva calculates the key parts of that chart: your Janma Rashi (Chandra Rashi, the Moon's sidereal sign), Surya Rashi (the Sun's sidereal sign), Janma Nakshatra and its pada, the Lagna (ascendant) with the planets in their Rashis and houses when you give an exact birth time, and the Panchang of your birth. It also shows a numerology Life Path number, which is a separate tradition.",
     ],
   },
   {
@@ -27,7 +27,7 @@ const blocks: EducationBlock[] = [
   {
     heading: "What If I Don't Know My Birth Time?",
     list: [
-      "Surya Rashi and Chandra Rashi are stated only when the Sun or Moon stays in one sign for the whole day at your birthplace. If it changes sign that day, both possibilities are shown and marked uncertain.",
+      "Janma Rashi (Chandra Rashi) and Surya Rashi are stated only when the Sun or Moon stays in one sign for the whole day at your birthplace. If it changes sign that day, both possibilities are shown and marked uncertain.",
       "The Lagna, the houses and the planets' house placements are not calculated and are never guessed.",
       "The Moon's pada and the Vimshottari dasha need your exact birth time, so they are left out. The Panchang is worked out for local sunrise, and anything that changes during the day is marked uncertain.",
     ],
@@ -45,7 +45,7 @@ const blocks: EducationBlock[] = [
     heading: "How to Read Your Result",
     list: [
       "Surya Rashi: the sidereal sign of the Sun at your birth. In Vedic astrology it describes the self and vitality.",
-      "Chandra Rashi: the sidereal sign of the Moon. It is the main sign used in Indian astrology for the mind and temperament.",
+      "Janma Rashi (Chandra Rashi): the sidereal sign of the Moon at your birth. It is the main sign used in Indian astrology for the mind and temperament.",
       "Nakshatra and pada: the lunar mansion of the Moon, one of 27 divisions of the zodiac, split into four padas.",
       "Panchang: the traditional almanac details for the day of birth.",
     ],

@@ -16,13 +16,15 @@ interface Props {
   toolSlug: string;
   /** "card": a premium player card that always shows its controls (disabled when no audio) with a clear status line. */
   variant?: "default" | "card";
+  /** Layout classes for the outer box. Default: centred, 36rem wide, with space below (the About block). */
+  className?: string;
 }
 
 /**
  * Listen-to-this-section player for a tool's About block. It only asks the API which audio is published;
  * the MP3 (hosted on Cloudinary) is not downloaded until Play is pressed, and ElevenLabs is never involved.
  */
-export default function AboutAudioPlayer({ toolSlug, variant = "default" }: Props) {
+export default function AboutAudioPlayer({ toolSlug, variant = "default", className = "mx-auto mb-6 w-full max-w-xl" }: Props) {
   const { t } = useTranslation();
   const [language, setLanguage] = useState<AudioLanguage>("en");
   const [playing, setPlaying] = useState(false);
@@ -207,7 +209,7 @@ export default function AboutAudioPlayer({ toolSlug, variant = "default" }: Prop
       data-testid="about-audio-player"
       role="group"
       aria-label={t("gunaText.audio.listen")}
-      className="mx-auto mb-6 w-full max-w-xl rounded-2xl border border-[#54202e]/15 bg-white/[0.06] p-3 sm:p-4"
+      className={`${className} rounded-2xl border border-[#54202e]/15 bg-white/[0.06] p-3 sm:p-4`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="flex items-center gap-1.5 text-sm font-semibold text-[#54202e]">
@@ -221,7 +223,7 @@ export default function AboutAudioPlayer({ toolSlug, variant = "default" }: Prop
               role="radio"
               aria-checked={language === l.code}
               onClick={() => setLanguage(l.code)}
-              className={`rounded-full px-2.5 py-1 text-xs font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#54202e] ${
+              className={`inline-flex min-h-[40px] items-center rounded-full px-3 text-xs font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#54202e] ${
                 language === l.code ? "bg-[#54202e] text-white" : "border border-[#54202e]/25 text-[#54202e] hover:bg-[#54202e]/10"
               }`}
             >

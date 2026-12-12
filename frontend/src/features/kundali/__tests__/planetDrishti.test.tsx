@@ -13,6 +13,7 @@ const grahas = [
   { planet: "Mercury", sign: "Virgo", house: 6 }, { planet: "Jupiter", sign: "Cancer", house: 4 }, { planet: "Venus", sign: "Libra", house: 7 },
   { planet: "Saturn", sign: "Aquarius", house: 11 }, { planet: "Rahu", sign: "Gemini", house: 3 }, { planet: "Ketu", sign: "Sagittarius", house: 9 },
 ];
+const RASHI_NAME: Record<string, string> = { Aries: "Mesha", Taurus: "Vrishabha", Gemini: "Mithuna", Cancer: "Karka", Leo: "Simha", Virgo: "Kanya", Libra: "Tula", Scorpio: "Vrishchika", Sagittarius: "Dhanu", Capricorn: "Makara", Aquarius: "Kumbha", Pisces: "Meena" };
 const SIGNS = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
 const LORD: Record<string, string> = { Aries: "Mars", Taurus: "Venus", Gemini: "Mercury", Cancer: "Moon", Leo: "Sun", Virgo: "Mercury", Libra: "Venus", Scorpio: "Mars", Sagittarius: "Jupiter", Capricorn: "Saturn", Aquarius: "Saturn", Pisces: "Jupiter" };
 const ASPECTED: Record<number, { planet: string; fromHouse: number; aspect: number }[]> = {
@@ -86,7 +87,7 @@ describe("planet tooltips", () => {
     expect(card.textContent).toContain(e.deva);
     expect(card.textContent).toContain(`${e.name} (${e.english})`);
     expect(card.textContent).toMatch(new RegExp(`House ${g.house} \\(`));
-    expect(card.textContent).toContain(g.sign);
+    expect(card.textContent).toContain(`${g.sign} (${RASHI_NAME[g.sign]} Rashi)`); // English name first, the Vedic Rashi beside it (sidereal placement)
     expect(card.textContent).toMatch(/in everyday language/i);
     expect(card.textContent).toMatch(/not a guaranteed outcome/i);
     expect(card.textContent).not.toMatch(/birthChart\./);

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T06:55:04.546Z",
+  "generatedAt": "2026-12-12T06:54:45.702Z",
   "sweVersion": "2.10.03",
   "ephem": "Moshier (no .se1 files)",
   "tolerances": {
@@ -15,342 +15,342 @@
       "utc": "1990-08-15T07:00:00.000Z",
       "planets": {
         "Sun": {
-          "prod": 118.4831,
+          "prod": 118.4751,
           "swe": 118.475,
-          "deltaArcmin": 0.49
+          "deltaArcmin": 0
         },
         "Moon": {
-          "prod": 50.1267,
+          "prod": 50.1187,
           "swe": 50.1186,
-          "deltaArcmin": 0.49
+          "deltaArcmin": 0.01
         },
         "Mars": {
-          "prod": 27.5428,
+          "prod": 27.5348,
           "swe": 27.535,
-          "deltaArcmin": 0.47
+          "deltaArcmin": 0.01
         },
         "Mercury": {
-          "prod": 145.5186,
+          "prod": 145.5105,
           "swe": 145.5105,
-          "deltaArcmin": 0.49
+          "deltaArcmin": 0.01
         },
         "Jupiter": {
-          "prod": 95.6325,
+          "prod": 95.6244,
           "swe": 95.6245,
-          "deltaArcmin": 0.48
+          "deltaArcmin": 0
         },
         "Venus": {
-          "prod": 97.9523,
+          "prod": 97.9443,
           "swe": 97.9443,
-          "deltaArcmin": 0.48
+          "deltaArcmin": 0
         },
         "Saturn": {
-          "prod": 266.1512,
+          "prod": 266.1431,
           "swe": 266.1432,
-          "deltaArcmin": 0.48
+          "deltaArcmin": 0.01
         },
         "Rahu": {
-          "prod": 282.7531,
+          "prod": 282.7492,
           "swe": 282.7491,
-          "deltaArcmin": 0.24
+          "deltaArcmin": 0
         }
       },
       "node": {
-        "prod": 282.7531,
+        "prod": 282.7492,
         "swe": 282.7491,
-        "deltaArcmin": 0.24
+        "deltaArcmin": 0
       },
       "ascendant": {
-        "prod": 204.604,
+        "prod": 204.5959,
         "swe": 204.59586959803354,
-        "deltaArcmin": 0.49
+        "deltaArcmin": 0
       },
-      "ayanamsaDeltaArcsec": 14.52
+      "ayanamsaDeltaArcsec": 0.17
     },
     {
       "id": "P02-mumbai-sunrise",
       "utc": "1985-03-21T00:55:00.000Z",
       "planets": {
         "Sun": {
-          "prod": 336.713,
+          "prod": 336.7126,
           "swe": 336.7126,
-          "deltaArcmin": 0.02
+          "deltaArcmin": 0
         },
         "Moon": {
-          "prod": 331.6558,
+          "prod": 331.6554,
           "swe": 331.655,
-          "deltaArcmin": 0.05
+          "deltaArcmin": 0.03
         },
         "Mars": {
-          "prod": 10.5768,
+          "prod": 10.5764,
           "swe": 10.5763,
-          "deltaArcmin": 0.03
+          "deltaArcmin": 0
         },
         "Mercury": {
-          "prod": 354.0834,
+          "prod": 354.083,
           "swe": 354.084,
-          "deltaArcmin": 0.04
-        },
-        "Jupiter": {
-          "prod": 285.3364,
-          "swe": 285.337,
-          "deltaArcmin": 0.03
-        },
-        "Venus": {
-          "prod": 357.5648,
-          "swe": 357.5627,
-          "deltaArcmin": 0.12
-        },
-        "Saturn": {
-          "prod": 214.3268,
-          "swe": 214.3258,
           "deltaArcmin": 0.06
         },
+        "Jupiter": {
+          "prod": 285.336,
+          "swe": 285.337,
+          "deltaArcmin": 0.06
+        },
+        "Venus": {
+          "prod": 357.5644,
+          "swe": 357.5627,
+          "deltaArcmin": 0.1
+        },
+        "Saturn": {
+          "prod": 214.3264,
+          "swe": 214.3258,
+          "deltaArcmin": 0.03
+        },
         "Rahu": {
-          "prod": 27.3198,
+          "prod": 27.3158,
           "swe": 27.3158,
-          "deltaArcmin": 0.24
+          "deltaArcmin": 0
         }
       },
       "node": {
-        "prod": 27.3198,
+        "prod": 27.3158,
         "swe": 27.3158,
-        "deltaArcmin": 0.24
+        "deltaArcmin": 0
       },
       "ascendant": {
-        "prod": 330.1015,
+        "prod": 330.1011,
         "swe": 330.1010088720591,
-        "deltaArcmin": 0.03
+        "deltaArcmin": 0
       },
-      "ayanamsaDeltaArcsec": 14.52
+      "ayanamsaDeltaArcsec": 0.17
     },
     {
       "id": "P03-chennai-midnight",
       "utc": "2001-11-29T18:35:00.000Z",
       "planets": {
         "Sun": {
-          "prod": 223.731,
+          "prod": 223.7321,
           "swe": 223.732,
-          "deltaArcmin": 0.06
+          "deltaArcmin": 0.01
         },
         "Moon": {
-          "prod": 30.3889,
+          "prod": 30.39,
           "swe": 30.3896,
-          "deltaArcmin": 0.04
+          "deltaArcmin": 0.02
         },
         "Mars": {
-          "prod": 299.4865,
+          "prod": 299.4876,
           "swe": 299.4884,
-          "deltaArcmin": 0.12
+          "deltaArcmin": 0.05
         },
         "Mercury": {
-          "prod": 220.868,
+          "prod": 220.8691,
           "swe": 220.8683,
-          "deltaArcmin": 0.02
-        },
-        "Jupiter": {
-          "prod": 80.6053,
-          "swe": 80.6057,
-          "deltaArcmin": 0.02
-        },
-        "Venus": {
-          "prod": 212.7372,
-          "swe": 212.7378,
           "deltaArcmin": 0.04
         },
+        "Jupiter": {
+          "prod": 80.6065,
+          "swe": 80.6057,
+          "deltaArcmin": 0.04
+        },
+        "Venus": {
+          "prod": 212.7383,
+          "swe": 212.7378,
+          "deltaArcmin": 0.03
+        },
         "Saturn": {
-          "prod": 47.9168,
+          "prod": 47.9179,
           "swe": 47.9141,
-          "deltaArcmin": 0.16
+          "deltaArcmin": 0.23
         },
         "Rahu": {
-          "prod": 64.1885,
+          "prod": 64.1845,
           "swe": 64.1845,
-          "deltaArcmin": 0.24
+          "deltaArcmin": 0
         }
       },
       "node": {
-        "prod": 64.1885,
+        "prod": 64.1845,
         "swe": 64.1845,
-        "deltaArcmin": 0.24
+        "deltaArcmin": 0
       },
       "ascendant": {
-        "prod": 134.1931,
+        "prod": 134.1942,
         "swe": 134.19417418872817,
-        "deltaArcmin": 0.06
+        "deltaArcmin": 0
       },
-      "ayanamsaDeltaArcsec": 14.52
+      "ayanamsaDeltaArcsec": 0.17
     },
     {
       "id": "P04-kolkata-presdst-1942",
       "utc": "1942-10-01T07:30:00.000Z",
       "planets": {
         "Sun": {
-          "prod": 164.4357,
+          "prod": 164.4341,
           "swe": 164.4343,
-          "deltaArcmin": 0.08
+          "deltaArcmin": 0.01
         },
         "Moon": {
-          "prod": 62.2193,
+          "prod": 62.2178,
           "swe": 62.2177,
-          "deltaArcmin": 0.1
+          "deltaArcmin": 0
         },
         "Mars": {
-          "prod": 165.9813,
+          "prod": 165.9798,
           "swe": 165.98,
-          "deltaArcmin": 0.08
+          "deltaArcmin": 0.01
         },
         "Mercury": {
-          "prod": 182.5349,
+          "prod": 182.5334,
           "swe": 182.5332,
-          "deltaArcmin": 0.1
+          "deltaArcmin": 0.01
         },
         "Jupiter": {
-          "prod": 89.4175,
+          "prod": 89.4159,
           "swe": 89.415,
-          "deltaArcmin": 0.15
+          "deltaArcmin": 0.05
         },
         "Venus": {
-          "prod": 152.6135,
+          "prod": 152.612,
           "swe": 152.6123,
-          "deltaArcmin": 0.08
+          "deltaArcmin": 0.02
         },
         "Saturn": {
-          "prod": 49.4364,
+          "prod": 49.4348,
           "swe": 49.4347,
-          "deltaArcmin": 0.1
+          "deltaArcmin": 0.01
         },
         "Rahu": {
-          "prod": 129.3179,
+          "prod": 129.3139,
           "swe": 129.3139,
-          "deltaArcmin": 0.24
+          "deltaArcmin": 0
         }
       },
       "node": {
-        "prod": 129.3179,
+        "prod": 129.3139,
         "swe": 129.3139,
-        "deltaArcmin": 0.24
+        "deltaArcmin": 0
       },
       "ascendant": {
-        "prod": 265.9237,
+        "prod": 265.9222,
         "swe": 265.92211653963165,
-        "deltaArcmin": 0.1
+        "deltaArcmin": 0
       },
-      "ayanamsaDeltaArcsec": 14.52
+      "ayanamsaDeltaArcsec": 0.17
     },
     {
       "id": "P05-delhi-pre1955-bombaytime",
       "utc": "1948-01-10T03:45:00.000Z",
       "planets": {
         "Sun": {
-          "prod": 265.6856,
+          "prod": 265.685,
           "swe": 265.6849,
-          "deltaArcmin": 0.04
+          "deltaArcmin": 0
         },
         "Moon": {
-          "prod": 252.9216,
+          "prod": 252.921,
           "swe": 252.9199,
-          "deltaArcmin": 0.1
+          "deltaArcmin": 0.06
         },
         "Mars": {
-          "prod": 134.4671,
+          "prod": 134.4665,
           "swe": 134.4662,
-          "deltaArcmin": 0.05
+          "deltaArcmin": 0.02
         },
         "Mercury": {
-          "prod": 269.7503,
+          "prod": 269.7497,
           "swe": 269.7495,
-          "deltaArcmin": 0.04
-        },
-        "Jupiter": {
-          "prod": 233.9464,
-          "swe": 233.9463,
           "deltaArcmin": 0.01
         },
+        "Jupiter": {
+          "prod": 233.9458,
+          "swe": 233.9463,
+          "deltaArcmin": 0.03
+        },
         "Venus": {
-          "prod": 297.1068,
+          "prod": 297.1062,
           "swe": 297.1062,
-          "deltaArcmin": 0.04
+          "deltaArcmin": 0
         },
         "Saturn": {
-          "prod": 118.3539,
+          "prod": 118.3533,
           "swe": 118.3532,
-          "deltaArcmin": 0.04
+          "deltaArcmin": 0
         },
         "Rahu": {
-          "prod": 27.2105,
+          "prod": 27.2065,
           "swe": 27.2065,
-          "deltaArcmin": 0.24
+          "deltaArcmin": 0
         }
       },
       "node": {
-        "prod": 27.2105,
+        "prod": 27.2065,
         "swe": 27.2065,
-        "deltaArcmin": 0.24
+        "deltaArcmin": 0
       },
       "ascendant": {
-        "prod": 298.5642,
+        "prod": 298.5636,
         "swe": 298.5636051980331,
-        "deltaArcmin": 0.04
+        "deltaArcmin": 0
       },
-      "ayanamsaDeltaArcsec": 14.52
+      "ayanamsaDeltaArcsec": 0.17
     },
     {
       "id": "P06-london-bst",
       "utc": "1979-06-15T14:45:00.000Z",
       "planets": {
         "Sun": {
-          "prod": 60.3402,
+          "prod": 60.3377,
           "swe": 60.3379,
-          "deltaArcmin": 0.14
+          "deltaArcmin": 0.01
         },
         "Moon": {
-          "prod": 309.3063,
+          "prod": 309.3039,
           "swe": 309.3038,
-          "deltaArcmin": 0.15
+          "deltaArcmin": 0
         },
         "Mars": {
-          "prod": 28.9091,
+          "prod": 28.9066,
           "swe": 28.9066,
-          "deltaArcmin": 0.15
+          "deltaArcmin": 0
         },
         "Mercury": {
-          "prod": 78.442,
+          "prod": 78.4396,
           "swe": 78.4388,
-          "deltaArcmin": 0.2
+          "deltaArcmin": 0.05
         },
         "Jupiter": {
-          "prod": 104.2212,
+          "prod": 104.2187,
           "swe": 104.2197,
-          "deltaArcmin": 0.09
+          "deltaArcmin": 0.06
         },
         "Venus": {
-          "prod": 41.1207,
+          "prod": 41.1182,
           "swe": 41.1183,
-          "deltaArcmin": 0.14
+          "deltaArcmin": 0.01
         },
         "Saturn": {
-          "prod": 134.6687,
+          "prod": 134.6662,
           "swe": 134.6671,
-          "deltaArcmin": 0.1
+          "deltaArcmin": 0.05
         },
         "Rahu": {
-          "prod": 138.8905,
+          "prod": 138.8865,
           "swe": 138.8865,
-          "deltaArcmin": 0.24
+          "deltaArcmin": 0
         }
       },
       "node": {
-        "prod": 138.8905,
+        "prod": 138.8865,
         "swe": 138.8865,
-        "deltaArcmin": 0.24
+        "deltaArcmin": 0
       },
       "ascendant": {
-        "prod": 180.6395,
+        "prod": 180.637,
         "swe": 180.63691703571078,
-        "deltaArcmin": 0.15
+        "deltaArcmin": 0
       },
-      "ayanamsaDeltaArcsec": 14.52
+      "ayanamsaDeltaArcsec": 0.17
     },
     {
       "id": "P07-london-dst-gap",
@@ -361,285 +361,285 @@
       "utc": "1995-12-22T04:50:00.000Z",
       "planets": {
         "Sun": {
-          "prod": 246.0568,
+          "prod": 246.0509,
           "swe": 246.051,
-          "deltaArcmin": 0.35
+          "deltaArcmin": 0
         },
         "Moon": {
-          "prod": 247.5249,
+          "prod": 247.519,
           "swe": 247.5189,
-          "deltaArcmin": 0.36
+          "deltaArcmin": 0.01
         },
         "Mars": {
-          "prod": 262.7602,
+          "prod": 262.7543,
           "swe": 262.7542,
-          "deltaArcmin": 0.36
+          "deltaArcmin": 0.01
         },
         "Mercury": {
-          "prod": 261.764,
+          "prod": 261.7581,
           "swe": 261.7585,
-          "deltaArcmin": 0.33
+          "deltaArcmin": 0.02
         },
         "Jupiter": {
-          "prod": 243.4525,
+          "prod": 243.4466,
           "swe": 243.4452,
-          "deltaArcmin": 0.44
+          "deltaArcmin": 0.08
         },
         "Venus": {
-          "prod": 276.7412,
+          "prod": 276.7353,
           "swe": 276.7354,
-          "deltaArcmin": 0.34
+          "deltaArcmin": 0.01
         },
         "Saturn": {
-          "prod": 325.0093,
+          "prod": 325.0034,
           "swe": 325.0042,
-          "deltaArcmin": 0.3
+          "deltaArcmin": 0.05
         },
         "Rahu": {
-          "prod": 179.1585,
+          "prod": 179.1545,
           "swe": 179.1545,
-          "deltaArcmin": 0.24
+          "deltaArcmin": 0
         }
       },
       "node": {
-        "prod": 179.1585,
+        "prod": 179.1545,
         "swe": 179.1545,
-        "deltaArcmin": 0.24
+        "deltaArcmin": 0
       },
       "ascendant": {
-        "prod": 155.2306,
+        "prod": 155.2247,
         "swe": 155.22469457600198,
-        "deltaArcmin": 0.36
+        "deltaArcmin": 0
       },
-      "ayanamsaDeltaArcsec": 14.52
+      "ayanamsaDeltaArcsec": 0.17
     },
     {
       "id": "P09-sydney-south",
       "utc": "1988-07-03T22:00:00.000Z",
       "planets": {
         "Sun": {
-          "prod": 78.4657,
+          "prod": 78.4605,
           "swe": 78.4605,
-          "deltaArcmin": 0.31
+          "deltaArcmin": 0
         },
         "Moon": {
-          "prod": 314.451,
+          "prod": 314.4458,
           "swe": 314.4456,
-          "deltaArcmin": 0.32
+          "deltaArcmin": 0.01
         },
         "Mars": {
-          "prod": 331.4418,
+          "prod": 331.4366,
           "swe": 331.4355,
-          "deltaArcmin": 0.37
+          "deltaArcmin": 0.06
         },
         "Mercury": {
-          "prod": 57.6729,
+          "prod": 57.6677,
           "swe": 57.6669,
-          "deltaArcmin": 0.36
+          "deltaArcmin": 0.05
         },
         "Jupiter": {
-          "prod": 32.9456,
+          "prod": 32.9404,
           "swe": 32.9405,
-          "deltaArcmin": 0.31
+          "deltaArcmin": 0
         },
         "Venus": {
-          "prod": 50.2418,
+          "prod": 50.2366,
           "swe": 50.2367,
-          "deltaArcmin": 0.31
+          "deltaArcmin": 0.01
         },
         "Saturn": {
-          "prod": 244.5792,
+          "prod": 244.574,
           "swe": 244.5733,
-          "deltaArcmin": 0.35
+          "deltaArcmin": 0.04
         },
         "Rahu": {
-          "prod": 323.6828,
+          "prod": 323.6789,
           "swe": 323.6788,
-          "deltaArcmin": 0.24
+          "deltaArcmin": 0
         }
       },
       "node": {
-        "prod": 323.6828,
+        "prod": 323.6789,
         "swe": 323.6788,
-        "deltaArcmin": 0.24
+        "deltaArcmin": 0
       },
       "ascendant": {
-        "prod": 92.8192,
+        "prod": 92.814,
         "swe": 92.81394331502247,
-        "deltaArcmin": 0.32
+        "deltaArcmin": 0
       },
-      "ayanamsaDeltaArcsec": 14.52
+      "ayanamsaDeltaArcsec": 0.17
     },
     {
       "id": "P10-reykjavik-highlat",
       "utc": "2000-06-21T04:30:00.000Z",
       "planets": {
         "Sun": {
-          "prod": 66.2478,
+          "prod": 66.2481,
           "swe": 66.2481,
-          "deltaArcmin": 0.02
+          "deltaArcmin": 0
         },
         "Moon": {
-          "prod": 292.4657,
+          "prod": 292.466,
           "swe": 292.4659,
           "deltaArcmin": 0.01
         },
         "Mars": {
-          "prod": 69.2669,
+          "prod": 69.2672,
           "swe": 69.267,
           "deltaArcmin": 0.01
         },
         "Mercury": {
-          "prod": 85.9218,
+          "prod": 85.9221,
           "swe": 85.9234,
-          "deltaArcmin": 0.09
-        },
-        "Jupiter": {
-          "prod": 34.1903,
-          "swe": 34.1906,
-          "deltaArcmin": 0.02
-        },
-        "Venus": {
-          "prod": 68.9175,
-          "swe": 68.9178,
-          "deltaArcmin": 0.02
-        },
-        "Saturn": {
-          "prod": 31.7036,
-          "swe": 31.7023,
           "deltaArcmin": 0.08
         },
+        "Jupiter": {
+          "prod": 34.1906,
+          "swe": 34.1906,
+          "deltaArcmin": 0
+        },
+        "Venus": {
+          "prod": 68.9178,
+          "swe": 68.9178,
+          "deltaArcmin": 0
+        },
+        "Saturn": {
+          "prod": 31.7039,
+          "swe": 31.7023,
+          "deltaArcmin": 0.1
+        },
         "Rahu": {
-          "prod": 92.0934,
+          "prod": 92.0894,
           "swe": 92.0894,
-          "deltaArcmin": 0.24
+          "deltaArcmin": 0
         }
       },
       "node": {
-        "prod": 92.0934,
+        "prod": 92.0894,
         "swe": 92.0894,
-        "deltaArcmin": 0.24
+        "deltaArcmin": 0
       },
       "ascendant": {
-        "prod": 79.9688,
+        "prod": 79.9691,
         "swe": 79.96902716003198,
-        "deltaArcmin": 0.01
+        "deltaArcmin": 0
       },
-      "ayanamsaDeltaArcsec": 14.52
+      "ayanamsaDeltaArcsec": 0.17
     },
     {
       "id": "P11-varanasi-sankranti",
       "utc": "1975-01-14T05:30:00.000Z",
       "planets": {
         "Sun": {
-          "prod": 269.9142,
+          "prod": 269.9054,
           "swe": 269.9051,
-          "deltaArcmin": 0.54
+          "deltaArcmin": 0.02
         },
         "Moon": {
-          "prod": 289.7049,
+          "prod": 289.6961,
           "swe": 289.6964,
-          "deltaArcmin": 0.51
+          "deltaArcmin": 0.02
         },
         "Mars": {
-          "prod": 240.9967,
+          "prod": 240.9879,
           "swe": 240.9877,
-          "deltaArcmin": 0.54
+          "deltaArcmin": 0.01
         },
         "Mercury": {
-          "prod": 285.0823,
+          "prod": 285.0735,
           "swe": 285.0733,
-          "deltaArcmin": 0.54
+          "deltaArcmin": 0.01
         },
         "Jupiter": {
-          "prod": 322.1957,
+          "prod": 322.1869,
           "swe": 322.1857,
-          "deltaArcmin": 0.6
+          "deltaArcmin": 0.07
         },
         "Venus": {
-          "prod": 286.4626,
+          "prod": 286.4538,
           "swe": 286.4537,
-          "deltaArcmin": 0.54
+          "deltaArcmin": 0.01
         },
         "Saturn": {
-          "prod": 81.2777,
+          "prod": 81.2689,
           "swe": 81.2721,
-          "deltaArcmin": 0.34
+          "deltaArcmin": 0.19
         },
         "Rahu": {
-          "prod": 224.3871,
+          "prod": 224.3831,
           "swe": 224.3831,
-          "deltaArcmin": 0.24
+          "deltaArcmin": 0
         }
       },
       "node": {
-        "prod": 224.3871,
+        "prod": 224.3831,
         "swe": 224.3831,
-        "deltaArcmin": 0.24
+        "deltaArcmin": 0
       },
       "ascendant": {
-        "prod": 348.1628,
+        "prod": 348.154,
         "swe": 348.15393016111955,
-        "deltaArcmin": 0.53
+        "deltaArcmin": 0
       },
-      "ayanamsaDeltaArcsec": 14.52
+      "ayanamsaDeltaArcsec": 0.17
     },
     {
       "id": "P12-bengaluru-newmoon",
       "utc": "2009-07-21T21:30:00.000Z",
       "planets": {
         "Sun": {
-          "prod": 95.2532,
+          "prod": 95.2448,
           "swe": 95.245,
-          "deltaArcmin": 0.49
+          "deltaArcmin": 0.02
         },
         "Moon": {
-          "prod": 92.2444,
+          "prod": 92.236,
           "swe": 92.2359,
-          "deltaArcmin": 0.51
+          "deltaArcmin": 0
         },
         "Mars": {
-          "prod": 42.837,
+          "prod": 42.8286,
           "swe": 42.8279,
-          "deltaArcmin": 0.55
+          "deltaArcmin": 0.04
         },
         "Mercury": {
-          "prod": 104.0357,
+          "prod": 104.0273,
           "swe": 104.0273,
-          "deltaArcmin": 0.5
+          "deltaArcmin": 0
         },
         "Jupiter": {
-          "prod": 300.989,
+          "prod": 300.9806,
           "swe": 300.9823,
-          "deltaArcmin": 0.4
+          "deltaArcmin": 0.1
         },
         "Venus": {
-          "prod": 54.4152,
+          "prod": 54.4068,
           "swe": 54.4065,
-          "deltaArcmin": 0.52
+          "deltaArcmin": 0.02
         },
         "Saturn": {
-          "prod": 144.3528,
+          "prod": 144.3444,
           "swe": 144.3456,
-          "deltaArcmin": 0.43
+          "deltaArcmin": 0.07
         },
         "Rahu": {
-          "prod": 276.2814,
+          "prod": 276.2774,
           "swe": 276.2773,
-          "deltaArcmin": 0.24
+          "deltaArcmin": 0
         }
       },
       "node": {
-        "prod": 276.2814,
+        "prod": 276.2774,
         "swe": 276.2773,
-        "deltaArcmin": 0.24
+        "deltaArcmin": 0
       },
       "ascendant": {
-        "prod": 52.5907,
+        "prod": 52.5823,
         "swe": 52.582233048102964,
-        "deltaArcmin": 0.51
+        "deltaArcmin": 0
       },
-      "ayanamsaDeltaArcsec": 14.52
+      "ayanamsaDeltaArcsec": 0.17
     }
   ]
 }

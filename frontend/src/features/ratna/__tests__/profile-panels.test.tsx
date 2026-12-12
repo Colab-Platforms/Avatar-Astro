@@ -90,7 +90,7 @@ describe("results: profile, calculated Panchang, weight and limitations", () => 
     expect(within(p).getByText(/Chaitra \(चैत्र\)/)).toBeInTheDocument();
     expect(within(p).getByText("Shukla (शुक्ल)")).toBeInTheDocument();
     expect(within(p).getByText(/Ashlesha, pada 2/)).toBeInTheDocument();
-    expect(within(p).getByText("Cancer")).toBeInTheDocument();
+    expect(within(p).getByText("Cancer (Karka Rashi)")).toBeInTheDocument();
     expect(screen.getByTestId("panchang-convention")).toHaveTextContent("Amanta");
     expect(screen.queryByTestId("panchang-uncertain")).toBeNull();
     expect(screen.queryByTestId("panchang-purnimanta")).toBeNull(); // same name in both systems

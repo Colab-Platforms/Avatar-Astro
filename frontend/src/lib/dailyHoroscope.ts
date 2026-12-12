@@ -1,7 +1,9 @@
 import { API_BASE_URL } from "@/lib/api";
 import { useAuthStore } from "@/store/authStore";
+import { findRashi } from "@/data/zodiacData";
+import type { VedicFactsPublic } from "@/lib/vedicFacts";
 
-// Daily Sun-sign horoscope client. The server owns "today" (Asia/Kolkata) and stores one reading per sign per day,
+// Daily Vedic Rashi horoscope client. The server owns "today" (Asia/Kolkata) and stores one reading per Rashi per day,
 // so this module never generates or caches reading text for longer than the calendar day it belongs to.
 
 export const HOROSCOPE_TIMEZONE = "Asia/Kolkata";
@@ -17,6 +19,9 @@ export interface DailyHoroscope {
   weekday: string;
   timezone: string;
   system: string;
+  /** The Vedic Rashi the reading is for, and the calculated facts it was written from. */
+  rashi?: { key: string; name: string };
+  facts?: VedicFactsPublic;
   sections: HoroscopeSections;
   cached: boolean;
 }
@@ -55,7 +60,7 @@ export async function fetchDailyHoroscope(sign: string, signal?: AbortSignal): P
   const token = useAuthStore.getState().accessToken; // signed-in readers get it saved to their library, as before
   let res: Response;
   try {
-    res = await fetch(`${API_BASE_URL}/interpretation/horoscope/${encodeURIComponent(sign.toLowerCase())}`, {
+    res = await fetch(`${API_BASE_URL}/interpretation/horoscope/${encodeURIComponent(findRashi(sign)?.rashi ?? sign.toLowerCase())}`, {
       signal,
       cache: "no-store",
       headers: token ? { Authorization: `Bearer ${token}` } : undefined,
