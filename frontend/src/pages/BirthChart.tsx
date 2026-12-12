@@ -1,36 +1,22 @@
 import { useState, useEffect, useRef, useCallback, type CSSProperties } from "react";
 import { FEATURES } from "@/data/featureCatalog";
 import { useFeatureTitle } from "@/hooks/useFeatureTitle";
-import AskDivyaSection from "@/features/guru/AskDivyaSection";
-import { kundaliContext } from "@/features/guru/contexts";
 import LocationPicker from "@/features/ratna/LocationPicker";
 import { usePrefill } from "@/features/profile/usePrefill";
 import { toPlaceResult } from "@/features/profile/profile";
 import "@/features/ratna/ratna.css";
 import { kundaliApi } from "@/features/kundali/api";
 import type { AyanamsaMode } from "@/features/kundali/types";
-import KundaliPanels from "@/features/kundali/KundaliPanels";
-import KundaliGuide from "@/features/kundali/KundaliGuide";
-import KundaliSummary from "@/features/kundali/KundaliSummary";
-import KundaliAiReading from "@/features/kundali/KundaliAiReading";
-import KundaliGrowthGuide from "@/features/kundali/KundaliGrowthGuide";
 import FullScreenLoader from "@/components/Loader/FullScreenLoader";
 import { useBackOverride } from "../context/NavigationContext";
-import { Link } from "react-router-dom";
-import { zodiacSigns } from "@/data/zodiacData";
 import BirthChartEducation from "@/components/BirthChartEducation";
-import { Calendar, MapPin, Heart, Star, Target, Compass } from "lucide-react";
 import { requireSignIn } from "@/lib/authedFetch";
-import {
-  INSIGHT_TABS, INSIGHT_EXTRA, getInsightText, LIFE_PATH_TRAITS,
-  ZODIAC_SYMBOLS, ZODIAC_IMAGES, ZODIAC_HERO_TRAITS, RASHI_BY_SIGN,
-  lifePathWorking, formatCoord, getLP,
-} from "@/features/kundali/results/resultsData";
+import { getLP, MONTHS } from "@/features/kundali/results/resultsData";
+import KundaliResults from "@/features/kundali/results/KundaliResults";
+import type { ChartData } from "@/features/kundali/results/types";
 import { cleanNameInput, isValidName, NAME_FORMAT_MESSAGE } from "@/lib/inputRules";
 import { useTranslation } from "react-i18next";
 import i18n from "@/i18n";
-import { useGlossary } from "@/i18n/glossary";
-import { useZodiacText } from "@/data/zodiacData";
 
 // ── Google Fonts ─────────────────────────────────────────────────────────────
 
@@ -112,199 +98,6 @@ const css = `
 .ls-dot{width:5px;height:5px;border-radius:50%;background:currentColor;flex-shrink:0;}
 .load-name{font-family:var(--fd);font-size:clamp(14px,3vw,24px);color:var(--gold);text-align:center;opacity:.7;letter-spacing:2px;}
 
-/* ── RESULTS ── */
-.results{max-width:1000px;margin:0 auto;padding:20px 20px 100px;}
-
-/* Section heading */
-.s-head{font-family:var(--fd);font-size:11px;letter-spacing:4px;color:var(--cyan);text-transform:uppercase;margin-bottom:20px;display:flex;align-items:center;gap:12px;}
-.s-head::after{content:'';flex:1;height:1px;background:linear-gradient(to right,rgba(89,34,9,.3),transparent);}
-.s-space{margin-bottom:48px;}
-
-/* Life purpose reveal */
-.purpose-hero{text-align:center;padding:60px 20px;background:radial-gradient(ellipse at center,rgba(229,138,69,.08) 0%,transparent 70%);border-radius:24px;border:1px solid rgba(229,138,69,.12);margin-bottom:48px;}
-.purpose-tag{font-family:var(--fm);font-size:10px;letter-spacing:5px;color:var(--gold);text-transform:uppercase;margin-bottom:20px;}
-.purpose-statement{font-family:var(--fd);font-size:clamp(16px,2.5vw,26px);color:#301607;line-height:1.5;max-width:600px;margin:0 auto;text-shadow:0 0 40px rgba(229,138,69,.3);}
-
-/* Soul archetype cards */
-.arch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-bottom:48px;}
-.arch-card{background:var(--glass);border:1px solid var(--gb);border-radius:16px;padding:20px 14px;text-align:center;backdrop-filter:blur(12px);transition:transform .2s,border-color .3s,box-shadow .3s;cursor:default;animation:fadeUp .6s ease both;}
-.arch-card:hover{transform:translateY(-6px);border-color:rgba(229,138,69,.4);box-shadow:0 20px 50px rgba(229,138,69,.15);}
-@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
-.arch-icon{font-size:32px;margin-bottom:10px;}
-.arch-name{font-family:var(--fd);font-size:11px;letter-spacing:1px;color:var(--gold);}
-.arch-desc{font-size:12px;color:#592209;margin-top:5px;font-style:italic;}
-
-/* Cosmic DNA */
-.dna-wrap{background:var(--glass);border:1px solid var(--gb);border-radius:20px;padding:28px;backdrop-filter:blur(12px);margin-bottom:48px;}
-.dna-row{display:flex;align-items:center;gap:14px;margin-bottom:16px;}
-.dna-label{font-family:var(--fm);font-size:11px;letter-spacing:2px;color:#592209;width:110px;flex-shrink:0;text-transform:uppercase;}
-.dna-bar{flex:1;height:8px;background:rgba(89,34,9,0.2);border-radius:4px;overflow:hidden;}
-.dna-fill{height:100%;border-radius:4px;background:var(--bc,linear-gradient(to right,var(--pur),var(--cyan)));transition:width 2s cubic-bezier(.4,0,.2,1);width:0;}
-.dna-fill.go{width:var(--tw,0%);}
-.dna-val{font-family:var(--fm);font-size:13px;font-weight:700;color:var(--gold);width:40px;text-align:right;}
-
-/* Cards grid */
-.cards-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:48px;}
-.cards-3{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;margin-bottom:48px;}
-@media(max-width:600px){.cards-2{grid-template-columns:1fr;}}
-.r-card{background:var(--glass);border:1px solid var(--gb);border-radius:16px;padding:22px;backdrop-filter:blur(12px);transition:transform .2s,border-color .3s;}
-.r-card:hover{transform:translateY(-3px);border-color:rgba(89,34,9,0.2);}
-.r-card-icon{font-size:26px;margin-bottom:10px;}
-.r-card-title{font-family:var(--fd);font-size:11px;letter-spacing:2px;color:var(--gold);margin-bottom:8px;text-transform:uppercase;}
-.r-card-val{font-size:20px;color:#301607;font-weight:600;margin-bottom:6px;}
-.r-card-desc{font-size:14px;color:#592209;font-style:italic;line-height:1.5;}
-
-/* Superpowers */
-.powers-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-bottom:48px;}
-.power-card{background:linear-gradient(135deg,rgba(229,138,69,.07),rgba(89,34,9,.06));border:1px solid rgba(229,138,69,.18);border-radius:14px;padding:18px;animation:fadeUp .5s ease both;transition:transform .2s;}
-.power-card:hover{transform:translateY(-4px);}
-.power-icon{font-size:24px;margin-bottom:8px;}
-.power-name{font-family:var(--fd);font-size:11px;letter-spacing:1px;color:var(--green);margin-bottom:5px;}
-.power-desc{font-size:13px;color:#592209;font-style:italic;}
-
-/* Shadow side */
-.shadow-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-bottom:48px;}
-.shadow-card{background:linear-gradient(135deg,rgba(89,34,9,.07),rgba(89,34,9,.05));border:1px solid rgba(89,34,9,.2);border-radius:14px;padding:18px;transition:transform .2s;}
-.shadow-card:hover{transform:translateY(-4px);}
-.shadow-icon{font-size:22px;margin-bottom:8px;}
-.shadow-name{font-family:var(--fd);font-size:11px;letter-spacing:1px;color:#592209;margin-bottom:4px;}
-.shadow-tip{font-size:13px;color:#592209;font-style:italic;}
-
-/* Timeline */
-.tl-wrap{position:relative;padding:10px 0 10px 32px;margin-bottom:48px;}
-.tl-wrap::before{content:'';position:absolute;left:10px;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--gold),var(--pink),var(--cyan));}
-.tl-item{position:relative;margin-bottom:24px;padding-left:18px;}
-.tl-dot2{position:absolute;left:-26px;top:8px;width:14px;height:14px;border-radius:50%;background:var(--dc,var(--gold));border:2px solid var(--void);box-shadow:0 0 14px var(--dc,var(--gold));}
-.tl-phase{font-family:var(--fm);font-size:10px;letter-spacing:3px;color:var(--dc,var(--gold));text-transform:uppercase;margin-bottom:4px;}
-.tl-range{font-family:var(--fd);font-size:14px;color:#301607;margin-bottom:3px;}
-.tl-desc{font-size:14px;color:#592209;font-style:italic;line-height:1.5;}
-
-/* Planet dashboard */
-.planet-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px;margin-bottom:20px;}
-.p-item{background:var(--glass);border:1px solid var(--gb);border-radius:14px;padding:16px 10px;text-align:center;cursor:pointer;transition:transform .2s,border-color .3s,box-shadow .3s;}
-.p-item:hover,.p-item.sel{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 0 30px rgba(229,138,69,.2);}
-.p-sym{font-size:30px;margin-bottom:6px;}
-.p-name{font-family:var(--fm);font-size:9px;letter-spacing:2px;color:#592209;text-transform:uppercase;margin-bottom:5px;}
-.p-score{font-family:var(--fd);font-size:15px;color:var(--gold);}
-.p-panel{background:linear-gradient(135deg,rgba(89,34,9,.1),rgba(89,34,9,.06));border:1px solid rgba(89,34,9,.25);border-radius:16px;padding:24px;margin-bottom:48px;animation:fadeUp .4s ease;}
-.p-panel-title{font-family:var(--fd);font-size:16px;color:var(--gold);margin-bottom:6px;}
-.p-panel-sub{font-family:var(--fm);font-size:10px;letter-spacing:3px;color:var(--cyan);text-transform:uppercase;margin-bottom:14px;}
-.p-panel-body{font-size:15px;color:#592209;line-height:1.7;font-style:italic;}
-.p-traits{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
-.p-trait{background:rgba(229,138,69,.1);border:1px solid rgba(229,138,69,.2);border-radius:20px;padding:5px 14px;font-family:var(--fm);font-size:10px;letter-spacing:1px;color:var(--gold);}
-
-/* Aura */
-.aura-wrap{text-align:center;padding:40px 20px;margin-bottom:48px;}
-.aura-glow{width:160px;height:160px;border-radius:50%;margin:0 auto 20px;display:flex;align-items:center;justify-content:center;font-size:50px;animation:aura-pulse 3s ease-in-out infinite;}
-@keyframes aura-pulse{0%,100%{box-shadow:0 0 40px var(--ac,rgba(229,138,69,.5)),0 0 80px var(--ac,rgba(229,138,69,.25));}50%{box-shadow:0 0 80px var(--ac,rgba(229,138,69,.8)),0 0 160px var(--ac,rgba(229,138,69,.4));}}
-.aura-name{font-family:var(--fd);font-size:22px;color:var(--gold);margin-bottom:8px;}
-.aura-meaning{font-size:16px;color:#592209;font-style:italic;}
-
-/* Lucky system */
-.lucky-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-bottom:48px;}
-.lucky-item{background:var(--glass);border:1px solid var(--gb);border-radius:14px;padding:18px 12px;text-align:center;transition:transform .2s;}
-.lucky-item:hover{transform:translateY(-3px);}
-.lucky-icon{font-size:26px;margin-bottom:8px;}
-.lucky-type{font-family:var(--fm);font-size:9px;letter-spacing:3px;color:#592209;text-transform:uppercase;margin-bottom:5px;}
-.lucky-val{font-family:var(--fd);font-size:15px;color:var(--gold);}
-
-/* Gauge */
-.gauge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px;margin-bottom:48px;}
-.gauge-item{background:var(--glass);border:1px solid var(--gb);border-radius:16px;padding:20px;text-align:center;backdrop-filter:blur(8px);}
-.gauge-svg{width:100px;height:100px;display:block;margin:0 auto 10px;transform:rotate(-90deg);}
-.gauge-track{fill:none;stroke:rgba(89,34,9,0.05);stroke-width:8;}
-.gauge-fill{fill:none;stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset 2s cubic-bezier(.4,0,.2,1);}
-.gauge-inner{display:grid;place-items:center;}
-.gauge-svg-wrap{display:grid;place-items:center;width:100px;height:100px;margin:0 auto 10px;}
-.gauge-svg2{width:100px;height:100px;transform:rotate(-90deg);grid-area:1/1;}
-.gauge-num{grid-area:1/1;font-family:var(--fd);font-size:20px;color:var(--gold);font-weight:700;}
-.gauge-label{font-family:var(--fm);font-size:10px;letter-spacing:2px;color:#592209;text-transform:uppercase;}
-
-/* Power years */
-.pyears-wrap{margin-bottom:48px;}
-.py-item{display:flex;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid rgba(89,34,9,0.2);}
-.py-year{font-family:var(--fd);font-size:18px;color:var(--gold);width:60px;flex-shrink:0;}
-.py-stars{flex:1;}
-.py-desc{font-size:14px;color:#592209;font-style:italic;width:220px;text-align:right;}
-
-/* Forecast */
-.forecast-tabs{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
-.f-tab{padding:8px 18px;border-radius:20px;font-family:var(--fm);font-size:10px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;border:1px solid rgba(89,34,9,0.1);background:transparent;color:#592209;transition:all .3s;}
-.f-tab.active{background:linear-gradient(135deg,var(--pur),var(--pink));border-color:transparent;color:#F5E9D6;box-shadow:0 0 20px rgba(89,34,9,.3);}
-.forecast-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:48px;}
-@media(max-width:600px){.forecast-grid{grid-template-columns:repeat(2,1fr);}}
-.fc-item{background:var(--glass);border:1px solid var(--gb);border-radius:12px;padding:14px 10px;text-align:center;}
-.fc-icon{font-size:22px;margin-bottom:6px;}
-.fc-type{font-family:var(--fm);font-size:9px;letter-spacing:2px;color:#592209;text-transform:uppercase;margin-bottom:6px;}
-.fc-bar{height:5px;background:rgba(89,34,9,0.2);border-radius:3px;overflow:hidden;margin-bottom:7px;}
-.fc-bfill{height:100%;border-radius:3px;transition:width 1.6s cubic-bezier(.4,0,.2,1);width:0;}
-.fc-bfill.go{width:var(--fw,0%);}
-.fc-val{font-family:var(--fd);font-size:15px;font-weight:700;color:var(--fcolor,var(--gold));}
-
-/* AI Chat */
-.chat-wrap{background:var(--glass);border:1px solid var(--gb);border-radius:20px;padding:24px;margin-bottom:48px;backdrop-filter:blur(12px);}
-.chat-msgs{max-height:320px;overflow-y:auto;margin-bottom:16px;display:flex;flex-direction:column;gap:12px;}
-.chat-msgs::-webkit-scrollbar{width:4px;}
-.chat-msgs::-webkit-scrollbar-thumb{background:rgba(89,34,9,.4);border-radius:2px;}
-.chat-msg{padding:12px 16px;border-radius:12px;font-size:15px;line-height:1.6;max-width:85%;}
-.chat-msg.user{background:linear-gradient(135deg,rgba(89,34,9,.25),rgba(89,34,9,.15));border:1px solid rgba(89,34,9,.2);align-self:flex-end;font-style:italic;}
-.chat-msg.ai{background:rgba(229,138,69,.07);border:1px solid rgba(229,138,69,.15);align-self:flex-start;color:#592209;}
-.chat-msg.loading{color:#592209;font-style:italic;font-size:14px;}
-.chat-row{display:flex;gap:10px;}
-.chat-input{flex:1;background:rgba(89,34,9,0.05);border:1px solid rgba(89,34,9,0.05);border-radius:10px;padding:12px 16px;color:#301607;font-family:var(--fb);font-size:15px;outline:none;transition:border .3s;}
-.chat-input:focus{border-color:var(--gold);}
-.chat-send{padding:12px 20px;background:linear-gradient(135deg,var(--gold),var(--gold2));border:none;border-radius:10px;color:#F5E9D6;font-family:var(--fd);font-size:11px;letter-spacing:1px;cursor:pointer;transition:transform .2s;white-space:nowrap;}
-.chat-send:hover{transform:translateY(-1px);}
-.chat-send:disabled{opacity:.5;cursor:not-allowed;}
-.chat-qs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
-.chat-q{padding:6px 14px;background:rgba(89,34,9,.1);border:1px solid rgba(89,34,9,.2);border-radius:20px;font-size:13px;color:#592209;cursor:pointer;transition:all .2s;font-style:italic;}
-.chat-q:hover{background:rgba(89,34,9,.2);color:#301607;}
-
-/* Universe scoreboard */
-.scoreboard{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;margin-bottom:48px;}
-.sb-item{background:var(--glass);border:1px solid var(--gb);border-radius:16px;padding:20px;text-align:center;backdrop-filter:blur(8px);}
-.sb-icon{font-size:24px;margin-bottom:10px;}
-.sb-label{font-family:var(--fm);font-size:9px;letter-spacing:2px;color:#592209;text-transform:uppercase;margin-bottom:8px;}
-.sb-score{font-family:var(--fd);font-size:26px;color:var(--gold);}
-
-/* WOW finale */
-.wow-wrap{text-align:center;padding:60px 20px;background:radial-gradient(ellipse at center,rgba(229,138,69,.06),transparent 70%);border-radius:24px;border:1px solid rgba(229,138,69,.1);margin-bottom:48px;}
-.wow-title{font-family:var(--fd);font-size:clamp(18px,3vw,32px);color:var(--gold);margin-bottom:8px;text-shadow:0 0 40px rgba(229,138,69,.4);}
-.wow-sub{font-family:var(--fm);font-size:10px;letter-spacing:5px;color:#592209;text-transform:uppercase;margin-bottom:40px;}
-.wow-cols{display:grid;grid-template-columns:1fr 1fr;gap:24px;text-align:left;}
-@media(max-width:600px){.wow-cols{grid-template-columns:1fr;}}
-.wow-col-title{font-family:var(--fm);font-size:10px;letter-spacing:3px;text-transform:uppercase;margin-bottom:14px;}
-.wow-item{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;font-size:14px;color:#592209;font-style:italic;}
-
-/* Reset */
-.reset-btn{display:block;margin:0 auto;padding:14px 40px;background:transparent;border:1px solid rgba(89,34,9,0.1);border-radius:50px;color:#592209;font-family:var(--fm);font-size:11px;letter-spacing:3px;text-transform:uppercase;cursor:pointer;transition:all .3s;}
-.reset-btn:hover{border-color:var(--gold);color:var(--gold);box-shadow:0 0 30px rgba(229,138,69,.15);}
-
-/* Couple header */
-.r-header{text-align:center;padding:50px 20px 40px;}
-.r-name{font-family:var(--fd);font-size:clamp(18px,3vw,32px);background:linear-gradient(135deg,var(--gold),var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px;}
-.r-sub{font-family:var(--fm);font-size:10px;letter-spacing:4px;color:rgba(48,22,7,0.75);text-transform:uppercase;}
-
-/* Shareable card */
-.share-card{background:#F5E9D6;border:1px solid rgba(229,138,69,.25);border-radius:20px;padding:32px;text-align:center;margin-bottom:48px;position:relative;overflow:hidden;}
-.share-card::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(229,138,69,.08),transparent 60%);pointer-events:none;}
-.share-title{font-family:var(--fd);font-size:11px;letter-spacing:4px;color:var(--gold);text-transform:uppercase;margin-bottom:20px;}
-.share-inner{display:inline-block;background:linear-gradient(135deg,rgba(229,138,69,.06),rgba(89,34,9,.06));border:1px solid rgba(229,138,69,.15);border-radius:16px;padding:24px 32px;margin-bottom:20px;}
-.share-sname{font-family:var(--fd);font-size:20px;color:#301607;margin-bottom:4px;}
-.share-zodiac{font-family:var(--fm);font-size:11px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:14px;}
-.share-tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;}
-.share-tag{background:rgba(229,138,69,.12);border:1px solid rgba(229,138,69,.2);border-radius:20px;padding:4px 14px;font-family:var(--fm);font-size:10px;color:var(--gold);}
-.share-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
-.share-btn{padding:10px 20px;border-radius:20px;font-family:var(--fm);font-size:10px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:transform .2s;border:none;color:#301607;}
-.share-btn:hover{transform:translateY(-2px);}
-
-/* Results page: gentle entrance + hover + a very subtle energy-badge glow pulse */
-@keyframes rfade-up{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
-.r-sec{animation:rfade-up .6s ease-out both;}
-.r-hcard{transition:transform .2s ease,border-color .2s ease;}
-.r-hcard:hover{transform:translateY(-4px);border-color:rgba(89,34,9,0.45)!important;}
-@keyframes energy-glow-pulse{0%,100%{opacity:0.98;}50%{opacity:1;filter:brightness(1.02);}}
-.energy-badge{animation:energy-glow-pulse 3.5s ease-in-out infinite;}
 /* Janma Kundali form: responsive type scale (Cinzel heading, DM Sans body), scoped to .bc-form */
 .bc-form .bc-eyebrow{font-size:15px;}
 @media (max-width:480px){.bc-form .bc-orn{display:none;}}
@@ -336,7 +129,6 @@ document.head.appendChild(styleEl);
 
 // ── Data helpers ─────────────────────────────────────────────────────────────
 const DAYS   = Array.from({length:31},(_,i)=>i+1);
-const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const YEARS  = Array.from({length:120},(_,i)=>new Date().getFullYear()-i);
 const HOURS  = Array.from({length:12},(_,i)=>String(i+1).padStart(2,"0"));
 const MINS   = ["00","05","10","15","20","25","30","35","40","45","50","55"];
@@ -393,174 +185,6 @@ function Loading({name}){
   return <FullScreenLoader title={name?t("birthChart.loading.titleNamed",{name}):t("birthChart.loading.title")} description={t("birthChart.loading.description")} steps={LSTEPS} testId="birthchart-loader" />;
 }
 
-// ── Results ───────────────────────────────────────────────────────────────────
-// Everything shown here depends on the user's inputs: the Sun sign (date lookup) and the Life Path
-// number (digit sum). The interpretive text is fixed per sign / number — nothing is generated at random
-// and no planetary positions, houses or ascendant are calculated.
-const resultsCss=`
-.bcp-hero{display:grid;grid-template-columns:1.3fr 1fr;gap:48px;align-items:center;margin-bottom:56px;padding-top:20px;}
-.bcp-hero-art{display:flex;align-items:center;justify-content:center;position:relative;}
-.bcp-hero-art img{width:100%;max-width:380px;height:auto;object-fit:contain;filter:drop-shadow(0 0 40px rgba(255,126,71,0.4));}
-.bcp-facts{display:flex;gap:24px;flex-wrap:wrap;}
-.bcp-two{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:56px;}
-.bcp-tabs{display:flex;gap:8px;border-bottom:1px solid rgba(89,34,9,0.28);margin-bottom:28px;flex-wrap:wrap;}
-.bcp-insight{display:grid;grid-template-columns:200px 1.6fr 1fr;gap:32px;align-items:start;}
-.bcp-chip{display:inline-block;padding:6px 14px;border:1px solid rgba(255,126,71,0.35);border-radius:20px;font-size:14px;color:#301607;background:rgba(255,126,71,0.06);margin:0 8px 8px 0;}
-@media(max-width:900px){.bcp-hero{grid-template-columns:1fr;gap:24px;text-align:center}.bcp-facts{justify-content:center}.bcp-insight{grid-template-columns:1fr}.bcp-insight>div:first-child{margin:0 auto}}
-@media(max-width:700px){.bcp-two{grid-template-columns:1fr}}
-`;
-
-function Results({data,onReset}){
-  const {t}=useTranslation();
-  const {g}=useGlossary();
-  const zt=useZodiacText();
-  const {name,zodiac,lifePath,dob,time,place,kundali}=data;
-  const rashiOf=(sign:string,fallback:string)=>t(`birthChart.rashiName.${sign}`,{defaultValue:fallback});
-  const rashiName=rashiOf(zodiac,RASHI_BY_SIGN[zodiac]||zodiac);
-  const sign=zodiacSigns.find(z=>z.name===zodiac);
-  const zodiacImg=ZODIAC_IMAGES[zodiac];
-  const [insightTab,setInsightTab]=useState("love");
-
-  const [dy,dm,dd]=dob.split("-");
-  const dobFormatted=`${dd} ${t(`birthChart.months.${+dm-1}`,{defaultValue:MONTHS[+dm-1]})} ${dy}`;
-  const heroDesc=t("birthChart.hero.desc",{rashi:rashiName,traits:ZODIAC_HERO_TRAITS[zodiac]?t(`birthChart.heroTraits.${zodiac}`,{defaultValue:ZODIAC_HERO_TRAITS[zodiac]}):t("birthChart.heroTraitsFallback"),lifePath,lpTraits:LIFE_PATH_TRAITS[lifePath]?t(`birthChart.lifePathTraits.${lifePath}`,{defaultValue:LIFE_PATH_TRAITS[lifePath]}):t("birthChart.lifePathFallbackHero")});
-  const working=lifePathWorking(dob);
-
-  const cardStyle:CSSProperties={background:"#FBF5EC",border:"1px solid rgba(89,34,9,0.2)",borderRadius:16,padding:28};
-  const sectionTitle:CSSProperties={fontFamily:"'DM Sans', system-ui, sans-serif",fontSize:"clamp(22px,4vw,28px)",color:"#301607",fontWeight:700,textAlign:"center",textTransform:"uppercase",marginBottom:28,letterSpacing:"0.03em"};
-  const smallLabel:CSSProperties={color:"#6B4A37",fontWeight:700,fontSize:13,letterSpacing:"0.08em",textTransform:"uppercase",marginBottom:10};
-
-  const activeTab=INSIGHT_TABS.find(tb=>tb.key===insightTab);
-  const insightText=getInsightText(insightTab,zodiac,name,lifePath);
-  const insightExtra=INSIGHT_EXTRA[insightTab];
-
-  return(
-    <div data-testid="bc-results" style={{maxWidth:1100,margin:"0 auto",padding:"20px 20px 100px",color:"#301607",fontFamily:"'DM Sans',sans-serif"}}>
-      <style>{resultsCss}</style>
-
-      {/* ── HERO ── */}
-      <div className="r-sec bcp-hero">
-        <div>
-          <div style={{color:"#6B4A37",fontWeight:700,fontSize:14,letterSpacing:"0.15em",marginBottom:12}}>{t("birthChart.hero.eyebrow",{feature:FEATURES.birthChart.name.toUpperCase()})}</div>
-          <h1 style={{fontFamily:"'DM Sans', system-ui, sans-serif",fontSize:"clamp(30px,5vw,52px)",color:"#301607",fontWeight:700,textTransform:"uppercase",letterSpacing:"0.04em",marginBottom:16,lineHeight:1.1,wordBreak:"break-word"}}>{name}</h1>
-          <div style={{color:"#592209",fontWeight:700,fontSize:18,marginBottom:20}}>{kundali?.moon.rashi?t("birthChart.hero.chandra",{rashi:rashiOf(kundali.moon.rashi.sign,kundali.moon.rashi.name).toUpperCase()}):kundali?t("birthChart.hero.chandraUnknown"):t("birthChart.hero.surya",{rashi:rashiName.toUpperCase()})} &nbsp;•&nbsp; {t("birthChart.hero.lifePath",{n:lifePath})}</div>
-          <p style={{fontSize:18,fontStyle:"italic",lineHeight:1.7,color:"#301607",marginBottom:28}}>{heroDesc}</p>
-          <div className="bcp-facts">
-            <div style={{display:"flex",alignItems:"center",gap:12}}>
-              <div style={{width:44,height:44,borderRadius:"50%",background:"rgba(89,34,9,0.12)",display:"flex",alignItems:"center",justifyContent:"center"}}><Calendar size={20} color="#592209"/></div>
-              <div style={{textAlign:"left"}}>
-                <div style={{fontWeight:700,fontSize:15}}>{t("birthChart.hero.born",{date:dobFormatted})}</div>
-                <div style={{fontSize:13,color:"#6B4A37"}}>{time||t("birthChart.hero.noTime")}</div>
-              </div>
-            </div>
-            <div style={{display:"flex",alignItems:"center",gap:12}}>
-              <div style={{width:44,height:44,borderRadius:"50%",background:"rgba(89,34,9,0.12)",display:"flex",alignItems:"center",justifyContent:"center"}}><MapPin size={20} color="#ff7e47"/></div>
-              <div style={{textAlign:"left"}}>
-                <div style={{fontWeight:700,fontSize:15}}>{place?.name?`${place.name}${place.country?", "+place.country:""}`:t("birthChart.hero.noPlace")}</div>
-                <div style={{fontSize:13,color:"#6B4A37"}}>{place?.latitude!=null?`${formatCoord(place.latitude,"N","S")}, ${formatCoord(place.longitude,"E","W")} · ${place.timezone}`:"—"}</div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="bcp-hero-art">
-          <div style={{position:"absolute",inset:"2%",borderRadius:"50%",background:"radial-gradient(circle,rgba(89,34,9,0.18),transparent 70%)",filter:"blur(20px)"}}/>
-          <img src={zodiacImg} alt={t("birthChart.hero.symbolAlt",{sign:g("rashi",zodiac)})} style={{position:"relative"}}/>
-        </div>
-      </div>
-
-      {kundali&&<div className="r-sec" style={{marginBottom:40}}><KundaliSummary k={kundali}/></div>}
-      {kundali&&<div className="r-sec" style={{marginBottom:40}}><KundaliGuide k={kundali}/></div>}
-      {kundali&&<div className="r-sec" style={{marginBottom:40}}>
-        <div style={{...sectionTitle,marginBottom:16}}>{t("birthChart.results.chartDetails")}</div>
-        <p className="mb-4 text-sm text-[#6B4A37]">{t(`birthChart.calculation.${kundali.method.ayanamsaMode ?? "icrc"}`)}</p>
-        <KundaliPanels k={kundali}/>
-      </div>}
-      {kundali&&<div className="r-sec" style={{marginBottom:40}}><KundaliAiReading k={kundali}/></div>}
-
-      {/* ── SUN SIGN + LIFE PATH ── */}
-      <div className="r-sec bcp-two">
-        <div className="r-hcard" style={cardStyle}>
-          <div style={smallLabel}>{t("birthChart.card.suryaLabel")}</div>
-          <div style={{color:"#301607",fontWeight:800,fontSize:26,marginBottom:4}}>{rashiName} ({g("rashi",zodiac)}) {ZODIAC_SYMBOLS[zodiac]}</div>
-          {sign&&<>
-            <div style={{color:"rgba(48,22,7,0.85)",fontSize:15,marginBottom:14}}>{zt.element(sign.element)} · {t("birthChart.card.ruler",{ruler:sign.traditionalRuling?t("birthChart.card.rulerPair",{modern:zt.planet(sign.ruling),traditional:zt.planet(sign.traditionalRuling)}):zt.planet(sign.ruling)})}</div>
-            <p style={{fontSize:16,lineHeight:1.65,color:"#4A2E1F",marginBottom:16}}>{zt.description(sign)}</p>
-            <div style={{marginBottom:12}}>{sign.traits.map((tr,i)=><span key={tr} className="bcp-chip">{zt.trait(sign,i)}</span>)}</div>
-            <div style={{fontSize:15,lineHeight:1.6,color:"#4A2E1F"}}><b style={{color:"#301607"}}>{t("birthChart.card.strengths")}</b> {sign.strengths.map((_,i)=>zt.strength(sign,i)).join(", ")}.<br/><b style={{color:"#301607"}}>{t("birthChart.card.watch")}</b> {sign.weaknesses.map((_,i)=>zt.weakness(sign,i)).join(", ")}.</div>
-            <Link to={`/zodiac/${zodiac.toLowerCase()}`} style={{display:"inline-block",marginTop:16,color:"#592209",fontWeight:700,fontSize:14}}>{t("birthChart.card.readFull",{sign:g("rashi",zodiac)})}</Link>
-          </>}
-        </div>
-        <div className="r-hcard" style={cardStyle}>
-          <div style={smallLabel}>{t("birthChart.card.lifePathLabel")}</div>
-          <div style={{color:"#301607",fontWeight:800,fontSize:26,marginBottom:14}}>{t("birthChart.hero.lifePathTitle",{n:lifePath})}</div>
-          <p style={{fontSize:16,lineHeight:1.65,color:"#4A2E1F",marginBottom:16}}>{t("birthChart.card.numerology",{n:lifePath,traits:LIFE_PATH_TRAITS[lifePath]?t(`birthChart.lifePathTraits.${lifePath}`,{defaultValue:LIFE_PATH_TRAITS[lifePath]}):t("birthChart.lifePathFallbackCard")})}</p>
-          <div style={{...smallLabel,marginBottom:6}}>{t("birthChart.card.working")}</div>
-          <div data-testid="lp-working" style={{fontFamily:"'Space Mono',monospace",fontSize:14,lineHeight:1.9,color:"#301607",background:"rgba(89,34,9,0.05)",border:"1px solid rgba(89,34,9,0.28)",borderRadius:10,padding:"12px 14px"}}>
-            {working.map((w,i)=><div key={i}>{w}</div>)}
-            <div style={{color:"#592209"}}>{t("birthChart.card.lifePathEquals",{n:lifePath})}</div>
-          </div>
-          <p style={{fontSize:13,lineHeight:1.6,color:"#6B4A37",marginTop:10}}>{t("birthChart.card.digitsNote",{dob})}</p>
-        </div>
-      </div>
-
-      {/* ── DETAILED INSIGHTS ── */}
-      <div className="r-sec" style={{marginBottom:56}}>
-        <div style={sectionTitle}>{t("birthChart.insights.title")}</div>
-        <div style={{...cardStyle,padding:"28px 24px"}}>
-          <div className="bcp-tabs" role="tablist" aria-label={t("birthChart.insights.areas")}>
-            {INSIGHT_TABS.map(tb=>(
-              <button key={tb.key} role="tab" aria-selected={insightTab===tb.key} onClick={()=>setInsightTab(tb.key)}
-                style={{background:"none",border:"none",cursor:"pointer",padding:"12px 18px",fontSize:15,fontWeight:600,
-                  color:insightTab===tb.key?"#301607":"#6B4A37",
-                  borderBottom:insightTab===tb.key?`2px solid ${tb.color}`:"2px solid transparent"}}>
-                {t(`birthChart.insightTabs.${tb.key}`,{defaultValue:tb.label})}
-              </button>
-            ))}
-          </div>
-
-          <div key={insightTab} role="tabpanel" className="r-sec bcp-insight" style={{animationDuration:"0.35s"}}>
-            <div style={{width:200,height:200,borderRadius:"50%",overflow:"hidden",border:`1px solid ${activeTab.color}44`,boxShadow:`0 0 30px ${activeTab.color}33`}}>
-              <img src={activeTab.image} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/>
-            </div>
-
-            <div>
-              <div style={{fontSize:24,fontWeight:800,color:"#301607",marginBottom:6}}>{t(`birthChart.insightTabs.${activeTab.key}`,{defaultValue:activeTab.label})}</div>
-              <div style={{fontSize:13,color:"#6B4A37",marginBottom:14}}>{t("birthChart.insights.themes",{sign:g("rashi",zodiac)})}</div>
-              <div style={{fontSize:16,lineHeight:1.7,color:"#4A2E1F",marginBottom:20}}>{insightText}</div>
-              <div style={{background:"rgba(89,34,9,0.06)",border:"1px solid rgba(89,34,9,0.25)",borderRadius:12,padding:"16px 18px"}}>
-                <div style={{color:"#592209",fontWeight:700,fontSize:14,marginBottom:6,display:"flex",alignItems:"center",gap:8}}><Star size={16}/> {t("birthChart.insights.prompt")}</div>
-                <div style={{fontSize:15,color:"#301607"}}>{t(`birthChart.insightExtra.${insightTab}.advice`,{defaultValue:insightExtra.advice})}</div>
-              </div>
-            </div>
-
-            <div style={{display:"flex",flexDirection:"column",gap:18}}>
-              {[{id:"pattern",label:t("birthChart.insights.pattern"),text:t(`birthChart.insightExtra.${insightTab}.pattern`,{defaultValue:insightExtra.pattern}),Icon:Heart},{id:"focus",label:t("birthChart.insights.focus"),text:t(`birthChart.insightExtra.${insightTab}.focus`,{defaultValue:insightExtra.focus}),Icon:Target},{id:"growth",label:t("birthChart.insights.growth"),text:t(`birthChart.insightExtra.${insightTab}.growth`,{defaultValue:insightExtra.growth}),Icon:Compass}].map(({id,label,text,Icon})=>(
-                <div key={id} style={{display:"flex",gap:12}}>
-                  <div style={{width:36,height:36,borderRadius:"50%",background:"rgba(89,34,9,0.1)",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><Icon size={16} color="#ff7e47"/></div>
-                  <div>
-                    <div style={{color:"#301607",fontWeight:700,fontSize:15,marginBottom:3}}>{label}</div>
-                    <div style={{color:"#4A2E1F",fontSize:14,lineHeight:1.5}}>{text}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {kundali&&<div className="r-sec" style={{marginBottom:40}}><KundaliGrowthGuide k={kundali} sunSign={zodiac} lifePath={lifePath} name={name}/></div>}
-
-      <p style={{maxWidth:640,margin:"0 auto 28px",textAlign:"center",fontSize:14,lineHeight:1.7,fontStyle:"italic",color:"#6B4A37"}}>
-        {t("birthChart.results.disclaimer")}
-      </p>
-      {kundali&&<AskDivyaSection feature="birthChart" context={kundaliContext(kundali)+`\nLife Path number: ${lifePath}.`}/>}
-      <button onClick={onReset} style={{display:"block",margin:"28px auto 0",padding:"14px 40px",background:"transparent",border:"1px solid rgba(89,34,9,0.28)",borderRadius:50,color:"#4A2E1F",fontSize:13,letterSpacing:"0.1em",textTransform:"uppercase",cursor:"pointer"}}>
-        {t("birthChart.results.newProfile")}
-      </button>
-    </div>
-  );
-}
-
 // ── Form ──────────────────────────────────────────────────────────────────────
 const emptyForm=()=>({firstName:"",lastName:"",day:"",month:"",year:"",hour:"",min:"",ampm:"AM",place:null,ayanamsa:"icrc" as AyanamsaMode});
 
@@ -585,7 +209,7 @@ export default function App(){
   useFeatureTitle(FEATURES.birthChart);
   const [form,setForm]=useState(emptyForm());
   const [phase,setPhase]=useState("form");
-  const [chartData,setChartData]=useState(null);
+  const [chartData,setChartData]=useState<ChartData | null>(null);
   const [error,setError]=useState("");
   const [placeError,setPlaceError]=useState(undefined);
   const runRef=useRef(0);
@@ -807,7 +431,7 @@ export default function App(){
             </button>
           </div>
         )}
-        {phase==="results"&&chartData&&<Results data={chartData} onReset={()=>{setPhase("form");setChartData(null);setForm(emptyForm());}}/>}
+        {phase==="results"&&chartData&&<KundaliResults data={chartData} onReset={()=>{setPhase("form");setChartData(null);setForm(emptyForm());}}/>}
         {(phase==="form"||phase==="results")&&<BirthChartEducation/>}
       </div>
     </div>

@@ -21,6 +21,8 @@ import zodiacCapricorn from "@/assets/zodiac-gold/capricorn.png";
 import zodiacAquarius from "@/assets/zodiac-gold/aquarius.png";
 import zodiacPisces from "@/assets/zodiac-gold/pisces.png";
 
+export const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
+
 export function getLP(dob: string) {
   let s = dob.replace(/-/g, "").split("").map(Number).reduce((a, b) => a + b, 0);
   while (s > 9 && s !== 11 && s !== 22) s = String(s).split("").map(Number).reduce((a, b) => a + b, 0);
