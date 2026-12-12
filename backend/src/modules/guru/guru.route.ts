@@ -10,6 +10,7 @@ import { TOOL_KEYS } from "../payment/toolKeys.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { groqChat } from "../../utils/groqChat.js";
 import { parseCalendar } from "./guru.calendar.js";
+import { memoryFor } from "./guru.memory.js";
 import { parseGuruRequest } from "./guru.request.js";
 import { screenAndQueue } from "./guru.screen.js";
 import { answerGuru, type GuruDeps } from "./guru.service.js";
@@ -71,7 +72,25 @@ export async function guruReply(req: Request, res: Response) {
 
   try {
     const hasBirthDetails = !!user?.dateOfBirth && user.birthLatitude != null;
-    const outcome = await answerGuru(parsed, user?.firstName ?? null, deps, hasBirthDetails);
+    const memory = await memoryFor(parsed.history.length === 0, {
+      load: () => prisma.ivProfile.findUnique({ where: { userId }, select: { memory: true, memoryOn: true, memoryUpTo: true } }),
+      pastSince: async (after, limit) => {
+        const current = req.header("x-conversation-id") ?? undefined;
+        const rows = await prisma.conversation.findMany({
+          where: { userId, feature: "ai-guru", ...(after ? { lastMessageAt: { gt: after } } : {}), ...(current ? { id: { not: current } } : {}) },
+          // By last message, so an earlier chat that was reopened and continued is read again.
+          orderBy: { lastMessageAt: "desc" },
+          take: limit,
+          select: { lastMessageAt: true, messages: { where: { role: "user" }, orderBy: { createdAt: "desc" }, take: 12, select: { content: true } } },
+        });
+        return rows.reverse().map((r) => ({ createdAt: r.lastMessageAt, userMessages: r.messages.map((m) => m.content).reverse() }));
+      },
+      save: async (memory, upTo) => {
+        await prisma.ivProfile.upsert({ where: { userId }, create: { userId, memory, memoryUpTo: upTo }, update: { memory, memoryUpTo: upTo } });
+      },
+      summarise: (messages) => groqChat({ messages, maxTokens: 700, temperature: 0.2 }),
+    }).catch(() => "");
+    const outcome = await answerGuru(parsed, user?.firstName ?? null, deps, hasBirthDetails, memory);
     if (!outcome.ok) {
       if (billed && !billed.skip) await releaseToolExecution(executionId, "FAILED");
       return res.status(STATUS[outcome.code]).json({ success: false, code: outcome.code, data: { session } });

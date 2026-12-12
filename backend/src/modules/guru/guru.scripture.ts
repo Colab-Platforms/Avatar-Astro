@@ -122,7 +122,7 @@ export function groundingPrompt(g: Grounding): string {
     parts.push(
       `Verified Bhagavad Gita verse${g.verses.length > 1 ? "s" : ""} you may use (references and meanings are checked; do not change them):\n` +
         g.verses.map((v) => `- Bhagavad Gita, ${v.reference}: ${v.meaning} (${v.context})`).join("\n") +
-        `\nUse only those that really fit the question; one is often enough. For each you use, say the reference exactly as written and explain it in simple words.`,
+        `\nUse only those that really fit the question; one is often enough. For each you use, write its full reference in the reply language (Bhagavad Gita, chapter number and verse number, in words), never the short form such as 6.5, and explain it in simple words.`,
     );
   }
   if (g.story) {
@@ -200,4 +200,30 @@ export function findUnverifiedReferences(input: string, allowed: string[]): stri
   }
   for (const m of text.matchAll(/\b(?:canto|skandha)\s*(\d{1,2})\b/gi)) bad.push(`Canto ${m[1]}`);
   return [...new Set(bad)];
+}
+
+/** "Bhagavad Gita, Chapter N, Verse M" in each reply language. */
+const FULL_REFERENCE: Record<string, (c: string, v: string) => string> = {
+  en: (c, v) => `Bhagavad Gita, Chapter ${c}, Verse ${v}`,
+  hi: (c, v) => `भगवद् गीता, अध्याय ${c}, श्लोक ${v}`,
+  mr: (c, v) => `भगवद्गीता, अध्याय ${c}, श्लोक ${v}`,
+  bn: (c, v) => `ভগবদ্গীতা, অধ্যায় ${c}, শ্লোক ${v}`,
+  gu: (c, v) => `ભગવદ્ ગીતા, અધ્યાય ${c}, શ્લોક ${v}`,
+  kn: (c, v) => `ಭಗವದ್ಗೀತೆ, ಅಧ್ಯಾಯ ${c}, ಶ್ಲೋಕ ${v}`,
+  ml: (c, v) => `ഭഗവദ്ഗീത, അധ്യായം ${c}, ശ്ലോകം ${v}`,
+  pa: (c, v) => `ਭਗਵਦ ਗੀਤਾ, ਅਧਿਆਇ ${c}, ਸ਼ਲੋਕ ${v}`,
+  ta: (c, v) => `பகவத் கீதை, அத்தியாயம் ${c}, ஸ்லோகம் ${v}`,
+  te: (c, v) => `భగవద్గీత, అధ్యాయం ${c}, శ్లోకం ${v}`,
+};
+
+/**
+ * Writes out short verse references ("(6.5)", "Gita 6.5") in full. Only for verses the reply was given, and only in
+ * brackets or after "Gita", so a number such as "6.5 hours" is never touched.
+ */
+export function expandShortReferences(text: string, allowed: string[], language: string): string {
+  const full = FULL_REFERENCE[language] ?? FULL_REFERENCE.en;
+  const ok = new Set(allowed);
+  return text
+    .replace(/\(\s*(?:(?:Bhagavad\s+Gita|Gita|BG)[\s,]*)?(\d{1,2})\s*[.:]\s*(\d{1,3})\s*\)/gi, (m, c, v) => (ok.has(`${c}.${v}`) ? `(${full(c, v)})` : m))
+    .replace(/\b(?:Bhagavad\s+Gita|Gita|BG)[\s,]+(\d{1,2})\s*[.:]\s*(\d{1,3})\b/gi, (m, c, v) => (ok.has(`${c}.${v}`) ? full(c, v) : m));
 }

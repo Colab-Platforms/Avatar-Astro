@@ -27,3 +27,72 @@ export function chartPrompt(chart: GuruChart | null, facts: GuruFact[], rules: C
     "Mention the chart only when they ask about it or it truly helps; someone who is upset needs to be heard first. Never promise an event or give an exact event date (dasha periods with their months are fine), and never use it to cause fear.",
   ].filter(Boolean).join("\n\n");
 }
+
+const PLANET_LIST = "sun|moon|mars|mercury|jupiter|venus|saturn|rahu|ketu|surya|chandra|mangal|budh|guru|brihaspati|shukra|shani";
+const PLANET_ALIAS: Record<string, string> = {
+  sun: "sun", surya: "sun",
+  moon: "moon", chandra: "moon",
+  mars: "mars", mangal: "mars",
+  mercury: "mercury", budh: "mercury",
+  jupiter: "jupiter", guru: "jupiter", brihaspati: "jupiter",
+  venus: "venus", shukra: "venus",
+  saturn: "saturn", shani: "saturn",
+  rahu: "rahu", ketu: "ketu",
+};
+const SIGN_RE = "aries|taurus|gemini|cancer|leo|virgo|libra|scorpio|sagittarius|capricorn|aquarius|pisces|mesha|vrishabha|mithuna|karka|simha|kanya|tula|vrischika|dhanu|makara|kumbha|meena";
+const INVENTED_DOSHA = /\b(mangal dosha|manglik|kaal sarp|kalsarpa|pitra dosha|pitru dosha|nadi dosha|sade sati|shani dosha|kemdrum)\b/i;
+
+/**
+ * Catches explicit chart placements, dasha planets or doshas that were not supplied in the calculated chart
+ * (or claimed when the chart switch is off). General metaphors like "under the moon" are ignored.
+ */
+export function findUnverifiedChartClaims(replyText: string, chart: GuruChart | null, useChart: boolean): string[] {
+  const bad: string[] = [];
+  if (INVENTED_DOSHA.test(replyText)) {
+    const m = INVENTED_DOSHA.exec(replyText);
+    if (m) bad.push(m[1]);
+  }
+  const hasChart = useChart && !!chart?.available;
+  const factsText = hasChart ? [...chart.core, ...chart.placements].map((f) => f.text.toLowerCase()).join("\n") : "";
+  const allowedDashas = new Set(
+    hasChart
+      ? chart.core
+          .filter((f) => f.factKey?.startsWith("dasha:") || f.factKey?.startsWith("antardasha:"))
+          .map((f) => f.factKey!.split(":")[1])
+      : [],
+  );
+
+  // Explicit dasha claims: "Saturn mahadasha", "in Rahu antardasha", "your Ketu dasha".
+  for (const m of replyText.matchAll(new RegExp(`\\b(${PLANET_LIST})\\s+(mahadasha|antardasha|dasha)\\b`, "gi"))) {
+    const planet = PLANET_ALIAS[m[1].toLowerCase()];
+    if (!hasChart || !allowedDashas.has(planet)) bad.push(`${m[1]} ${m[2]}`);
+  }
+  for (const m of replyText.matchAll(new RegExp(`\\bin\\s+(?:your\\s+)?(${PLANET_LIST})\\s+(?:period|mahadasha|antardasha|dasha)\\b`, "gi"))) {
+    const planet = PLANET_ALIAS[m[1].toLowerCase()];
+    if (!hasChart || !allowedDashas.has(planet)) bad.push(`${m[1]} period`);
+  }
+
+  // Explicit "your <planet> is in <sign|house N>" or "<planet> in house N".
+  for (const m of replyText.matchAll(new RegExp(`\\b(${PLANET_LIST})\\s+(?:is\\s+)?in\\s+(?:the\\s+)?(?:(\\d{1,2})(?:st|nd|rd|th)?\\s+house|house\\s+(\\d{1,2})|(${SIGN_RE}))\\b`, "gi"))) {
+    const planet = PLANET_ALIAS[m[1].toLowerCase()];
+    const house = m[2] || m[3];
+    const sign = m[4]?.toLowerCase();
+    if (!hasChart) {
+      bad.push(m[0]);
+    } else if (house) {
+      const ok = chart.placements.some((p) => p.factKey === `planet:${planet}:house:${house}`);
+      if (!ok) bad.push(m[0]);
+    } else if (sign) {
+      const line = factsText.split("\n").find((l) => l.startsWith(`${planet}:`) || l.startsWith(`${planet} sign`));
+      if (!line || !line.includes(sign)) bad.push(m[0]);
+    }
+  }
+
+  // Explicit "your ascendant / lagna / moon sign / sun sign is <Sign>".
+  for (const m of replyText.matchAll(new RegExp(`\\byour\\s+(?:moon sign|chandra rashi|sun sign|surya rashi|ascendant|rising sign|lagna)\\s+is\\s+(${SIGN_RE})\\b`, "gi"))) {
+    const sign = m[1].toLowerCase();
+    if (!hasChart || !factsText.includes(sign)) bad.push(m[0]);
+  }
+
+  return [...new Set(bad)];
+}

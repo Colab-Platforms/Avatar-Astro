@@ -6,11 +6,20 @@ export const MAX_GURU_INPUT_CHARS = 1000;
 export const MAX_HISTORY_MESSAGES = 14;
 const MAX_HISTORY_CHARS = 2000;
 
+export interface GuruBasis {
+  sources: string[];
+  verses: string[];
+  story?: string;
+  calendar?: string;
+  chartFacts: string[];
+}
+
 export interface GuruTurn {
   type: "greeting" | "gathering";
   message: string;
   progress?: number;
   readyForDiagnosis?: boolean;
+  basis?: GuruBasis;
 }
 
 export interface GuruRequest {

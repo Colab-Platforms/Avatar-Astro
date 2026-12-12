@@ -13,6 +13,8 @@ export const TOOL_KEYS = {
   CHAT_KARMA: "chat.karma",
   CHAT_GURU: "chat.guru",
   CHAT_SHLOKA: "chat.shloka",
+  CHAT_VOICE: "chat.voice",
+  REPORT_GURU: "report.guru",
   IV_DIAGNOSE: "iv.diagnose",
   IV_GURU_CHAT: "iv.guru-chat",
   IV_JOURNAL: "iv.journal",

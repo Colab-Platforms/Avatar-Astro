@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { expandShortReferences } from "../guru.scripture.js";
 import { GURU_SYSTEM, personaInstruction } from "../guru.prompt.js";
 import { parseGuruReply, parseGuruRequest, MAX_HISTORY_MESSAGES, type GuruRequest } from "../guru.request.js";
 import { answerGuru, buildMessages, chartNudge, type ChatMessage, type GuruDeps, type KbHit } from "../guru.service.js";
@@ -234,4 +235,49 @@ test("an unrelated question does not read the calendar", async () => {
 test("the prompt does not pin the reply language; the language instruction decides", () => {
   assert.doesNotMatch(GURU_SYSTEM, /Hinglish|Roman script/);
   assert.match(GURU_SYSTEM, /language instruction/);
+});
+
+test("follow-up search includes earlier user turns and returns a basis object", async () => {
+  const queries: string[] = [];
+  const { d } = deps([reply("Let us reflect on your exam effort.")], {
+    search: async (q) => {
+      queries.push(q.query);
+      return [];
+    },
+  });
+  const out = await answerGuru(
+    request({
+      message: "what should I do next?",
+      history: [
+        { role: "user", content: "I am anxious about my exam results" },
+        { role: "assistant", content: "I hear you. How are you preparing?" },
+      ],
+    }),
+    null,
+    d,
+  );
+  assert.ok(out.ok);
+  assert.match(queries[0], /exam results/);
+  assert.match(queries[0], /what should I do next/);
+  assert.ok(out.turn.basis?.verses.includes("Bhagavad Gita, Chapter 2, Verse 47"));
+  assert.equal("limits" in (out.turn.basis ?? {}), false);
+});
+
+test("chartNudge forbids overpromising the right time", () => {
+  const nudge = chartNudge(request({ message: "shaadi kab hogi?" }), true);
+  assert.match(nudge, /never promise to tell them "the right time"/);
+});
+
+test("a reply inventing an unverified chart placement is refused and counted", async () => {
+  const { d, rejected } = deps([reply("Your Saturn is in house 2 and you have Mangal dosha.")]);
+  const out = await answerGuru(request({ message: "will I get a job?", useChart: false }), null, d);
+  assert.deepEqual(out, { ok: false, code: "UNVERIFIED" });
+  assert.deepEqual(rejected, ["unverified-chart"]);
+});
+
+test("short verse references are written out in full, and other numbers are left alone", () => {
+  const out = expandShortReferences('The Gita says, "Lift yourself" (6.5). Sleep 6.5 hours.', ["6.5"], "en");
+  assert.equal(out, 'The Gita says, "Lift yourself" (Bhagavad Gita, Chapter 6, Verse 5). Sleep 6.5 hours.');
+  assert.equal(expandShortReferences("गीता (6.5)", ["6.5"], "hi"), "गीता (भगवद् गीता, अध्याय 6, श्लोक 5)");
+  assert.equal(expandShortReferences("Gita 2.47 and (3.1)", ["2.47"], "en"), "Bhagavad Gita, Chapter 2, Verse 47 and (3.1)");
 });
