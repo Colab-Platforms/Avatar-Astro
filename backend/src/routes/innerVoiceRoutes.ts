@@ -6,6 +6,11 @@ import { buildBirthPanchang, buildTodayBlock, parseBirthPlace, namesCalendarTerm
 import { getDailyChatStatus, consumeDailyChatSession } from "../utils/dailyChatSession.js";
 import { screenAndQueue } from "../modules/guru/guru.screen.js";
 import { guruReply } from "../modules/guru/guru.route.js";
+import { guruReport } from "../modules/guru/guru.report.js";
+import { karmaReply } from "../modules/innerVoice/karma.route.js";
+import { shlokaReply } from "../modules/innerVoice/shloka.route.js";
+import { voiceReply } from "../modules/innerVoice/voice.route.js";
+import { clearMemory, getDaily, getState, importState, putMemory, putPractice, putProfile, savePractice } from "../modules/innerVoice/state.route.js";
 import prisma from "@root/prisma.js";
 import { guruChartFromProfile } from "../modules/gemstone/chart.guru.js";
 import { CENTRAL_PROFILE_SELECT, toCentralProfile } from "../modules/me/userProfile.js";
@@ -20,6 +25,12 @@ import { plainAstrologyRule } from "../utils/plainAstrology.js";
 const router = Router();
 // Life path readings and TTS are generated per user and spend provider credits.
 router.use(auth("USER"));
+
+/** Routes the app no longer calls: off unless IV_LEGACY_ROUTES=true (for older clients during a rollout). */
+const legacyOnly = (_req: Request, res: Response, next: () => void) => {
+  if (process.env.IV_LEGACY_ROUTES === "true") return next();
+  return res.status(410).json({ error: "This endpoint has been retired" });
+};
 
 // ── Inner Voice chat daily timer (/inner-voice/chat free-tier limit) ─────────
 // The chat page itself talks to the shared /api/ai/chat proxy (used by other,
@@ -68,14 +79,33 @@ router.post("/chat/consume", createRateLimiter({ windowMs: 60_000, max: 60 }), a
   }
 });
 
-// ── AI Guru reply ──────────────────────────────────────────────────────────────
+// ── AI Guru reply & report ─────────────────────────────────────────────────────
 // The whole Guru reply happens here: screening, the daily limit, billing, verses, chart, the model call and the checks
 // (modules/guru). The browser sends only the message and a few choices.
 router.post("/guru/reply", createRateLimiter({ windowMs: 60_000, max: 20 }), guruReply);
+router.post("/guru/report", createRateLimiter({ windowMs: 60_000, max: 2 }), guruReport);
+
+// ── Server-side Karma, Shloka and Voice Consultation ───────────────────────────
+// Prompts and safety/language checks stay on the server instead of using the open /api/ai/chat proxy.
+router.post("/karma/reply", createRateLimiter({ windowMs: 60_000, max: 30 }), karmaReply);
+router.post("/shloka/reply", createRateLimiter({ windowMs: 60_000, max: 30 }), shlokaReply);
+router.post("/voice/reply", createRateLimiter({ windowMs: 60_000, max: 30 }), voiceReply);
+
+// ── Inner Voice data on the server (profile answers, practices, score history, Guru memory) and the daily reading ──
+const stateLimit = createRateLimiter({ windowMs: 60_000, max: 60 });
+router.get("/state", stateLimit, getState);
+router.put("/state/profile", stateLimit, putProfile);
+router.put("/state/practice/:day", stateLimit, putPractice);
+router.post("/state/practice/:day/save", stateLimit, savePractice);
+router.post("/state/import", createRateLimiter({ windowMs: 60_000, max: 5 }), importState);
+router.put("/state/memory", stateLimit, putMemory);
+router.delete("/state/memory", stateLimit, clearMemory);
+router.get("/daily", stateLimit, getDaily);
 
 // ── Message screening (queue instead of AI reply) ───────────────────────────
 // Kept for other callers (voice chat). The Guru text chat is screened inside /guru/reply.
-router.post("/chat/screen", createRateLimiter({ windowMs: 60_000, max: 40 }), async (req: Request, res: Response) => {
+// Retired: the Guru and voice replies screen each message themselves (modules/guru/guru.screen.ts).
+router.post("/chat/screen", legacyOnly, createRateLimiter({ windowMs: 60_000, max: 40 }), async (req: Request, res: Response) => {
   try {
     const message = typeof req.body?.message === "string" ? req.body.message.trim().slice(0, 1000) : "";
     if (!message) return res.status(400).json({ success: false, error: "message is required" });
@@ -186,10 +216,7 @@ function parseJSON(raw: string): any {
 // ── Retired routes ───────────────────────────────────────────────────────────
 // The app does not call these. Their replies are not validated (/wisdom lets the model recall Sanskrit verses),
 // so they are off unless IV_LEGACY_ROUTES=true.
-router.use(["/diagnose", "/guru-chat", "/analyze-journal", "/wisdom"], (_req, res, next) => {
-  if (process.env.IV_LEGACY_ROUTES === "true") return next();
-  return res.status(410).json({ error: "This endpoint has been retired" });
-});
+router.use(["/diagnose", "/guru-chat", "/analyze-journal", "/wisdom"], legacyOnly);
 
 // ── POST /api/inner-voice/diagnose ────────────────────────────────────────────
 router.post("/diagnose", async (req: Request, res: Response) => {

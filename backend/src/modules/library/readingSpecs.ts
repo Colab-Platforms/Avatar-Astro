@@ -151,6 +151,8 @@ export const SPECS: CaptureSpec[] = [
       return { kind: "conversation", feature: "inner-voice", user, assistant: parts.join("\n\n"), conversationId: cid ?? null };
     },
   },
+  simple("POST", /^\/inner-voice\/karma\/reply$/, "karma", "Karma reading", dataBody),
+  simple("POST", /^\/inner-voice\/shloka\/reply$/, "shloka", "Sacred shloka", dataBody),
   {
     // AI Guru text chat: the reply is written on the server, so the saved exchange is exactly what was shown.
     method: "POST", path: /^\/inner-voice\/guru\/reply$/,
