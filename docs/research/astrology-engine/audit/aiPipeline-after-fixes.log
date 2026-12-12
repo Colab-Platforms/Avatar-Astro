@@ -1,0 +1,96 @@
+✖ every AI feature: provider, model, tokens and cost reach the database and the Admin API (3918.8516ms)
+✖ Admin cost summary equals the stored rows (nothing added, nothing missing) (45.8028ms)
+✔ provider reply without usage: the call and provider/model are recorded, tokens and cost stay empty (not zero) (49.5591ms)
+✔ OpenRouter usage without a cost field: tokens kept, cost ESTIMATED from OpenRouter's own price list (never actual, never zero) (45.9635ms)
+✔ real socket (network): slow, chunked, gzip responses are still captured with provider, model, tokens and cost (1838.9074ms)
+✔ real socket (network-ws): slow, chunked, blank-line padding responses are still captured with provider, model, tokens and cost (1861.4151ms)
+✔ failed provider call: row is a failure with no cost (40.1147ms)
+✔ a request that calls no provider (non-AI route) has no AI data (19.4303ms)
+✔ diagnostics: capture installed, calls observed, rows persisted, nothing without request context (13.3358ms)
+✔ a request body that arrives after the headers is still captured (tarot and ai/chat, whose body parser runs after the tracker) (887.514ms)
+✔ gemstone /calculate: signed-in visitor is attributed to their account, with Groq provider, model, tokens and an ESTIMATED cost (87.281ms)
+✖ gemstone /calculate: an anonymous visitor stays anonymous, with the same AI usage (15.4043ms)
+✖ gemstone: a bad, expired, forged or deactivated-account token never blocks the public route and is recorded as anonymous (16.3528ms)
+✔ gemstone non-AI routes (locations, products, kundali): attributed when signed in, and carry NO provider, model, tokens or cost (74.9679ms)
+(node:4872) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ Customer Activity and Reports agree on the gemstone AI requests (37.0422ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 11
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10137.2173
+
+✖ failing tests:
+
+test at src\__tests__\routes\aiPipeline.node-test.ts:154:1
+✖ every AI feature: provider, model, tokens and cost reach the database and the Admin API (3918.8516ms)
+  AssertionError [ERR_ASSERTION]: Gemstone explanation (Groq via axios): the route never reached the provider (HTTP 401) - the test input is wrong or the route gated it
+      at TestContext.<anonymous> (C:\Users\USER\astro\new\avatar-astro\backend\src\__tests__\routes\aiPipeline.node-test.ts:161:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src\__tests__\routes\aiPipeline.node-test.ts:184:1
+✖ Admin cost summary equals the stored rows (nothing added, nothing missing) (45.8028ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  8 !== 9
+  
+      at TestContext.<anonymous> (C:\Users\USER\astro\new\avatar-astro\backend\src\__tests__\routes\aiPipeline.node-test.ts:188:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 8,
+    expected: 9,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\__tests__\routes\aiPipeline.node-test.ts:338:1
+✖ gemstone /calculate: an anonymous visitor stays anonymous, with the same AI usage (15.4043ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  401 !== 200
+  
+      at TestContext.<anonymous> (C:\Users\USER\astro\new\avatar-astro\backend\src\__tests__\routes\aiPipeline.node-test.ts:340:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 401,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\__tests__\routes\aiPipeline.node-test.ts:348:1
+✖ gemstone: a bad, expired, forged or deactivated-account token never blocks the public route and is recorded as anonymous (16.3528ms)
+  AssertionError [ERR_ASSERTION]: public access is unchanged: an unusable token must not turn into a 401
+  
+  401 !== 200
+  
+      at TestContext.<anonymous> (C:\Users\USER\astro\new\avatar-astro\backend\src\__tests__\routes\aiPipeline.node-test.ts:352:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 401,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

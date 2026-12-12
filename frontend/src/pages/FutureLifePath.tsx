@@ -112,10 +112,10 @@ const meaningText = (s: string): string => {
 };
 
 const inputCls =
-  "w-full rounded-xl border border-[#592209]/20 bg-white/80 px-4 py-3 text-base text-[#3B1E10] placeholder:text-[#3B1E10]/55 shadow-sm transition focus:border-[#B8892B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B8892B]/50";
-const labelCls = "mb-2 block text-sm font-semibold text-[#592209]";
-const cardCls = "rounded-2xl border border-[#592209]/10 bg-white/75 p-5 shadow-[0_8px_30px_-18px_rgba(89,34,9,0.35)] sm:p-6";
-const kicker = "mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-[#8A6414]";
+  "w-full rounded-xl border border-[#54202e]/20 bg-white/80 px-4 py-3 text-base text-[#3B1E10] placeholder:text-[#3B1E10]/55 shadow-sm transition focus:border-[#B96F58] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B96F58]/50";
+const labelCls = "mb-2 block text-sm font-semibold text-[#54202e]";
+const cardCls = "rounded-2xl border border-[#54202e]/10 bg-white/75 p-5 shadow-[0_8px_30px_-18px_rgba(84,32,46,0.35)] sm:p-6";
+const kicker = "mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-[#8E4F43]";
 
 export default function FutureLifePath() {
   useFeatureTitle(FEATURES.futurePath);
@@ -230,7 +230,7 @@ export default function FutureLifePath() {
   const verse = result ? (published?.focus === focus && published.verse) || scriptureForFocus(focus) : null;
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-gradient-to-b from-[#FBF5EC] via-[#FAF1E1] to-[#F4E2C0] px-4 pb-24 pt-24 text-[#3B1E10] sm:px-8">
+    <div className="relative min-h-screen overflow-hidden bg-gradient-to-b from-[#FFF8F3] via-[#FAF1E1] to-[#F4E2C0] px-4 pb-24 pt-24 text-[#3B1E10] sm:px-8">
       {/* Soft light and rings in the four corners; purely decorative. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div className="absolute -left-40 -top-32 h-[28rem] w-[28rem] rounded-full bg-[#E9C46A]/30 blur-3xl" />
@@ -238,10 +238,10 @@ export default function FutureLifePath() {
         <div className="absolute -bottom-40 -left-32 h-[30rem] w-[30rem] rounded-full bg-[#D9895F]/20 blur-3xl" />
         <div className="absolute -bottom-32 -right-40 h-[30rem] w-[30rem] rounded-full bg-[#E9C46A]/30 blur-3xl" />
         {[0, 1, 2].map((i) => (
-          <div key={i} className="absolute -left-24 top-40 rounded-full border border-[#B8892B]/20" style={{ width: 220 + i * 90, height: 220 + i * 90, marginLeft: -(i * 45), marginTop: -(i * 45) }} />
+          <div key={i} className="absolute -left-24 top-40 rounded-full border border-[#B96F58]/20" style={{ width: 220 + i * 90, height: 220 + i * 90, marginLeft: -(i * 45), marginTop: -(i * 45) }} />
         ))}
         {[0, 1, 2].map((i) => (
-          <div key={i} className="absolute -right-24 bottom-48 rounded-full border border-[#B8892B]/20" style={{ width: 220 + i * 90, height: 220 + i * 90, marginRight: -(i * 45), marginBottom: -(i * 45) }} />
+          <div key={i} className="absolute -right-24 bottom-48 rounded-full border border-[#B96F58]/20" style={{ width: 220 + i * 90, height: 220 + i * 90, marginRight: -(i * 45), marginBottom: -(i * 45) }} />
         ))}
       </div>
       <div className="relative mx-auto max-w-6xl">
@@ -256,20 +256,20 @@ export default function FutureLifePath() {
             className="mx-auto mb-2 h-20 w-auto select-none mix-blend-multiply sm:h-24"
             draggable={false}
           />
-          <h1 className="t-h1 mb-3 text-[#592209]">
+          <h1 className="t-h1 mb-3 text-[#54202e]">
             {featName}
           </h1>
           {/* A quote in place of the two plain intro lines. The catalog subtitle itself (used elsewhere) is not changed. */}
           <blockquote data-testid="flp-quote" className="relative mx-auto mt-5 max-w-xl px-6 sm:px-10">
-            <span aria-hidden="true" className="absolute -top-3 left-0 select-none font-serif text-6xl leading-none text-[#B8892B]/45">“</span>
-            <p className="font-serif text-xl italic leading-relaxed text-[#592209] sm:text-2xl">
+            <span aria-hidden="true" className="absolute -top-3 left-0 select-none font-serif text-6xl leading-none text-[#B96F58]/45">“</span>
+            <p className="font-serif text-xl italic leading-relaxed text-[#54202e] sm:text-2xl">
               {t("innerVoice.life.quote")}
             </p>
-            <span aria-hidden="true" className="absolute -bottom-7 right-0 select-none font-serif text-6xl leading-none text-[#B8892B]/45">”</span>
-            <footer className="mt-4 flex items-center justify-center gap-3 text-xs uppercase tracking-[0.2em] text-[#8A6414]">
-              <span aria-hidden="true" className="h-px w-8 bg-[#B8892B]/50" />
+            <span aria-hidden="true" className="absolute -bottom-7 right-0 select-none font-serif text-6xl leading-none text-[#B96F58]/45">”</span>
+            <footer className="mt-4 flex items-center justify-center gap-3 text-xs uppercase tracking-[0.2em] text-[#8E4F43]">
+              <span aria-hidden="true" className="h-px w-8 bg-[#B96F58]/50" />
               {t("innerVoice.life.quoteFooter")}
-              <span aria-hidden="true" className="h-px w-8 bg-[#B8892B]/50" />
+              <span aria-hidden="true" className="h-px w-8 bg-[#B96F58]/50" />
             </footer>
           </blockquote>
         </motion.header>
@@ -285,13 +285,13 @@ export default function FutureLifePath() {
                 if (!loading) generate();
               }}
               noValidate
-              className="rounded-3xl border border-[#B8892B]/25 bg-gradient-to-br from-white/90 to-[#FFF7E8] p-5 shadow-[0_18px_50px_-28px_rgba(89,34,9,0.45)] sm:p-8"
+              className="rounded-3xl border border-[#B96F58]/25 bg-gradient-to-br from-white/90 to-[#FFF7E8] p-5 shadow-[0_18px_50px_-28px_rgba(84,32,46,0.45)] sm:p-8"
               aria-busy={loading}
             >
               <div className="grid gap-5 md:grid-cols-3">
                 <div>
                   <label htmlFor="flp-dob" className={labelCls}>
-                    {t("innerVoice.life.form.dob")} <span className="font-bold text-[#8A6414]">{t("innerVoice.life.form.required")}</span>
+                    {t("innerVoice.life.form.dob")} <span className="font-bold text-[#8E4F43]">{t("innerVoice.life.form.required")}</span>
                   </label>
                   <input
                     id="flp-dob"
@@ -331,10 +331,10 @@ export default function FutureLifePath() {
                           role="radio"
                           aria-checked={on}
                           onClick={() => setFocus(o.value)}
-                          className={`rounded-full border px-4 py-2 text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8892B] ${
+                          className={`rounded-full border px-4 py-2 text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B96F58] ${
                             on
-                              ? "border-[#592209] bg-[#592209] text-[#FBF1DC] shadow-md"
-                              : "border-[#592209]/25 bg-white/70 text-[#592209] hover:border-[#B8892B] hover:bg-[#FFF3D6]"
+                              ? "border-[#54202e] bg-[#54202e] text-[#FBF1DC] shadow-md"
+                              : "border-[#54202e]/25 bg-white/70 text-[#54202e] hover:border-[#B96F58] hover:bg-[#FFF4EC]"
                           }`}
                         >
                           {focusLabel(o.value, o.label)}
@@ -359,7 +359,7 @@ export default function FutureLifePath() {
               <button
                 type="submit"
                 disabled={loading}
-                className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#592209] to-[#7A3515] px-6 py-4 text-sm font-bold uppercase tracking-[0.15em] text-[#FBF1DC] shadow-lg shadow-[#592209]/25 transition hover:from-[#6B2A0E] hover:to-[#8A3E1A] hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8892B] disabled:cursor-not-allowed disabled:opacity-60"
+                className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#54202e] to-[#7A3515] px-6 py-4 text-sm font-bold uppercase tracking-[0.15em] text-[#FBF1DC] shadow-lg shadow-[#54202e]/25 transition hover:from-[#6B2A0E] hover:to-[#8A3E1A] hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B96F58] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? (
                   <>
@@ -376,7 +376,7 @@ export default function FutureLifePath() {
           </motion.div>
         ) : (
           <div aria-live="polite">
-            <motion.p className="mb-5 text-center text-sm font-semibold uppercase tracking-[0.25em] text-[#8A6414]" {...enter()}>
+            <motion.p className="mb-5 text-center text-sm font-semibold uppercase tracking-[0.25em] text-[#8E4F43]" {...enter()}>
               {featName}
             </motion.p>
 
@@ -390,14 +390,14 @@ export default function FutureLifePath() {
                   {birth ? (
                     <CalendarCard block={birth} icon="moon" hover={hover} />
                   ) : (
-                    <p className="rounded-xl border border-dashed border-[#B8892B]/50 bg-[#FFF8E6] px-4 py-3 text-sm text-[#4A2E1F]" data-testid="flp-no-birth-panchang">
+                    <p className="rounded-xl border border-dashed border-[#B96F58]/50 bg-[#FFF8E6] px-4 py-3 text-sm text-[#805B58]" data-testid="flp-no-birth-panchang">
                       {result.panchang?.birthNeedsPlace
                         ? t("innerVoice.life.result.needsPlace")
                         : t("innerVoice.life.result.noBirth")}
                     </p>
                   )}
                   {todayBlock && (
-                    <div className="mt-5 border-t border-[#B8892B]/20 pt-4">
+                    <div className="mt-5 border-t border-[#B96F58]/20 pt-4">
                       <CalendarCard block={todayBlock} icon="sun" hover={hover} />
                     </div>
                   )}
@@ -424,19 +424,19 @@ export default function FutureLifePath() {
                 </motion.section>
 
                 <motion.section
-                  className="rounded-2xl border border-[#B8892B]/50 bg-gradient-to-br from-[#FFF4D6] to-[#F8E3AE] p-5 shadow-[0_10px_34px_-18px_rgba(138,100,20,0.6)] sm:p-6"
+                  className="rounded-2xl border border-[#B96F58]/50 bg-gradient-to-br from-[#FFF4D6] to-[#F8E3AE] p-5 shadow-[0_10px_34px_-18px_rgba(138,100,20,0.6)] sm:p-6"
                   {...enter(0.2)}
                 >
                   <h2 className={kicker}>
                     <Lightbulb size={14} aria-hidden="true" /> {t("innerVoice.life.result.step")}
                   </h2>
-                  <p className="text-lg font-medium leading-relaxed text-[#592209]">{result.oneGoodStep}</p>
+                  <p className="text-lg font-medium leading-relaxed text-[#54202e]">{result.oneGoodStep}</p>
                 </motion.section>
 
                 {result.thought && (
-                  <motion.section className="rounded-2xl border border-[#592209]/10 bg-white/60 px-5 py-4 text-center" {...enter(0.25)}>
-                    <h2 className="mb-1 text-xs font-semibold uppercase tracking-[0.22em] text-[#8A6414]">{t("innerVoice.life.result.thought")}</h2>
-                    <p className="font-serif text-lg italic leading-relaxed text-[#592209]">“{result.thought}”</p>
+                  <motion.section className="rounded-2xl border border-[#54202e]/10 bg-white/60 px-5 py-4 text-center" {...enter(0.25)}>
+                    <h2 className="mb-1 text-xs font-semibold uppercase tracking-[0.22em] text-[#8E4F43]">{t("innerVoice.life.result.thought")}</h2>
+                    <p className="font-serif text-lg italic leading-relaxed text-[#54202e]">“{result.thought}”</p>
                   </motion.section>
                 )}
               </div>
@@ -447,7 +447,7 @@ export default function FutureLifePath() {
                 <BookOpen size={14} aria-hidden="true" /> {t("innerVoice.life.result.gita")}
               </h2>
               <p className="text-base leading-relaxed text-[#3B1E10]/90">{verse.meaning}</p>
-              <p className="mt-2 text-sm font-semibold text-[#592209]">{t("innerVoice.life.result.gitaRef", { ref: verse.reference })}</p>
+              <p className="mt-2 text-sm font-semibold text-[#54202e]">{t("innerVoice.life.result.gitaRef", { ref: verse.reference })}</p>
               <p className="mt-1 text-xs text-[#3B1E10]/60">{t("innerVoice.life.result.gitaNote")}</p>
             </motion.section>
           )}
@@ -478,15 +478,15 @@ function CalendarCard({ block, icon, hover }: { block: CalendarBlock; icon: "moo
   const Icon = icon === "sun" ? Sun : Moon;
   return (
     <div>
-      <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#592209]">
-        <Icon size={15} aria-hidden="true" className="text-[#B8892B]" /> {blockTitle(block.title)}
+      <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#54202e]">
+        <Icon size={15} aria-hidden="true" className="text-[#B96F58]" /> {blockTitle(block.title)}
         <span className="text-xs font-normal text-[#3B1E10]/60">· {blockReckoned(block.reckoned)}</span>
       </p>
       <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
         {block.facts.map((f) => (
-          <motion.div key={f.label} {...hover} className="rounded-xl border border-[#B8892B]/25 bg-gradient-to-br from-[#FFFBF0] to-[#FBEFD0] px-3 py-2.5 transition-shadow hover:shadow-md">
-            <dt className="text-[11px] uppercase tracking-wider text-[#8A6414]">{factLabel(f.label)}</dt>
-            <dd className="text-sm font-semibold text-[#592209]">{factValue(f.label, f.value)}</dd>
+          <motion.div key={f.label} {...hover} className="rounded-xl border border-[#B96F58]/25 bg-gradient-to-br from-[#FFFBF0] to-[#FBEFD0] px-3 py-2.5 transition-shadow hover:shadow-md">
+            <dt className="text-[11px] uppercase tracking-wider text-[#8E4F43]">{factLabel(f.label)}</dt>
+            <dd className="text-sm font-semibold text-[#54202e]">{factValue(f.label, f.value)}</dd>
           </motion.div>
         ))}
       </dl>

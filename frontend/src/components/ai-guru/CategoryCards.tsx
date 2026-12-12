@@ -15,26 +15,26 @@ interface CategoryCardsProps {
 const STYLES = [
   {
     icon: Briefcase,
-    gradient: "from-[#592209]/25 via-[#F5E9D6] to-transparent",
-    ring: "group-hover:ring-[#E0C8B0]/40",
+    gradient: "from-[#54202e]/25 via-[#FCEAE1] to-transparent",
+    ring: "group-hover:ring-[#EBCBBE]/40",
     ctaLabel: "career",
   },
   {
     icon: Heart,
-    gradient: "from-[#EC4899]/25 via-[#F5E9D6] to-transparent",
+    gradient: "from-[#EC4899]/25 via-[#FCEAE1] to-transparent",
     ring: "group-hover:ring-[#EC4899]/40",
     ctaLabel: "relationship",
   },
   {
     icon: Leaf,
-    gradient: "from-[#592209]/25 via-[#F5E9D6] to-transparent",
-    ring: "group-hover:ring-[#E0C8B0]/40",
+    gradient: "from-[#54202e]/25 via-[#FCEAE1] to-transparent",
+    ring: "group-hover:ring-[#EBCBBE]/40",
     ctaLabel: "health",
   },
   {
     icon: Flower2,
-    gradient: "from-[#592209]/25 via-[#F5E9D6] to-transparent",
-    ring: "group-hover:ring-[#592209]/40",
+    gradient: "from-[#54202e]/25 via-[#FCEAE1] to-transparent",
+    ring: "group-hover:ring-[#54202e]/40",
     ctaLabel: "healthPath",
   },
 ];
@@ -60,7 +60,7 @@ const CategoryCards = ({ suggestions, onSelect }: CategoryCardsProps) => {
             whileHover={isPresent ? { y: -4, scale: 1.03 } : undefined}
             whileTap={isPresent ? { scale: 0.99 } : undefined}
             onClick={() => onSelect(s.sub)}
-            className={`group relative overflow-hidden rounded-[20px] border border-primary/15 bg-gradient-to-br ${style.gradient} bg-[#FBF5EC] p-5 text-left ring-1 ring-transparent transition-all duration-300 ${style.ring}`}
+            className={`group relative overflow-hidden rounded-[20px] border border-primary/15 bg-gradient-to-br ${style.gradient} bg-[#FFF8F3] p-5 text-left ring-1 ring-transparent transition-all duration-300 ${style.ring}`}
           >
             <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-card">
               <Icon className="h-5 w-5 text-foreground" />
@@ -71,7 +71,7 @@ const CategoryCards = ({ suggestions, onSelect }: CategoryCardsProps) => {
             <p className="mb-5 text-sm leading-relaxed text-muted-foreground">{s.sub}</p>
             <div className="flex items-center gap-2 text-xs font-medium text-foreground/85">
               {t(`innerVoice.categories.${style.ctaLabel}`)}
-              <span className="flex h-7 w-7 items-center justify-center rounded-full border border-primary/35 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:border-[#592209]">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full border border-primary/35 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:border-[#54202e]">
                 <ArrowRight className="h-3.5 w-3.5" />
               </span>
             </div>

@@ -22,12 +22,12 @@ const show = (v: unknown) => (typeof v === "boolean" ? (v ? "Yes" : "No") : Stri
 /** Labelled, readable rendering of any nested value (used inside cards and the technical accordion). Never raw JSON. */
 export function Nested({ value, depth = 0 }: { value: unknown; depth?: number }): ReactNode {
   if (empty(value)) return null;
-  if (typeof value === "string") return <p className="whitespace-pre-line text-sm leading-relaxed text-[#4A3A2C]">{value}</p>;
-  if (typeof value === "number" || typeof value === "boolean") return <p className="text-sm text-[#4A3A2C]">{show(value)}</p>;
+  if (typeof value === "string") return <p className="whitespace-pre-line text-sm leading-relaxed text-[#805B58]">{value}</p>;
+  if (typeof value === "number" || typeof value === "boolean") return <p className="text-sm text-[#805B58]">{show(value)}</p>;
   if (Array.isArray(value)) {
     const items = value.filter((v) => !empty(v));
     if (items.every((v) => typeof v === "string" || typeof v === "number")) {
-      return <ul className="list-disc space-y-1 pl-5 text-sm leading-relaxed text-[#4A3A2C]">{items.map((v, i) => <li key={i}>{String(v)}</li>)}</ul>;
+      return <ul className="list-disc space-y-1 pl-5 text-sm leading-relaxed text-[#805B58]">{items.map((v, i) => <li key={i}>{String(v)}</li>)}</ul>;
     }
     return <div className="space-y-2.5">{items.map((v, i) => <div key={i} className="rounded-xl border border-[#EFE4D0] bg-white/70 p-3.5"><Nested value={v} depth={depth + 1} /></div>)}</div>;
   }
@@ -39,12 +39,12 @@ export function Nested({ value, depth = 0 }: { value: unknown; depth?: number })
       <div className="space-y-3">
         {facts.length > 0 && (
           <dl className="grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
-            {facts.map(([k, v]) => <div key={k} className="min-w-0"><dt className="text-[0.7rem] font-semibold uppercase tracking-wider text-[#A8803A]">{labelOf(k)}</dt><dd className="break-words text-sm text-[#2A1A10]">{show(v)}</dd></div>)}
+            {facts.map(([k, v]) => <div key={k} className="min-w-0"><dt className="text-[0.7rem] font-semibold uppercase tracking-wider text-[#B96F58]">{labelOf(k)}</dt><dd className="break-words text-sm text-[#45232A]">{show(v)}</dd></div>)}
           </dl>
         )}
         {rest.map(([k, v]) => (
           <div key={k}>
-            <p className="mb-1 text-[0.7rem] font-semibold uppercase tracking-wider text-[#A8803A]">{labelOf(k)}</p>
+            <p className="mb-1 text-[0.7rem] font-semibold uppercase tracking-wider text-[#B96F58]">{labelOf(k)}</p>
             <Nested value={v} depth={depth + 1} />
           </div>
         ))}
@@ -57,10 +57,10 @@ export function Nested({ value, depth = 0 }: { value: unknown; depth?: number })
 /** Collapsed-by-default panel (native details/summary: keyboard and screen-reader friendly, no script). */
 export function Technical({ title = "Technical details", hint, children }: { title?: string; hint?: string; children: ReactNode }) {
   return (
-    <details className="group rounded-2xl border border-[#E9DDC9] bg-[#FBF6EA] open:bg-[#FFFDF8]">
-      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-4 py-3 text-sm font-semibold text-[#2A1A10] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A8803A] [&::-webkit-details-marker]:hidden">
+    <details className="group rounded-2xl border border-[#EBCBBE] bg-[#FBF6EA] open:bg-[#FFF8F3]">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-4 py-3 text-sm font-semibold text-[#45232A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B96F58] [&::-webkit-details-marker]:hidden">
         <span>{title}{hint && <span className="ml-2 text-xs font-normal text-[#6E5D4E]">{hint}</span>}</span>
-        <span aria-hidden="true" className="text-[#A8803A] transition-transform group-open:rotate-180">⌄</span>
+        <span aria-hidden="true" className="text-[#B96F58] transition-transform group-open:rotate-180">⌄</span>
       </summary>
       <div className="space-y-3 border-t border-[#EFE4D0] px-4 py-4">{children}</div>
     </details>
@@ -68,8 +68,8 @@ export function Technical({ title = "Technical details", hint, children }: { tit
 }
 
 const Section = ({ title, children, tone }: { title: string; children: ReactNode; tone?: "lead" }) => (
-  <section className={cn("rounded-2xl border p-5", tone === "lead" ? "border-[#D9C28F] bg-gradient-to-br from-[#FFFDF8] to-[#F7ECD3]" : "border-[#E9DDC9] bg-white/70")}>
-    <h3 className="mb-2 font-home-serif text-base font-semibold text-[#2A1A10]">{title}</h3>
+  <section className={cn("rounded-2xl border p-5", tone === "lead" ? "border-[#D9C28F] bg-gradient-to-br from-[#FFF8F3] to-[#F7ECD3]" : "border-[#EBCBBE] bg-white/70")}>
+    <h3 className="mb-2 font-home-serif text-base font-semibold text-[#45232A]">{title}</h3>
     {children}
   </section>
 );
@@ -92,7 +92,7 @@ export function StructuredView({ output }: { output: unknown }) {
       {facts.length > 0 && (
         <Section title="At a glance">
           <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
-            {facts.map(([k, v]) => <div key={k} className="min-w-0"><dt className="text-[0.7rem] font-semibold uppercase tracking-wider text-[#A8803A]">{labelOf(k)}</dt><dd className="mt-0.5 break-words text-sm font-medium text-[#2A1A10]">{show(v)}</dd></div>)}
+            {facts.map(([k, v]) => <div key={k} className="min-w-0"><dt className="text-[0.7rem] font-semibold uppercase tracking-wider text-[#B96F58]">{labelOf(k)}</dt><dd className="mt-0.5 break-words text-sm font-medium text-[#45232A]">{show(v)}</dd></div>)}
           </dl>
         </Section>
       )}
@@ -106,7 +106,7 @@ export function StructuredView({ output }: { output: unknown }) {
       {cards.map(([k, v]) => <Section key={k} title={labelOf(k)}><Nested value={v} /></Section>)}
       {tech.length > 0 && (
         <Technical hint="how this result was produced">
-          {tech.map(([k, v]) => <div key={k}><p className="mb-1 text-xs font-semibold uppercase tracking-wider text-[#A8803A]">{labelOf(k)}</p><Nested value={v} /></div>)}
+          {tech.map(([k, v]) => <div key={k}><p className="mb-1 text-xs font-semibold uppercase tracking-wider text-[#B96F58]">{labelOf(k)}</p><Nested value={v} /></div>)}
         </Technical>
       )}
     </div>

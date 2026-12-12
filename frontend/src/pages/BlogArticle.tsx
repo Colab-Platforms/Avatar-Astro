@@ -7,20 +7,20 @@ import { blogApi, BlogApiError, formatBlogDate, type BlogArticle as Article } fr
 import { useSeo } from "@/hooks/useSeo";
 
 const PROSE_CSS = `
-.blog-prose{color:#301607;font-size:1.125rem;line-height:1.8;overflow-wrap:anywhere}
+.blog-prose{color:#45232a;font-size:1.125rem;line-height:1.8;overflow-wrap:anywhere}
 .blog-prose>*+*{margin-top:1.1em}
-.blog-prose h2{font-size:1.65rem;line-height:1.3;font-weight:700;color:#592209;margin-top:1.9em;scroll-margin-top:6.5rem}
-.blog-prose h3{font-size:1.3rem;line-height:1.35;font-weight:700;color:#592209;margin-top:1.6em}
-.blog-prose h4{font-size:1.1rem;font-weight:700;color:#592209;margin-top:1.4em}
+.blog-prose h2{font-size:1.65rem;line-height:1.3;font-weight:700;color:#54202e;margin-top:1.9em;scroll-margin-top:6.5rem}
+.blog-prose h3{font-size:1.3rem;line-height:1.35;font-weight:700;color:#54202e;margin-top:1.6em}
+.blog-prose h4{font-size:1.1rem;font-weight:700;color:#54202e;margin-top:1.4em}
 .blog-prose ul{list-style:disc;padding-left:1.5em}
 .blog-prose ol{list-style:decimal;padding-left:1.5em}
 .blog-prose li+li{margin-top:.35em}
 .blog-prose a{color:#8a3a0a;text-decoration:underline;text-underline-offset:3px}
-.blog-prose blockquote{border-left:4px solid #C9873A;background:rgba(201,135,58,.1);padding:.7em 1.1em;border-radius:0 12px 12px 0;font-style:italic}
+.blog-prose blockquote{border-left:4px solid #B96F58;background:rgba(185, 111, 88,.1);padding:.7em 1.1em;border-radius:0 12px 12px 0;font-style:italic}
 .blog-prose img{max-width:100%;height:auto;border-radius:14px;margin-inline:auto}
-.blog-prose hr{border:0;border-top:1px solid rgba(89,34,9,.25);margin:2em 0}
-.blog-prose code{background:rgba(89,34,9,.08);padding:.1em .35em;border-radius:6px;font-size:.92em}
-.blog-prose pre{background:#2A0F04;color:#F5E9D6;padding:1em;border-radius:12px;overflow-x:auto}
+.blog-prose hr{border:0;border-top:1px solid rgba(84, 32, 46,.25);margin:2em 0}
+.blog-prose code{background:rgba(84, 32, 46,.08);padding:.1em .35em;border-radius:6px;font-size:.92em}
+.blog-prose pre{background:#2A0F04;color:#FCEAE1;padding:1em;border-radius:12px;overflow-x:auto}
 .blog-prose pre code{background:none;padding:0}
 `;
 
@@ -107,13 +107,13 @@ const BlogArticle = () => {
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> All articles
         </Link>
 
-        {state === "loading" && <div role="status" aria-label="Loading article" className="h-96 animate-pulse rounded-2xl bg-[#F5E9D6]" />}
+        {state === "loading" && <div role="status" aria-label="Loading article" className="h-96 animate-pulse rounded-2xl bg-[#FCEAE1]" />}
 
         {state === "missing" && (
           <div className="py-20 text-center">
             <h1 className="mb-3 font-display text-3xl text-primary">Article not found</h1>
             <p className="mb-6 text-muted-foreground">It may have been moved or is not published yet.</p>
-            <Link to="/blog" className="rounded-full bg-[#592209] px-6 py-3 text-sm font-semibold uppercase tracking-wider text-[#F5E9D6]">Browse articles</Link>
+            <Link to="/blog" className="rounded-full bg-[#54202e] px-6 py-3 text-sm font-semibold uppercase tracking-wider text-[#FCEAE1]">Browse articles</Link>
           </div>
         )}
 
@@ -140,10 +140,10 @@ const BlogArticle = () => {
             <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-12">
               <div className="min-w-0">
                 {toc.length > 1 && (
-                  <details className="mb-8 rounded-2xl border border-[#592209]/15 bg-white/50 p-4 lg:hidden">
+                  <details className="mb-8 rounded-2xl border border-[#54202e]/15 bg-white/50 p-4 lg:hidden">
                     <summary className="cursor-pointer text-sm font-semibold text-primary">In this article</summary>
                     <ol className="mt-3 space-y-2 text-sm">
-                      {toc.map((t) => <li key={t.id}><a href={`#${t.id}`} onClick={(e) => jumpTo(e, t.id)} className="text-[#592209] hover:underline">{t.text}</a></li>)}
+                      {toc.map((t) => <li key={t.id}><a href={`#${t.id}`} onClick={(e) => jumpTo(e, t.id)} className="text-[#54202e] hover:underline">{t.text}</a></li>)}
                     </ol>
                   </details>
                 )}
@@ -153,20 +153,20 @@ const BlogArticle = () => {
               <aside className="mt-10 hidden lg:mt-0 lg:block" aria-label="Article sidebar">
                 <div className="sticky top-28 space-y-6">
                   {toc.length > 1 && (
-                    <nav aria-label="In this article" className="rounded-2xl border border-[#592209]/15 bg-white/60 p-5">
+                    <nav aria-label="In this article" className="rounded-2xl border border-[#54202e]/15 bg-white/60 p-5">
                       <h2 className="mb-3 font-display text-lg text-primary">In this article</h2>
                       <ol className="space-y-2 text-sm leading-snug">
-                        {toc.map((t) => <li key={t.id}><a href={`#${t.id}`} onClick={(e) => jumpTo(e, t.id)} className="block text-[#592209]/85 hover:text-[#592209] hover:underline">{t.text}</a></li>)}
+                        {toc.map((t) => <li key={t.id}><a href={`#${t.id}`} onClick={(e) => jumpTo(e, t.id)} className="block text-[#54202e]/85 hover:text-[#54202e] hover:underline">{t.text}</a></li>)}
                       </ol>
                     </nav>
                   )}
                   {article.related.length > 0 && (
-                    <div className="rounded-2xl border border-[#592209]/15 bg-white/60 p-5">
+                    <div className="rounded-2xl border border-[#54202e]/15 bg-white/60 p-5">
                       <h2 className="mb-3 font-display text-lg text-primary">More to read</h2>
                       <ul className="space-y-3 text-sm leading-snug">
                         {article.related.slice(0, 3).map((p) => (
                           <li key={p.id}>
-                            <Link to={`/blog/${p.slug}`} className="block text-[#592209] hover:underline">{p.title}</Link>
+                            <Link to={`/blog/${p.slug}`} className="block text-[#54202e] hover:underline">{p.title}</Link>
                             <span className="text-xs text-muted-foreground">{formatBlogDate(p.publishedAt)} · {p.readTimeMinutes} min read</span>
                           </li>
                         ))}
@@ -180,7 +180,7 @@ const BlogArticle = () => {
             {article.tags.length > 0 && (
               <ul className="mt-10 flex flex-wrap gap-2" aria-label="Tags">
                 {article.tags.map((t) => (
-                  <li key={t}><Link to={`/blog?tag=${encodeURIComponent(t)}`} className="rounded-full border border-[#592209]/30 px-3 py-1 text-sm text-[#592209] hover:bg-[#F5E9D6]">#{t}</Link></li>
+                  <li key={t}><Link to={`/blog?tag=${encodeURIComponent(t)}`} className="rounded-full border border-[#54202e]/30 px-3 py-1 text-sm text-[#54202e] hover:bg-[#FCEAE1]">#{t}</Link></li>
                 ))}
               </ul>
             )}

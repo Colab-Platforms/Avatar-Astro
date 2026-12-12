@@ -9,13 +9,13 @@ const FaqSection = () => {
   const published = usePublicContent("FAQ").map((f) => ({ question: f.title, answer: f.body }));
   const allFaqs = [...homeFaqs, ...published];
   return (
-  <section className="hl-section relative z-10 w-full border-t border-home-line" aria-labelledby="home-faq-h">
+  <section className="hl-section relative z-10 w-full" aria-labelledby="home-faq-h">
     <div className="container relative mx-auto px-4 md:px-6">
       <div className="grid gap-6 lg:grid-cols-[0.8fr_1.3fr] lg:gap-12">
         <div className="text-center lg:text-left">
           <p className="hl-eyebrow mb-3"><Tx k="home.faq.eyebrow" /></p>
           <h2 id="home-faq-h" className="hl-serif t-h2 text-home-ink">
-            <Tx k="home.faq.lead" /> <span className="text-home-gerua"><Tx k="home.faq.accent" /></span>
+            <Tx k="home.faq.lead" /> <span className="text-home-rose"><Tx k="home.faq.accent" /></span>
           </h2>
           <p className="mx-auto mt-4 max-w-sm font-home-sans t-body italic text-home-muted lg:mx-0">
             <Tx k="home.faq.body" />
@@ -27,7 +27,7 @@ const FaqSection = () => {
             <AccordionPrimitive.Item
               key={`${i}-${faq.question}`}
               value={`faq-${i}`}
-              className="group rounded-2xl border border-home-line bg-home-ivory transition-[border-color,box-shadow] duration-300 hover:border-home-gerua/40 hover:shadow-[0_6px_18px_-12px_rgba(89,34,9,0.45)] data-[state=open]:border-home-gerua/40"
+              className="group rounded-2xl border border-home-line bg-home-ivory transition-[border-color,box-shadow] duration-300 hover:border-home-gerua/40 hover:shadow-[0_6px_18px_-12px_rgba(84,32,46,0.45)] data-[state=open]:border-home-gerua/40"
             >
               <AccordionPrimitive.Header>
                 <AccordionPrimitive.Trigger className="flex w-full items-center justify-between gap-4 rounded-2xl px-5 py-4 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-home-gerua">

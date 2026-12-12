@@ -55,27 +55,27 @@ export function SunTransitPanel({ sign }: { sign: ZodiacSign }) {
   return (
     <section aria-labelledby="sun-transit-h" data-testid="sun-transit-panel" className="text-left">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <h2 id="sun-transit-h" className="font-display text-base font-semibold text-[#301607]">
+        <h2 id="sun-transit-h" className="font-display text-base font-semibold text-[#45232a]">
           {t("zodiac.sunIngress.heading", { rashi: z.withVedic(sign.name), year })}
         </h2>
-        <label className="inline-flex items-center gap-2 text-sm text-[#6B4A37]">
+        <label className="inline-flex items-center gap-2 text-sm text-[#805B58]">
           {t("zodiac.sunIngress.yearLabel")}
           <select value={year} onChange={(e) => setYear(Number(e.target.value))} data-testid="sun-transit-year"
-            className="min-h-[36px] rounded-md border border-[#592209]/30 bg-[#FBF5EC] px-2 py-1 text-[#301607]">
+            className="min-h-[36px] rounded-md border border-[#54202e]/30 bg-[#FFF8F3] px-2 py-1 text-[#45232a]">
             {years.map((y) => <option key={y} value={y}>{y}</option>)}
           </select>
         </label>
       </div>
-      {s.state === "loading" && <p className="text-sm text-[#6B4A37]" role="status">{t("zodiac.sunIngress.loading")}</p>}
-      {s.state === "error" && <p className="text-sm text-[#592209]" role="alert" data-testid="sun-transit-unavailable">{t("zodiac.sunIngress.unavailable")}</p>}
+      {s.state === "loading" && <p className="text-sm text-[#805B58]" role="status">{t("zodiac.sunIngress.loading")}</p>}
+      {s.state === "error" && <p className="text-sm text-[#54202e]" role="alert" data-testid="sun-transit-unavailable">{t("zodiac.sunIngress.unavailable")}</p>}
       {i && (
-        <ul className="grid gap-x-4 gap-y-1 text-sm text-[#301607] sm:grid-cols-2" data-testid="sun-transit-times">
+        <ul className="grid gap-x-4 gap-y-1 text-sm text-[#45232a] sm:grid-cols-2" data-testid="sun-transit-times">
           <li data-testid="sun-transit-enters">{t("zodiac.sunIngress.enters", when(i.entersIst))}</li>
           <li data-testid="sun-transit-leaves">{t("zodiac.sunIngress.leaves", { next: z.sign(next.name), ...when(i.leavesIst) })}</li>
         </ul>
       )}
-      <details className="mt-2 text-sm text-[#6B4A37]">
-        <summary className="cursor-pointer font-medium text-[#592209]">{t("zodiac.sunIngress.aboutDates")}</summary>
+      <details className="mt-2 text-sm text-[#805B58]">
+        <summary className="cursor-pointer font-medium text-[#54202e]">{t("zodiac.sunIngress.aboutDates")}</summary>
         <p className="mt-1">{t("zodiac.sunIngress.note", { year })}</p>
       </details>
     </section>

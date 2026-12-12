@@ -184,7 +184,7 @@ describe("a real feature: Ratna Jyotish", () => {
     fireEvent.change(screen.getByRole("combobox", { name: "Birthplace" }), { target: { value: "Delhi" } });
     fireEvent.mouseDown(await screen.findByRole("option", { name: delhi.label }));
 
-    fireEvent.click(screen.getByRole("button", { name: "CALCULATE MY RATNA" }));
+    fireEvent.click(screen.getByRole("button", { name: "FIND MY GEMSTONE" }));
     expect(await screen.findByTestId("signin-gate")).toBeInTheDocument();
     expect(ratnaApi.calculate).not.toHaveBeenCalled();
     // The form is untouched behind the dialog.
@@ -217,10 +217,10 @@ describe("a real feature: Ratna Jyotish", () => {
     fireEvent.change(screen.getByLabelText("Exact birth time"), { target: { value: "10:00" } });
     fireEvent.change(screen.getByRole("combobox", { name: "Birthplace" }), { target: { value: "Delhi" } });
     fireEvent.mouseDown(await screen.findByRole("option", { name: delhi.label }));
-    fireEvent.click(screen.getByRole("button", { name: "CALCULATE MY RATNA" }));
+    fireEvent.click(screen.getByRole("button", { name: "FIND MY GEMSTONE" }));
     fireEvent.click(await screen.findByRole("button", { name: "Not now" }));
     expect(ratnaApi.calculate).not.toHaveBeenCalled();
     expect(screen.getByLabelText("Full name")).toHaveValue("Asha Verma");
-    expect(screen.getByRole("button", { name: "CALCULATE MY RATNA" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "FIND MY GEMSTONE" })).toBeEnabled();
   });
 });

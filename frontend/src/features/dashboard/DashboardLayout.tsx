@@ -115,7 +115,7 @@ function Initials({ name, photo, size = "md" }: { name: string; photo?: string |
     <span
       aria-hidden="true"
       className={cn(
-        "flex shrink-0 items-center justify-center rounded-lg bg-[#3A1C0C] font-semibold text-[#F3E8D4]",
+        "flex shrink-0 items-center justify-center rounded-lg bg-[#3A1C0C] font-semibold text-[#FCEAE1]",
         sizeCls
       )}
     >
@@ -156,18 +156,18 @@ export default function DashboardLayout() {
   };
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#FAF8F5] text-[#2A1A10]">
+    <div className="flex h-screen overflow-hidden bg-[#FAF8F5] text-[#45232A]">
       {/* Desktop Sidebar (Industry standard left full-height rail) */}
       <aside
         className={cn(
-          "hidden h-screen shrink-0 flex-col border-r border-[#E9DDC9] bg-[#FFFDF8] transition-[width] duration-200 ease-in-out lg:flex",
+          "hidden h-screen shrink-0 flex-col border-r border-[#EBCBBE] bg-[#FFF8F3] transition-[width] duration-200 ease-in-out lg:flex",
           collapsed ? "w-20" : "w-64"
         )}
       >
         {/* Brand Header */}
         <div
           className={cn(
-            "flex h-14 items-center border-b border-[#E9DDC9] px-4",
+            "flex h-14 items-center border-b border-[#EBCBBE] px-4",
             collapsed ? "justify-center px-0" : "justify-start"
           )}
         >
@@ -179,7 +179,7 @@ export default function DashboardLayout() {
             <Link to="/" className="flex min-w-0 items-center gap-2.5" title="Go to website homepage">
               <BrandMark size={34} />
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold tracking-tight text-[#2A1A10]">Bhagya</p>
+                <p className="truncate text-sm font-semibold tracking-tight text-[#45232A]">Bhagya</p>
                 <p className="truncate text-[0.68rem] text-[#8C7A6B]">Customer dashboard</p>
               </div>
             </Link>
@@ -191,7 +191,7 @@ export default function DashboardLayout() {
           {GROUPS.map((g) => (
             <div key={g.label}>
               {!collapsed ? (
-                <p className="px-3 pb-1.5 pt-1 text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-[#A8803A]">
+                <p className="px-3 pb-1.5 pt-1 text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-[#B96F58]">
                   {g.label}
                 </p>
               ) : (
@@ -206,11 +206,11 @@ export default function DashboardLayout() {
                       title={collapsed ? label : undefined}
                       className={({ isActive }) =>
                         cn(
-                          "group relative flex items-center rounded-xl text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#803003]",
+                          "group relative flex items-center rounded-xl text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#722e40]",
                           collapsed ? "h-10 w-full justify-center px-0" : "gap-3 px-3 py-2",
                           isActive
-                            ? "bg-[#F3E8D4] font-semibold text-[#803003]"
-                            : "text-[#5A493C] hover:bg-[#F6EEDF] hover:text-[#2A1A10]"
+                            ? "bg-[#FCEAE1] font-semibold text-[#722e40]"
+                            : "text-[#5A493C] hover:bg-[#FCEAE1] hover:text-[#45232A]"
                         )
                       }
                     >
@@ -219,7 +219,7 @@ export default function DashboardLayout() {
                           <Icon
                             className={cn(
                               "h-4 w-4 shrink-0 transition-colors",
-                              isActive ? "text-[#803003]" : "text-[#8C7A6B] group-hover:text-[#2A1A10]"
+                              isActive ? "text-[#722e40]" : "text-[#8C7A6B] group-hover:text-[#45232A]"
                             )}
                             aria-hidden="true"
                           />
@@ -236,13 +236,13 @@ export default function DashboardLayout() {
         </nav>
 
         {/* User Card & Logout Footer */}
-        <div className="border-t border-[#E9DDC9] p-3">
+        <div className="border-t border-[#EBCBBE] p-3">
           {!collapsed ? (
             <div className="space-y-3">
               <div className="flex items-center gap-3 px-1">
                 <Initials name={name} photo={user?.profileImage} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-[#2A1A10]">{name}</p>
+                  <p className="truncate text-sm font-medium text-[#45232A]">{name}</p>
                   {user?.email && <p className="truncate text-xs text-[#8C7A6B]">{user.email}</p>}
                 </div>
               </div>
@@ -253,13 +253,13 @@ export default function DashboardLayout() {
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className="w-full justify-start gap-2.5 rounded-lg px-2.5 text-xs font-medium text-[#5A493C] hover:bg-[#F6EEDF] hover:text-[#2A1A10]"
+                    className="w-full justify-start gap-2.5 rounded-lg px-2.5 text-xs font-medium text-[#5A493C] hover:bg-[#FCEAE1] hover:text-[#45232A]"
                   >
                     <LogOut className="h-3.5 w-3.5" />
                     <span>Log out</span>
                   </Button>
                 </AlertDialogTrigger>
-                <AlertDialogContent className="border-[#E9DDC9] bg-white text-[#2A1A10]">
+                <AlertDialogContent className="border-[#EBCBBE] bg-white text-[#45232A]">
                   <AlertDialogHeader>
                     <AlertDialogTitle className="text-lg font-semibold">Confirm logout</AlertDialogTitle>
                     <AlertDialogDescription className="text-[#6E5D4E]">
@@ -267,10 +267,10 @@ export default function DashboardLayout() {
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel className="border-[#E0D2BA] bg-white text-[#2A1A10] hover:bg-[#F6EEDF]">
+                    <AlertDialogCancel className="border-[#E0D2BA] bg-white text-[#45232A] hover:bg-[#FCEAE1]">
                       Cancel
                     </AlertDialogCancel>
-                    <AlertDialogAction onClick={handleLogout} className="bg-[#803003] text-white hover:bg-[#6B2802]">
+                    <AlertDialogAction onClick={handleLogout} className="bg-[#722e40] text-white hover:bg-[#54202E]">
                       Log out
                     </AlertDialogAction>
                   </AlertDialogFooter>
@@ -288,12 +288,12 @@ export default function DashboardLayout() {
                     type="button"
                     title="Log out"
                     aria-label="Log out"
-                    className="flex h-9 w-9 items-center justify-center rounded-lg text-[#5A493C] transition-colors hover:bg-[#F6EEDF] hover:text-[#2A1A10]"
+                    className="flex h-9 w-9 items-center justify-center rounded-lg text-[#5A493C] transition-colors hover:bg-[#FCEAE1] hover:text-[#45232A]"
                   >
                     <LogOut className="h-4 w-4" />
                   </button>
                 </AlertDialogTrigger>
-                <AlertDialogContent className="border-[#E9DDC9] bg-white text-[#2A1A10]">
+                <AlertDialogContent className="border-[#EBCBBE] bg-white text-[#45232A]">
                   <AlertDialogHeader>
                     <AlertDialogTitle className="text-lg font-semibold">Confirm logout</AlertDialogTitle>
                     <AlertDialogDescription className="text-[#6E5D4E]">
@@ -301,10 +301,10 @@ export default function DashboardLayout() {
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel className="border-[#E0D2BA] bg-white text-[#2A1A10] hover:bg-[#F6EEDF]">
+                    <AlertDialogCancel className="border-[#E0D2BA] bg-white text-[#45232A] hover:bg-[#FCEAE1]">
                       Cancel
                     </AlertDialogCancel>
-                    <AlertDialogAction onClick={handleLogout} className="bg-[#803003] text-white hover:bg-[#6B2802]">
+                    <AlertDialogAction onClick={handleLogout} className="bg-[#722e40] text-white hover:bg-[#54202E]">
                       Log out
                     </AlertDialogAction>
                   </AlertDialogFooter>
@@ -328,22 +328,22 @@ export default function DashboardLayout() {
 
         <aside
           className={cn(
-            "absolute left-0 top-0 flex h-full w-72 max-w-[85vw] flex-col border-r border-[#E9DDC9] bg-[#FFFDF8] shadow-2xl transition-transform duration-200 ease-out",
+            "absolute left-0 top-0 flex h-full w-72 max-w-[85vw] flex-col border-r border-[#EBCBBE] bg-[#FFF8F3] shadow-2xl transition-transform duration-200 ease-out",
             mobileOpen ? "translate-x-0" : "-translate-x-full"
           )}
         >
-          <div className="flex h-14 items-center justify-between border-b border-[#E9DDC9] px-4">
+          <div className="flex h-14 items-center justify-between border-b border-[#EBCBBE] px-4">
             <Link to="/" onClick={() => setMobileOpen(false)} className="flex items-center gap-2.5">
               <BrandMark size={34} />
               <div>
-                <p className="text-sm font-semibold tracking-tight text-[#2A1A10]">Bhagya</p>
+                <p className="text-sm font-semibold tracking-tight text-[#45232A]">Bhagya</p>
                 <p className="text-[0.68rem] text-[#8C7A6B]">Customer dashboard</p>
               </div>
             </Link>
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-[#5A493C] hover:bg-[#F6EEDF]"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-[#5A493C] hover:bg-[#FCEAE1]"
               aria-label="Close menu"
             >
               <X className="h-5 w-5" />
@@ -353,7 +353,7 @@ export default function DashboardLayout() {
           <nav className="flex-1 space-y-4 overflow-y-auto px-3 py-4">
             {GROUPS.map((g) => (
               <div key={g.label}>
-                <p className="px-3 pb-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-[#A8803A]">
+                <p className="px-3 pb-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-[#B96F58]">
                   {g.label}
                 </p>
                 <ul className="space-y-1">
@@ -367,8 +367,8 @@ export default function DashboardLayout() {
                           cn(
                             "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
                             isActive
-                              ? "bg-[#F3E8D4] font-semibold text-[#803003]"
-                              : "text-[#5A493C] hover:bg-[#F6EEDF] hover:text-[#2A1A10]"
+                              ? "bg-[#FCEAE1] font-semibold text-[#722e40]"
+                              : "text-[#5A493C] hover:bg-[#FCEAE1] hover:text-[#45232A]"
                           )
                         }
                       >
@@ -382,11 +382,11 @@ export default function DashboardLayout() {
             ))}
           </nav>
 
-          <div className="border-t border-[#E9DDC9] p-4">
+          <div className="border-t border-[#EBCBBE] p-4">
             <div className="mb-3 flex items-center gap-3">
               <Initials name={name} />
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-[#2A1A10]">{name}</p>
+                <p className="truncate text-sm font-semibold text-[#45232A]">{name}</p>
                 {user?.email && <p className="truncate text-xs text-[#8C7A6B]">{user.email}</p>}
               </div>
             </div>
@@ -394,7 +394,7 @@ export default function DashboardLayout() {
               type="button"
               variant="ghost"
               onClick={handleLogout}
-              className="w-full justify-start gap-3 rounded-xl px-3 text-[#5A493C] hover:bg-[#F6EEDF] hover:text-[#2A1A10]"
+              className="w-full justify-start gap-3 rounded-xl px-3 text-[#5A493C] hover:bg-[#FCEAE1] hover:text-[#45232A]"
             >
               <LogOut className="h-4 w-4" /> Log out
             </Button>
@@ -405,14 +405,14 @@ export default function DashboardLayout() {
       {/* Main Content Column */}
       <div className="flex h-full min-w-0 flex-1 flex-col">
         {/* Top Header Bar */}
-        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between border-b border-[#E9DDC9] bg-[#FFFDF8]/90 px-4 backdrop-blur-sm sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between border-b border-[#EBCBBE] bg-[#FFF8F3]/90 px-4 backdrop-blur-sm sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             {/* Mobile menu trigger */}
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open sidebar menu"
-              className="flex h-9 w-9 items-center justify-center rounded-lg text-[#2A1A10] hover:bg-[#F6EEDF] lg:hidden"
+              className="flex h-9 w-9 items-center justify-center rounded-lg text-[#45232A] hover:bg-[#FCEAE1] lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -423,16 +423,16 @@ export default function DashboardLayout() {
               onClick={toggle}
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
               title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-              className="hidden h-9 w-9 items-center justify-center rounded-lg text-[#5A493C] transition-colors hover:bg-[#F6EEDF] hover:text-[#2A1A10] lg:flex"
+              className="hidden h-9 w-9 items-center justify-center rounded-lg text-[#5A493C] transition-colors hover:bg-[#FCEAE1] hover:text-[#45232A] lg:flex"
             >
               {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
             </button>
 
-            <div className="hidden h-4 w-px bg-[#E9DDC9] sm:block" />
+            <div className="hidden h-4 w-px bg-[#EBCBBE] sm:block" />
 
             {/* Breadcrumb / Title */}
             <div className="min-w-0">
-              <h1 className="truncate text-sm font-semibold tracking-tight text-[#2A1A10] sm:text-base">
+              <h1 className="truncate text-sm font-semibold tracking-tight text-[#45232A] sm:text-base">
                 {title}
               </h1>
             </div>
@@ -441,22 +441,22 @@ export default function DashboardLayout() {
           <div className="flex items-center gap-3 text-xs sm:gap-4 sm:text-sm">
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 font-medium text-[#6E5D4E] transition-colors hover:text-[#803003]"
+              className="inline-flex items-center gap-1.5 font-medium text-[#6E5D4E] transition-colors hover:text-[#722e40]"
               title="Return to public website"
             >
               <span>View site</span>
               <ExternalLink className="h-3.5 w-3.5" />
             </Link>
 
-            <div className="hidden h-4 w-px bg-[#E9DDC9] sm:block" />
+            <div className="hidden h-4 w-px bg-[#EBCBBE] sm:block" />
 
             <Link
               to="/dashboard/profile"
-              className="flex items-center gap-2 rounded-lg p-1 transition-colors hover:bg-[#F6EEDF]"
+              className="flex items-center gap-2 rounded-lg p-1 transition-colors hover:bg-[#FCEAE1]"
               title="Profile settings"
             >
               <Initials name={name} photo={user?.profileImage} size="sm" />
-              <span className="hidden max-w-[10rem] truncate font-medium text-[#2A1A10] sm:inline-block">
+              <span className="hidden max-w-[10rem] truncate font-medium text-[#45232A] sm:inline-block">
                 {name}
               </span>
             </Link>

@@ -5,8 +5,8 @@ import { useAuthHydrated } from "@/features/auth/hooks/useAuthHydrated";
 
 function AuthSpinner() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#FBF5EC]">
-      <Loader2 className="h-7 w-7 animate-spin text-[#592209]" />
+    <div className="flex min-h-screen items-center justify-center bg-[#FFF8F3]">
+      <Loader2 className="h-7 w-7 animate-spin text-[#54202e]" />
     </div>
   );
 }

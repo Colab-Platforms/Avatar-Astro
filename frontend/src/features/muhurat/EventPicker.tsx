@@ -12,7 +12,7 @@ export default function EventPicker({ onPick, initialGroup = "personal" }: { onP
 
   return (
     <section aria-labelledby="muhurat-pick-h" className="mx-auto max-w-6xl">
-      <h2 id="muhurat-pick-h" className="mb-5 text-center text-2xl font-bold uppercase tracking-wide text-[#301607]">{t("muhurat.picker.title")}</h2>
+      <h2 id="muhurat-pick-h" className="mb-5 text-center text-2xl font-bold uppercase tracking-wide text-[#45232a]">{t("muhurat.picker.title")}</h2>
       <div role="tablist" aria-label={t("muhurat.picker.kinds")} className="mb-6 flex flex-wrap justify-center gap-2">
         {GROUPS.map((g) => (
           <button
@@ -23,7 +23,7 @@ export default function EventPicker({ onPick, initialGroup = "personal" }: { onP
             aria-controls="muhurat-panel"
             type="button"
             onClick={() => setGroup(g.id)}
-            className={`rounded-full border px-5 py-2 text-sm font-semibold transition-colors ${group === g.id ? "border-[#592209] bg-[#592209] text-[#F7DC8A]" : "border-[#592209]/30 text-[#592209] hover:bg-[#592209]/10"}`}
+            className={`rounded-full border px-5 py-2 text-sm font-semibold transition-colors ${group === g.id ? "border-[#54202e] bg-[#54202e] text-[#D9A38F]" : "border-[#54202e]/30 text-[#54202e] hover:bg-[#54202e]/10"}`}
           >
             {t(`muhurat.groups.${g.id}`, { defaultValue: g.label })}
           </button>
@@ -40,11 +40,11 @@ export default function EventPicker({ onPick, initialGroup = "personal" }: { onP
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.28, delay: reduce ? 0 : i * 0.05 }}
             whileHover={reduce ? undefined : { y: -3 }}
-            className="group flex flex-col items-start gap-3 rounded-2xl border border-[#C9873A]/40 bg-[#FFFDF6] p-5 text-left shadow-sm transition-shadow hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#592209]"
+            className="group flex flex-col items-start gap-3 rounded-2xl border border-[#B96F58]/40 bg-[#FFFDF6] p-5 text-left shadow-sm transition-shadow hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#54202e]"
           >
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#592209] text-[#F7DC8A]"><e.Icon size={22} aria-hidden="true" /></span>
-            <span className="text-lg font-bold leading-snug text-[#301607]">{t(`muhurat.events.${e.id}.label`, { defaultValue: e.label })}</span>
-            <span className="text-sm text-[#6B4A37]">{t(`muhurat.events.${e.id}.summary`, { defaultValue: e.summary })}</span>
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#54202e] text-[#D9A38F]"><e.Icon size={22} aria-hidden="true" /></span>
+            <span className="text-lg font-bold leading-snug text-[#45232a]">{t(`muhurat.events.${e.id}.label`, { defaultValue: e.label })}</span>
+            <span className="text-sm text-[#805B58]">{t(`muhurat.events.${e.id}.summary`, { defaultValue: e.summary })}</span>
           </motion.button>
         ))}
       </div>

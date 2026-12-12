@@ -37,9 +37,9 @@ const houseKind = (h: number) => {
 };
 
 const Cell = ({ label, children }: { label: string; children: React.ReactNode }) => (
-  <li className="min-w-0 rounded-lg border border-[#592209]/20 bg-[#FBF5EC] px-3 py-2">
-    <p className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-[#6B4A37]">{label}</p>
-    <p className="mt-0.5 break-words text-[0.95rem] leading-snug text-[#301607]">{children}</p>
+  <li className="min-w-0 rounded-lg border border-[#54202e]/20 bg-[#FFF8F3] px-3 py-2">
+    <p className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-[#805B58]">{label}</p>
+    <p className="mt-0.5 break-words text-[0.95rem] leading-snug text-[#45232a]">{children}</p>
   </li>
 );
 
@@ -84,14 +84,14 @@ const RatnaCard = ({ a, index = 0 }: { a: StoneAssessment; index?: number }) => 
     <li
       data-testid={`ratna-card-${a.stone.key}`}
       data-category={a.category}
-      className="ratna-lift ratna-reveal flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#592209]/25 bg-[#FBF5EC]"
+      className="ratna-lift ratna-reveal flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#54202e]/25 bg-[#FFF8F3]"
       style={{ ["--i" as string]: Math.min(index, 5) } as React.CSSProperties}
     >
-      <div className="relative aspect-[4/3] overflow-hidden bg-[#F5E9D6]">
+      <div className="relative aspect-[4/3] overflow-hidden bg-[#FCEAE1]">
         <RatnaImage stone={a.stone} className="!aspect-auto h-full w-full" />
         <span
           className={`absolute left-3 top-3 rounded-full px-3 py-1 text-xs font-semibold tracking-wide ${
-            caution ? "bg-[#FBF5EC] text-[#592209] ring-1 ring-[#E58A45]" : "bg-[#592209] text-[#F5E9D6]"
+            caution ? "bg-[#FFF8F3] text-[#54202e] ring-1 ring-[#B96F58]" : "bg-[#54202e] text-[#FCEAE1]"
           }`}
         >
           {caution ? "Requires caution" : "Alternative Ratna"}
@@ -100,11 +100,11 @@ const RatnaCard = ({ a, index = 0 }: { a: StoneAssessment; index?: number }) => 
       <div className="flex flex-1 flex-col gap-2 p-4">
         <StoneName
           stone={a.stone}
-          className="font-home-serif text-xl font-semibold leading-tight text-[#592209]"
-          hindiClassName="text-base text-[#6B4A37]"
+          className="font-home-serif text-xl font-semibold leading-tight text-[#54202e]"
+          hindiClassName="text-base text-[#805B58]"
         />
-        <p className="text-sm text-[#301607]">{planetRole}</p>
-        <p className="text-sm leading-relaxed text-[#4A2E1F]">{a.reasons[0]}</p>
+        <p className="text-sm text-[#45232a]">{planetRole}</p>
+        <p className="text-sm leading-relaxed text-[#805B58]">{a.reasons[0]}</p>
         <button
           type="button"
           className="ratna-btn-ghost mt-auto inline-flex items-center justify-center text-sm font-semibold"
@@ -115,10 +115,10 @@ const RatnaCard = ({ a, index = 0 }: { a: StoneAssessment; index?: number }) => 
           {open ? "Hide Details" : "View Details"}
         </button>
         {open && (
-          <div id={`${id}-details`} className="space-y-3 border-t border-[#592209]/15 pt-3 text-sm text-[#4A2E1F]">
+          <div id={`${id}-details`} className="space-y-3 border-t border-[#54202e]/15 pt-3 text-sm text-[#805B58]">
             <FactGrid a={a} />
             <div>
-              <h4 className="font-semibold text-[#592209]">{caution ? "Why caution" : "Why this Ratna"}</h4>
+              <h4 className="font-semibold text-[#54202e]">{caution ? "Why caution" : "Why this Ratna"}</h4>
               <ul className="mt-1 list-disc space-y-1 pl-5">
                 {a.reasons.map((r) => (
                   <li key={r}>{r}</li>
@@ -127,7 +127,7 @@ const RatnaCard = ({ a, index = 0 }: { a: StoneAssessment; index?: number }) => 
             </div>
             {a.cautions.length > 0 && (
               <div>
-                <h4 className="font-semibold text-[#592209]">Chart-specific concerns</h4>
+                <h4 className="font-semibold text-[#54202e]">Chart-specific concerns</h4>
                 <ul className="mt-1 list-disc space-y-1 pl-5">
                   {a.cautions.map((c) => (
                     <li key={c}>{c}</li>
@@ -136,7 +136,7 @@ const RatnaCard = ({ a, index = 0 }: { a: StoneAssessment; index?: number }) => 
               </div>
             )}
             <p>{a.stone.significance[0]}</p>
-            <p className="text-xs text-[#6B4A37]">
+            <p className="text-xs text-[#805B58]">
               A traditional interpretation, not a guaranteed outcome. Please consult a qualified Vedic astrologer before
               acting on {stoneLabel(a.stone)}.
             </p>

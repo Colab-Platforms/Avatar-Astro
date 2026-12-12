@@ -265,7 +265,7 @@ const LegacyUsersRedirect = () => {
 };
 
 const AdminLazyFallback = () => (
-  <div className="flex min-h-screen items-center justify-center bg-[#FBF5EC]">
+  <div className="flex min-h-screen items-center justify-center bg-[#FFF8F3]">
     <Loader />
   </div>
 );

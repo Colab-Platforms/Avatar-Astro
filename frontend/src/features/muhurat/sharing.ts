@@ -16,11 +16,11 @@ export async function renderMuhuratCard(eventLabel: string, place: MuhuratPlace,
   c.width = 1080;
   c.height = 1350;
   const bg = ctx.createLinearGradient(0, 0, 0, c.height);
-  bg.addColorStop(0, "#FFF7E6");
+  bg.addColorStop(0, "#FFF4EC");
   bg.addColorStop(1, "#F4E3C3");
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, c.width, c.height);
-  ctx.strokeStyle = "#C9873A";
+  ctx.strokeStyle = "#B96F58";
   ctx.lineWidth = 8;
   ctx.strokeRect(36, 36, c.width - 72, c.height - 72);
   ctx.textAlign = "center";
@@ -28,17 +28,17 @@ export async function renderMuhuratCard(eventLabel: string, place: MuhuratPlace,
   const indic = (typeof getComputedStyle === "function" ? getComputedStyle(document.documentElement).getPropertyValue("--indic-serif").trim() : "").replace(/"/g, "");
   const face = indic ? `"${indic}", Georgia, serif` : "Georgia, serif";
   const line = (text: string, y: number, font: string, color: string) => { ctx.font = font.replace(/Georgia, serif/, face); ctx.fillStyle = color; ctx.fillText(text, c.width / 2, y, c.width - 160); };
-  line(i18n.t("features.muhurat-finder.name"), 150, "600 42px Georgia, serif", "#8A5A1E");
-  line(eventLabel, 250, "700 62px Georgia, serif", "#592209");
-  line(longDate(w.date), 420, "600 54px Georgia, serif", "#301607");
-  line(range12(w.startLocal, w.endLocal), 560, "700 96px Georgia, serif", "#C9873A");
-  line(placeLabel(place), 650, "36px Georgia, serif", "#4A2E1F");
-  line(i18n.t("muhurat.share.localTime"), 700, "italic 28px Georgia, serif", "#6B4A37");
-  line(`${glossName("paksha", w.panchang.paksha)} ${glossName("tithi", w.panchang.tithi)}  ·  ${glossName("nakshatra", w.panchang.nakshatra)}`, 820, "600 46px Georgia, serif", "#592209");
-  line(i18n.t("muhurat.share.yogaKarana", { yoga: glossName("yoga", w.panchang.yoga), karana: glossName("karana", w.panchang.karana) }), 890, "36px Georgia, serif", "#4A2E1F");
-  line(i18n.t("muhurat.share.note1"), 1150, "italic 28px Georgia, serif", "#6B4A37");
-  line(i18n.t("muhurat.share.note2"), 1192, "italic 28px Georgia, serif", "#6B4A37");
-  line("Bhagya", 1280, "600 34px Georgia, serif", "#592209");
+  line(i18n.t("features.muhurat-finder.name"), 150, "600 42px Georgia, serif", "#8E4F43");
+  line(eventLabel, 250, "700 62px Georgia, serif", "#54202e");
+  line(longDate(w.date), 420, "600 54px Georgia, serif", "#45232a");
+  line(range12(w.startLocal, w.endLocal), 560, "700 96px Georgia, serif", "#B96F58");
+  line(placeLabel(place), 650, "36px Georgia, serif", "#805B58");
+  line(i18n.t("muhurat.share.localTime"), 700, "italic 28px Georgia, serif", "#805B58");
+  line(`${glossName("paksha", w.panchang.paksha)} ${glossName("tithi", w.panchang.tithi)}  ·  ${glossName("nakshatra", w.panchang.nakshatra)}`, 820, "600 46px Georgia, serif", "#54202e");
+  line(i18n.t("muhurat.share.yogaKarana", { yoga: glossName("yoga", w.panchang.yoga), karana: glossName("karana", w.panchang.karana) }), 890, "36px Georgia, serif", "#805B58");
+  line(i18n.t("muhurat.share.note1"), 1150, "italic 28px Georgia, serif", "#805B58");
+  line(i18n.t("muhurat.share.note2"), 1192, "italic 28px Georgia, serif", "#805B58");
+  line("Bhagya", 1280, "600 34px Georgia, serif", "#54202e");
   return new Promise((resolve) => c.toBlob((b) => resolve(b), "image/png"));
 }
 

@@ -16,7 +16,7 @@ const HomeAstrologersSection = () => {
           <div>
             <p className="hl-eyebrow mb-2"><Tx k="home.astrologers.eyebrow" /></p>
             <h2 id="home-astrologers-h" className="hl-serif t-h2 normal-case text-home-ink">
-              <Tx k="home.astrologers.lead" /> <span className="text-home-gerua"><Tx k="home.astrologers.accent" /></span>
+              <Tx k="home.astrologers.lead" /> <span className="text-home-rose"><Tx k="home.astrologers.accent" /></span>
             </h2>
             <p className="mt-2 max-w-2xl font-home-sans t-body text-home-muted">
               <Tx k="home.astrologers.body" />

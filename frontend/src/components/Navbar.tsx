@@ -199,9 +199,9 @@ const NavDropdown = ({
         onKeyDown={onTriggerKey}
         onClick={() => setOpen((v) => !v)}
         className={`relative flex items-center gap-1.5 whitespace-nowrap font-astra text-sm font-semibold tracking-wide transition-colors duration-300
-          focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BC6A4D] focus-visible:ring-offset-2
+          focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B96F58] focus-visible:ring-offset-2
           focus-visible:ring-offset-background rounded-sm
-          ${isActive ? "text-[#BC6A4D]" : lightNav ? "text-[#2C1810]/60 hover:text-[#BC6A4D]" : "text-foreground/70 hover:text-[#BC6A4D]"}`}
+          ${isActive ? "text-[#B96F58]" : lightNav ? "text-[#45232A]/60 hover:text-[#B96F58]" : "text-foreground/70 hover:text-[#B96F58]"}`}
       >
         {label}
         <ChevronDown
@@ -209,9 +209,7 @@ const NavDropdown = ({
           aria-hidden="true"
           className={`transition-transform duration-200 ${open ? "rotate-180" : ""}`}
         />
-        {isActive && (
-          <span className="absolute -bottom-1 left-0 right-0 h-[2px] bg-[#BC6A4D] rounded-full" />
-        )}
+        <span aria-hidden="true" className={`nav-underline ${isActive ? "is-on" : ""}`} />
       </button>
 
       <div
@@ -221,8 +219,8 @@ const NavDropdown = ({
           id={menuId}
           role="menu"
           aria-label={label}
-          className={`glass-card rounded-xl border border-border/30 shadow-xl overflow-hidden transition-all duration-200 origin-top-left
-            ${open ? "opacity-100 scale-y-100" : "opacity-0 scale-y-95"}`}
+          className={`glass-card rounded-xl border border-border/30 shadow-xl overflow-hidden transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none
+            ${open ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-1.5"}`}
         >
           <div className={twoColumns ? "grid gap-x-3 gap-y-0.5 p-3" : "py-2"} style={twoColumns ? { gridTemplateColumns: "repeat(2, minmax(0, 1fr))" } : undefined}>
             {items.map((item, i) => (
@@ -230,9 +228,9 @@ const NavDropdown = ({
                 key={item.path} to={item.path} role="menuitem"
                 tabIndex={open ? 0 : -1} onKeyDown={(e) => onItemKey(e, i)}
                 className={`block font-body text-sm tracking-wide transition-colors duration-200
-                  focus:outline-none focus-visible:bg-[#BC6A4D]/10
+                  focus:outline-none focus-visible:bg-[#B96F58]/10
                   ${twoColumns ? "flex min-w-0 items-center whitespace-normal break-words rounded-lg px-4 py-2.5 leading-snug" : "px-4 py-2.5"}
-                  ${currentPath === item.path ? "text-[#BC6A4D] bg-[#BC6A4D]/10" : "text-foreground/70 hover:text-[#BC6A4D] hover:bg-[#BC6A4D]/10"}`}
+                  ${currentPath === item.path ? "text-[#B96F58] bg-[#B96F58]/10" : "text-foreground/70 hover:text-[#B96F58] hover:bg-[#B96F58]/10"}`}
               >
                 {item.name}
               </Link>
@@ -268,7 +266,7 @@ const MobileAccordion = ({
         onClick={() => setOpen((v) => !v)}
         className={`w-full flex items-center justify-between font-display text-base font-medium px-2 py-2 rounded-lg
           transition-colors duration-300 focus:outline-none
-          ${isActive ? "text-[#BC6A4D]" : "text-foreground/70 hover:text-[#BC6A4D]"}`}
+          ${isActive ? "text-[#B96F58]" : "text-foreground/70 hover:text-[#B96F58]"}`}
       >
         {label}
         <ChevronDown
@@ -286,8 +284,8 @@ const MobileAccordion = ({
               onClick={onNavigate}
               className={`block font-display text-sm py-1.5 transition-colors duration-300 whitespace-normal break-words ${
                 currentPath === item.path
-                  ? "text-[#BC6A4D]"
-                  : "text-foreground/70 hover:text-[#BC6A4D]"
+                  ? "text-[#B96F58]"
+                  : "text-foreground/70 hover:text-[#B96F58]"
               }`}
             >
               {item.name}
@@ -361,17 +359,17 @@ const Navbar = () => {
   const desktopLinkCls = (active: boolean) =>
     `relative whitespace-nowrap font-astra text-sm font-semibold tracking-wide transition-colors duration-300 ${
       active
-        ? "text-[#BC6A4D]"
+        ? "text-[#B96F58]"
         : lightNav
-          ? "text-[#2C1810]/60 hover:text-[#BC6A4D]"
-          : "text-foreground/70 hover:text-[#BC6A4D]"
+          ? "text-[#45232A]/60 hover:text-[#B96F58]"
+          : "text-foreground/70 hover:text-[#B96F58]"
     }`;
 
   return (
     <nav
       // One fixed height at every scroll position: the bar used to shrink (py-5 -> py-3) and gain a card border
       // after 50px of scroll, which made headings and ornaments under it jump. Only colours animate now.
-      className={`navbar-gerua fixed top-0 left-0 right-0 z-50 transition-colors duration-300 ${
+      className={`navbar-gerua nav-fade fixed top-0 left-0 right-0 z-50 transition-colors duration-300 ${
         isDevotionPage
           ? "py-4 border-b"
           : isHome
@@ -394,7 +392,7 @@ const Navbar = () => {
             className="flex shrink-0 items-center gap-2 group select-none"
           >
             <BrandMark alt="Bhagya Logo" size={48} className="-my-[5px] transition-transform duration-500 group-hover:scale-105" />
-            <span className="font-home-serif text-xl font-semibold tracking-[0.02em] text-[#BC6A4D]">
+            <span className="font-home-serif text-xl font-semibold tracking-[0.02em] text-[#B96F58]">
               Bhagya
             </span>
           </Link>
@@ -430,7 +428,7 @@ const Navbar = () => {
             >
               {linkName(shopLink)}
               {location.pathname.startsWith(shopLink.path) && (
-                <span className="absolute -bottom-1 left-0 right-0 h-[2px] bg-[#BC6A4D] rounded-full" />
+                <span className="absolute -bottom-1 left-0 right-0 h-[2px] bg-[#B96F58] rounded-full" />
               )}
             </Link>
             */}
@@ -438,7 +436,7 @@ const Navbar = () => {
             {/* Live — goes straight to Live Darshan */}
             <Link to={liveLink.path} className={desktopLinkCls(location.pathname.startsWith("/avatar-live"))}>
               {linkName(liveLink)}
-              {location.pathname.startsWith("/avatar-live") && <span className="absolute -bottom-1 left-0 right-0 h-[2px] bg-[#BC6A4D] rounded-full" />}
+              <span aria-hidden="true" className={`nav-underline ${location.pathname.startsWith("/avatar-live") ? "is-on" : ""}`} />
             </Link>
 
 {/* Books & Mantras dropdown */}
@@ -462,9 +460,7 @@ const Navbar = () => {
                 className={desktopLinkCls(location.pathname === link.path)}
               >
                 {linkName(link)}
-                {location.pathname === link.path && (
-                  <span className="absolute -bottom-1 left-0 right-0 h-[2px] bg-[#BC6A4D] rounded-full" />
-                )}
+                <span aria-hidden="true" className={`nav-underline ${location.pathname === link.path ? "is-on" : ""}`} />
               </Link>
             ))}
 
@@ -473,9 +469,9 @@ const Navbar = () => {
                 <Link
                   to="/dashboard"
                   title={`${t("nav.openDashboard")}: ${displayName}`}
-                  className={`flex items-center gap-1.5 whitespace-nowrap font-display text-xs tracking-wider hover:underline ${lightNav ? "text-[#2C1810]/70" : "text-foreground/70"}`}
+                  className={`flex items-center gap-1.5 whitespace-nowrap font-display text-xs tracking-wider hover:underline ${lightNav ? "text-[#45232A]/70" : "text-foreground/70"}`}
                 >
-                  <User size={14} className="text-[#BC6A4D]" />
+                  <User size={14} className="text-[#B96F58]" />
                   <span className="hidden max-w-[9rem] truncate 2xl:inline">
                     {displayName}
                   </span>
@@ -485,7 +481,7 @@ const Navbar = () => {
                   type="button"
                   onClick={() => setShowLogoutConfirm(true)}
                   disabled={logoutMutation.isPending}
-                  className="inline-flex items-center gap-1.5 whitespace-nowrap font-display text-xs font-semibold tracking-wider text-[#BC6A4D] transition-opacity hover:opacity-80 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap font-display text-xs font-semibold tracking-wider text-[#B96F58] transition-opacity hover:opacity-80 disabled:opacity-50"
                 >
                   <LogOut size={14} />
                   {t("nav.signOut")}
@@ -494,7 +490,7 @@ const Navbar = () => {
             ) : (
               <Link
                 to="/login"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#BC6A4D]/40 bg-[#BC6A4D]/10 px-4 py-2 font-display text-xs font-semibold tracking-wider text-[#BC6A4D] transition-colors hover:bg-[#BC6A4D]/20"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#B96F58]/40 bg-[#B96F58]/10 px-4 py-2 font-display text-xs font-semibold tracking-wider text-[#B96F58] transition-colors hover:bg-[#B96F58]/20"
               >
                 <LogIn size={14} />
                 {t("nav.signIn")}
@@ -506,7 +502,7 @@ const Navbar = () => {
           {/* Mobile hamburger */}
           <button
             onClick={() => setIsOpen((v) => !v)}
-            className={`${roomy ? "min-[1760px]:hidden" : "xl:hidden"} p-2 ${lightNav ? "text-[#2C1810]/70" : "text-foreground/70"} hover:text-primary transition-colors`}
+            className={`${roomy ? "min-[1760px]:hidden" : "xl:hidden"} p-2 ${lightNav ? "text-[#45232A]/70" : "text-foreground/70"} hover:text-primary transition-colors`}
             aria-label={isOpen ? t("nav.closeMenu") : t("nav.openMenu")}
             aria-expanded={isOpen}
             aria-controls="mobile-menu"
@@ -547,8 +543,8 @@ const Navbar = () => {
                 onClick={() => setIsOpen(false)}
                 className={`mobile-nav-link font-display text-base font-medium px-2 py-2 rounded-lg transition-colors duration-300 ${
                   location.pathname.startsWith(shopLink.path)
-                    ? "text-[#BC6A4D]"
-                    : "text-foreground/70 hover:text-[#BC6A4D]"
+                    ? "text-[#B96F58]"
+                    : "text-foreground/70 hover:text-[#B96F58]"
                 }`}
               >
                 {linkName(shopLink)}
@@ -560,7 +556,7 @@ const Navbar = () => {
                 to={liveLink.path}
                 onClick={() => setIsOpen(false)}
                 className={`mobile-nav-link font-display text-base font-medium px-2 py-2 rounded-lg transition-colors duration-300 ${
-                  location.pathname.startsWith("/avatar-live") ? "text-[#BC6A4D]" : "text-foreground/70 hover:text-[#BC6A4D]"
+                  location.pathname.startsWith("/avatar-live") ? "text-[#B96F58]" : "text-foreground/70 hover:text-[#B96F58]"
                 }`}
               >
                 {linkName(liveLink)}
@@ -586,8 +582,8 @@ const Navbar = () => {
                   onClick={() => setIsOpen(false)}
                   className={`mobile-nav-link font-display text-base font-medium px-2 py-2 rounded-lg transition-colors duration-300 ${
                     location.pathname === link.path
-                      ? "text-[#BC6A4D]"
-                      : "text-foreground/70 hover:text-[#BC6A4D]"
+                      ? "text-[#B96F58]"
+                      : "text-foreground/70 hover:text-[#B96F58]"
                   }`}
                 >
                   {linkName(link)}
@@ -599,8 +595,8 @@ const Navbar = () => {
                 onClick={() => setIsOpen(false)}
                 className={`mobile-nav-link font-display text-base font-medium px-2 py-2 rounded-lg transition-colors duration-300 ${
                   location.pathname === "/become-astrologer"
-                    ? "text-[#BC6A4D]"
-                    : "text-foreground/70 hover:text-[#BC6A4D]"
+                    ? "text-[#B96F58]"
+                    : "text-foreground/70 hover:text-[#B96F58]"
                 }`}
               >
                 {t("nav.joinAsAstrologer", {
@@ -612,7 +608,7 @@ const Navbar = () => {
                 <Link
                   to="/dashboard"
                   onClick={() => setIsOpen(false)}
-                  className="mobile-nav-link font-display text-base font-medium px-2 py-2 rounded-lg text-[#BC6A4D]"
+                  className="mobile-nav-link font-display text-base font-medium px-2 py-2 rounded-lg text-[#B96F58]"
                 >
                   {t("nav.myDashboard")}
                 </Link>
@@ -624,7 +620,7 @@ const Navbar = () => {
                     setIsOpen(false);
                     setShowLogoutConfirm(true);
                   }}
-                  className="mobile-nav-link font-display text-base font-medium px-2 py-2 rounded-lg text-[#BC6A4D] text-left"
+                  className="mobile-nav-link font-display text-base font-medium px-2 py-2 rounded-lg text-[#B96F58] text-left"
                 >
                   {t("nav.signOut")} ({displayName})
                 </button>
@@ -632,7 +628,7 @@ const Navbar = () => {
                 <Link
                   to="/login"
                   onClick={() => setIsOpen(false)}
-                  className="mobile-nav-link font-display text-base font-medium px-2 py-2 rounded-lg text-[#BC6A4D]"
+                  className="mobile-nav-link font-display text-base font-medium px-2 py-2 rounded-lg text-[#B96F58]"
                 >
                   {t("nav.signIn")}
                 </Link>
@@ -647,9 +643,9 @@ const Navbar = () => {
           open={showLogoutConfirm}
           onOpenChange={setShowLogoutConfirm}
         >
-          <AlertDialogContent className="border-[#592209]/20 bg-[#FBF5EC] text-[#301607]">
+          <AlertDialogContent className="border-[#54202e]/20 bg-[#FFF8F3] text-[#45232a]">
             <AlertDialogHeader>
-              <AlertDialogTitle className="font-display text-lg tracking-wide text-[#592209]">
+              <AlertDialogTitle className="font-display text-lg tracking-wide text-[#54202e]">
                 {t("nav.confirmLogoutTitle")}
               </AlertDialogTitle>
               <AlertDialogDescription className="text-foreground/70">
@@ -657,7 +653,7 @@ const Navbar = () => {
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel className="border-[#592209]/30 bg-transparent text-[#301607] hover:bg-[#592209]/5 hover:text-[#301607]">
+              <AlertDialogCancel className="border-[#54202e]/30 bg-transparent text-[#45232a] hover:bg-[#54202e]/5 hover:text-[#45232a]">
                 {t("common.cancel")}
               </AlertDialogCancel>
               <AlertDialogAction
@@ -665,7 +661,7 @@ const Navbar = () => {
                   setShowLogoutConfirm(false);
                   void handleLogout();
                 }}
-                className="bg-[#592209] text-[#F5E9D6] hover:bg-[#461B07]"
+                className="bg-[#54202e] text-[#FCEAE1] hover:bg-[#722E40]"
               >
                 {t("nav.signOut")}
               </AlertDialogAction>

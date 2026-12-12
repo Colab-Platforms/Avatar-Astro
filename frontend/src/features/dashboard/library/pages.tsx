@@ -52,7 +52,7 @@ const QUICK = [
 function Ornament() {
   const ticks = Array.from({ length: 36 }, (_, i) => i * 10);
   return (
-    <svg aria-hidden="true" viewBox="0 0 200 200" className="pointer-events-none absolute -right-10 -top-12 hidden h-72 w-72 text-[#A8803A] opacity-[0.22] sm:block lg:h-80 lg:w-80">
+    <svg aria-hidden="true" viewBox="0 0 200 200" className="pointer-events-none absolute -right-10 -top-12 hidden h-72 w-72 text-[#B96F58] opacity-[0.22] sm:block lg:h-80 lg:w-80">
       <g fill="none" stroke="currentColor" strokeWidth="0.8">
         <circle cx="100" cy="100" r="92" /><circle cx="100" cy="100" r="70" /><circle cx="100" cy="100" r="46" strokeDasharray="2 4" />
         {ticks.map((a) => <line key={a} x1="100" y1="8" x2="100" y2={a % 30 === 0 ? 20 : 14} transform={`rotate(${a} 100 100)`} />)}
@@ -79,12 +79,12 @@ export function Overview() {
   const quick = QUICK.filter((x) => !isPathDisabled(x.path));
   return (
     <div className="space-y-8">
-      <section aria-labelledby="welcome-h" className={`${card} relative overflow-hidden bg-gradient-to-br from-[#FFFDF8] via-[#FBF4E6] to-[#F3E6CC] px-6 py-7 sm:px-9 sm:py-9`}>
+      <section aria-labelledby="welcome-h" className={`${card} relative overflow-hidden bg-gradient-to-br from-[#FFF8F3] via-[#FBF4E6] to-[#F3E6CC] px-6 py-7 sm:px-9 sm:py-9`}>
         <Ornament />
         <div className="relative max-w-2xl">
-          <p className="text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-[#A8803A]">{todayLong()}</p>
-          <h1 id="welcome-h" className="mt-2 font-home-serif text-3xl font-semibold tracking-tight text-[#2A1A10] sm:text-[2.15rem]">Namaste, {first}</h1>
-          <p className="mt-2.5 max-w-xl text-[0.95rem] leading-relaxed text-[#4A3A2C]">Every reading you create is kept here, exactly as it was written, so you can return to it whenever you need guidance.</p>
+          <p className="text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-[#B96F58]">{todayLong()}</p>
+          <h1 id="welcome-h" className="mt-2 font-home-serif text-3xl font-semibold tracking-tight text-[#45232A] sm:text-[2.15rem]">Namaste, {first}</h1>
+          <p className="mt-2.5 max-w-xl text-[0.95rem] leading-relaxed text-[#805B58]">Every reading you create is kept here, exactly as it was written, so you can return to it whenever you need guidance.</p>
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <Link to="/#astrology-tools" className={btn}>Explore astrology <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
             {isAdminUser(user) && <Link className={ghost} to="/admin">Open the admin panel</Link>}
@@ -112,10 +112,10 @@ export function Overview() {
               <Link key={x.path} to={x.path} className={`${card} ${cardHover} group flex flex-col gap-3 p-4 sm:p-5 ${focusRing}`}>
                 <span className="flex items-start justify-between">
                   <IconChip icon={x.icon} tone={x.tone} />
-                  <ArrowUpRight className="h-4 w-4 text-[#A8803A] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none" aria-hidden="true" />
+                  <ArrowUpRight className="h-4 w-4 text-[#B96F58] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none" aria-hidden="true" />
                 </span>
                 <span>
-                  <span className="block text-sm font-semibold text-[#2A1A10]">{x.title}</span>
+                  <span className="block text-sm font-semibold text-[#45232A]">{x.title}</span>
                   <span className="mt-1 block text-xs leading-relaxed text-[#6E5D4E]">{x.desc}</span>
                 </span>
               </Link>
@@ -130,17 +130,17 @@ export function Overview() {
           <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
             {d.continue.reading && (
               <Link to={`/dashboard/readings/${d.continue.reading.id}`} className={`${card} ${cardHover} block p-4 ${focusRing}`}>
-                <p className="text-[0.7rem] font-semibold uppercase tracking-wider text-[#A8803A]">Latest reading</p><p className="mt-1.5 truncate text-sm font-semibold text-[#2A1A10]">{d.continue.reading.title}</p><p className="mt-0.5 text-xs text-[#6E5D4E]">{ago(d.continue.reading.createdAt)}</p>
+                <p className="text-[0.7rem] font-semibold uppercase tracking-wider text-[#B96F58]">Latest reading</p><p className="mt-1.5 truncate text-sm font-semibold text-[#45232A]">{d.continue.reading.title}</p><p className="mt-0.5 text-xs text-[#6E5D4E]">{ago(d.continue.reading.createdAt)}</p>
               </Link>
             )}
             {d.continue.conversation && (
               <Link to={`/dashboard/conversations/${d.continue.conversation.id}`} className={`${card} ${cardHover} block p-4 ${focusRing}`}>
-                <p className="text-[0.7rem] font-semibold uppercase tracking-wider text-[#A8803A]">Latest conversation · {d.continue.conversation.featureLabel}</p><p className="mt-1.5 truncate text-sm font-semibold text-[#2A1A10]">{d.continue.conversation.title}</p><p className="mt-0.5 text-xs text-[#6E5D4E]">{ago(d.continue.conversation.lastMessageAt)}</p>
+                <p className="text-[0.7rem] font-semibold uppercase tracking-wider text-[#B96F58]">Latest conversation · {d.continue.conversation.featureLabel}</p><p className="mt-1.5 truncate text-sm font-semibold text-[#45232A]">{d.continue.conversation.title}</p><p className="mt-0.5 text-xs text-[#6E5D4E]">{ago(d.continue.conversation.lastMessageAt)}</p>
               </Link>
             )}
             {lastFeature && (
               <Link to={FEATURE_PATH[lastFeature.key]} className={`${card} ${cardHover} block p-4 ${focusRing}`}>
-                <p className="text-[0.7rem] font-semibold uppercase tracking-wider text-[#A8803A]">Last used feature</p><p className="mt-1.5 truncate text-sm font-semibold text-[#2A1A10]">{lastFeature?.label}</p><p className="mt-0.5 text-xs text-[#6E5D4E]">Open it again</p>
+                <p className="text-[0.7rem] font-semibold uppercase tracking-wider text-[#B96F58]">Last used feature</p><p className="mt-1.5 truncate text-sm font-semibold text-[#45232A]">{lastFeature?.label}</p><p className="mt-0.5 text-xs text-[#6E5D4E]">Open it again</p>
               </Link>
             )}
           </div>
@@ -162,7 +162,7 @@ export function Overview() {
                   <li key={r.id} className="flex items-center gap-3.5 px-4 py-3.5">
                     <IconChip icon={Icon} tone="brown" size="sm" />
                     <Link to={`/dashboard/readings/${r.id}`} className={`min-w-0 flex-1 rounded ${focusRing}`}>
-                      <span className="block truncate text-sm font-semibold text-[#2A1A10] hover:text-[#7A2E0A]">{r.title}</span>
+                      <span className="block truncate text-sm font-semibold text-[#45232A] hover:text-[#7A2E0A]">{r.title}</span>
                       <span className="block truncate text-xs text-[#6E5D4E]">{r.featureLabel} · {ago(r.createdAt)}</span>
                     </Link>
                     <SaveButton saved={r.isSaved} busy={save.busy} onToggle={() => save.toggle(r)} title={r.title} />
@@ -179,14 +179,14 @@ export function Overview() {
             {d.recentActivity.length === 0 ? (
               <p className="text-sm leading-relaxed text-[#6E5D4E]">No activity yet. What you do while signed in will appear here. Only the feature name and time are kept, never what you asked.</p>
             ) : (
-              <ol className="relative space-y-4 before:absolute before:bottom-2 before:left-[1.05rem] before:top-2 before:w-px before:bg-[#E9DDC9]">
+              <ol className="relative space-y-4 before:absolute before:bottom-2 before:left-[1.05rem] before:top-2 before:w-px before:bg-[#EBCBBE]">
                 {d.recentActivity.map((a) => {
                   const Icon = iconFor(a.feature);
                   return (
                     <li key={a.id} className="relative flex items-start gap-3">
-                      <span className="relative z-10 flex h-[2.1rem] w-[2.1rem] shrink-0 items-center justify-center rounded-full border border-[#E9DDC9] bg-[#FFFDF8] text-[#7A2E0A]"><Icon className="h-4 w-4" aria-hidden="true" /></span>
+                      <span className="relative z-10 flex h-[2.1rem] w-[2.1rem] shrink-0 items-center justify-center rounded-full border border-[#EBCBBE] bg-[#FFF8F3] text-[#7A2E0A]"><Icon className="h-4 w-4" aria-hidden="true" /></span>
                       <div className="min-w-0 flex-1 pt-0.5">
-                        <p className="text-sm font-medium text-[#2A1A10]">{a.label}</p>
+                        <p className="text-sm font-medium text-[#45232A]">{a.label}</p>
                         <p className="truncate text-xs text-[#6E5D4E]">{a.featureLabel} · <time dateTime={a.at} title={fmtDateTime(a.at)}>{ago(a.at)}</time></p>
                       </div>
                     </li>
@@ -262,7 +262,7 @@ export function ReadingDetail() {
         <header className={`${card} mb-5 flex flex-wrap items-start gap-4 p-5 sm:p-6`}>
           <IconChip icon={Icon} tone="brown" />
           <div className="min-w-[min(100%,14rem)] flex-1 basis-[14rem]">
-            <h1 className="font-home-serif text-xl font-semibold leading-snug text-[#2A1A10] sm:text-2xl">{r.title}</h1>
+            <h1 className="font-home-serif text-xl font-semibold leading-snug text-[#45232A] sm:text-2xl">{r.title}</h1>
             <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-[#6E5D4E]">
               <FeatureBadge feature={r.feature} label={r.featureLabel} />
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E3EBDD] px-2.5 py-0.5 font-medium text-[#3F5E3D]"><ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />Original saved reading</span>
@@ -274,15 +274,15 @@ export function ReadingDetail() {
             <button className={ghost} onClick={() => setConfirm(true)}><Trash2 className="h-4 w-4" aria-hidden="true" />Delete</button>
           </div>
         </header>
-        <p className="mb-5 rounded-xl border border-[#EFE4D0] bg-[#FBF6EA] px-4 py-3 text-xs leading-relaxed text-[#4A3A2C]">This is the original reading exactly as it was generated on {fmtDateTime(r.createdAt)}. It is not regenerated when you open it.</p>
+        <p className="mb-5 rounded-xl border border-[#EFE4D0] bg-[#FBF6EA] px-4 py-3 text-xs leading-relaxed text-[#805B58]">This is the original reading exactly as it was generated on {fmtDateTime(r.createdAt)}. It is not regenerated when you open it.</p>
         <div data-renderer={rendererKey(r.feature, r.output)}><SavedReadingBody feature={r.feature} output={r.output} /></div>
         <div className="mt-8"><Link to={FEATURE_PATH[r.feature] ?? "/dashboard/readings"} className={ghost}>Make a new {r.featureLabel} reading</Link></div>
       </div>
       {confirm && (
-        <div role="alertdialog" aria-modal="true" aria-labelledby="del-h" className="fixed inset-0 z-50 flex items-center justify-center bg-[#2A1A10]/55 backdrop-blur-[2px] p-4">
+        <div role="alertdialog" aria-modal="true" aria-labelledby="del-h" className="fixed inset-0 z-50 flex items-center justify-center bg-[#45232A]/55 backdrop-blur-[2px] p-4">
           <div className={`${card} w-full max-w-sm bg-white p-6`}>
             <h2 id="del-h" className="font-home-serif font-semibold text-lg">Delete this reading?</h2>
-            <p className="mt-2 text-sm text-[#4A3A2C]">It will be removed from your account and cannot be recovered.</p>
+            <p className="mt-2 text-sm text-[#805B58]">It will be removed from your account and cannot be recovered.</p>
             {del.error && <p role="alert" className="mt-2 text-sm text-red-800">{del.error.message}</p>}
             <div className="mt-5 flex justify-end gap-2">
               <button className={ghost} autoFocus onClick={() => setConfirm(false)}>Cancel</button>
@@ -333,7 +333,7 @@ export function MyActivity() {
               const row = (
                 <div className="flex items-center gap-3.5 px-4 py-3.5 sm:px-5">
                   <IconChip icon={Icon} tone="gold" size="sm" />
-                  <div className="min-w-0 flex-1"><p className="text-sm font-medium text-[#2A1A10]">{i.label}{i.status === "failed" && <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-900">did not complete</span>}</p><p className="truncate text-xs text-[#6E5D4E]">{i.featureLabel}{i.title ? ` · ${i.title}` : ""}</p></div>
+                  <div className="min-w-0 flex-1"><p className="text-sm font-medium text-[#45232A]">{i.label}{i.status === "failed" && <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-900">did not complete</span>}</p><p className="truncate text-xs text-[#6E5D4E]">{i.featureLabel}{i.title ? ` · ${i.title}` : ""}</p></div>
                   <time dateTime={i.at} title={fmtDateTime(i.at)} className="hidden shrink-0 text-xs text-[#6E5D4E] sm:block">{fmtDateTime(i.at)}</time>
                 </div>
               );
@@ -365,8 +365,8 @@ export function Conversations() {
             <li key={c.id}><Link to={`/dashboard/conversations/${c.id}`} className={`${card} ${cardHover} flex items-start gap-4 p-4 sm:p-5 ${focusRing}`}>
               <IconChip icon={iconFor(c.feature)} tone="plum" />
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center justify-between gap-2"><p className="truncate text-sm font-semibold text-[#2A1A10]">{c.title}</p><FeatureBadge feature={c.feature} label={c.featureLabel} /></div>
-                <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-[#4A3A2C]">{c.preview}</p>
+                <div className="flex flex-wrap items-center justify-between gap-2"><p className="truncate text-sm font-semibold text-[#45232A]">{c.title}</p><FeatureBadge feature={c.feature} label={c.featureLabel} /></div>
+                <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-[#805B58]">{c.preview}</p>
                 <p className="mt-2 text-xs text-[#6E5D4E]">Started {fmtDateTime(c.createdAt)} · last active {fmtDateTime(c.lastMessageAt)} · {c.messageCount} messages</p>
               </div>
             </Link></li>
@@ -393,7 +393,7 @@ export function ConversationDetail() {
     <>
       {back}
       <div className={`${card} mx-auto max-w-4xl p-5 sm:p-8`}>
-        <header className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-[#E9DDC9] pb-4">
+        <header className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-[#EBCBBE] pb-4">
           <div className="min-w-0"><h1 className="truncate font-home-serif font-semibold text-2xl">{c.title}</h1><p className="mt-1 text-xs text-[#6E5D4E]"><FeatureBadge feature={c.feature} label={c.featureLabel} /> · started {fmtDateTime(c.createdAt)}</p></div>
           <div className="flex gap-2">
             {canContinue && <Link to={`/inner-voice/chat?conversation=${c.id}`} className={btn}>Continue this conversation</Link>}
@@ -403,7 +403,7 @@ export function ConversationDetail() {
         <ol className="space-y-3" aria-label="Messages">
           {c.messages.map((m) => (
             <li key={m.id} className={m.role === "user" ? "flex justify-end" : "flex justify-start"}>
-              <div className={`max-w-[85%] whitespace-pre-line rounded-2xl px-4 py-3 text-sm leading-relaxed ${m.role === "user" ? "bg-[#3A1C0C] text-[#FBF3E4]" : "border border-[#E9DDC9] bg-[#FBF6EA] text-[#2A1A10]"}`}>
+              <div className={`max-w-[85%] whitespace-pre-line rounded-2xl px-4 py-3 text-sm leading-relaxed ${m.role === "user" ? "bg-[#3A1C0C] text-[#FBF3E4]" : "border border-[#EBCBBE] bg-[#FBF6EA] text-[#45232A]"}`}>
                 <span className="sr-only">{m.role === "user" ? "You: " : "Guide: "}</span>{m.content}
               </div>
             </li>
@@ -412,10 +412,10 @@ export function ConversationDetail() {
         {!canContinue && <p className="mt-5 text-xs text-[#6E5D4E]">Inner Voice chats are kept for reading; they cannot be continued from here.</p>}
       </div>
       {confirm && (
-        <div role="alertdialog" aria-modal="true" aria-labelledby="cdel-h" className="fixed inset-0 z-50 flex items-center justify-center bg-[#2A1A10]/55 backdrop-blur-[2px] p-4">
+        <div role="alertdialog" aria-modal="true" aria-labelledby="cdel-h" className="fixed inset-0 z-50 flex items-center justify-center bg-[#45232A]/55 backdrop-blur-[2px] p-4">
           <div className={`${card} w-full max-w-sm bg-white p-6`}>
             <h2 id="cdel-h" className="font-home-serif font-semibold text-lg">Delete this conversation?</h2>
-            <p className="mt-2 text-sm text-[#4A3A2C]">All its messages will be removed and cannot be recovered.</p>
+            <p className="mt-2 text-sm text-[#805B58]">All its messages will be removed and cannot be recovered.</p>
             <div className="mt-5 flex justify-end gap-2">
               <button className={ghost} autoFocus onClick={() => setConfirm(false)}>Cancel</button>
               <button className={btn} disabled={del.isPending} onClick={() => del.mutate(c.id, { onSuccess: () => nav("/dashboard/conversations", { replace: true }) })}>{del.isPending ? "Deleting…" : "Delete"}</button>

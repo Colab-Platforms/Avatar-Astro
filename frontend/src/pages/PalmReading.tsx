@@ -41,9 +41,9 @@ export default function PalmReading() {
   const { t } = useTranslation();
   return palmistryEnabled() ? <PalmReadingWorkflow /> : (
     <div className="mx-auto w-full max-w-[1536px] px-4 pb-16 pt-24 sm:px-6 sm:pt-28 lg:px-10 xl:px-12">
-      <section className="space-y-3 rounded-3xl border border-[#592209]/15 bg-[#FBF5EC] p-6 shadow-sm sm:p-8">
-        <h1 className="t-h1 text-[#301607]">{t("features.palm-reading.name")}</h1>
-        <p className="max-w-[65ch] text-base leading-relaxed text-[#4A2E1F]">{t("palm.standard.disabled")}</p>
+      <section className="space-y-3 rounded-3xl border border-[#54202e]/15 bg-[#FFF8F3] p-6 shadow-sm sm:p-8">
+        <h1 className="t-h1 text-[#45232a]">{t("features.palm-reading.name")}</h1>
+        <p className="max-w-[65ch] text-base leading-relaxed text-[#805B58]">{t("palm.standard.disabled")}</p>
       </section>
     </div>
   );
@@ -331,34 +331,34 @@ function PalmReadingWorkflow() {
           <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] xl:gap-16">
             <div className="min-w-0 space-y-6">
               <div className="space-y-4">
-                <h1 className="t-hero text-balance text-[#301607]">{t("features.palm-reading.name")}</h1>
-                <p className="max-w-[58ch] text-base leading-relaxed text-[#4A2E1F] sm:text-lg">{t("palm.standard.intro")}</p>
+                <h1 className="t-hero text-balance text-[#45232a]">{t("features.palm-reading.name")}</h1>
+                <p className="max-w-[58ch] text-base leading-relaxed text-[#805B58] sm:text-lg">{t("palm.standard.intro")}</p>
               </div>
               <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <Button type="button" size="lg" className="min-h-12 w-full rounded-xl px-7 text-base shadow-sm transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0 sm:w-auto" onClick={() => input.current?.click()}>
                   <Upload className="h-4 w-4" aria-hidden="true" />
                   {t("palm.upload.button")}
                 </Button>
-                <Button type="button" variant="outline" size="lg" className="min-h-12 w-full rounded-xl border-[#592209]/30 bg-[#FBF5EC] px-7 text-base text-[#301607] transition-transform duration-200 hover:-translate-y-0.5 hover:bg-[#F0DFC7] hover:text-[#301607] active:translate-y-0 sm:w-auto" onClick={() => setStage("camera")}>
+                <Button type="button" variant="outline" size="lg" className="min-h-12 w-full rounded-xl border-[#54202e]/30 bg-[#FFF8F3] px-7 text-base text-[#45232a] transition-transform duration-200 hover:-translate-y-0.5 hover:bg-[#F5DCD0] hover:text-[#45232a] active:translate-y-0 sm:w-auto" onClick={() => setStage("camera")}>
                   <Camera className="h-4 w-4" aria-hidden="true" />
                   {t("palm.standard.openCamera")}
                 </Button>
               </div>
-              <div className="grid gap-4 border-t border-[#592209]/15 pt-6 sm:grid-cols-2">
-                <div className="flex items-start gap-3 text-sm leading-relaxed text-[#6B4A37]">
-                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#592209]" aria-hidden="true" />
+              <div className="grid gap-4 border-t border-[#54202e]/15 pt-6 sm:grid-cols-2">
+                <div className="flex items-start gap-3 text-sm leading-relaxed text-[#805B58]">
+                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#54202e]" aria-hidden="true" />
                   <p>{t("palm.standard.privacy")}</p>
                 </div>
-                <div className="flex items-start gap-3 text-sm leading-relaxed text-[#6B4A37]">
-                  <Sun className="mt-0.5 h-4 w-4 shrink-0 text-[#592209]" aria-hidden="true" />
+                <div className="flex items-start gap-3 text-sm leading-relaxed text-[#805B58]">
+                  <Sun className="mt-0.5 h-4 w-4 shrink-0 text-[#54202e]" aria-hidden="true" />
                   <p>{t("palm.standard.photoGuide")}</p>
                 </div>
               </div>
             </div>
             <div className="mx-auto w-full max-w-[300px] sm:max-w-[360px] lg:ml-auto lg:mr-0 lg:max-w-[410px] xl:max-w-[440px]">
               <div className="group relative">
-                <div className="absolute -bottom-3 -right-3 hidden h-full w-full rounded-2xl border border-[#C9873A]/55 sm:block" aria-hidden="true" />
-                <div className="relative overflow-hidden rounded-2xl border border-[#C9873A]/50 bg-[#121629] shadow-[0_22px_50px_-18px_rgba(89,34,9,0.45)]">
+                <div className="absolute -bottom-3 -right-3 hidden h-full w-full rounded-2xl border border-[#B96F58]/55 sm:block" aria-hidden="true" />
+                <div className="relative overflow-hidden rounded-2xl border border-[#B96F58]/50 bg-[#121629] shadow-[0_22px_50px_-18px_rgba(84, 32, 46,0.45)]">
                   <img
                     src="/images/palm-reading/premium-palm.jpeg"
                     alt={t("palm.hero.imageAlt")}
@@ -372,33 +372,33 @@ function PalmReadingWorkflow() {
           </div>
         </section>
 
-        <section aria-labelledby="palm-lines-overview-title" className="w-full border-y border-[#E0C8B0] bg-[#FBF5EC]">
+        <section aria-labelledby="palm-lines-overview-title" className="w-full border-y border-[#EBCBBE] bg-[#FFF8F3]">
           <div className={`${containerCls} py-12 lg:py-16`}>
             <div className="space-y-2">
-              <h2 id="palm-lines-overview-title" className="t-h2 text-[#301607]">{t("palm.standard.linesTitle")}</h2>
-              <p className="max-w-[65ch] text-sm leading-relaxed text-[#6B4A37] sm:text-base">{t("features.palm-reading.subtitle")}</p>
+              <h2 id="palm-lines-overview-title" className="t-h2 text-[#45232a]">{t("palm.standard.linesTitle")}</h2>
+              <p className="max-w-[65ch] text-sm leading-relaxed text-[#805B58] sm:text-base">{t("features.palm-reading.subtitle")}</p>
             </div>
             <ul className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {palmLines.map(({ id, color }) => (
-                <li key={id} className="rounded-2xl border border-[#592209]/15 bg-[#F5E9D6]/70 p-5 transition-colors hover:border-[#C9873A]/60">
+                <li key={id} className="rounded-2xl border border-[#54202e]/15 bg-[#FCEAE1]/70 p-5 transition-colors hover:border-[#B96F58]/60">
                   <div className="mb-2.5 flex items-center gap-2.5">
                     <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: color }} />
-                    <h3 className="text-base font-semibold text-[#301607]">{t(`palm.standard.lines.${id}`)}</h3>
+                    <h3 className="text-base font-semibold text-[#45232a]">{t(`palm.standard.lines.${id}`)}</h3>
                   </div>
-                  <p className="text-sm leading-relaxed text-[#4A2E1F]">{t(`palm.standard.guide.${id}`)}</p>
+                  <p className="text-sm leading-relaxed text-[#805B58]">{t(`palm.standard.guide.${id}`)}</p>
                 </li>
               ))}
             </ul>
 
-            <div className="mt-12 border-t border-[#592209]/10 pt-10">
-              <h2 className="t-h2 text-[#301607]">{t("palm.guidelines.title")}</h2>
+            <div className="mt-12 border-t border-[#54202e]/10 pt-10">
+              <h2 className="t-h2 text-[#45232a]">{t("palm.guidelines.title")}</h2>
               <div className="mt-6 grid gap-6 md:grid-cols-2">
-                <div className="rounded-2xl border border-[#592209]/15 bg-[#F5E9D6]/70 p-5 sm:p-6">
-                  <h3 className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#592209]">
+                <div className="rounded-2xl border border-[#54202e]/15 bg-[#FCEAE1]/70 p-5 sm:p-6">
+                  <h3 className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#54202e]">
                     <CheckCircle2 className="h-4 w-4 text-[#2e945d]" aria-hidden="true" />
                     {t("palm.guidelines.ideal")}
                   </h3>
-                  <ul className="space-y-2.5 text-sm leading-relaxed text-[#301607]">
+                  <ul className="space-y-2.5 text-sm leading-relaxed text-[#45232a]">
                     {idealGuides.map((item) => (
                       <li key={item} className="flex items-start gap-2.5">
                         <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#2e945d]" aria-hidden="true" />
@@ -407,12 +407,12 @@ function PalmReadingWorkflow() {
                     ))}
                   </ul>
                 </div>
-                <div className="rounded-2xl border border-[#592209]/15 bg-[#F5E9D6]/70 p-5 sm:p-6">
-                  <h3 className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#592209]">
+                <div className="rounded-2xl border border-[#54202e]/15 bg-[#FCEAE1]/70 p-5 sm:p-6">
+                  <h3 className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#54202e]">
                     <XCircle className="h-4 w-4 text-destructive" aria-hidden="true" />
                     {t("palm.guidelines.avoid")}
                   </h3>
-                  <ul className="space-y-2.5 text-sm leading-relaxed text-[#301607]">
+                  <ul className="space-y-2.5 text-sm leading-relaxed text-[#45232a]">
                     {avoidGuides.map((item) => (
                       <li key={item} className="flex items-start gap-2.5">
                         <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" aria-hidden="true" />
@@ -429,70 +429,70 @@ function PalmReadingWorkflow() {
         <PalmEducation />
       </>}
       {stage !== "landing" && <div className={`${containerCls} pb-14 pt-24 sm:pb-16 sm:pt-28`}>
-        {stage === "camera" && <section className="space-y-5 rounded-3xl border border-[#592209]/15 bg-[#FBF5EC] p-5 shadow-sm sm:p-8">
+        {stage === "camera" && <section className="space-y-5 rounded-3xl border border-[#54202e]/15 bg-[#FFF8F3] p-5 shadow-sm sm:p-8">
           <div className="space-y-2">
-            <h1 className="t-h1 text-2xl text-[#301607] sm:text-3xl">{t("palm.standard.openCamera")}</h1>
-            <p className="max-w-[60ch] text-sm leading-relaxed text-[#4A2E1F] sm:text-base">{t("palm.standard.photoGuide")}</p>
+            <h1 className="t-h1 text-2xl text-[#45232a] sm:text-3xl">{t("palm.standard.openCamera")}</h1>
+            <p className="max-w-[60ch] text-sm leading-relaxed text-[#805B58] sm:text-base">{t("palm.standard.photoGuide")}</p>
           </div>
-          <video ref={video} playsInline muted className="max-h-[60vh] w-full max-w-3xl rounded-2xl border border-[#592209]/15 bg-[#301607]/10 object-contain" />
+          <video ref={video} playsInline muted className="max-h-[60vh] w-full max-w-3xl rounded-2xl border border-[#54202e]/15 bg-[#45232a]/10 object-contain" />
           {cameraError && <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{cameraError}</p>}
           <div className="flex flex-wrap gap-3">
             <Button type="button" className="min-h-11 rounded-xl px-5" disabled={!cameraReady} onClick={capture}>{t("palm.standard.capture")}</Button>
-            <Button type="button" variant="outline" className="min-h-11 rounded-xl border-[#592209]/30 px-5 text-[#301607]" onClick={() => input.current?.click()}>{t("palm.upload.button")}</Button>
-            <Button type="button" variant="outline" className="min-h-11 rounded-xl border-[#592209]/30 px-5 text-[#301607]" onClick={reset}>{t("palm.live.cancel")}</Button>
+            <Button type="button" variant="outline" className="min-h-11 rounded-xl border-[#54202e]/30 px-5 text-[#45232a]" onClick={() => input.current?.click()}>{t("palm.upload.button")}</Button>
+            <Button type="button" variant="outline" className="min-h-11 rounded-xl border-[#54202e]/30 px-5 text-[#45232a]" onClick={reset}>{t("palm.live.cancel")}</Button>
           </div>
         </section>}
-        {stage === "preview" && imageUrl && <section className="space-y-5 rounded-3xl border border-[#592209]/15 bg-[#FBF5EC] p-5 shadow-sm sm:p-8" data-testid="palm-preview">
-          <h1 className="t-h1 text-2xl text-[#301607] sm:text-3xl">{t("palm.standard.previewTitle")}</h1>
-          <div className="flex justify-center rounded-2xl border border-[#592209]/10 bg-[#F5E9D6]/50 p-3 sm:p-5">
+        {stage === "preview" && imageUrl && <section className="space-y-5 rounded-3xl border border-[#54202e]/15 bg-[#FFF8F3] p-5 shadow-sm sm:p-8" data-testid="palm-preview">
+          <h1 className="t-h1 text-2xl text-[#45232a] sm:text-3xl">{t("palm.standard.previewTitle")}</h1>
+          <div className="flex justify-center rounded-2xl border border-[#54202e]/10 bg-[#FCEAE1]/50 p-3 sm:p-5">
             <img src={imageUrl} alt={t("palm.results.photoAlt")} className="max-h-[62vh] w-auto max-w-full rounded-xl object-contain" />
           </div>
           <div className="flex flex-wrap gap-3">
             <Button type="button" className="min-h-11 rounded-xl px-5" data-testid="palm-check" onClick={() => void checkPhoto(imageUrl)}>{t("palm.standard.checkPhoto")}</Button>
-            <Button type="button" variant="outline" className="min-h-11 rounded-xl border-[#592209]/30 px-5 text-[#301607]" onClick={reset}>{t("palm.standard.retake")}</Button>
+            <Button type="button" variant="outline" className="min-h-11 rounded-xl border-[#54202e]/30 px-5 text-[#45232a]" onClick={reset}>{t("palm.standard.retake")}</Button>
           </div>
         </section>}
-        {stage === "processing" && <section className="mx-auto max-w-md space-y-5 rounded-3xl border border-[#592209]/15 bg-[#FBF5EC] p-6 text-center shadow-sm sm:p-8" role="status">
-          <h1 className="t-h1 text-2xl text-[#301607]">{t("palm.processing.detecting")}</h1>
-          <progress aria-label={t("palm.processing.detecting")} value={progress} max={100} className="h-2.5 w-full overflow-hidden rounded-full accent-[#592209]" />
-          <Button type="button" variant="outline" className="min-h-11 rounded-xl border-[#592209]/30 px-5 text-[#301607]" onClick={reset}>{t("palm.live.cancel")}</Button>
+        {stage === "processing" && <section className="mx-auto max-w-md space-y-5 rounded-3xl border border-[#54202e]/15 bg-[#FFF8F3] p-6 text-center shadow-sm sm:p-8" role="status">
+          <h1 className="t-h1 text-2xl text-[#45232a]">{t("palm.processing.detecting")}</h1>
+          <progress aria-label={t("palm.processing.detecting")} value={progress} max={100} className="h-2.5 w-full overflow-hidden rounded-full accent-[#54202e]" />
+          <Button type="button" variant="outline" className="min-h-11 rounded-xl border-[#54202e]/30 px-5 text-[#45232a]" onClick={reset}>{t("palm.live.cancel")}</Button>
         </section>}
         {stage === "review" && processed && <section className="space-y-6" data-testid="palm-review">
-          <h1 className="t-h1 text-2xl text-[#301607] sm:text-3xl">{t("palm.standard.reviewTitle")}</h1>
+          <h1 className="t-h1 text-2xl text-[#45232a] sm:text-3xl">{t("palm.standard.reviewTitle")}</h1>
           <div className="grid items-start gap-6 md:grid-cols-2 lg:gap-10">
             <div className="flex min-w-0 justify-center md:justify-start">
               <PalmPhoto photo={processed.photo} />
             </div>
-            <form className="space-y-4 rounded-2xl border border-[#592209]/15 bg-[#FBF5EC] p-5 shadow-sm sm:p-6" onSubmit={confirmPhoto}>
-              <p className="text-sm leading-relaxed text-[#6B4A37]">{t("palm.standard.reviewIntro")}</p>
-              <label className="block text-sm font-medium text-[#301607]">
+            <form className="space-y-4 rounded-2xl border border-[#54202e]/15 bg-[#FFF8F3] p-5 shadow-sm sm:p-6" onSubmit={confirmPhoto}>
+              <p className="text-sm leading-relaxed text-[#805B58]">{t("palm.standard.reviewIntro")}</p>
+              <label className="block text-sm font-medium text-[#45232a]">
                 {t("palm.standard.facing")}
                 <select required value={facing} onChange={(e) => { setFacing(e.currentTarget.value as typeof facing); setReviewError(""); }}
-                  className="mt-1.5 block min-h-11 w-full rounded-lg border border-[#592209]/25 bg-[#FBF5EC] px-3 text-[#301607] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E58A45]">
+                  className="mt-1.5 block min-h-11 w-full rounded-lg border border-[#54202e]/25 bg-[#FFF8F3] px-3 text-[#45232a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B96F58]">
                   <option value="">{t("palm.standard.choose")}</option>
                   <option value="palm">{t("palm.standard.palmSide")}</option>
                   <option value="back">{t("palm.standard.backSide")}</option>
                 </select>
               </label>
               {facing !== "back" && <>
-                <label className="block text-sm font-medium text-[#301607]">
+                <label className="block text-sm font-medium text-[#45232a]">
                   {t("palm.results.handInPhoto")}
                   <select required value={actualHand} onChange={(e) => { setActualHand(e.currentTarget.value as typeof actualHand); setReviewError(""); }}
-                    className="mt-1.5 block min-h-11 w-full rounded-lg border border-[#592209]/25 bg-[#FBF5EC] px-3 text-[#301607] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E58A45]">
+                    className="mt-1.5 block min-h-11 w-full rounded-lg border border-[#54202e]/25 bg-[#FFF8F3] px-3 text-[#45232a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B96F58]">
                     <option value="">{t("palm.standard.choose")}</option>
                     <option value="Left">{t("palm.handedness.Left")}</option>
                     <option value="Right">{t("palm.handedness.Right")}</option>
                   </select>
                 </label>
-                <label className="flex min-h-11 cursor-pointer items-start gap-2.5 rounded-lg py-1.5 text-sm leading-relaxed text-[#4A2E1F]">
-                  <input type="checkbox" checked={mirrored} className="mt-1 h-4 w-4 shrink-0 accent-[#592209]"
+                <label className="flex min-h-11 cursor-pointer items-start gap-2.5 rounded-lg py-1.5 text-sm leading-relaxed text-[#805B58]">
+                  <input type="checkbox" checked={mirrored} className="mt-1 h-4 w-4 shrink-0 accent-[#54202e]"
                     onChange={(e) => { setMirrored(e.currentTarget.checked); setReviewError(""); }} />
                   <span>{t("palm.standard.mirrored")}</span>
                 </label>
-                <label className="block text-sm font-medium text-[#301607]">
+                <label className="block text-sm font-medium text-[#45232a]">
                   {t("palm.standard.dominance")}
                   <select required value={dominance} onChange={(e) => setDominance(e.currentTarget.value as typeof dominance)}
-                    className="mt-1.5 block min-h-11 w-full rounded-lg border border-[#592209]/25 bg-[#FBF5EC] px-3 text-[#301607] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E58A45]">
+                    className="mt-1.5 block min-h-11 w-full rounded-lg border border-[#54202e]/25 bg-[#FFF8F3] px-3 text-[#45232a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B96F58]">
                     <option value="">{t("palm.standard.choose")}</option>
                     <option value="Left">{t("palm.handedness.Left")}</option>
                     <option value="Right">{t("palm.handedness.Right")}</option>
@@ -505,44 +505,44 @@ function PalmReadingWorkflow() {
                 <Button type="submit" className="min-h-11 rounded-xl px-5" data-testid="palm-confirm-photo" disabled={!facing || (facing !== "back" && (!actualHand || !dominance))}>
                   {t(facing === "back" ? "palm.standard.rejectPhoto" : "palm.standard.autoAnalyze")}
                 </Button>
-                <Button type="button" variant="outline" className="min-h-11 rounded-xl border-[#592209]/30 px-5 text-[#301607]" onClick={reset}>{t("palm.standard.retake")}</Button>
+                <Button type="button" variant="outline" className="min-h-11 rounded-xl border-[#54202e]/30 px-5 text-[#45232a]" onClick={reset}>{t("palm.standard.retake")}</Button>
               </div>
             </form>
           </div>
         </section>}
-        {stage === "detecting" && <section className="mx-auto max-w-md space-y-5 rounded-3xl border border-[#592209]/15 bg-[#FBF5EC] p-6 text-center shadow-sm sm:p-8" role="status">
-          <h1 className="t-h1 text-2xl text-[#301607]">{t("palm.standard.autoDetecting")}</h1>
-          <progress aria-label={t("palm.standard.autoDetecting")} className="h-2.5 w-full overflow-hidden rounded-full accent-[#592209]" />
-          <Button type="button" variant="outline" className="min-h-11 rounded-xl border-[#592209]/30 px-5 text-[#301607]" onClick={reset}>{t("palm.live.cancel")}</Button>
+        {stage === "detecting" && <section className="mx-auto max-w-md space-y-5 rounded-3xl border border-[#54202e]/15 bg-[#FFF8F3] p-6 text-center shadow-sm sm:p-8" role="status">
+          <h1 className="t-h1 text-2xl text-[#45232a]">{t("palm.standard.autoDetecting")}</h1>
+          <progress aria-label={t("palm.standard.autoDetecting")} className="h-2.5 w-full overflow-hidden rounded-full accent-[#54202e]" />
+          <Button type="button" variant="outline" className="min-h-11 rounded-xl border-[#54202e]/30 px-5 text-[#45232a]" onClick={reset}>{t("palm.live.cancel")}</Button>
         </section>}
         {stage === "detected" && processed && (() => {
           const ids = ["heart", "head", "life", "fate"] as const;
           const paths = Object.fromEntries(ids.map((id) => [id, lines[id]?.path]));
           const anyLine = ids.some((id) => lines[id]?.status === "DETECTED" || lines[id]?.status === "UNCERTAIN");
           return <section className="space-y-6" data-testid="palm-detected">
-            <h1 className="t-h1 text-2xl text-[#301607] sm:text-3xl">{t("palm.standard.detectedTitle")}</h1>
+            <h1 className="t-h1 text-2xl text-[#45232a] sm:text-3xl">{t("palm.standard.detectedTitle")}</h1>
             <div className="grid items-start gap-6 md:grid-cols-2 lg:gap-10">
               <div className="flex min-w-0 justify-center md:justify-start">
                 <PalmPhoto photo={processed.photo} paths={paths} />
               </div>
-              <div className="space-y-4 rounded-2xl border border-[#592209]/15 bg-[#FBF5EC] p-5 shadow-sm sm:p-6">
-                <p className="text-sm leading-relaxed text-[#6B4A37]">{anyLine ? t("palm.standard.detectedIntro") : t("palm.standard.noAutoLines")}</p>
-                <ul className="divide-y divide-[#592209]/10 text-sm">
+              <div className="space-y-4 rounded-2xl border border-[#54202e]/15 bg-[#FFF8F3] p-5 shadow-sm sm:p-6">
+                <p className="text-sm leading-relaxed text-[#805B58]">{anyLine ? t("palm.standard.detectedIntro") : t("palm.standard.noAutoLines")}</p>
+                <ul className="divide-y divide-[#54202e]/10 text-sm">
                   {ids.map((id) => (
                     <li key={id} className="flex items-center justify-between gap-3 py-2.5">
-                      <span className="font-medium text-[#301607]">{t(`palm.standard.lines.${id}`)}</span>
-                      <span className="text-[#6B4A37]">{t(`palm.standard.status.${lines[id]?.status ?? "NOT_OBSERVED"}`)}</span>
+                      <span className="font-medium text-[#45232a]">{t(`palm.standard.lines.${id}`)}</span>
+                      <span className="text-[#805B58]">{t(`palm.standard.status.${lines[id]?.status ?? "NOT_OBSERVED"}`)}</span>
                     </li>
                   ))}
                 </ul>
-                <p className="text-xs leading-relaxed text-[#6B4A37]">{t("palm.standard.detectedNote")}</p>
+                <p className="text-xs leading-relaxed text-[#805B58]">{t("palm.standard.detectedNote")}</p>
                 {reportError && <p className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive" role="alert">{reportError}</p>}
                 <div className="flex flex-wrap gap-3 pt-1">
                   {anyLine && <Button type="button" className="min-h-11 rounded-xl px-5" data-testid="palm-detected-generate" disabled={submitting} onClick={() => void generateReport()}>
                     {t(submitting ? "palm.standard.generating" : "palm.standard.generate")}
                   </Button>}
-                  <Button type="button" variant="outline" className="min-h-11 rounded-xl border-[#592209]/30 px-5 text-[#301607]" onClick={() => setStage("tracing")}>{t("palm.standard.adjustLines")}</Button>
-                  <Button type="button" variant="outline" className="min-h-11 rounded-xl border-[#592209]/30 px-5 text-[#301607]" onClick={reset}>{t("palm.standard.retake")}</Button>
+                  <Button type="button" variant="outline" className="min-h-11 rounded-xl border-[#54202e]/30 px-5 text-[#45232a]" onClick={() => setStage("tracing")}>{t("palm.standard.adjustLines")}</Button>
+                  <Button type="button" variant="outline" className="min-h-11 rounded-xl border-[#54202e]/30 px-5 text-[#45232a]" onClick={reset}>{t("palm.standard.retake")}</Button>
                 </div>
               </div>
             </div>
@@ -570,13 +570,13 @@ function PalmReadingWorkflow() {
           report={report.data} observation={report.observation} photo={processed.photo}
           onRetake={reset} onEdit={() => setStage("tracing")}
         />}
-        {stage === "retake" && <section className="mx-auto max-w-lg space-y-5 rounded-3xl border border-[#592209]/15 bg-[#FBF5EC] p-6 shadow-sm sm:p-8" data-testid="palm-retake">
-          <h1 className="t-h1 text-2xl text-[#301607] sm:text-3xl">{t("palm.retake.title")}</h1>
+        {stage === "retake" && <section className="mx-auto max-w-lg space-y-5 rounded-3xl border border-[#54202e]/15 bg-[#FFF8F3] p-6 shadow-sm sm:p-8" data-testid="palm-retake">
+          <h1 className="t-h1 text-2xl text-[#45232a] sm:text-3xl">{t("palm.retake.title")}</h1>
           <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm leading-relaxed text-destructive">{imageError}</p>
           <div className="flex flex-wrap gap-3">
             <Button type="button" className="min-h-11 rounded-xl px-5" onClick={() => input.current?.click()}>{t("palm.retake.uploadAnother")}</Button>
-            <Button type="button" variant="outline" className="min-h-11 rounded-xl border-[#592209]/30 px-5 text-[#301607]" onClick={() => setStage("camera")}>{t("palm.standard.openCamera")}</Button>
-            <Button type="button" variant="outline" className="min-h-11 rounded-xl border-[#592209]/30 px-5 text-[#301607]" onClick={reset}>{t("palm.retake.back")}</Button>
+            <Button type="button" variant="outline" className="min-h-11 rounded-xl border-[#54202e]/30 px-5 text-[#45232a]" onClick={() => setStage("camera")}>{t("palm.standard.openCamera")}</Button>
+            <Button type="button" variant="outline" className="min-h-11 rounded-xl border-[#54202e]/30 px-5 text-[#45232a]" onClick={reset}>{t("palm.retake.back")}</Button>
           </div>
         </section>}
       </div>}

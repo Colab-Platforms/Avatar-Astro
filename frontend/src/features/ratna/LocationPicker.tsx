@@ -161,8 +161,8 @@ const LocationPicker = ({ value, onSelect, error, disabled, compactList, inputId
           className={`ratna-listbox absolute z-30 w-full overflow-auto ${compactList ? "" : "mt-1 max-h-64"}`}
           style={compactList ? { maxHeight: fit?.maxHeight ?? 256, ...(fit?.up ? { bottom: "100%", marginBottom: 4 } : { marginTop: 4 }) } : undefined}
         >
-          {state === "loading" && <li className="px-4 py-3 text-[#4A2E1F]">Searching…</li>}
-          {state === "empty" && <li className="px-4 py-3 text-[#4A2E1F]">No places found. Try a nearby larger town.</li>}
+          {state === "loading" && <li className="px-4 py-3 text-[#805B58]">Searching…</li>}
+          {state === "empty" && <li className="px-4 py-3 text-[#805B58]">No places found. Try a nearby larger town.</li>}
           {state === "error" && (
             <li className="px-4 py-3 text-[#7A2216]">
               {errorMsg}{" "}
