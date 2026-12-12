@@ -55,10 +55,10 @@ const ScoreRing = ({ total }: { total: number }) => {
   const c = 2 * Math.PI * r;
   return (
     <svg viewBox="0 0 130 130" className="h-40 w-40 shrink-0" role="img" aria-label={t("gunaMilan.ring.aria", { total })}>
-      <circle cx="65" cy="65" r={r} fill="none" stroke="#592209" strokeOpacity="0.15" strokeWidth="10" />
-      <circle cx="65" cy="65" r={r} fill="none" stroke="#592209" strokeWidth="10" strokeLinecap="round" strokeDasharray={`${(total / 36) * c} ${c}`} transform="rotate(-90 65 65)" />
-      <text x="65" y="68" textAnchor="middle" fontSize="30" fontWeight="700" fill="#301607">{total}</text>
-      <text x="65" y="86" textAnchor="middle" fontSize="12" fill="#6B4A37">{t("gunaMilan.ring.outOf")}</text>
+      <circle cx="65" cy="65" r={r} fill="none" stroke="#54202e" strokeOpacity="0.15" strokeWidth="10" />
+      <circle cx="65" cy="65" r={r} fill="none" stroke="#54202e" strokeWidth="10" strokeLinecap="round" strokeDasharray={`${(total / 36) * c} ${c}`} transform="rotate(-90 65 65)" />
+      <text x="65" y="68" textAnchor="middle" fontSize="30" fontWeight="700" fill="#45232a">{total}</text>
+      <text x="65" y="86" textAnchor="middle" fontSize="12" fill="#805B58">{t("gunaMilan.ring.outOf")}</text>
     </svg>
   );
 };
@@ -122,13 +122,13 @@ const GunaMilanPanel = ({ people, onAddDetails }: { people: [MatchPersonInput, M
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
 
-  const box = "rounded-2xl border border-[#592209]/20 bg-[#FBF5EC] p-4 sm:p-5";
+  const box = "rounded-2xl border border-[#54202e]/20 bg-[#FFF8F3] p-4 sm:p-5";
   const insight = res ? interpret(t, res.ashtakoota.kootas, ordered[0].name, ordered[1].name) : null;
 
   return (
-    <section className="mx-auto mb-10 max-w-[1100px] space-y-4 px-5 text-[#301607]" data-testid="guna-milan" aria-label={t("gunaMilan.ariaLabel")}>
-      <div className={box + " border-[#C9873A]/50 bg-[#FFF7E6]"}>
-        <h2 className="text-xl font-semibold text-[#592209] sm:text-2xl">
+    <section className="mx-auto mb-10 max-w-[1100px] space-y-4 px-5 text-[#45232a]" data-testid="guna-milan" aria-label={t("gunaMilan.ariaLabel")}>
+      <div className={box + " border-[#B96F58]/50 bg-[#FFF4EC]"}>
+        <h2 className="text-xl font-semibold text-[#54202e] sm:text-2xl">
           <Trans i18nKey="gunaMilan.title" components={{ ashta: <TermInfo term="Ashtakoota">x</TermInfo> }} />
         </h2>
         <p className="mt-2 text-base leading-relaxed">
@@ -139,17 +139,17 @@ const GunaMilanPanel = ({ people, onAddDetails }: { people: [MatchPersonInput, M
         </p>
         {!ready && (
           <div className="mt-3 space-y-2" data-testid="guna-needs-details">
-            <p className="rounded-lg border border-[#C9873A]/50 bg-[#FBF5EC] p-3 text-base">
+            <p className="rounded-lg border border-[#B96F58]/50 bg-[#FFF8F3] p-3 text-base">
               <Trans i18nKey="gunaMilan.needsDetails" components={{ lagna: <TermInfo term="Lagna">x</TermInfo> }} />
             </p>
-            <button type="button" onClick={onAddDetails} className="rounded-full bg-[#592209] px-6 py-2.5 text-base font-semibold text-[#F5E9D6]">{t("gunaMilan.addDetails")}</button>
+            <button type="button" onClick={onAddDetails} className="rounded-full bg-[#54202e] px-6 py-2.5 text-base font-semibold text-[#FCEAE1]">{t("gunaMilan.addDetails")}</button>
           </div>
         )}
         {state === "loading" && <p className="mt-3 text-base" role="status">{t("gunaMilan.calculating")}</p>}
         {state === "error" && (
           <div role="alert" className="mt-3 rounded-lg border border-[#9B2C1D]/40 bg-[#9B2C1D]/10 p-3 text-[#7A2216]" data-testid="guna-unavailable">
             <p>{error}</p>
-            <button type="button" onClick={run} className="mt-2 rounded-full border border-[#592209] px-4 py-1.5 text-sm font-semibold text-[#592209]">{t("gunaMilan.tryAgain")}</button>
+            <button type="button" onClick={run} className="mt-2 rounded-full border border-[#54202e] px-4 py-1.5 text-sm font-semibold text-[#54202e]">{t("gunaMilan.tryAgain")}</button>
           </div>
         )}
       </div>
@@ -159,32 +159,32 @@ const GunaMilanPanel = ({ people, onAddDetails }: { people: [MatchPersonInput, M
           <div className={box + " flex flex-col items-center gap-4 sm:flex-row"}>
             <ScoreRing total={res.ashtakoota.total} />
             <div>
-              <p className="text-lg font-semibold text-[#592209]">{t("gunaMilan.totalLine", { total: res.ashtakoota.total, band: tb(t, g, res.ashtakoota.band) })}</p>
+              <p className="text-lg font-semibold text-[#54202e]">{t("gunaMilan.totalLine", { total: res.ashtakoota.total, band: tb(t, g, res.ashtakoota.band) })}</p>
               <p className="mt-1 text-base leading-relaxed">{insight.summary}</p>
               <ExplainTerms terms={["Chandra Rashi", "Nakshatra", "Pada", "Guna Milan"]} label={t("gunaMilan.termsSummary")} />
-              <p className="mt-1 text-sm text-[#6B4A37]">
+              <p className="mt-1 text-sm text-[#805B58]">
                 {t("gunaMilan.moonLine", { name: ordered[0].name, sign: g("rashi", res.ashtakoota.moons.a.sign), nakshatra: g("nakshatra", res.ashtakoota.moons.a.nakshatra), pada: res.ashtakoota.moons.a.pada })}{" "}
                 {t("gunaMilan.moonLine", { name: ordered[1].name, sign: g("rashi", res.ashtakoota.moons.b.sign), nakshatra: g("nakshatra", res.ashtakoota.moons.b.nakshatra), pada: res.ashtakoota.moons.b.pada })}
               </p>
-              <p className="mt-1 text-sm text-[#6B4A37]">{t("gunaMilan.convention")}</p>
+              <p className="mt-1 text-sm text-[#805B58]">{t("gunaMilan.convention")}</p>
             </div>
           </div>
 
           <div className={box}>
-            <h3 className="mb-2 text-lg font-semibold text-[#592209]">{t("gunaMilan.table.title")}</h3>
+            <h3 className="mb-2 text-lg font-semibold text-[#54202e]">{t("gunaMilan.table.title")}</h3>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[560px] text-left text-base" data-testid="guna-table">
-                <thead className="text-sm text-[#6B4A37]">
+                <thead className="text-sm text-[#805B58]">
                   <tr><th className="py-1 pr-3"><TermInfo term="Koota">Koota</TermInfo></th><th className="py-1 pr-3">{t("gunaMilan.table.score")}</th><th className="py-1 pr-3">{ordered[0].name}</th><th className="py-1 pr-3">{ordered[1].name}</th><th className="py-1">{t("gunaMilan.table.looksAt")}</th></tr>
                 </thead>
                 <tbody>
                   {res.ashtakoota.kootas.map((k) => (
-                    <tr key={k.koota} className="border-t border-[#592209]/15 align-top">
+                    <tr key={k.koota} className="border-t border-[#54202e]/15 align-top">
                       <td className="py-1.5 pr-3 font-semibold"><TermInfo term={k.koota}>{tbName(t, k.koota)}</TermInfo></td>
                       <td className="py-1.5 pr-3">{k.score} / {k.max}</td>
                       <td className="py-1.5 pr-3">{tbCell(t, g, k.koota, k.a)}</td>
                       <td className="py-1.5 pr-3">{tbCell(t, g, k.koota, k.b)}</td>
-                      <td className="py-1.5 text-[15px] text-[#4A2E1F]">{t("gunaMilan.table.measuresNote", { measures: helpOf(t, k.koota, "measures"), note: tb(t, g, k.note) })}</td>
+                      <td className="py-1.5 text-[15px] text-[#805B58]">{t("gunaMilan.table.measuresNote", { measures: helpOf(t, k.koota, "measures"), note: tb(t, g, k.note) })}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -193,7 +193,7 @@ const GunaMilanPanel = ({ people, onAddDetails }: { people: [MatchPersonInput, M
           </div>
 
           <div className={box}>
-            <h3 className="mb-2 text-lg font-semibold text-[#592209]">{t("gunaMilan.doshas.title")}</h3>
+            <h3 className="mb-2 text-lg font-semibold text-[#54202e]">{t("gunaMilan.doshas.title")}</h3>
             <ul className="space-y-2">
               {res.ashtakoota.doshas.map((d) => (
                 <li key={d.name}>
@@ -208,7 +208,7 @@ const GunaMilanPanel = ({ people, onAddDetails }: { people: [MatchPersonInput, M
           </div>
 
           <div className={box}>
-            <h3 className="mb-2 text-lg font-semibold text-[#592209]">{t("gunaMilan.plain.title")}</h3>
+            <h3 className="mb-2 text-lg font-semibold text-[#54202e]">{t("gunaMilan.plain.title")}</h3>
             <ul className="list-disc space-y-1.5 pl-5 text-base leading-relaxed">
               <li><strong>{t("gunaMilan.plain.strengths")}</strong> {insight.strong.length ? t("gunaMilan.plain.strongList", { items: insight.strong.map((n) => t("gunaMilan.plain.strongItem", { name: tbName(t, n), measures: helpOf(t, n, "measures") })).join("; ") }) : t("gunaMilan.insight.noFull")}</li>
               <li><strong>{t("gunaMilan.plain.challenges")}</strong> {insight.weak.length ? t("gunaMilan.plain.weakList", { items: insight.weak.map((n) => t("gunaMilan.plain.weakItem", { name: tbName(t, n), low: helpOf(t, n, "low") })).join("; ") }) : t("gunaMilan.insight.noZero")}</li>
@@ -219,22 +219,22 @@ const GunaMilanPanel = ({ people, onAddDetails }: { people: [MatchPersonInput, M
           </div>
 
           <div className={box}>
-            <h3 className="mb-3 text-lg font-semibold text-[#592209]"><Trans i18nKey="gunaMilan.charts.title" components={{ d1: <TermInfo term="D1 (Rashi chart)">x</TermInfo> }} /></h3>
+            <h3 className="mb-3 text-lg font-semibold text-[#54202e]"><Trans i18nKey="gunaMilan.charts.title" components={{ d1: <TermInfo term="D1 (Rashi chart)">x</TermInfo> }} /></h3>
             <div className="grid gap-6 md:grid-cols-2">
               <div><p className="mb-1 text-center font-semibold">{ordered[0].name}</p><D1Chart k={res.a} /></div>
               <div><p className="mb-1 text-center font-semibold">{ordered[1].name}</p><D1Chart k={res.b} /></div>
             </div>
-            <p className="mt-3 text-sm text-[#6B4A37]">
+            <p className="mt-3 text-sm text-[#805B58]">
               <Trans i18nKey="gunaMilan.charts.legend" components={{ rashi: <TermInfo term="Rashi">x</TermInfo> }} />
             </p>
             <ExplainTerms terms={["Rahu", "Ketu"]} />
           </div>
 
           <details className={box} data-testid="guna-method">
-            <summary className="cursor-pointer text-lg font-semibold text-[#592209]">{t("gunaMilan.method.title")}</summary>
+            <summary className="cursor-pointer text-lg font-semibold text-[#54202e]">{t("gunaMilan.method.title")}</summary>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-[15px]">{res.ashtakoota.method.map((m) => <li key={m}>{tb(t, g, m)}</li>)}</ul>
             <ExplainTerms terms={findTerms(res.ashtakoota.method.join(" "))} label={t("gunaMilan.method.terms")} />
-            <p className="mt-2 text-sm text-[#6B4A37]">{t("gunaMilan.method.disclaimer")}</p>
+            <p className="mt-2 text-sm text-[#805B58]">{t("gunaMilan.method.disclaimer")}</p>
           </details>
         </div>
       )}

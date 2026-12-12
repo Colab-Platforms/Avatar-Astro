@@ -11,18 +11,18 @@ import { buildKundaliGuide, type Insight } from "./kundaliInsights";
 const Block = ({ title, question, items, testId }: { title: string; question: string; items: Insight[]; testId: string }) => {
   const { t } = useTranslation();
   return (
-  <section className="rounded-2xl border border-[#592209]/20 bg-[#FBF5EC] p-4 sm:p-5" data-testid={testId} aria-label={title}>
-    <h3 className="text-lg font-semibold text-[#592209] sm:text-xl">{title}</h3>
-    <p className="mb-3 text-sm italic text-[#6B4A37]">{question}</p>
+  <section className="rounded-2xl border border-[#54202e]/20 bg-[#FFF8F3] p-4 sm:p-5" data-testid={testId} aria-label={title}>
+    <h3 className="text-lg font-semibold text-[#54202e] sm:text-xl">{title}</h3>
+    <p className="mb-3 text-sm italic text-[#805B58]">{question}</p>
     {items.length === 0 ? (
-      <p className="text-base text-[#4A2E1F]">{t("kundali.guide.emptyGroup")}</p>
+      <p className="text-base text-[#805B58]">{t("kundali.guide.emptyGroup")}</p>
     ) : (
       <ul className="space-y-3">
         {items.map((it) => (
-          <li key={it.title} className="rounded-xl border border-[#592209]/15 bg-[#F5E9D6]/60 p-3">
-            <p className="font-semibold text-[#301607]">{it.title}</p>
-            <p className="mt-1 text-[15.5px] leading-relaxed text-[#301607]"><span className="mr-1 rounded bg-[#592209] px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#F5E9D6]">{t("kundali.guide.inYourChart")}</span>{it.fact}</p>
-            <p className="mt-1.5 text-[15.5px] leading-relaxed text-[#4A2E1F]"><span className="mr-1 rounded bg-[#C9873A] px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#301607]">{t("kundali.guide.traditionally")}</span>{it.meaning}</p>
+          <li key={it.title} className="rounded-xl border border-[#54202e]/15 bg-[#FCEAE1]/60 p-3">
+            <p className="font-semibold text-[#45232a]">{it.title}</p>
+            <p className="mt-1 text-[15.5px] leading-relaxed text-[#45232a]"><span className="mr-1 rounded bg-[#54202e] px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#FCEAE1]">{t("kundali.guide.inYourChart")}</span>{it.fact}</p>
+            <p className="mt-1.5 text-[15.5px] leading-relaxed text-[#805B58]"><span className="mr-1 rounded bg-[#B96F58] px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#45232a]">{t("kundali.guide.traditionally")}</span>{it.meaning}</p>
           </li>
         ))}
       </ul>
@@ -48,9 +48,9 @@ export const KundaliGuide = ({ k }: { k: KundaliResult }) => {
   const g = buildKundaliGuide(k, reviewed.key === `${lang}|${facts}` ? reviewed.rules : {});
   return (
     <div className="space-y-4" data-testid="kundali-guide">
-      <section className="rounded-2xl border border-[#C9873A]/50 bg-[#FFF7E6] p-4 sm:p-5" data-testid="kundali-intro">
-        <h2 className="text-xl font-semibold text-[#592209] sm:text-2xl">{t("kundali.guide.introTitle")}</h2>
-        <p className="mt-2 text-base leading-relaxed text-[#301607]">
+      <section className="rounded-2xl border border-[#B96F58]/50 bg-[#FFF4EC] p-4 sm:p-5" data-testid="kundali-intro">
+        <h2 className="text-xl font-semibold text-[#54202e] sm:text-2xl">{t("kundali.guide.introTitle")}</h2>
+        <p className="mt-2 text-base leading-relaxed text-[#45232a]">
           {t("kundali.guide.introBody")}
           <strong> {t("kundali.guide.inYourChartBold")}</strong> {t("kundali.guide.introMid")} <strong>{t("kundali.guide.traditionallyBold")}</strong> {t("kundali.guide.introEnd")}
         </p>
@@ -60,7 +60,7 @@ export const KundaliGuide = ({ k }: { k: KundaliResult }) => {
       <Block testId="kundali-important" title={t("kundali.guide.important.title")} question={t("kundali.guide.important.question")} items={g.important} />
 
       {g.notes.length > 0 && (
-        <ul className="list-disc space-y-1 rounded-2xl border border-[#592209]/20 bg-[#FBF5EC] p-4 pl-8 text-[15.5px] text-[#301607]" data-testid="kundali-guide-notes">
+        <ul className="list-disc space-y-1 rounded-2xl border border-[#54202e]/20 bg-[#FFF8F3] p-4 pl-8 text-[15.5px] text-[#45232a]" data-testid="kundali-guide-notes">
           {g.notes.map((n) => <li key={n}>{n}</li>)}
         </ul>
       )}

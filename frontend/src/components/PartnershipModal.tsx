@@ -9,8 +9,8 @@ interface Props {
 }
 
 const inputCls =
-  "w-full rounded-lg border border-[#592209]/30 bg-white px-3 py-2.5 text-base text-[#2C1810] placeholder:text-[#2C1810]/35 focus:border-[#592209] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#592209]/40";
-const labelCls = "mb-1 block text-sm font-semibold text-[#2C1810]";
+  "w-full rounded-lg border border-[#54202e]/30 bg-white px-3 py-2.5 text-base text-[#45232A] placeholder:text-[#45232A]/35 focus:border-[#54202e] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#54202e]/40";
+const labelCls = "mb-1 block text-sm font-semibold text-[#45232A]";
 const errCls = "mt-1 text-sm text-red-700";
 
 const PartnershipModal = ({ open, onOpenChange }: Props) => {
@@ -87,18 +87,18 @@ const PartnershipModal = ({ open, onOpenChange }: Props) => {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-h-[90vh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto border-[#592209]/25 bg-[#FFFBF5] p-5 text-[#2C1810] sm:p-7">
+      <DialogContent className="max-h-[90vh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto border-[#54202e]/25 bg-[#FFFBF5] p-5 text-[#45232A] sm:p-7">
         {done ? (
           <div className="py-6 text-center" role="status">
-            <CheckCircle2 className="mx-auto mb-3 text-[#592209]" size={44} aria-hidden="true" />
+            <CheckCircle2 className="mx-auto mb-3 text-[#54202e]" size={44} aria-hidden="true" />
             <DialogTitle className="mb-2 text-xl">Thank you</DialogTitle>
-            <DialogDescription className="text-[#2C1810]/75">
+            <DialogDescription className="text-[#45232A]/75">
               Our team has received your partnership enquiry and will reply to {form.email.trim()}.
             </DialogDescription>
             <button
               type="button"
               onClick={() => handleOpenChange(false)}
-              className="mt-6 rounded-lg bg-[#592209] px-6 py-2.5 text-sm font-bold uppercase tracking-wider text-[#F5E9D6] hover:bg-[#461B07]"
+              className="mt-6 rounded-lg bg-[#54202e] px-6 py-2.5 text-sm font-bold uppercase tracking-wider text-[#FCEAE1] hover:bg-[#722E40]"
             >
               Close
             </button>
@@ -107,7 +107,7 @@ const PartnershipModal = ({ open, onOpenChange }: Props) => {
           <>
             <DialogHeader>
               <DialogTitle className="text-xl">Partner With Us</DialogTitle>
-              <DialogDescription className="text-[#2C1810]/70">
+              <DialogDescription className="text-[#45232A]/70">
                 Tell us about your temple and we will get back to you about bringing your darshan online.
               </DialogDescription>
             </DialogHeader>
@@ -151,7 +151,7 @@ const PartnershipModal = ({ open, onOpenChange }: Props) => {
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#592209] px-6 py-3 text-sm font-bold uppercase tracking-wider text-[#F5E9D6] transition hover:bg-[#461B07] disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#54202e] px-6 py-3 text-sm font-bold uppercase tracking-wider text-[#FCEAE1] transition hover:bg-[#722E40] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {submitting ? (
                   <>

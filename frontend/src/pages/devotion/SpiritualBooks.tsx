@@ -54,7 +54,7 @@ function Description({ text }: { text: string }) {
     <div className="mt-2">
       <p ref={ref} className={`break-words font-home-sans text-sm leading-relaxed text-[#5b3a2a] ${open ? "" : "line-clamp-2"}`}>{text}</p>
       {(overflows || open) && (
-        <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="mt-1 font-home-sans text-sm font-semibold text-[#B8892B] underline-offset-2 hover:text-[#7A1F14] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BC6A4D]">
+        <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="mt-1 font-home-sans text-sm font-semibold text-[#B96F58] underline-offset-2 hover:text-[#722E40] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B96F58]">
           {open ? t("spiritualBooks.readLess") : t("spiritualBooks.readMore")}
         </button>
       )}
@@ -83,15 +83,15 @@ export default function SpiritualBooksPage() {
     <DevotionLayout>
       <div className="relative z-10 mx-auto max-w-[88rem] px-4 pb-14 pt-28 sm:px-6 sm:pt-24 lg:px-10">
         <header className="max-w-3xl">
-          <h1 className="hl-serif t-h1 text-[#592209]">{t("spiritualBooks.title")}</h1>
+          <h1 className="hl-serif t-h1 text-[#54202e]">{t("spiritualBooks.title")}</h1>
           <div className="mt-2"><LotusDivider label={t("spiritualBooks.dividerAlt")} /></div>
           <p className="mt-3 font-home-sans text-base leading-relaxed text-[#5b3a2a] md:text-lg">{t("spiritualBooks.intro")}</p>
           {/* Library Switcher */}
           <div className="mt-5 flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#BC6A4D] px-4 py-1.5 text-xs font-semibold text-[#FFF8F2] shadow-sm">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#B96F58] px-4 py-1.5 text-xs font-semibold text-[#FFF8F2] shadow-sm">
               <BookOpen size={13} aria-hidden="true" /> {t("nav.spiritualBooks", { defaultValue: "Spiritual Books" })}
             </span>
-            <Link to="/devotion/mantras-chants" className="inline-flex items-center gap-1.5 rounded-full border border-[#592209]/20 bg-[#592209]/5 px-4 py-1.5 text-xs font-medium text-[#592209] transition-colors hover:bg-[#592209]/10">
+            <Link to="/devotion/mantras-chants" className="inline-flex items-center gap-1.5 rounded-full border border-[#54202e]/20 bg-[#54202e]/5 px-4 py-1.5 text-xs font-medium text-[#54202e] transition-colors hover:bg-[#54202e]/10">
               <Music size={13} aria-hidden="true" /> {t("nav.mantrasChants", { defaultValue: "Mantras & Chants" })}
             </Link>
           </div>
@@ -110,7 +110,7 @@ export default function SpiritualBooksPage() {
           <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-12 lg:items-start">
             <div>
               {/* Filters and search share one row on desktop; the filters swipe sideways (no scrollbar) when they do not fit */}
-              <div className="flex flex-col gap-3 border-b border-[#C9A24A]/40 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+              <div className="flex flex-col gap-3 border-b border-[#B96F58]/40 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
                 <div role="group" aria-label={t("spiritualBooks.filtersLabel")} className="-mx-4 flex min-w-0 gap-6 overflow-x-auto px-4 [-ms-overflow-style:none] [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden" data-testid="book-filters">
                   {[null, ...groups].map((g) => {
                     const on = active === g;
@@ -120,7 +120,7 @@ export default function SpiritualBooksPage() {
                         type="button"
                         aria-pressed={on}
                         onClick={() => setActive(g)}
-                        className={`-mb-px shrink-0 whitespace-nowrap border-b-2 py-3 font-home-sans text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BC6A4D] ${on ? "border-[#C9A24A] text-[#592209]" : "border-transparent text-[#5b3a2a]/70 hover:text-[#592209]"}`}
+                        className={`-mb-px shrink-0 whitespace-nowrap border-b-2 py-3 font-home-sans text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B96F58] ${on ? "border-[#B96F58] text-[#54202e]" : "border-transparent text-[#5b3a2a]/70 hover:text-[#54202e]"}`}
                       >
                         {g === null ? t("spiritualBooks.all") : t(`spiritualBooks.groups.${g}`)}
                       </button>
@@ -128,7 +128,7 @@ export default function SpiritualBooksPage() {
                   })}
                 </div>
                 <div className="relative w-full pb-3 lg:w-80 lg:shrink-0 xl:w-96 lg:pb-0">
-                  <Search className="pointer-events-none absolute left-3 top-[calc(50%-0.375rem)] h-4 w-4 -translate-y-1/2 text-[#B8892B] lg:top-1/2" aria-hidden="true" />
+                  <Search className="pointer-events-none absolute left-3 top-[calc(50%-0.375rem)] h-4 w-4 -translate-y-1/2 text-[#B96F58] lg:top-1/2" aria-hidden="true" />
                   <input
                     type="text"
                     inputMode="search"
@@ -137,10 +137,10 @@ export default function SpiritualBooksPage() {
                     aria-label={t("spiritualBooks.search.label")}
                     placeholder={t("spiritualBooks.search.placeholder")}
                     data-testid="book-search"
-                    className="h-10 w-full rounded-full border border-[#C9A24A]/50 bg-[#FFF8E8]/70 pl-9 pr-9 font-home-sans text-sm text-[#2C1810] placeholder:text-[#5b3a2a]/55 focus:border-[#C9A24A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BC6A4D]"
+                    className="h-10 w-full rounded-full border border-[#B96F58]/50 bg-[#FFF8E8]/70 pl-9 pr-9 font-home-sans text-sm text-[#45232A] placeholder:text-[#5b3a2a]/55 focus:border-[#B96F58] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B96F58]"
                   />
                   {query && (
-                    <button type="button" onClick={() => setQuery("")} aria-label={t("spiritualBooks.search.clear")} className="absolute right-2 top-[calc(50%-0.375rem)] flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-[#592209] hover:bg-[#592209]/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BC6A4D] lg:top-1/2">
+                    <button type="button" onClick={() => setQuery("")} aria-label={t("spiritualBooks.search.clear")} className="absolute right-2 top-[calc(50%-0.375rem)] flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-[#54202e] hover:bg-[#54202e]/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B96F58] lg:top-1/2">
                       <X className="h-4 w-4" aria-hidden="true" />
                     </button>
                   )}
@@ -150,7 +150,7 @@ export default function SpiritualBooksPage() {
               {!shown.length ? (
                 <p className="py-10 text-home-muted" role="status">{t("spiritualBooks.noResults")}</p>
               ) : (
-                <ul aria-label={t("spiritualBooks.shelfLabel")} className="divide-y divide-[#592209]/10" data-testid="bookshelf">
+                <ul aria-label={t("spiritualBooks.shelfLabel")} className="divide-y divide-[#54202e]/10" data-testid="bookshelf">
                   {shown.map((book) => (
                     <li key={book.id} className="group flex flex-col gap-4 py-6 sm:flex-row sm:items-center sm:gap-6" data-testid="book-card">
                       <div className="flex min-w-0 flex-1 gap-4 sm:gap-6">
@@ -158,12 +158,12 @@ export default function SpiritualBooksPage() {
                           {book.coverImageUrl ? (
                             <img src={book.coverImageUrl} alt={book.title} width={400} height={600} className="h-full w-full object-contain object-top drop-shadow-[0_3px_5px_rgba(60,30,10,0.28)] transition-[transform,filter] duration-300 group-hover:-translate-y-1 group-hover:drop-shadow-[0_8px_10px_rgba(60,30,10,0.4)] motion-reduce:transition-none motion-reduce:group-hover:translate-y-0" loading="lazy" />
                           ) : (
-                            <div className="flex h-full w-full items-center justify-center rounded-sm border border-[#592209]/15 bg-[#FBF5EC] transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"><BookOpen className="h-6 w-6 text-home-gerua/40" aria-hidden="true" /></div>
+                            <div className="flex h-full w-full items-center justify-center rounded-sm border border-[#54202e]/15 bg-[#FFF8F3] transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"><BookOpen className="h-6 w-6 text-home-gerua/40" aria-hidden="true" /></div>
                           )}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="font-home-sans text-[11px] font-semibold uppercase tracking-wider text-[#B8892B]">{catLabel(book.category)}</p>
-                          <h2 className="hl-serif t-card-title mt-1 break-words text-[#592209] transition-colors duration-300 group-hover:text-[#7A1F14]">{book.title}</h2>
+                          <p className="font-home-sans text-[11px] font-semibold uppercase tracking-wider text-[#B96F58]">{catLabel(book.category)}</p>
+                          <h2 className="hl-serif t-card-title mt-1 break-words text-[#54202e] transition-colors duration-300 group-hover:text-[#722E40]">{book.title}</h2>
                           {book.author && <p className="mt-0.5 break-words font-home-sans text-sm text-home-muted">{t("spiritualBooks.by", { author: book.author })}</p>}
                           {book.description && <Description text={book.description} />}
                         </div>
@@ -175,7 +175,7 @@ export default function SpiritualBooksPage() {
                             target="_blank"
                             rel="noreferrer"
                             aria-label={t("spiritualBooks.downloadAria", { title: book.title })}
-                            className="inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-lg bg-[#7A1F14] px-4 py-2 font-home-sans text-sm font-semibold text-[#FFF6E6] transition-colors duration-300 hover:bg-[#8E2A1B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BC6A4D] focus-visible:ring-offset-2 sm:w-auto"
+                            className="inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-lg bg-[#722E40] px-4 py-2 font-home-sans text-sm font-semibold text-[#FFF6E6] transition-colors duration-300 hover:bg-[#8E2A1B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B96F58] focus-visible:ring-offset-2 sm:w-auto"
                           >
                             <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
                             <span>{t("spiritualBooks.download")}</span>
@@ -191,11 +191,11 @@ export default function SpiritualBooksPage() {
             </div>
 
             {/* Explore Divya Shlokas: beside the list on large screens, below it on small ones */}
-            <aside className="rounded-lg bg-[#FFF8E8]/80 p-6 text-center ring-1 ring-[#C9A24A]/40 lg:sticky lg:top-24" data-testid="divya-shloka-promo">
+            <aside className="rounded-lg bg-[#FFF8E8]/80 p-6 text-center ring-1 ring-[#B96F58]/40 lg:sticky lg:top-24" data-testid="divya-shloka-promo">
               <LotusFlower />
-              <h2 className="hl-serif mt-2 text-xl font-semibold leading-tight text-[#592209]">{t("spiritualBooks.shloka.title")}</h2>
+              <h2 className="hl-serif mt-2 text-xl font-semibold leading-tight text-[#54202e]">{t("spiritualBooks.shloka.title")}</h2>
               <p className="mt-2 font-home-sans text-sm leading-relaxed text-[#5b3a2a]">{t("spiritualBooks.shloka.description")}</p>
-              <Link to={SHLOKA_ROUTE} className="mt-5 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#7A1F14] px-4 py-2 font-home-sans text-sm font-semibold text-[#FFF6E6] transition-colors duration-300 hover:bg-[#8E2A1B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BC6A4D] focus-visible:ring-offset-2">
+              <Link to={SHLOKA_ROUTE} className="mt-5 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#722E40] px-4 py-2 font-home-sans text-sm font-semibold text-[#FFF6E6] transition-colors duration-300 hover:bg-[#8E2A1B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B96F58] focus-visible:ring-offset-2">
                 {t("spiritualBooks.shloka.button")}
                 <ArrowRight className="h-4 w-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
               </Link>

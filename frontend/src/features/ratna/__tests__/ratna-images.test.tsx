@@ -114,31 +114,31 @@ describe("form heading, terminology and theme", () => {
     expect(RATNA_TITLE).toBe("Ratna Jyotish (Lucky Gemstone)");
     expect(RATNA_SUBTITLE).toBe("Know your Rashi Ratna and explore traditional gemstone guidance based on your Kundali.");
     renderForm();
-    const h1 = screen.getByRole("heading", { level: 1, name: "Ratna Jyotish (Lucky Gemstone)" });
+    const h1 = screen.getByRole("heading", { level: 1, name: "Discover Your Lucky Gemstone" });
     expect(h1.className).toContain("font-home-serif");
-    expect(h1.className).toContain("text-[#592209]");
-    expect(screen.getByText("Know your Rashi Ratna and explore traditional gemstone guidance based on your Kundali.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "CALCULATE MY RATNA" })).toBeInTheDocument();
+    expect(h1.className).toContain("text-[#54202e]");
+    expect(screen.getByText("Explore traditional gemstone guidance based on your Kundali.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "FIND MY GEMSTONE" })).toBeInTheDocument();
   });
 
   it("themes every control: light colour scheme, brown border and icons, orange focus, readable disabled and invalid states", () => {
     expect(css).toMatch(/\.ratna-input,\s*\n\.ratna-select\s*\{[^}]*color-scheme:\s*light/);
     expect(css).not.toMatch(/color-scheme:\s*dark/);
     const base = css.slice(css.indexOf(".ratna-input,"), css.indexOf(".ratna-input::placeholder"));
-    expect(base).toContain("border: 1.5px solid rgba(89, 34, 9, 0.55)");
-    expect(base).toContain("background-color: #FBF5EC");
-    expect(base).toContain("color: #301607");
-    expect(css).toMatch(/::-webkit-calendar-picker-indicator\s*\{\s*background-image:\s*url\("data:image\/svg\+xml[^"]*%23592209/);
-    expect(css).toMatch(/input\[type="time"\]::-webkit-calendar-picker-indicator\s*\{\s*background-image:\s*url\("data:image\/svg\+xml[^"]*%23592209/);
-    expect(css).toMatch(/\.ratna-input:focus,\s*\n\.ratna-select:focus\s*\{[^}]*rgba\(229, 138, 69/);
+    expect(base).toContain("border: 1.5px solid rgba(84, 32, 46, 0.55)");
+    expect(base).toContain("background-color: #FFF8F3");
+    expect(base).toContain("color: #45232a");
+    expect(css).toMatch(/::-webkit-calendar-picker-indicator\s*\{\s*background-image:\s*url\("data:image\/svg\+xml[^"]*%2354202E/);
+    expect(css).toMatch(/input\[type="time"\]::-webkit-calendar-picker-indicator\s*\{\s*background-image:\s*url\("data:image\/svg\+xml[^"]*%2354202E/);
+    expect(css).toMatch(/\.ratna-input:focus,\s*\n\.ratna-select:focus\s*\{[^}]*rgba\(185, 111, 88/);
     expect(css).toMatch(/\.ratna-input:disabled,\s*\n\.ratna-select:disabled\s*\{[^}]*background-color:\s*#EBDDC6/);
     expect(css).toMatch(/aria-invalid="true"\]\s*\{\s*border-color:\s*#9B2C1D/);
     // select: custom brown arrow, cream options, orange selected option
-    expect(css).toMatch(/\.ratna-select\s*\{[^}]*appearance:\s*none[^}]*background-image:\s*url\("data:image\/svg\+xml[^"]*%23592209/s);
-    expect(css).toMatch(/\.ratna-select option\s*\{\s*background:\s*#FBF5EC/);
-    expect(css).toMatch(/option:checked\s*\{\s*background:\s*#E58A45/);
+    expect(css).toMatch(/\.ratna-select\s*\{[^}]*appearance:\s*none[^}]*background-image:\s*url\("data:image\/svg\+xml[^"]*%2354202E/s);
+    expect(css).toMatch(/\.ratna-select option\s*\{\s*background:\s*#FFF8F3/);
+    expect(css).toMatch(/option:checked\s*\{\s*background:\s*#B96F58/);
     // birthplace listbox
-    expect(css).toMatch(/\.ratna-option\[aria-selected="true"\]\s*\{\s*background:\s*#E58A45/);
+    expect(css).toMatch(/\.ratna-option\[aria-selected="true"\]\s*\{\s*background:\s*#B96F58/);
   });
 
   it("keeps the Ratna feature free of dark or legacy colours", () => {

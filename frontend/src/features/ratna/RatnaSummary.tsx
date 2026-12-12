@@ -17,16 +17,16 @@ const NOT_WITHOUT_TIME = [
 
 const Card = ({ n, title, testId, children }: { n: number; title: string; testId: string; children: React.ReactNode }) => (
   <section className="ratna-card p-4 sm:p-5" data-testid={testId} aria-label={title}>
-    <h2 className="flex items-center gap-2 font-home-serif text-lg font-semibold text-[#592209] sm:text-xl">
-      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#592209] text-sm text-[#F5E9D6]" aria-hidden>{n}</span>
+    <h2 className="flex items-center gap-2 font-home-serif text-lg font-semibold text-[#54202e] sm:text-xl">
+      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#54202e] text-sm text-[#FCEAE1]" aria-hidden>{n}</span>
       {title}
     </h2>
-    <div className="mt-3 text-base leading-relaxed text-[#301607]">{children}</div>
+    <div className="mt-3 text-base leading-relaxed text-[#45232a]">{children}</div>
   </section>
 );
 
 const Pill = ({ tone, children }: { tone: "ok" | "warn" | "no"; children: React.ReactNode }) => (
-  <span className={`mr-2 inline-block rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide ${tone === "ok" ? "bg-[#2F6B3A] text-white" : tone === "warn" ? "bg-[#C9873A] text-[#301607]" : "bg-[#592209] text-[#F5E9D6]"}`}>{children}</span>
+  <span className={`mr-2 inline-block rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide ${tone === "ok" ? "bg-[#2F6B3A] text-white" : tone === "warn" ? "bg-[#B96F58] text-[#45232a]" : "bg-[#54202e] text-[#FCEAE1]"}`}>{children}</span>
 );
 
 export const RatnaSummary = ({ result }: { result: RatnaResult }) => {
@@ -47,16 +47,16 @@ export const RatnaSummary = ({ result }: { result: RatnaResult }) => {
         <div className="grid items-center gap-5 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-10">
           <GemStage stone={stone} />
           <div className="min-w-0 text-center md:text-left">
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#592209] sm:text-sm">Your Recommended Ratna</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#54202e] sm:text-sm">Your Recommended Ratna</p>
             <StoneName stone={stone} as="h2" testId="recommended-stone"
-              className="mt-1 break-words font-home-serif text-3xl font-semibold text-[#592209] sm:text-4xl lg:text-5xl"
-              hindiClassName="mt-1 text-xl text-[#6B4A37] sm:text-2xl" />
+              className="mt-1 break-words font-home-serif text-3xl font-semibold text-[#54202e] sm:text-4xl lg:text-5xl"
+              hindiClassName="mt-1 text-xl text-[#805B58] sm:text-2xl" />
             <span id="ratna-primary-h" className="sr-only">{stoneLabel(stone)}</span>
-            <p className="mt-2 text-base text-[#4A2E1F] sm:text-lg">Associated planet: <strong>{primary.planet}</strong></p>
+            <p className="mt-2 text-base text-[#805B58] sm:text-lg">Associated planet: <strong>{primary.planet}</strong></p>
             {dateBased && (
-              <p className="mt-3 rounded-lg border border-[#E58A45]/60 bg-[#E58A45]/10 p-3 text-left text-sm text-[#301607]" data-testid="ratna-weekday-banner">
+              <p className="mt-3 rounded-lg border border-[#B96F58]/60 bg-[#B96F58]/10 p-3 text-left text-sm text-[#45232a]" data-testid="ratna-weekday-banner">
                 <strong>General weekday association, not a Kundali-based recommendation.</strong> It uses your birth weekday ({dateBased.weekday}, ruled by {dateBased.weekdayLord}) because no birth time was given.{" "}
-                <Link to="/ratna-jyotish" className="whitespace-nowrap font-semibold text-[#592209] underline">Calculate with your birth time</Link>
+                <Link to="/ratna-jyotish" className="whitespace-nowrap font-semibold text-[#54202e] underline">Calculate with your birth time</Link>
               </p>
             )}
           </div>
@@ -67,9 +67,9 @@ export const RatnaSummary = ({ result }: { result: RatnaResult }) => {
 
       {/* 2. why this gemstone */}
       <Card n={2} title="Why This Gemstone" testId="ratna-why">
-        <p className="mb-2 text-sm text-[#4A2E1F]" data-testid="method-label">Method: {method.name}</p>
+        <p className="mb-2 text-sm text-[#805B58]" data-testid="method-label">Method: {method.name}</p>
         {analysis ? (
-          <ul className="space-y-2">{reasons.map((r) => <li key={r} className="rounded-lg border border-[#592209]/20 bg-[#FBF5EC] px-3 py-2">{r}</li>)}</ul>
+          <ul className="space-y-2">{reasons.map((r) => <li key={r} className="rounded-lg border border-[#54202e]/20 bg-[#FFF8F3] px-3 py-2">{r}</li>)}</ul>
         ) : (
           <p>{dateBased ? dateBased.rule : primary.factors.map((f) => `${f.label}: ${f.value}`).join(". ")}</p>
         )}
@@ -84,9 +84,9 @@ export const RatnaSummary = ({ result }: { result: RatnaResult }) => {
             ["Place", birth.place],
             ...(panchang ? [["Tithi", `${panchang.paksha === "shukla" ? "Shukla" : "Krishna"} ${panchang.tithi.name}`], ["Nakshatra", `${panchang.nakshatra.name}, pada ${panchang.nakshatra.pada}`], ["Moon sign", panchang.moonRashi]] : []),
           ].map(([l, v]) => (
-            <li key={l} className="min-w-0 rounded-xl border border-[#592209]/20 bg-[#FBF5EC] p-3">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#6B4A37]">{l}</p>
-              <p className="mt-0.5 break-words text-base text-[#301607]">{v}</p>
+            <li key={l} className="min-w-0 rounded-xl border border-[#54202e]/20 bg-[#FFF8F3] p-3">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#805B58]">{l}</p>
+              <p className="mt-0.5 break-words text-base text-[#45232a]">{v}</p>
             </li>
           ))}
         </ul>
@@ -107,9 +107,9 @@ export const RatnaSummary = ({ result }: { result: RatnaResult }) => {
       <Card n={5} title="Traditional Significance" testId="ratna-significance">
         <ul className="space-y-2">
           {stone.themes.slice(0, 3).map((t) => (
-            <li key={t.label} className="rounded-xl border border-[#592209]/20 bg-[#FBF5EC] px-3 py-2.5">
-              <h3 className="font-semibold text-[#592209]">{t.label}</h3>
-              <p className="text-[15.5px] text-[#4A2E1F]">{t.note}</p>
+            <li key={t.label} className="rounded-xl border border-[#54202e]/20 bg-[#FFF8F3] px-3 py-2.5">
+              <h3 className="font-semibold text-[#54202e]">{t.label}</h3>
+              <p className="text-[15.5px] text-[#805B58]">{t.note}</p>
             </li>
           ))}
         </ul>
@@ -118,21 +118,21 @@ export const RatnaSummary = ({ result }: { result: RatnaResult }) => {
       {/* 6. wearing guidance */}
       {w && (
         <Card n={6} title="Wearing Guidance (Traditional)" testId="ratna-wearing">
-          <p className="mb-2 text-sm text-[#4A2E1F]">Traditional customs, not a personal prescription and not a guarantee of any result. Customs differ between lineages.</p>
+          <p className="mb-2 text-sm text-[#805B58]">Traditional customs, not a personal prescription and not a guarantee of any result. Customs differ between lineages.</p>
           <ul className="grid gap-2 sm:grid-cols-2">
-            <li className="rounded-xl border border-[#592209]/20 bg-[#FBF5EC] p-3"><span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#6B4A37]">Weekday</span><p>{w.weekday}</p></li>
-            <li className="rounded-xl border border-[#592209]/20 bg-[#FBF5EC] p-3"><span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#6B4A37]">Metal and finger</span><p>{w.metal}</p><p>{w.finger}</p></li>
+            <li className="rounded-xl border border-[#54202e]/20 bg-[#FFF8F3] p-3"><span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#805B58]">Weekday</span><p>{w.weekday}</p></li>
+            <li className="rounded-xl border border-[#54202e]/20 bg-[#FFF8F3] p-3"><span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#805B58]">Metal and finger</span><p>{w.metal}</p><p>{w.finger}</p></li>
           </ul>
           {w.sunrise && <p className="mt-2 text-[15.5px]">Next {w.weekday} sunrise: <strong>{w.sunrise.local}</strong> ({w.sunrise.locationLabel} · {w.sunrise.timeZone})</p>}
-          {w.weight && <p className="mt-2 text-[15.5px]" data-testid="ratna-weight-guidance"><strong>Weight (your weight: {w.weight.weightKg} kg):</strong> {w.weight.text} <span className="text-[#6B4A37]">{w.weight.disclaimer}</span></p>}
+          {w.weight && <p className="mt-2 text-[15.5px]" data-testid="ratna-weight-guidance"><strong>Weight (your weight: {w.weight.weightKg} kg):</strong> {w.weight.text} <span className="text-[#805B58]">{w.weight.disclaimer}</span></p>}
           {cautions.length > 0 && (
-            <div className="mt-3 rounded-xl border border-[#E58A45]/60 bg-[#E58A45]/10 p-3 text-[15.5px]" data-testid="ratna-cautions">
-              <p className="font-semibold text-[#592209]">Precautions for this chart</p>
+            <div className="mt-3 rounded-xl border border-[#B96F58]/60 bg-[#B96F58]/10 p-3 text-[15.5px]" data-testid="ratna-cautions">
+              <p className="font-semibold text-[#54202e]">Precautions for this chart</p>
               <ul className="mt-1 list-disc space-y-1 pl-5">{cautions.map((c) => <li key={c}>{c}</li>)}</ul>
-              <p className="mt-2 text-sm text-[#6B4A37]">For any important decision, please consult a qualified Vedic astrologer.</p>
+              <p className="mt-2 text-sm text-[#805B58]">For any important decision, please consult a qualified Vedic astrologer.</p>
             </div>
           )}
-          {cautions.length === 0 && <p className="mt-2 text-sm text-[#6B4A37]">For any important decision, please consult a qualified Vedic astrologer.</p>}
+          {cautions.length === 0 && <p className="mt-2 text-sm text-[#805B58]">For any important decision, please consult a qualified Vedic astrologer.</p>}
         </Card>
       )}
     </div>

@@ -13,7 +13,7 @@ const STEPS = [
 const AnalysisTimeline = () => {
   const { t } = useTranslation();
   return (
-  <div className="rounded-[20px] border border-primary/15 bg-[#FBF5EC]/70 px-6 py-8">
+  <div className="rounded-[20px] border border-primary/15 bg-[#FFF8F3]/70 px-6 py-8">
     <h3 className="mb-8 text-center font-home-serif text-xl font-semibold text-foreground">
       {t("innerVoice.timeline.title")}
     </h3>
@@ -29,11 +29,11 @@ const AnalysisTimeline = () => {
         >
           {i < STEPS.length - 1 && (
             <div
-              className="absolute left-1/2 top-6 hidden h-px w-full bg-gradient-to-r from-[#592209]/40 to-[#592209]/5 md:block"
+              className="absolute left-1/2 top-6 hidden h-px w-full bg-gradient-to-r from-[#54202e]/40 to-[#54202e]/5 md:block"
               aria-hidden="true"
             />
           )}
-          <div className="relative z-10 mb-3 flex h-12 w-12 items-center justify-center rounded-full border border-[#592209]/30 bg-[#FBF5EC] text-[#301607] shadow-[0_0_18px_rgba(255,157,77,0.15)]">
+          <div className="relative z-10 mb-3 flex h-12 w-12 items-center justify-center rounded-full border border-[#54202e]/30 bg-[#FFF8F3] text-[#45232a] shadow-[0_0_18px_rgba(255,157,77,0.15)]">
             <Icon className="h-5 w-5" />
           </div>
           <span className="max-w-[120px] whitespace-pre-line text-xs leading-snug text-muted-foreground">

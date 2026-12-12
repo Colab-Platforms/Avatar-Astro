@@ -8,16 +8,16 @@ import { rashiName } from "./kundaliInsights";
 import { tb } from "./backendText";
 
 const Card = ({ label, children, testId }: { label: ReactNode; children: ReactNode; testId?: string }) => (
-  <li className="min-w-0 rounded-xl border border-[#592209]/20 bg-[#FBF5EC] p-3" data-testid={testId}>
-    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#6B4A37]">{label}</p>
-    <div className="mt-1 break-words text-lg leading-snug text-[#301607]">{children}</div>
+  <li className="min-w-0 rounded-xl border border-[#54202e]/20 bg-[#FFF8F3] p-3" data-testid={testId}>
+    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#805B58]">{label}</p>
+    <div className="mt-1 break-words text-lg leading-snug text-[#45232a]">{children}</div>
   </li>
 );
 
 const Panel = ({ title, testId, children }: { title: string; testId: string; children: ReactNode }) => (
-  <section className="rounded-2xl border border-[#592209]/20 bg-[#FBF5EC] p-4 sm:p-5" data-testid={testId} aria-label={title}>
-    <h2 className="mb-2 text-lg font-semibold text-[#592209] sm:text-xl">{title}</h2>
-    <div className="space-y-2.5 text-base leading-[1.6] text-[#4A2E1F]">{children}</div>
+  <section className="rounded-2xl border border-[#54202e]/20 bg-[#FFF8F3] p-4 sm:p-5" data-testid={testId} aria-label={title}>
+    <h2 className="mb-2 text-lg font-semibold text-[#54202e] sm:text-xl">{title}</h2>
+    <div className="space-y-2.5 text-base leading-[1.6] text-[#805B58]">{children}</div>
   </section>
 );
 
@@ -26,12 +26,12 @@ type Gloss = ReturnType<typeof useGlossary>["g"];
 const rashiLine = (l: LuminaryResult, whenUncertain: string, g: Gloss, t: TFunction): ReactNode =>
   l.rashi ? (
     <>
-      {rashiName(l.rashi)} ({l.rashi.hindi}) <span className="text-base text-[#6B4A37]">· {g("rashi", l.rashi.sign)}</span>
+      {rashiName(l.rashi)} ({l.rashi.hindi}) <span className="text-base text-[#805B58]">· {g("rashi", l.rashi.sign)}</span>
     </>
   ) : (
     <span className="text-base">
       {l.candidates.map((c) => `${rashiName(c)} (${g("rashi", c.sign)})`).join(t("kundali.panels.or"))}
-      <span className="block text-sm text-[#6B4A37]">{whenUncertain}</span>
+      <span className="block text-sm text-[#805B58]">{whenUncertain}</span>
     </span>
   );
 
@@ -50,7 +50,7 @@ export const KundaliPanels = ({ k }: { k: KundaliResult }) => {
   return (
     <div className="space-y-4" data-testid="kundali-panels">
       {!k.timeKnown && (
-        <p className="rounded-xl border border-[#592209]/20 bg-[#F5E9D6]/70 p-3 text-sm text-[#4A2E1F]" data-testid="kundali-time-notice">
+        <p className="rounded-xl border border-[#54202e]/20 bg-[#FCEAE1]/70 p-3 text-sm text-[#805B58]" data-testid="kundali-time-notice">
           {t("kundali.panels.timeNotice")}
         </p>
       )}
@@ -72,12 +72,12 @@ export const KundaliPanels = ({ k }: { k: KundaliResult }) => {
           <Card label={t("kundali.panels.panchang.karana")}>{g("karana", p.karana)}</Card>
           <Card label={t("kundali.panels.panchang.vara")}>{g("weekday", p.vara.name)}</Card>
         </ul>
-        <p className="text-sm text-[#6B4A37]">
+        <p className="text-sm text-[#805B58]">
           {t("kundali.panels.panchang.tithiRan", { start: p.tithi.startLocal, end: p.tithi.endLocal })}
           {p.uncertain ? t("kundali.panels.panchang.dependOnTime") : ""}
         </p>
         {p.uncertain && (
-          <ul className="list-disc space-y-1 pl-5 text-sm text-[#301607]" data-testid="kundali-panchang-uncertain">
+          <ul className="list-disc space-y-1 pl-5 text-sm text-[#45232a]" data-testid="kundali-panchang-uncertain">
             {p.uncertainties.map((u) => (
               <li key={u}>{tb(t, g, u)}</li>
             ))}
@@ -95,13 +95,13 @@ export const KundaliPanels = ({ k }: { k: KundaliResult }) => {
           </Card>
           <Card label={t("kundali.panels.rashi.janmaNakshatra")} testId="janma-nakshatra">
             {nak(k.moon, g, t)}
-            {k.moon.nakshatra && <span className="block text-sm text-[#6B4A37]">{t("kundali.panels.rashi.ruledBy", { lord: g("planet", k.moon.nakshatra.lord) })}</span>}
+            {k.moon.nakshatra && <span className="block text-sm text-[#805B58]">{t("kundali.panels.rashi.ruledBy", { lord: g("planet", k.moon.nakshatra.lord) })}</span>}
           </Card>
           <Card label={t("kundali.panels.rashi.lagna")} testId="lagna">
             {k.lagna ? (
               <>
                 {rashiName(k.lagna.rashi)} ({k.lagna.rashi.hindi})
-                <span className="block text-sm text-[#6B4A37]">
+                <span className="block text-sm text-[#805B58]">
                   {k.lagna.degreeInSign}° · {t("kundali.panels.nakshatraPada", { nakshatra: g("nakshatra", k.lagna.nakshatra.name), pada: k.lagna.nakshatra.pada })}
                 </span>
               </>
@@ -110,7 +110,7 @@ export const KundaliPanels = ({ k }: { k: KundaliResult }) => {
             )}
           </Card>
         </ul>
-        <p className="text-sm text-[#6B4A37]">{t("kundali.panels.rashi.siderealNote")}</p>
+        <p className="text-sm text-[#805B58]">{t("kundali.panels.rashi.siderealNote")}</p>
       </Panel>
 
       {k.planets && k.lagna && (
@@ -119,7 +119,7 @@ export const KundaliPanels = ({ k }: { k: KundaliResult }) => {
             <D1Chart k={k} />
             <D9Chart k={k} />
           </div>
-          <p className="text-sm text-[#6B4A37]">{t("kundali.panels.charts.note")}</p>
+          <p className="text-sm text-[#805B58]">{t("kundali.panels.charts.note")}</p>
         </Panel>
       )}
 
@@ -127,7 +127,7 @@ export const KundaliPanels = ({ k }: { k: KundaliResult }) => {
         <Panel title={t("kundali.panels.grahas.title")} testId="kundali-planets">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[420px] text-left text-base">
-              <thead className="text-sm text-[#6B4A37]">
+              <thead className="text-sm text-[#805B58]">
                 <tr>
                   <th className="py-1 pr-3">{t("kundali.panels.grahas.graha")}</th>
                   <th className="py-1 pr-3">{t("kundali.panels.grahas.rashiColumn")}</th>
@@ -137,7 +137,7 @@ export const KundaliPanels = ({ k }: { k: KundaliResult }) => {
               </thead>
               <tbody>
                 {k.planets.map((pl) => (
-                  <tr key={pl.planet} className="border-t border-[#592209]/15 text-[#301607]">
+                  <tr key={pl.planet} className="border-t border-[#54202e]/15 text-[#45232a]">
                     <td className="py-1 pr-3">{g("planet", pl.planet)}</td>
                     <td className="py-1 pr-3">
                       {rashiName(pl.rashi)} {pl.degreeInSign}°

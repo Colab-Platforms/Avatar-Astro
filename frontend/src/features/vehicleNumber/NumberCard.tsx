@@ -6,10 +6,10 @@ import { explain, type Compatibility, type Evaluation, type Label } from "./vehi
 import { copyText, shareNumber, shareText, type ShareInput } from "./sharing";
 
 export const LABEL_STYLE: Record<Label, string> = {
-  "Strong match": "bg-[#C9873A] text-[#301607]",
-  "Good match": "bg-[#592209] text-[#F5E9D6]",
-  "Neutral match": "bg-[#592209]/10 text-[#592209] ring-1 ring-[#592209]/25",
-  "Less aligned": "bg-[#8A5A1E]/10 text-[#6B4A37] ring-1 ring-[#8A5A1E]/30",
+  "Strong match": "bg-[#B96F58] text-[#45232a]",
+  "Good match": "bg-[#54202e] text-[#FCEAE1]",
+  "Neutral match": "bg-[#54202e]/10 text-[#54202e] ring-1 ring-[#54202e]/25",
+  "Less aligned": "bg-[#8E4F43]/10 text-[#805B58] ring-1 ring-[#8E4F43]/30",
 };
 
 export const shareInputFor = (number: string, ev: Evaluation, c: Compatibility): ShareInput => ({
@@ -18,12 +18,12 @@ export const shareInputFor = (number: string, ev: Evaluation, c: Compatibility):
 
 export const reducedText = (ev: Evaluation) => (ev.master ? `${ev.reduced} (reads as ${ev.root})` : String(ev.reduced));
 
-const action = "flex items-center justify-center gap-1.5 rounded-xl border border-[#592209]/25 bg-white/60 px-2 py-2 text-xs font-semibold text-[#592209] transition-colors hover:bg-[#592209] hover:text-[#F5E9D6] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9873A] aria-pressed:border-[#592209] aria-pressed:bg-[#592209] aria-pressed:text-[#F7DC8A]";
+const action = "flex items-center justify-center gap-1.5 rounded-xl border border-[#54202e]/25 bg-white/60 px-2 py-2 text-xs font-semibold text-[#54202e] transition-colors hover:bg-[#54202e] hover:text-[#FCEAE1] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B96F58] aria-pressed:border-[#54202e] aria-pressed:bg-[#54202e] aria-pressed:text-[#D9A38F]";
 
 const Stat = ({ label, value }: { label: string; value: string }) => (
-  <div className="rounded-xl border border-[#592209]/12 bg-white/70 px-3 py-2 text-center">
-    <p className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#8A5A1E]">{label}</p>
-    <p className="mt-0.5 text-xl font-bold text-[#301607]" style={{ fontFamily: "'Astra','Cinzel',Georgia,serif" }}>{value}</p>
+  <div className="rounded-xl border border-[#54202e]/12 bg-white/70 px-3 py-2 text-center">
+    <p className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#8E4F43]">{label}</p>
+    <p className="mt-0.5 text-xl font-bold text-[#45232a]" style={{ fontFamily: "'Astra','Cinzel',Georgia,serif" }}>{value}</p>
   </div>
 );
 
@@ -56,17 +56,17 @@ export default function NumberCard({ number, evaluation: ev, compat, tag, everyd
   };
 
   return (
-    <li data-testid="number-card" className="flex h-full flex-col overflow-hidden rounded-3xl border border-[#592209]/15 bg-[#FFFCF5] shadow-[0_14px_34px_-22px_rgba(89,34,9,0.55)]">
+    <li data-testid="number-card" className="flex h-full flex-col overflow-hidden rounded-3xl border border-[#54202e]/15 bg-[#FFF8F3] shadow-[0_14px_34px_-22px_rgba(84,32,46,0.55)]">
       <div className="bg-gradient-to-br from-[#FFF6DD] to-[#F8E7C4] px-4 pb-3 pt-3">
         <div className="mb-2.5 flex min-h-[1.75rem] flex-wrap items-center justify-between gap-2">
           <span className="flex flex-wrap items-center gap-1.5">
-            {everyday && <span data-testid="everyday-label" className="rounded-full border border-[#8A5A1E]/40 bg-white/60 px-2.5 py-0.5 text-[11px] font-bold text-[#592209]">{t("vehicle.card.everyday")}</span>}
-            {tag && <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#8A5A1E]">{t(`vehicle.source.${tag}`, { defaultValue: tag })}</span>}
+            {everyday && <span data-testid="everyday-label" className="rounded-full border border-[#8E4F43]/40 bg-white/60 px-2.5 py-0.5 text-[11px] font-bold text-[#54202e]">{t("vehicle.card.everyday")}</span>}
+            {tag && <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#8E4F43]">{t(`vehicle.source.${tag}`, { defaultValue: tag })}</span>}
           </span>
           <span data-testid="compat-label" className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold ${LABEL_STYLE[compat.label]}`}>{t(`vehicle.label.${compat.label}`, { defaultValue: compat.label })}</span>
         </div>
         <NumberPlate number={number} size="md" />
-        {everyday && <p className="mt-1.5 text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8A5A1E]">{t("vehicle.card.practical")}</p>}
+        {everyday && <p className="mt-1.5 text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8E4F43]">{t("vehicle.card.practical")}</p>}
       </div>
 
       <div className="flex flex-1 flex-col gap-3 px-4 pb-4 pt-3">
@@ -76,14 +76,14 @@ export default function NumberCard({ number, evaluation: ev, compat, tag, everyd
         </div>
 
         <div>
-          <p className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#8A5A1E]">{t("vehicle.card.interpretation")}</p>
-          <p className="mt-0.5 text-sm font-semibold text-[#592209]">{ev.symbol} {ev.planet} · {ev.theme.keywords}</p>
-          <p className="mt-1 text-sm leading-snug text-[#301607]">{ev.theme.text}</p>
+          <p className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#8E4F43]">{t("vehicle.card.interpretation")}</p>
+          <p className="mt-0.5 text-sm font-semibold text-[#54202e]">{ev.symbol} {ev.planet} · {ev.theme.keywords}</p>
+          <p className="mt-1 text-sm leading-snug text-[#45232a]">{ev.theme.text}</p>
         </div>
 
         <div>
-          <p className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#8A5A1E]">{t("vehicle.card.why")}</p>
-          <ul className="mt-1 space-y-1 text-[13.5px] leading-snug text-[#301607]">
+          <p className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#8E4F43]">{t("vehicle.card.why")}</p>
+          <ul className="mt-1 space-y-1 text-[13.5px] leading-snug text-[#45232a]">
             {explain(ev, compat).map((l) => <li key={l}>{l}</li>)}
           </ul>
         </div>
@@ -102,7 +102,7 @@ export default function NumberCard({ number, evaluation: ev, compat, tag, everyd
             <GitCompareArrows size={14} aria-hidden="true" /> {inCompare ? t("vehicle.card.added") : t("vehicle.card.compare")}
           </button>
         </div>
-        <p role="status" aria-live="polite" className="h-4 text-center text-xs font-semibold text-[#592209]">{note && <><Check size={12} className="mr-1 inline" aria-hidden="true" />{note}</>}</p>
+        <p role="status" aria-live="polite" className="h-4 text-center text-xs font-semibold text-[#54202e]">{note && <><Check size={12} className="mr-1 inline" aria-hidden="true" />{note}</>}</p>
       </div>
     </li>
   );

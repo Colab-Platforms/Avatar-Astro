@@ -23,16 +23,16 @@ const RatnaLoader = () => {
 
   return (
     <div
-      className="ratna-loader fixed inset-0 z-[1000] flex flex-col items-center justify-center bg-[#FBF5EC] px-6 text-center"
+      className="ratna-loader fixed inset-0 z-[1000] flex flex-col items-center justify-center bg-[#FFF8F3] px-6 text-center"
       data-testid="ratna-loader"
     >
       <OrbitalLoader size={300} />
 
       <div role="status" aria-live="polite" className="mt-9">
-        <h2 className="font-home-serif text-2xl font-semibold tracking-wide text-[#592209] sm:text-3xl">
+        <h2 className="font-home-serif text-2xl font-semibold tracking-wide text-[#54202e] sm:text-3xl">
           Reading Your Birth Chart
         </h2>
-        <p className="mt-3 max-w-md text-base text-[#6B4A37]">
+        <p className="mt-3 max-w-md text-base text-[#805B58]">
           Calculating your Ratna associations and traditional guidance…
         </p>
       </div>

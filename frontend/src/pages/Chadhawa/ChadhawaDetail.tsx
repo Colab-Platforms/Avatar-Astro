@@ -339,13 +339,13 @@ const ChadhawaDetail = () => {
                       viewport={{ once: true }}
                       transition={{ duration: 0.4 }}
                       className={`glass-card rounded-2xl p-4 flex gap-4 items-start border transition-all ${
-                        q > 0 ? 'border-primary/40 shadow-[0_0_24px_rgba(89,34,9,0.10)]' : 'border-border/20'
+                        q > 0 ? 'border-primary/40 shadow-[0_0_24px_rgba(84,32,46,0.10)]' : 'border-border/20'
                       }`}
                     >
                       {/* Emoji icon */}
                       <div
                         className="w-16 h-16 rounded-xl flex items-center justify-center text-3xl flex-shrink-0 border border-primary/20"
-                        style={{ background: 'rgba(89,34,9,0.07)' }}
+                        style={{ background: 'rgba(84, 32, 46,0.07)' }}
                       >
                         {offering.emoji ?? '🪔'}
                       </div>
@@ -646,8 +646,8 @@ const ChadhawaDetail = () => {
                 <div
                   className="absolute inset-0 rounded-full"
                   style={{
-                    background: 'radial-gradient(circle at 50% 50%, rgba(89,34,9,0.08) 0%, rgba(89,34,9,0.04) 55%, transparent 75%)',
-                    boxShadow: '0 0 80px rgba(89,34,9,0.15)',
+                    background: 'radial-gradient(circle at 50% 50%, rgba(84, 32, 46,0.08) 0%, rgba(84, 32, 46,0.04) 55%, transparent 75%)',
+                    boxShadow: '0 0 80px rgba(84, 32, 46,0.15)',
                   }}
                 />
                 {/* Concentric rings */}
@@ -666,7 +666,7 @@ const ChadhawaDetail = () => {
                 ))}
                 {/* Center deity emoji */}
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="text-7xl mb-2" style={{ filter: 'drop-shadow(0 0 24px rgba(89,34,9,0.5))' }}>🪷</span>
+                  <span className="text-7xl mb-2" style={{ filter: 'drop-shadow(0 0 24px rgba(84, 32, 46,0.5))' }}>🪷</span>
                   <p className="font-display text-xs tracking-[0.3em] uppercase text-primary/60">Sacred Offering</p>
                 </div>
                 {/* Petal dots */}
@@ -692,7 +692,7 @@ const ChadhawaDetail = () => {
         {/* ── NEWSLETTER ────────────────────────────────────────────────────── */}
         <section className="mb-16">
           <div className="glass-card rounded-3xl p-8 md:p-12 text-center border border-primary/15"
-            style={{ background: 'linear-gradient(135deg, rgba(89,34,9,0.06) 0%, rgba(255,252,248,0.7) 100%)' }}
+            style={{ background: 'linear-gradient(135deg, rgba(84, 32, 46,0.06) 0%, rgba(255,252,248,0.7) 100%)' }}
           >
             <p className="text-xs font-display tracking-[0.3em] text-primary/70 uppercase mb-3">Our Newsletter</p>
             <h2 className="font-display text-2xl md:text-3xl tracking-widest uppercase text-foreground mb-3">

@@ -15,14 +15,17 @@ const CATEGORIES = [
 
 const SUPPORT_EMAIL = 'support@mybhagya.com';
 
-type Field = 'name' | 'email' | 'category' | 'subject' | 'message';
+type Field = 'name' | 'email' | 'phone' | 'category' | 'subject' | 'message';
 type Form = Record<Field, string>;
 type Errors = Partial<Record<Field, string>>;
 
-const EMPTY: Form = { name: '', email: '', category: '', subject: '', message: '' };
+const EMPTY: Form = { name: '', email: '', phone: '', category: '', subject: '', message: '' };
 // Same rules and limits the server applies (backend/src/utils/inquiry.ts), so problems show before sending.
 const EMAIL_RE = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[A-Za-z]{2,}$/;
-const MAX = { name: 100, email: 254, subject: 120, message: 2000 } as const;
+const MAX = { name: 100, email: 254, phone: 20, subject: 120, message: 2000 } as const;
+// Optional; when given it must be 10 to 14 digits (an optional leading +), the same rule as the server.
+const phoneDigits = (p: string) => p.replace(/[\s\-().]/g, '');
+const PHONE_RE = /^\+?\d{10,14}$/;
 
 function validate(f: Form): Errors {
   const e: Errors = {};
@@ -30,6 +33,7 @@ function validate(f: Form): Errors {
   else if (!isValidName(f.name)) e.name = NAME_FORMAT_MESSAGE;
   if (!EMAIL_RE.test(f.email.trim())) e.email = 'Please enter a valid email address.';
   if (!f.category) e.category = 'Please choose what your enquiry is about.';
+  if (f.phone.trim() && !PHONE_RE.test(phoneDigits(f.phone.trim()))) e.phone = 'Please enter a valid phone number (10 to 14 digits).';
   if (f.subject.trim().length < 2) e.subject = 'Please enter a subject.';
   if (f.message.trim().length < 10) e.message = 'Please write at least 10 characters.';
   return e;
@@ -41,31 +45,28 @@ const TOPICS = [
   { icon: Flower2, title: 'Spiritual Guidance', text: 'Questions about Inner Voice, Books and Mantras.' },
 ];
 
-/** A faint constellation and orbit drawn behind the heading. Purely decorative. */
-const CelestialDecor = () => (
-  <svg
+/** Decorative illustration (phone, envelope and @ seal in front of a zodiac wheel). The top 4% is trimmed and the edges fade into the page. */
+const ContactIllustration = () => (
+  <img
+    src="/images/contact/contact-illustration.png"
+    alt=""
     aria-hidden="true"
-    viewBox="0 0 520 140"
-    className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[140px] w-[520px] max-w-[95vw] -translate-x-1/2 -translate-y-1/2 text-[#B8862F] opacity-40"
-    fill="none"
-  >
-    <ellipse cx="260" cy="70" rx="235" ry="52" stroke="currentColor" strokeWidth="0.8" strokeDasharray="2 6" />
-    <polyline points="34,92 70,58 104,74 138,40" stroke="currentColor" strokeWidth="0.8" />
-    <polyline points="382,34 420,62 452,48 488,86" stroke="currentColor" strokeWidth="0.8" />
-    {[
-      [34, 92], [70, 58], [104, 74], [138, 40], [382, 34], [420, 62], [452, 48], [488, 86],
-    ].map(([x, y]) => (
-      <circle key={`${x}-${y}`} cx={x} cy={y} r="2.2" fill="currentColor" />
-    ))}
-    {[[180, 18], [330, 120], [246, 128], [300, 16]].map(([x, y]) => (
-      <path key={`${x}-${y}`} d={`M${x} ${y - 5}L${x + 1.4} ${y - 1.4}L${x + 5} ${y}L${x + 1.4} ${y + 1.4}L${x} ${y + 5}L${x - 1.4} ${y + 1.4}L${x - 5} ${y}L${x - 1.4} ${y - 1.4}Z`} fill="currentColor" />
-    ))}
-  </svg>
+    width={519}
+    height={255}
+    decoding="async"
+    draggable={false}
+    className="h-auto w-full max-w-[32rem] select-none"
+    style={{
+      clipPath: 'inset(4% 0 0 0)',
+      WebkitMaskImage: 'radial-gradient(ellipse 50% 52% at 50% 52%, #000 66%, transparent 100%)',
+      maskImage: 'radial-gradient(ellipse 50% 52% at 50% 52%, #000 66%, transparent 100%)',
+    }}
+  />
 );
 
-const labelCls = 'mb-1.5 block text-[14px] font-semibold text-[#592209]';
+const labelCls = 'mb-1 block text-[14px] font-semibold text-[#54202e]';
 const inputCls =
-  'w-full rounded-xl border border-[#592209]/25 bg-[#FFFBF5] px-3.5 py-2.5 text-[16px] text-[#301607] placeholder:text-[#8A6E5C] transition-colors focus:border-[#B8862F] focus:outline-none focus:ring-2 focus:ring-[#E58A45]/35 aria-[invalid=true]:border-[#9B2C1D] lg:text-[15px]';
+  'w-full rounded-xl border border-[#54202e]/25 bg-[#FFFBF5] px-3.5 py-2 text-[16px] text-[#45232a] placeholder:text-[#8A6E5C] transition-colors focus:border-[#B8862F] focus:outline-none focus:ring-2 focus:ring-[#B96F58]/35 aria-[invalid=true]:border-[#9B2C1D] lg:text-[15px]';
 
 const Contact = () => {
   const [form, setForm] = useState<Form>(EMPTY);
@@ -102,6 +103,7 @@ const Contact = () => {
       const result = await submitContact({
         name: form.name.trim(),
         email: form.email.trim(),
+        ...(form.phone.trim() ? { phone: form.phone.trim() } : {}),
         subject: `${form.category} – ${form.subject.trim()}`,
         message: form.message.trim(),
       });
@@ -111,7 +113,7 @@ const Contact = () => {
       } else {
         // Keep what the visitor typed so they can fix it or retry; show server field errors where they belong.
         const f = (result.fields ?? {}) as Errors;
-        setErrors({ name: f.name, email: f.email, subject: f.subject, message: f.message });
+        setErrors({ name: f.name, email: f.email, phone: f.phone, subject: f.subject, message: f.message });
         setServerError(result.message || "We couldn't send your message. Please try again.");
       }
     } finally {
@@ -133,52 +135,112 @@ const Contact = () => {
     ) : null;
 
   return (
-    <div className="relative z-10 pb-12 pt-[72px] sm:pt-14">
+    <div className="relative z-10 pb-[calc(2rem+clamp(36px,5.5vw,84px))] pt-[72px] sm:pt-[4.5rem]">
       <div className="container mx-auto max-w-6xl px-4">
-        <header className="relative isolate mb-6 text-center lg:mb-7">
-          <CelestialDecor />
-          <h1 className="t-h1 text-[#301607]">Connect With Bhagya</h1>
-          <p className="t-lead mx-auto mt-2 max-w-xl text-[#4A2E1F]">
-            Every question deserves clarity. We&rsquo;re here to help you on your journey.
-          </p>
-        </header>
+        <div className="grid items-start gap-6 lg:grid-cols-[55fr_45fr] lg:gap-10">
+          {/* Left: heading, illustration, what we can help with */}
+          <div>
+            <header>
+              <h1 className="t-h1 text-[#54202e]">Connect With Bhagya</h1>
+              <p className="t-lead mt-2 max-w-xl text-[#805B58]">
+                Every question deserves clarity. We&rsquo;re here to help you on your journey.
+              </p>
+              <div aria-hidden="true" className="mt-3 flex max-w-xl items-center gap-3">
+                <span className="h-px flex-1 bg-gradient-to-r from-[#D9A38F] to-transparent" />
+                <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-[#B96F58]" fill="currentColor"><path d="M12 1l2.4 8.6L23 12l-8.6 2.4L12 23l-2.4-8.6L1 12l8.6-2.4z" /></svg>
+                <span className="h-px flex-1 bg-gradient-to-l from-[#D9A38F] to-transparent" />
+              </div>
+            </header>
 
-        <div className="grid items-start gap-5 lg:grid-cols-[1.45fr_1fr] lg:gap-6">
-          {/* Form */}
+            <div className="mt-3 flex justify-center lg:justify-start">
+              <ContactIllustration />
+            </div>
+
+            <aside aria-label="How we can help" className="mt-2 grid gap-3 sm:grid-cols-2">
+              {TOPICS.map(({ icon: Icon, title, text }) => (
+                <div key={title} className="flex items-start gap-3 rounded-2xl border border-[#EBCBBE] bg-[#FFF8F3] p-3.5 shadow-[0_6px_18px_rgba(84,32,46,0.06)]">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#B8862F]/40 bg-[#B8862F]/10">
+                    <Icon className="h-[17px] w-[17px] text-[#8A5A14]" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="font-home-serif text-[15px] font-semibold leading-snug text-[#45232a]">{title}</h3>
+                    <p className="mt-0.5 text-[13.5px] leading-snug text-[#805B58]">{text}</p>
+                  </div>
+                </div>
+              ))}
+              <a
+                href={`mailto:${SUPPORT_EMAIL}`}
+                className="group flex items-start gap-3 rounded-2xl border border-[#B8862F]/45 bg-[#FCEAE1] p-3.5 shadow-[0_6px_18px_rgba(84,32,46,0.08)] transition-colors hover:border-[#B8862F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B96F58]"
+              >
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#54202e]">
+                  <Mail className="h-[17px] w-[17px] text-[#FCEAE1]" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <h3 className="font-home-serif text-[15px] font-semibold leading-snug text-[#45232a]">Email</h3>
+                  <p className="mt-0.5 break-all text-[13.5px] font-medium text-[#54202e] underline-offset-2 group-hover:underline">{SUPPORT_EMAIL}</p>
+                </div>
+              </a>
+            </aside>
+          </div>
+
+          {/* Right: compact form card, as tall as its content */}
           <section
             aria-labelledby="contact-form-h"
-            className="rounded-2xl border border-[#592209]/15 bg-[#FBF5EC] p-5 shadow-[0_10px_30px_rgba(89,34,9,0.08)] sm:p-6"
+            className="self-start rounded-[22px] border border-[#EBCBBE] bg-[#FFF4EC] p-5 shadow-[0_16px_44px_rgba(84,32,46,0.11),0_2px_6px_rgba(84,32,46,0.05)] sm:p-6"
           >
-            <h2 id="contact-form-h" className="mb-4 font-home-serif text-[20px] font-semibold text-[#592209]">
+            <h2 id="contact-form-h" className="font-home-serif text-[22px] font-semibold text-[#54202e]">
               Send Your Enquiry
             </h2>
+            <div aria-hidden="true" className="mb-4 mt-2 flex items-center gap-3">
+              <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#D9A38F]" />
+              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-[#B96F58]" fill="currentColor"><path d="M12 1l2.4 8.6L23 12l-8.6 2.4L12 23l-2.4-8.6L1 12l8.6-2.4z" /></svg>
+              <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#D9A38F]" />
+            </div>
 
             {isSubmitted ? (
               <div role="status" className="flex min-h-[320px] flex-col items-center justify-center text-center">
                 <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-[#B8862F]/15">
-                  <Check className="h-7 w-7 text-[#592209]" aria-hidden="true" />
+                  <Check className="h-7 w-7 text-[#54202e]" aria-hidden="true" />
                 </div>
-                <h3 className="font-home-serif text-[20px] font-semibold text-[#301607]">Message Sent!</h3>
-                <p className="mt-1 max-w-sm text-[15px] text-[#4A2E1F]">
+                <h3 className="font-home-serif text-[20px] font-semibold text-[#45232a]">Message Sent!</h3>
+                <p className="mt-1 max-w-sm text-[15px] text-[#805B58]">
                   Thank you. Our team has received your message and will reply by email.
                 </p>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} noValidate aria-busy={isSubmitting} className="space-y-3.5">
-                <div className="grid gap-3.5 sm:grid-cols-2">
-                  <div>
-                    <label htmlFor="contact-name" className={labelCls}>Your Name *</label>
-                    <input {...fieldProps('name')} type="text" autoComplete="name" maxLength={MAX.name} className={inputCls} value={form.name} onChange={(e) => set('name', cleanNameInput(e.target.value))} />
-                    {err('name')}
-                  </div>
+              <form onSubmit={handleSubmit} noValidate aria-busy={isSubmitting} className="space-y-3">
+                <div>
+                  <label htmlFor="contact-name" className={labelCls}>Your Name *</label>
+                  <input {...fieldProps('name')} type="text" autoComplete="name" maxLength={MAX.name} className={inputCls} value={form.name} onChange={(e) => set('name', cleanNameInput(e.target.value))} />
+                  {err('name')}
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2">
                   <div>
                     <label htmlFor="contact-email" className={labelCls}>Email Address *</label>
                     <input {...fieldProps('email')} type="email" autoComplete="email" maxLength={MAX.email} className={inputCls} value={form.email} onChange={(e) => set('email', e.target.value)} />
                     {err('email')}
                   </div>
+                  <div>
+                    <label htmlFor="contact-phone" className={labelCls}>
+                      Contact Number <span className="font-normal text-[#805B58]">(Optional)</span>
+                    </label>
+                    <input
+                      {...fieldProps('phone')}
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
+                      maxLength={MAX.phone}
+                      placeholder="e.g. +91 98765 43210"
+                      className={inputCls}
+                      value={form.phone}
+                      onChange={(e) => set('phone', e.target.value.replace(/[^\d+\s\-()]/g, ''))}
+                    />
+                    {err('phone')}
+                  </div>
                 </div>
 
-                <div className="grid gap-3.5 sm:grid-cols-2">
+                <div className="grid gap-3 sm:grid-cols-2">
                   <div>
                     <label htmlFor="contact-category" className={labelCls}>Enquiry Category *</label>
                     <select {...fieldProps('category')} className={inputCls} value={form.category} onChange={(e) => set('category', e.target.value)}>
@@ -211,7 +273,7 @@ const Contact = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#592209] px-6 py-3 text-[15px] font-semibold tracking-wide text-[#F5E9D6] shadow-[0_6px_18px_rgba(89,34,9,0.25)] transition hover:bg-[#461B07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E58A45] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
+                  className="flex w-full items-center justify-center gap-2 rounded-full bg-[#54202e] px-6 py-2.5 text-[15px] font-semibold tracking-wide text-[#FCEAE1] shadow-[0_6px_18px_rgba(84,32,46,0.25)] transition hover:bg-[#722E40] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B96F58] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   {isSubmitting ? (
                     <>
@@ -226,33 +288,6 @@ const Contact = () => {
               </form>
             )}
           </section>
-
-          {/* Topic cards */}
-          <aside aria-label="How we can help" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-            {TOPICS.map(({ icon: Icon, title, text }) => (
-              <div key={title} className="flex items-start gap-3.5 rounded-2xl border border-[#592209]/15 bg-[#FBF5EC] p-4 shadow-[0_6px_18px_rgba(89,34,9,0.06)]">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#B8862F]/40 bg-[#B8862F]/10">
-                  <Icon className="h-[18px] w-[18px] text-[#8A5A14]" aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <h3 className="font-home-serif text-[16px] font-semibold leading-snug text-[#301607]">{title}</h3>
-                  <p className="mt-0.5 text-[14px] leading-snug text-[#4A2E1F]">{text}</p>
-                </div>
-              </div>
-            ))}
-            <a
-              href={`mailto:${SUPPORT_EMAIL}`}
-              className="group flex items-start gap-3.5 rounded-2xl border border-[#B8862F]/45 bg-[#F5E9D6] p-4 shadow-[0_6px_18px_rgba(89,34,9,0.08)] transition-colors hover:border-[#B8862F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E58A45]"
-            >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#592209]">
-                <Mail className="h-[18px] w-[18px] text-[#F5E9D6]" aria-hidden="true" />
-              </span>
-              <div className="min-w-0">
-                <h3 className="font-home-serif text-[16px] font-semibold leading-snug text-[#301607]">Email</h3>
-                <p className="mt-0.5 break-all text-[14px] font-medium text-[#592209] underline-offset-2 group-hover:underline">{SUPPORT_EMAIL}</p>
-              </div>
-            </a>
-          </aside>
         </div>
       </div>
     </div>

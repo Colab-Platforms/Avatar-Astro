@@ -19,7 +19,7 @@ export const sequenceText = (segs: Segment[], name: (n: string) => string = (n) 
   segs.map((s) => (s.until ? i18n.t(s.untilNextDay ? "muhurat.seq.untilNext" : "muhurat.seq.until", { name: name(s.name), time: time12(s.until) }) : name(s.name))).join(`${i18n.t("muhurat.seq.then")} `.replace(/^/, ", ")).replace(/, then, /g, ", then ");
 
 function Fact({ k, v }: { k: string; v: string }) {
-  return <div className="rounded-xl bg-[#592209]/5 px-3 py-2"><dt className="text-[11px] font-bold uppercase tracking-wider text-[#8A5A1E]">{k}</dt><dd className="text-[15px] font-semibold text-[#301607]">{v}</dd></div>;
+  return <div className="rounded-xl bg-[#54202e]/5 px-3 py-2"><dt className="text-[11px] font-bold uppercase tracking-wider text-[#8E4F43]">{k}</dt><dd className="text-[15px] font-semibold text-[#45232a]">{v}</dd></div>;
 }
 
 function Actions({ w, eventId, eventLabel, place, saver }: { w: MuhuratWindow; eventId: string; eventLabel: string; place: MuhuratPlace; saver: Saver }) {
@@ -27,7 +27,7 @@ function Actions({ w, eventId, eventLabel, place, saver }: { w: MuhuratWindow; e
   const [msg, setMsg] = useState("");
   const id = savedId(eventId, place, w);
   const saved = saver.isSaved(id);
-  const btn = "inline-flex items-center gap-1.5 rounded-full border border-[#592209]/40 px-3.5 py-1.5 text-sm font-semibold text-[#592209] hover:bg-[#592209]/10";
+  const btn = "inline-flex items-center gap-1.5 rounded-full border border-[#54202e]/40 px-3.5 py-1.5 text-sm font-semibold text-[#54202e] hover:bg-[#54202e]/10";
   return (
     <div>
       <div className="flex flex-wrap gap-2">
@@ -44,7 +44,7 @@ function Actions({ w, eventId, eventLabel, place, saver }: { w: MuhuratWindow; e
           <CalendarPlus size={16} aria-hidden="true" /> {t("muhurat.results.addToCalendar")}
         </button>
       </div>
-      <p role="status" aria-live="polite" className="mt-1.5 min-h-[1.1rem] text-xs text-[#6B4A37]">{msg}</p>
+      <p role="status" aria-live="polite" className="mt-1.5 min-h-[1.1rem] text-xs text-[#805B58]">{msg}</p>
     </div>
   );
 }
@@ -54,8 +54,8 @@ function Details({ w, day }: { w: MuhuratWindow; day?: DayResult }) {
   const { g, tithiFull } = useGlossary();
   const periodName = (label: string) => g("term", label);
   return (
-    <details className="mt-3 rounded-xl border border-[#592209]/15 bg-white/50 p-3 text-sm text-[#4A2E1F]">
-      <summary className="cursor-pointer font-semibold text-[#592209]">{t("muhurat.results.calcDetails")}</summary>
+    <details className="mt-3 rounded-xl border border-[#54202e]/15 bg-white/50 p-3 text-sm text-[#805B58]">
+      <summary className="cursor-pointer font-semibold text-[#54202e]">{t("muhurat.results.calcDetails")}</summary>
       <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
         <Fact k={t("muhurat.results.weekday")} v={g("weekday", w.weekday)} />
         <Fact k={g("term", "Tithi")} v={tithiFull(`${w.panchang.paksha} ${w.panchang.tithi}`)} />
@@ -64,19 +64,19 @@ function Details({ w, day }: { w: MuhuratWindow; day?: DayResult }) {
         <Fact k={g("term", "Karana")} v={g("karana", w.panchang.karana)} />
         {day?.sunrise && <Fact k={`${t("muhurat.results.sunrise")} · ${t("muhurat.results.sunset")}`} v={`${time12(day.sunrise)} · ${time12(day.sunset!)}`} />}
       </dl>
-      <p className="mt-2 text-xs text-[#6B4A37]">{t("muhurat.results.valuesAtStart", { time: time12(w.startLocal) })}</p>
+      <p className="mt-2 text-xs text-[#805B58]">{t("muhurat.results.valuesAtStart", { time: time12(w.startLocal) })}</p>
       {w.changes.length > 0 && <><p className="mt-3 font-semibold">{t("muhurat.results.changesInside")}</p><ul className="list-disc pl-5">{w.changes.map((c) => <li key={c}>{c}</li>)}</ul></>}
       <p className="mt-3 font-semibold">{t("muhurat.results.excludedPeriods")}</p>
       <ul className="list-disc pl-5">{w.avoidedPeriods.map((p) => <li key={p.label}>{periodName(p.label)}: {range12(p.startLocal, p.endLocal)}</li>)}</ul>
       <p className="mt-3 font-semibold">{t("muhurat.results.rankedAs", { score: w.score })}</p>
       <ul className="list-disc pl-5">{w.scoreParts.map((p) => <li key={p.label}>{p.label}: +{p.points}</li>)}</ul>
-      <p className="mt-2 text-xs text-[#6B4A37]">{t("muhurat.results.detailsFoot")}</p>
+      <p className="mt-2 text-xs text-[#805B58]">{t("muhurat.results.detailsFoot")}</p>
     </details>
   );
 }
 
 const Badge = ({ children, tone = "ok" }: { children: React.ReactNode; tone?: "ok" | "best" | "fest" }) => (
-  <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${tone === "best" ? "bg-[#C9873A] text-white" : tone === "fest" ? "bg-[#F7DC8A]/60 text-[#592209]" : "bg-[#2F6B3A]/10 text-[#2F6B3A]"}`}>{children}</span>
+  <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${tone === "best" ? "bg-[#B96F58] text-white" : tone === "fest" ? "bg-[#D9A38F]/60 text-[#54202e]" : "bg-[#2F6B3A]/10 text-[#2F6B3A]"}`}>{children}</span>
 );
 
 /** The best-ranked window, shown in full. It also appears under its date below. */
@@ -86,13 +86,13 @@ function BestCard({ w, result, day, saver }: { w: MuhuratWindow; result: Muhurat
   const reduce = useReducedMotion();
   const eventLabel = t(`muhurat.events.${result.event.id}.label`, { defaultValue: result.event.label });
   return (
-    <motion.article data-testid="best-muhurat" initial={reduce ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} className="rounded-3xl border border-[#C9873A] bg-[#FFFDF6] p-5 shadow-[0_18px_40px_-22px_rgba(89,34,9,0.55)] sm:p-7">
-      <p className="mb-1 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.25em] text-[#8A5A1E]"><Sun size={14} aria-hidden="true" /> {t("muhurat.results.bestMuhurat")}</p>
-      <h3 className="text-2xl font-bold text-[#301607] sm:text-3xl">{longDate(w.date)}</h3>
-      <p data-testid="window-time" className="mt-1 text-4xl font-bold text-[#C9873A] sm:text-5xl" style={{ fontFamily: "'Astra','Cinzel',serif" }}>{range12(w.startLocal, w.endLocal)}</p>
-      <p className="mt-1 flex items-center gap-1.5 text-sm text-[#4A2E1F]"><MapPin size={14} aria-hidden="true" /> {placeLabel(result.place)} <span className="text-[#6B4A37]">· {t("muhurat.results.localTime")}</span></p>
+    <motion.article data-testid="best-muhurat" initial={reduce ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} className="rounded-3xl border border-[#B96F58] bg-[#FFFDF6] p-5 shadow-[0_18px_40px_-22px_rgba(84,32,46,0.55)] sm:p-7">
+      <p className="mb-1 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.25em] text-[#8E4F43]"><Sun size={14} aria-hidden="true" /> {t("muhurat.results.bestMuhurat")}</p>
+      <h3 className="text-2xl font-bold text-[#45232a] sm:text-3xl">{longDate(w.date)}</h3>
+      <p data-testid="window-time" className="mt-1 text-4xl font-bold text-[#B96F58] sm:text-5xl" style={{ fontFamily: "'Astra','Cinzel',serif" }}>{range12(w.startLocal, w.endLocal)}</p>
+      <p className="mt-1 flex items-center gap-1.5 text-sm text-[#805B58]"><MapPin size={14} aria-hidden="true" /> {placeLabel(result.place)} <span className="text-[#805B58]">· {t("muhurat.results.localTime")}</span></p>
       <div className="mt-2 flex flex-wrap gap-2"><Badge><CheckCircle2 size={13} aria-hidden="true" /> {t("muhurat.results.suitable")}</Badge>{w.observances.map((o) => <Badge key={o} tone="fest"><Sparkles size={12} aria-hidden="true" /> {o}</Badge>)}</div>
-      {day && <div className="mt-3 max-w-sm"><DayBar day={day} className="h-2" /><p className="mt-1 text-[11px] text-[#6B4A37]">{t("muhurat.results.goldNote", { sunrise: time12(day.sunrise!), sunset: time12(day.sunset!) })}</p></div>}
+      {day && <div className="mt-3 max-w-sm"><DayBar day={day} className="h-2" /><p className="mt-1 text-[11px] text-[#805B58]">{t("muhurat.results.goldNote", { sunrise: time12(day.sunrise!), sunset: time12(day.sunset!) })}</p></div>}
       <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5">
         <Fact k={g("term", "Tithi")} v={tithiFull(`${w.panchang.paksha} ${w.panchang.tithi}`)} />
         <Fact k={g("term", "Nakshatra")} v={g("nakshatra", w.panchang.nakshatra)} />
@@ -100,11 +100,11 @@ function BestCard({ w, result, day, saver }: { w: MuhuratWindow; result: Muhurat
         <Fact k={g("term", "Karana")} v={g("karana", w.panchang.karana)} />
         <Fact k={t("muhurat.results.weekday")} v={g("weekday", w.weekday)} />
       </dl>
-      <p className="mt-4 text-sm text-[#4A2E1F]"><span className="font-semibold">{t("muhurat.results.excludedThatDay")}</span> {w.avoidedPeriods.map((p) => `${g("term", p.label)} ${range12(p.startLocal, p.endLocal)}`).join(" · ")}. {t("muhurat.results.outsideAll")}</p>
-      <div className="mt-4 rounded-2xl bg-[#592209]/5 p-4">
-        <h4 className="font-bold text-[#301607]">{t("muhurat.results.whyTitle")}</h4>
-        <p className="mt-1 text-sm text-[#4A2E1F]">{t("muhurat.results.whyIntro", { place: placeLabel(result.place) })}</p>
-        <ul className="mt-2 list-disc pl-5 text-sm text-[#4A2E1F]">{w.why.map((x) => <li key={x}>{x}</li>)}</ul>
+      <p className="mt-4 text-sm text-[#805B58]"><span className="font-semibold">{t("muhurat.results.excludedThatDay")}</span> {w.avoidedPeriods.map((p) => `${g("term", p.label)} ${range12(p.startLocal, p.endLocal)}`).join(" · ")}. {t("muhurat.results.outsideAll")}</p>
+      <div className="mt-4 rounded-2xl bg-[#54202e]/5 p-4">
+        <h4 className="font-bold text-[#45232a]">{t("muhurat.results.whyTitle")}</h4>
+        <p className="mt-1 text-sm text-[#805B58]">{t("muhurat.results.whyIntro", { place: placeLabel(result.place) })}</p>
+        <ul className="mt-2 list-disc pl-5 text-sm text-[#805B58]">{w.why.map((x) => <li key={x}>{x}</li>)}</ul>
       </div>
       <Details w={w} day={day} />
       <div className="mt-4"><Actions w={w} eventId={result.event.id} eventLabel={eventLabel} place={result.place} saver={saver} /></div>
@@ -122,15 +122,15 @@ function PanchangSummary({ p, day }: { p: DayPanchang; day: DayResult }) {
     [g("term", "Karana"), sequenceText(p.karana, (n) => g("karana", n))],
   ];
   return (
-    <div data-testid="panchang-summary" className="rounded-2xl bg-[#592209]/5 p-3 text-sm text-[#4A2E1F]">
-      <p className="text-xs text-[#6B4A37]">
+    <div data-testid="panchang-summary" className="rounded-2xl bg-[#54202e]/5 p-3 text-sm text-[#805B58]">
+      <p className="text-xs text-[#805B58]">
         {g("weekday", p.vara)} · {g("paksha", p.paksha)} {g("term", "paksha")} · {g("masa", p.masa.name)}{p.masa.adhika ? ` (${t("babyName.results.adhika")})` : ""} {t("muhurat.results.masaAmanta")} · {g("term", "Vikram Samvat")} {p.vikramSamvat}
         {day.sunrise ? ` · ${t("muhurat.results.sunrise")} ${time12(day.sunrise)}, ${t("muhurat.results.sunsetLc")} ${time12(day.sunset!)}` : ""}
       </p>
       <dl className="mt-2 grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2">
-        {rows.map(([k, v]) => <div key={k}><dt className="inline text-[11px] font-bold uppercase tracking-wider text-[#8A5A1E]">{k}: </dt><dd className="inline">{v}</dd></div>)}
+        {rows.map(([k, v]) => <div key={k}><dt className="inline text-[11px] font-bold uppercase tracking-wider text-[#8E4F43]">{k}: </dt><dd className="inline">{v}</dd></div>)}
       </dl>
-      {p.panchak && <p className="mt-1 text-xs text-[#6B4A37]">{g("term", "Panchak")}: {p.panchak.from ? t("muhurat.results.panchakFrom", { time: time12(p.panchak.from) }) : t("muhurat.results.panchakRunning")}{p.panchak.until ? `, ${t("muhurat.results.panchakUntil", { time: time12(p.panchak.until) })}` : ""}.</p>}
+      {p.panchak && <p className="mt-1 text-xs text-[#805B58]">{g("term", "Panchak")}: {p.panchak.from ? t("muhurat.results.panchakFrom", { time: time12(p.panchak.from) }) : t("muhurat.results.panchakRunning")}{p.panchak.until ? `, ${t("muhurat.results.panchakUntil", { time: time12(p.panchak.until) })}` : ""}.</p>}
     </div>
   );
 }
@@ -140,11 +140,11 @@ function DateCard({ day, best, result, saver }: { day: DayResult; best: MuhuratW
   const { g, tithiFull } = useGlossary();
   const eventLabel = t(`muhurat.events.${result.event.id}.label`, { defaultValue: result.event.label });
   return (
-    <article data-testid="date-card" aria-label={longDate(day.date)} className="rounded-3xl border border-[#C9873A]/40 bg-[#FFFDF6] p-4 shadow-sm sm:p-6">
+    <article data-testid="date-card" aria-label={longDate(day.date)} className="rounded-3xl border border-[#B96F58]/40 bg-[#FFFDF6] p-4 shadow-sm sm:p-6">
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h3 className="text-lg font-bold text-[#301607] sm:text-xl">{longDate(day.date)}</h3>
-          <p className="text-sm text-[#6B4A37]">{day.windows.length === 1 ? t("muhurat.calendar.oneWindow") : t("muhurat.calendar.nWindows", { count: day.windows.length })}</p>
+          <h3 className="text-lg font-bold text-[#45232a] sm:text-xl">{longDate(day.date)}</h3>
+          <p className="text-sm text-[#805B58]">{day.windows.length === 1 ? t("muhurat.calendar.oneWindow") : t("muhurat.calendar.nWindows", { count: day.windows.length })}</p>
         </div>
         {day.festivals.length > 0 && (
           <div data-testid="date-festivals" className="flex flex-wrap justify-end gap-1.5">{day.festivals.map((f) => <Badge key={f.id} tone="fest"><Sparkles size={12} aria-hidden="true" /> {g("festival", f.id, f.name)}</Badge>)}</div>
@@ -155,15 +155,15 @@ function DateCard({ day, best, result, saver }: { day: DayResult; best: MuhuratW
 
       <ul className="mt-4 space-y-3">
         {day.windows.map((w) => (
-          <li key={w.startUtc} data-testid="window-row" className="rounded-2xl border border-[#592209]/15 bg-white/60 p-3 sm:p-4">
+          <li key={w.startUtc} data-testid="window-row" className="rounded-2xl border border-[#54202e]/15 bg-white/60 p-3 sm:p-4">
             <div className="flex flex-wrap items-center gap-2">
-              <span data-testid="window-time" className="text-xl font-bold text-[#C9873A] sm:text-2xl" style={{ fontFamily: "'Astra','Cinzel',serif" }}>{range12(w.startLocal, w.endLocal)}</span>
+              <span data-testid="window-time" className="text-xl font-bold text-[#B96F58] sm:text-2xl" style={{ fontFamily: "'Astra','Cinzel',serif" }}>{range12(w.startLocal, w.endLocal)}</span>
               <Badge><CheckCircle2 size={13} aria-hidden="true" /> {t("muhurat.results.suitable")}</Badge>
               {best && w.startUtc === best.startUtc && <Badge tone="best">{t("muhurat.results.bestShort")}</Badge>}
-              <span className="text-xs text-[#6B4A37]">{t("muhurat.results.minutes", { count: w.durationMinutes })} · {tithiFull(`${w.panchang.paksha} ${w.panchang.tithi}`)} · {g("nakshatra", w.panchang.nakshatra)}</span>
+              <span className="text-xs text-[#805B58]">{t("muhurat.results.minutes", { count: w.durationMinutes })} · {tithiFull(`${w.panchang.paksha} ${w.panchang.tithi}`)} · {g("nakshatra", w.panchang.nakshatra)}</span>
             </div>
-            <details className="mt-2 text-sm text-[#4A2E1F]">
-              <summary className="cursor-pointer font-semibold text-[#592209]">{t("muhurat.results.whyWindow")}</summary>
+            <details className="mt-2 text-sm text-[#805B58]">
+              <summary className="cursor-pointer font-semibold text-[#54202e]">{t("muhurat.results.whyWindow")}</summary>
               <ul className="mt-2 list-disc pl-5">{w.why.map((x) => <li key={x}>{x}</li>)}</ul>
             </details>
             <Details w={w} day={day} />
@@ -184,42 +184,42 @@ function NoResult({ result, canExpand, nextEnd, onExpand, onAgain }: { result: M
   const eventLabel = t(`muhurat.events.${result.event.id}.label`, { defaultValue: result.event.label });
   const needs = [...new Set(result.days.flatMap((d) => d.analysis?.needs ?? []))];
   return (
-    <section data-testid="no-muhurat" className="rounded-3xl border border-[#C9873A]/40 bg-[#FFFDF6] p-5 sm:p-8">
-      <h3 className="text-center text-2xl font-bold text-[#301607] sm:text-3xl">{t("muhurat.noResult.title", { event: eventLabel })}</h3>
-      <p className="mx-auto mt-2 max-w-2xl text-center text-sm text-[#4A2E1F]">
+    <section data-testid="no-muhurat" className="rounded-3xl border border-[#B96F58]/40 bg-[#FFFDF6] p-5 sm:p-8">
+      <h3 className="text-center text-2xl font-bold text-[#45232a] sm:text-3xl">{t("muhurat.noResult.title", { event: eventLabel })}</h3>
+      <p className="mx-auto mt-2 max-w-2xl text-center text-sm text-[#805B58]">
         {t("muhurat.noResult.body", { start: shortDate(result.startDate), end: shortDate(result.endDate), place: placeLabel(result.place) })}
       </p>
 
       {result.seasonNotes.length > 0 && (
-        <div data-testid="season-notes" className="mx-auto mt-4 max-w-3xl rounded-2xl bg-[#592209]/5 p-4 text-sm text-[#4A2E1F]">
+        <div data-testid="season-notes" className="mx-auto mt-4 max-w-3xl rounded-2xl bg-[#54202e]/5 p-4 text-sm text-[#805B58]">
           {result.seasonNotes.map((n) => <p key={n}>{n}</p>)}
         </div>
       )}
 
-      <h4 className="mt-6 text-lg font-bold text-[#301607]">{t("muhurat.noResult.datesChecked")}</h4>
+      <h4 className="mt-6 text-lg font-bold text-[#45232a]">{t("muhurat.noResult.datesChecked")}</h4>
       <ul className="mt-3 space-y-3" data-testid="checked-dates">
         {result.days.map((d) => {
           const scopes = d.analysis?.scopes ?? d.blockers.map((reason) => ({ reason, scope: "whole day" as const, spans: [] }));
           return (
-            <li key={d.date} data-testid="checked-date" className="rounded-2xl border border-[#592209]/15 bg-white/60 p-4">
+            <li key={d.date} data-testid="checked-date" className="rounded-2xl border border-[#54202e]/15 bg-white/60 p-4">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-bold text-[#301607]">{longDate(d.date)}</span>
+                <span className="font-bold text-[#45232a]">{longDate(d.date)}</span>
                 <span className="rounded-full bg-[#9B2C1D]/10 px-2 py-0.5 text-xs font-bold text-[#9B2C1D]">{t("muhurat.results.notSuitable")}</span>
                 {d.festivals.map((f) => <Badge key={f.id} tone="fest"><Sparkles size={12} aria-hidden="true" /> {g("festival", f.id, f.name)}</Badge>)}
-                {d.sunrise && <span className="text-xs text-[#6B4A37]">{t("muhurat.results.sunrise")} {time12(d.sunrise)} · {t("muhurat.results.sunsetLc")} {time12(d.sunset!)}</span>}
+                {d.sunrise && <span className="text-xs text-[#805B58]">{t("muhurat.results.sunrise")} {time12(d.sunrise)} · {t("muhurat.results.sunsetLc")} {time12(d.sunset!)}</span>}
               </div>
-              <ul className="mt-2 space-y-1 text-sm text-[#4A2E1F]">
+              <ul className="mt-2 space-y-1 text-sm text-[#805B58]">
                 {scopes.map((x) => (
                   <li key={x.reason} data-testid="condition">
                     {x.reason}{" "}
-                    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${x.scope === "whole day" ? "bg-[#9B2C1D]/10 text-[#9B2C1D]" : "bg-[#C9873A]/20 text-[#7a4a12]"}`}>{x.scope === "whole day" ? t("muhurat.noResult.wholeDate") : t("muhurat.noResult.partDate")}</span>
-                    {x.scope === "part of the day" && x.spans.length > 0 && <span className="text-xs text-[#6B4A37]"> · {spanText(x.spans)}</span>}
+                    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${x.scope === "whole day" ? "bg-[#9B2C1D]/10 text-[#9B2C1D]" : "bg-[#B96F58]/20 text-[#8e4f43]"}`}>{x.scope === "whole day" ? t("muhurat.noResult.wholeDate") : t("muhurat.noResult.partDate")}</span>
+                    {x.scope === "part of the day" && x.spans.length > 0 && <span className="text-xs text-[#805B58]"> · {spanText(x.spans)}</span>}
                   </li>
                 ))}
               </ul>
               {d.analysis && d.analysis.intervals.length > 0 && (
-                <details className="mt-2 text-sm text-[#4A2E1F]">
-                  <summary className="cursor-pointer font-semibold text-[#592209]">{t("muhurat.noResult.intervals")}</summary>
+                <details className="mt-2 text-sm text-[#805B58]">
+                  <summary className="cursor-pointer font-semibold text-[#54202e]">{t("muhurat.noResult.intervals")}</summary>
                   <ul className="mt-2 space-y-1">
                     {d.analysis.intervals.map((i) => (
                       <li key={i.startLocal + i.endLocal} data-testid="interval"><span className="font-semibold">{range12(i.startLocal, i.endLocal)}</span>: {i.reasons.join("; ")}</li>
@@ -233,17 +233,17 @@ function NoResult({ result, canExpand, nextEnd, onExpand, onAgain }: { result: M
       </ul>
 
       {needs.length > 0 && (
-        <div data-testid="needs" className="mt-6 rounded-2xl bg-[#592209]/5 p-4">
-          <h4 className="font-bold text-[#301607]">{t("muhurat.noResult.needsTitle")}</h4>
-          <ul className="mt-2 list-disc pl-5 text-sm text-[#4A2E1F]">{needs.map((n) => <li key={n}>{n}</li>)}</ul>
-          <p className="mt-2 text-xs text-[#6B4A37]">{t("muhurat.noResult.needsNote")}</p>
+        <div data-testid="needs" className="mt-6 rounded-2xl bg-[#54202e]/5 p-4">
+          <h4 className="font-bold text-[#45232a]">{t("muhurat.noResult.needsTitle")}</h4>
+          <ul className="mt-2 list-disc pl-5 text-sm text-[#805B58]">{needs.map((n) => <li key={n}>{n}</li>)}</ul>
+          <p className="mt-2 text-xs text-[#805B58]">{t("muhurat.noResult.needsNote")}</p>
         </div>
       )}
 
       <div className="mt-6 flex flex-wrap justify-center gap-3">
-        {canExpand && <button type="button" onClick={() => onExpand(nextEnd)} className="rounded-full bg-[#592209] px-6 py-3 text-sm font-bold uppercase tracking-widest text-[#F7DC8A]">{t("muhurat.noResult.longer", { date: shortDate(nextEnd) })}</button>}
-        <button type="button" onClick={onAgain} className="rounded-full border border-[#592209]/40 px-6 py-3 text-sm font-semibold text-[#592209]">{t("muhurat.noResult.changeRange")}</button>
-        <button type="button" onClick={onAgain} className="rounded-full border border-[#592209]/40 px-6 py-3 text-sm font-semibold text-[#592209]">{t("muhurat.noResult.changeLocation")}</button>
+        {canExpand && <button type="button" onClick={() => onExpand(nextEnd)} className="rounded-full bg-[#54202e] px-6 py-3 text-sm font-bold uppercase tracking-widest text-[#D9A38F]">{t("muhurat.noResult.longer", { date: shortDate(nextEnd) })}</button>}
+        <button type="button" onClick={onAgain} className="rounded-full border border-[#54202e]/40 px-6 py-3 text-sm font-semibold text-[#54202e]">{t("muhurat.noResult.changeRange")}</button>
+        <button type="button" onClick={onAgain} className="rounded-full border border-[#54202e]/40 px-6 py-3 text-sm font-semibold text-[#54202e]">{t("muhurat.noResult.changeLocation")}</button>
       </div>
     </section>
   );
@@ -257,7 +257,7 @@ export default function MuhuratResults({ result, saver, onExpand, onAgain }: { r
   const span = daysBetween(result.startDate, result.endDate) + 1;
   const canExpand = span < 366;
   const nextEnd = (() => { const d = new Date(`${result.endDate}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + Math.min(90, 366 - span)); return d.toISOString().slice(0, 10); })();
-  const tab = (active: boolean) => `rounded-full border px-5 py-2 text-sm font-semibold ${active ? "border-[#592209] bg-[#592209] text-[#F7DC8A]" : "border-[#592209]/30 text-[#592209]"}`;
+  const tab = (active: boolean) => `rounded-full border px-5 py-2 text-sm font-semibold ${active ? "border-[#54202e] bg-[#54202e] text-[#D9A38F]" : "border-[#54202e]/30 text-[#54202e]"}`;
   const withWindows = result.days.filter((d) => d.windows.length > 0);
   const without = result.days.filter((d) => d.windows.length === 0);
   const tot = result.totals;
@@ -265,23 +265,23 @@ export default function MuhuratResults({ result, saver, onExpand, onAgain }: { r
 
   return (
     <div data-testid="muhurat-results" className="mx-auto max-w-6xl space-y-8">
-      <section aria-label="Search summary" data-testid="search-summary" className="rounded-3xl border border-[#592209]/20 bg-[#592209]/5 p-5 sm:p-6">
-        <h2 className="text-xl font-bold text-[#301607]">{eventLabel}</h2>
-        <dl className="mt-3 grid grid-cols-1 gap-3 text-sm text-[#4A2E1F] sm:grid-cols-2 lg:grid-cols-3">
-          <div><dt className="text-[11px] font-bold uppercase tracking-wider text-[#8A5A1E]">{t("muhurat.summary.location")}</dt><dd>{placeLabel(result.place)} <span className="text-[#6B4A37]">({result.place.timezone})</span></dd></div>
-          <div><dt className="text-[11px] font-bold uppercase tracking-wider text-[#8A5A1E]">{t("muhurat.form.dateRange")}</dt><dd>{t("muhurat.summary.rangeText", { start: shortDate(result.startDate), end: shortDate(result.endDate), count: span })}</dd></div>
-          <div><dt className="text-[11px] font-bold uppercase tracking-wider text-[#8A5A1E]">{t("muhurat.summary.convention")}</dt><dd data-testid="convention">{result.convention.panchang.label}</dd><dd className="text-xs text-[#6B4A37]">{t("muhurat.summary.festivals")}: {result.convention.festivals.label}</dd></div>
-          <div><dt className="text-[11px] font-bold uppercase tracking-wider text-[#8A5A1E]">{t("muhurat.summary.dates")}</dt><dd data-testid="total-dates">{t("muhurat.summary.xOfY", { a: tot.daysWithWindows, b: tot.days })}</dd></div>
-          <div><dt className="text-[11px] font-bold uppercase tracking-wider text-[#8A5A1E]">{t("muhurat.summary.windows")}</dt><dd data-testid="total-windows">{tot.windows}</dd></div>
-          <div><dt className="text-[11px] font-bold uppercase tracking-wider text-[#8A5A1E]">{t("muhurat.summary.festivalDays")}</dt><dd>{tot.festivalDays}</dd></div>
+      <section aria-label="Search summary" data-testid="search-summary" className="rounded-3xl border border-[#54202e]/20 bg-[#54202e]/5 p-5 sm:p-6">
+        <h2 className="text-xl font-bold text-[#45232a]">{eventLabel}</h2>
+        <dl className="mt-3 grid grid-cols-1 gap-3 text-sm text-[#805B58] sm:grid-cols-2 lg:grid-cols-3">
+          <div><dt className="text-[11px] font-bold uppercase tracking-wider text-[#8E4F43]">{t("muhurat.summary.location")}</dt><dd>{placeLabel(result.place)} <span className="text-[#805B58]">({result.place.timezone})</span></dd></div>
+          <div><dt className="text-[11px] font-bold uppercase tracking-wider text-[#8E4F43]">{t("muhurat.form.dateRange")}</dt><dd>{t("muhurat.summary.rangeText", { start: shortDate(result.startDate), end: shortDate(result.endDate), count: span })}</dd></div>
+          <div><dt className="text-[11px] font-bold uppercase tracking-wider text-[#8E4F43]">{t("muhurat.summary.convention")}</dt><dd data-testid="convention">{result.convention.panchang.label}</dd><dd className="text-xs text-[#805B58]">{t("muhurat.summary.festivals")}: {result.convention.festivals.label}</dd></div>
+          <div><dt className="text-[11px] font-bold uppercase tracking-wider text-[#8E4F43]">{t("muhurat.summary.dates")}</dt><dd data-testid="total-dates">{t("muhurat.summary.xOfY", { a: tot.daysWithWindows, b: tot.days })}</dd></div>
+          <div><dt className="text-[11px] font-bold uppercase tracking-wider text-[#8E4F43]">{t("muhurat.summary.windows")}</dt><dd data-testid="total-windows">{tot.windows}</dd></div>
+          <div><dt className="text-[11px] font-bold uppercase tracking-wider text-[#8E4F43]">{t("muhurat.summary.festivalDays")}</dt><dd>{tot.festivalDays}</dd></div>
         </dl>
       </section>
 
       {result.best ? (
         <>
-          <h2 data-testid="result-count" className="text-center text-2xl font-bold text-[#301607] sm:text-3xl">
+          <h2 data-testid="result-count" className="text-center text-2xl font-bold text-[#45232a] sm:text-3xl">
             {tot.windows === 1 ? t("muhurat.results.countOne") : t("muhurat.results.countMany", { count: tot.windows })}
-            <span className="block text-base font-normal text-[#6B4A37]">{tot.daysWithWindows === 1 ? t("muhurat.results.onOneDate") : t("muhurat.results.onDates", { count: tot.daysWithWindows })}</span>
+            <span className="block text-base font-normal text-[#805B58]">{tot.daysWithWindows === 1 ? t("muhurat.results.onOneDate") : t("muhurat.results.onDates", { count: tot.daysWithWindows })}</span>
           </h2>
 
           <BestCard w={result.best} result={result} day={bestDay} saver={saver} />
@@ -293,19 +293,19 @@ export default function MuhuratResults({ result, saver, onExpand, onAgain }: { r
 
           {view === "list" ? (
             <section aria-labelledby="dates-h">
-              <h3 id="dates-h" className="mb-4 text-xl font-bold text-[#301607]">{t("muhurat.results.allDates")}</h3>
+              <h3 id="dates-h" className="mb-4 text-xl font-bold text-[#45232a]">{t("muhurat.results.allDates")}</h3>
               <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
                 {withWindows.map((d) => <DateCard key={d.date} day={d} best={result.best} result={result} saver={saver} />)}
               </div>
               {without.length > 0 && (
-                <details data-testid="not-suitable" className="mt-6 rounded-2xl border border-[#592209]/20 bg-white/50 p-4 text-sm text-[#4A2E1F]">
-                  <summary className="cursor-pointer font-semibold text-[#592209]">{without.length === 1 ? t("muhurat.results.notSuitableOne") : t("muhurat.results.notSuitableMany", { count: without.length })}</summary>
+                <details data-testid="not-suitable" className="mt-6 rounded-2xl border border-[#54202e]/20 bg-white/50 p-4 text-sm text-[#805B58]">
+                  <summary className="cursor-pointer font-semibold text-[#54202e]">{without.length === 1 ? t("muhurat.results.notSuitableOne") : t("muhurat.results.notSuitableMany", { count: without.length })}</summary>
                   <ul className="mt-3 space-y-2">
                     {without.map((d) => (
                       <li key={d.date} data-testid="not-suitable-date">
                         <span className="font-semibold">{longDate(d.date)}</span> <span className="rounded-full bg-[#9B2C1D]/10 px-2 py-0.5 text-xs font-bold text-[#9B2C1D]">{t("muhurat.results.notSuitable")}</span>
-                        {d.festivals.length > 0 && <span className="ml-2 text-xs text-[#8A5A1E]">{d.festivals.map((f) => g("festival", f.id, f.name)).join(", ")}</span>}
-                        <ul className="list-disc pl-5 text-[#6B4A37]">{d.blockers.map((b) => <li key={b}>{b}</li>)}</ul>
+                        {d.festivals.length > 0 && <span className="ml-2 text-xs text-[#8E4F43]">{d.festivals.map((f) => g("festival", f.id, f.name)).join(", ")}</span>}
+                        <ul className="list-disc pl-5 text-[#805B58]">{d.blockers.map((b) => <li key={b}>{b}</li>)}</ul>
                       </li>
                     ))}
                   </ul>
@@ -320,11 +320,11 @@ export default function MuhuratResults({ result, saver, onExpand, onAgain }: { r
         <NoResult result={result} canExpand={canExpand} nextEnd={nextEnd} onExpand={onExpand} onAgain={onAgain} />
       )}
 
-      <section aria-labelledby="calc-h" data-testid="calc-method" className="rounded-3xl border border-[#592209]/20 bg-white/50 p-5 sm:p-6">
-        <h3 id="calc-h" className="text-lg font-bold text-[#301607]">{t("muhurat.results.calcMethod")}</h3>
-        <p data-testid="method-label" className="mt-1 text-sm text-[#4A2E1F]">{result.method.label}</p>
-        <details className="mt-3 text-sm text-[#4A2E1F]">
-          <summary className="cursor-pointer font-semibold text-[#592209]">{t("muhurat.results.elementsRules")}</summary>
+      <section aria-labelledby="calc-h" data-testid="calc-method" className="rounded-3xl border border-[#54202e]/20 bg-white/50 p-5 sm:p-6">
+        <h3 id="calc-h" className="text-lg font-bold text-[#45232a]">{t("muhurat.results.calcMethod")}</h3>
+        <p data-testid="method-label" className="mt-1 text-sm text-[#805B58]">{result.method.label}</p>
+        <details className="mt-3 text-sm text-[#805B58]">
+          <summary className="cursor-pointer font-semibold text-[#54202e]">{t("muhurat.results.elementsRules")}</summary>
           <p className="mt-3 font-semibold">{t("muhurat.results.evaluatedFor", { event: eventLabel })}</p>
           <ul data-testid="evaluated" className="list-disc pl-5">{result.evaluated.map((r) => <li key={r}>{r}</li>)}</ul>
           <p className="mt-3 font-semibold">{t("muhurat.results.rulesApplied")}</p>
@@ -333,21 +333,21 @@ export default function MuhuratResults({ result, saver, onExpand, onAgain }: { r
           <p data-testid="confidence">{t(CONFIDENCE[result.event.confidence])}</p>
           <p className="mt-1">{result.event.basis}</p>
         </details>
-        <details className="mt-2 text-sm text-[#4A2E1F]">
-          <summary className="cursor-pointer font-semibold text-[#592209]">{t("muhurat.summary.convention")}</summary>
+        <details className="mt-2 text-sm text-[#805B58]">
+          <summary className="cursor-pointer font-semibold text-[#54202e]">{t("muhurat.summary.convention")}</summary>
           <p className="mt-3">{result.convention.panchang.note}</p>
           <p className="mt-2">{result.convention.festivals.note}</p>
           <p className="mt-2">{result.convention.dayBoundary}</p>
         </details>
-        <details className="mt-2 text-sm text-[#4A2E1F]">
-          <summary className="cursor-pointer font-semibold text-[#592209]">{t("muhurat.results.limits")}</summary>
+        <details className="mt-2 text-sm text-[#805B58]">
+          <summary className="cursor-pointer font-semibold text-[#54202e]">{t("muhurat.results.limits")}</summary>
           <ul className="mt-3 list-disc pl-5">{result.event.limitations.map((r) => <li key={r}>{r}</li>)}</ul>
           {result.notes.length > 0 && <ul className="mt-2 list-disc pl-5">{result.notes.map((r) => <li key={r}>{r}</li>)}</ul>}
         </details>
       </section>
 
       <div className="text-center">
-        <button type="button" onClick={onAgain} className="rounded-full border border-[#592209]/40 px-8 py-3 text-sm uppercase tracking-widest text-[#592209] hover:bg-[#592209]/10">✦ {t("common.newSearch")}</button>
+        <button type="button" onClick={onAgain} className="rounded-full border border-[#54202e]/40 px-8 py-3 text-sm uppercase tracking-widest text-[#54202e] hover:bg-[#54202e]/10">✦ {t("common.newSearch")}</button>
       </div>
     </div>
   );

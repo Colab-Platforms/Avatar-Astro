@@ -112,7 +112,7 @@ const base = (compact?: boolean) =>
   `inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border font-semibold ${compact ? "px-3 py-2 text-sm" : "px-5 py-3 text-base"}`;
 
 const activeCls = (compact?: boolean, className?: string) =>
-  `${base(compact)} border-[#592209]/40 bg-[#FBF5EC] text-[#592209] hover:bg-[#592209]/10 disabled:cursor-not-allowed disabled:opacity-60 ${className ?? ""}`;
+  `${base(compact)} border-[#54202e]/40 bg-[#FFF8F3] text-[#54202e] hover:bg-[#54202e]/10 disabled:cursor-not-allowed disabled:opacity-60 ${className ?? ""}`;
 
 const disabledCls = (compact?: boolean, className?: string) =>
-  `${base(compact)} cursor-not-allowed border-[#592209]/20 bg-[#FBF5EC]/60 text-[#592209]/50 ${className ?? ""}`;
+  `${base(compact)} cursor-not-allowed border-[#54202e]/20 bg-[#FFF8F3]/60 text-[#54202e]/50 ${className ?? ""}`;

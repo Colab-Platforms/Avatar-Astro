@@ -59,23 +59,23 @@ export default function PriceConfirmationModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md border-[#592209]/20 bg-[#FBF5EC] p-6 text-[#301607] shadow-xl sm:rounded-2xl">
+      <DialogContent className="max-w-md border-[#54202e]/20 bg-[#FFF8F3] p-6 text-[#45232a] shadow-xl sm:rounded-2xl">
         <DialogHeader className="space-y-2 text-left">
           <div className="flex items-center gap-3">
             {astrologer.photo ? (
               <img
                 src={astrologer.photo}
                 alt={astrologer.name}
-                className="h-12 w-12 rounded-full border border-[#592209]/20 object-cover"
+                className="h-12 w-12 rounded-full border border-[#54202e]/20 object-cover"
               />
             ) : (
-              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#592209]/10 text-base font-semibold text-[#592209]">
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#54202e]/10 text-base font-semibold text-[#54202e]">
                 {astrologer.name.charAt(0).toUpperCase()}
               </span>
             )}
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
-                <DialogTitle className="font-home-serif text-lg font-bold text-[#301607]">
+                <DialogTitle className="font-home-serif text-lg font-bold text-[#45232a]">
                   {astrologer.name}
                 </DialogTitle>
                 {astrologer.verified && (
@@ -93,10 +93,10 @@ export default function PriceConfirmationModal({
         </DialogHeader>
 
         {/* Pricing details card */}
-        <div className="mt-2 space-y-3 rounded-xl border border-[#592209]/15 bg-white p-4 shadow-sm">
+        <div className="mt-2 space-y-3 rounded-xl border border-[#54202e]/15 bg-white p-4 shadow-sm">
           <div className="flex items-center justify-between text-sm">
             <span className="text-[#7A6658]">Consultation Rate</span>
-            <span className="font-semibold text-[#301607]">
+            <span className="font-semibold text-[#45232a]">
               {eligibility.type === "COMPLIMENTARY" || rateRupees === 0
                 ? "Free / Complimentary"
                 : `₹${rateRupees} / min (or ${rateRupees} coins)`}
@@ -114,17 +114,17 @@ export default function PriceConfirmationModal({
 
           <div className="flex items-center justify-between text-sm">
             <span className="flex items-center gap-1.5 text-[#7A6658]">
-              <Wallet className="h-3.5 w-3.5 text-[#592209]" /> Wallet Balance
+              <Wallet className="h-3.5 w-3.5 text-[#54202e]" /> Wallet Balance
             </span>
-            <span className="font-semibold text-[#592209]">₹{balanceRupees}</span>
+            <span className="font-semibold text-[#54202e]">₹{balanceRupees}</span>
           </div>
 
-          <div className="border-t border-[#592209]/10 pt-2.5">
+          <div className="border-t border-[#54202e]/10 pt-2.5">
             <div className="flex items-center justify-between text-xs">
               <span className="flex items-center gap-1 text-[#7A6658]">
                 <Clock className="h-3.5 w-3.5" /> Estimated Duration
               </span>
-              <span className="font-medium text-[#301607]">
+              <span className="font-medium text-[#45232a]">
                 {eligibility.canStart
                   ? `~${affordableMinutes} minutes`
                   : "Insufficient balance"}
@@ -145,7 +145,7 @@ export default function PriceConfirmationModal({
               <button
                 type="button"
                 onClick={handleRechargeClick}
-                className="rounded-xl border border-[#592209]/30 px-4 py-2 text-sm font-medium text-[#592209] transition hover:bg-[#592209]/10"
+                className="rounded-xl border border-[#54202e]/30 px-4 py-2 text-sm font-medium text-[#54202e] transition hover:bg-[#54202e]/10"
               >
                 Top up Coins
               </button>
@@ -153,7 +153,7 @@ export default function PriceConfirmationModal({
                 type="button"
                 onClick={handleStart}
                 disabled={starting}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#592209] px-5 py-2 text-sm font-semibold text-[#F5E9D6] transition hover:bg-[#431906] disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#54202e] px-5 py-2 text-sm font-semibold text-[#FCEAE1] transition hover:bg-[#431906] disabled:opacity-50"
               >
                 {starting && <Loader2 className="h-4 w-4 animate-spin" />}
                 Start Consultation
@@ -163,7 +163,7 @@ export default function PriceConfirmationModal({
             <button
               type="button"
               onClick={handleRechargeClick}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#592209] px-5 py-2.5 text-sm font-semibold text-[#F5E9D6] transition hover:bg-[#431906]"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#54202e] px-5 py-2.5 text-sm font-semibold text-[#FCEAE1] transition hover:bg-[#431906]"
             >
               <Wallet className="h-4 w-4" />
               Recharge ₹{minRupees} to Chat

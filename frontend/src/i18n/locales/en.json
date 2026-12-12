@@ -261,7 +261,8 @@
       "calcError": "We could not calculate the Nakshatra. Please check the details and try again.",
       "imageAlt": "Baby Name Jyotish: a newborn's feet held in two hands",
       "intro": "Enter your baby’s birth details. We calculate the Janma Nakshatra and Pada, find the traditional naming syllable, and suggest names that begin with it.",
-      "another": "Check Another Birth"
+      "another": "Check Another Birth",
+      "emblemAlt": "Baby Name Jyotish: a sleeping baby on a golden crescent moon among the clouds and stars"
     },
     "form": {
       "title": "Baby’s Details",
@@ -357,6 +358,10 @@
       "otherPadaOf": "Other Pada of {{nakshatra}}",
       "favourites": "Your Favourite Names",
       "savedHere": "Saved in this browser only."
+    },
+    "loader": {
+      "caption": "Calculating Your Baby's Nakshatra...",
+      "emblemAlt": "Baby Name Jyotish: a sleeping baby on a golden crescent moon among the stars"
     }
   },
   "vehicle": {

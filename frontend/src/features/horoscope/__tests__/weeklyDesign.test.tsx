@@ -46,12 +46,12 @@ describe("weekly horoscope design", () => {
     await screen.findByTestId("weekly-overview");
     const o = screen.getByTestId("weekly-overview");
     expect(o.className).toMatch(/md:col-span-2/);
-    expect(o.className).toMatch(/from-\[#54230F\]/);
-    expect(o.className).toMatch(/to-\[#803003\]/);
+    expect(o.className).toMatch(/from-\[#54202E\]/);
+    expect(o.className).toMatch(/to-\[#722e40\]/);
     expect(o.querySelector("p")!.className).toMatch(/md:text-lg/);
     const career = screen.getByTestId("weekly-career");
     expect(career.className).not.toMatch(/md:col-span-2/);
-    expect(career.className).toMatch(/from-\[#FFFCF6\]/); // the others are the light cream cards
+    expect(career.className).toMatch(/from-\[#FFF8F3\]/); // the others are the light cream cards
   });
 
   it("all cards share the same styling and stretch to equal heights", async () => {
@@ -61,7 +61,7 @@ describe("weekly horoscope design", () => {
       const c = screen.getByTestId(`weekly-${k}`);
       expect(c.className).toMatch(/\bh-full\b/);
       expect(c.className).toMatch(/rounded-2xl/);
-      expect(c.className).toMatch(/border-\[#C18A3D\]\/60/);
+      expect(c.className).toMatch(/border-\[#B96F58\]\/60/);
       expect(c.className).toMatch(/hover:-translate-y-1/);
       expect(c.className).toMatch(/motion-reduce:hover:translate-y-0/);
       expect(c.querySelectorAll("svg").length).toBeGreaterThanOrEqual(5); // 4 corner flourishes + the category icon
@@ -115,8 +115,8 @@ describe("weekly horoscope design", () => {
   it("card text stays readable: dark brown on cream, light cream on the dark overview card", async () => {
     mount();
     await screen.findByTestId("weekly-overview");
-    expect(screen.getByTestId("weekly-career").querySelector("p")!.className).toMatch(/text-\[#33251D\]/);
-    expect(screen.getByTestId("weekly-overview").querySelector("p")!.className).toMatch(/text-\[#F5E9D6\]/);
+    expect(screen.getByTestId("weekly-career").querySelector("p")!.className).toMatch(/text-\[#45232A\]/);
+    expect(screen.getByTestId("weekly-overview").querySelector("p")!.className).toMatch(/text-\[#FCEAE1\]/);
   });
 
   it("responsive grid: one column on phones, two from the md breakpoint", async () => {
@@ -142,8 +142,8 @@ describe("tabs design", () => {
 
   it("the selected label is cream on the brown highlight; the other is brown; both have an icon", () => {
     render(<HoroscopeTabs tab="weekly" onChange={() => {}} />);
-    expect(screen.getByRole("tab", { name: /weekly horoscope/i }).className).toMatch(/text-\[#F5E9D6\]/);
-    expect(screen.getByRole("tab", { name: /daily horoscope/i }).className).toMatch(/text-\[#54230F\]/);
+    expect(screen.getByRole("tab", { name: /weekly horoscope/i }).className).toMatch(/text-\[#FCEAE1\]/);
+    expect(screen.getByRole("tab", { name: /daily horoscope/i }).className).toMatch(/text-\[#54202E\]/);
     for (const t of screen.getAllByRole("tab")) expect(t.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
   });
 

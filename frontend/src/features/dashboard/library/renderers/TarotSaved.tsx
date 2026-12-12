@@ -52,51 +52,51 @@ export default function TarotSaved({ output }: { output: Record<string, unknown>
   const used = new Set<string>(["timelineNarrative", "cardInsights", "lifeAreasAffected", ...LEAD.map(([k]) => k), ...GUIDE.map(([k]) => k), ...CLOSING.map(([k]) => k)]);
   const rest = Object.fromEntries(Object.entries(output).filter(([k]) => !used.has(k)));
   const areas = Array.isArray(output.lifeAreasAffected) ? (output.lifeAreasAffected as unknown[]).filter((a): a is string => typeof a === "string") : [];
-  const box = "rounded-2xl border border-[#E9DDC9] bg-white/70 p-5";
+  const box = "rounded-2xl border border-[#EBCBBE] bg-white/70 p-5";
   return (
     <div data-testid="reading-output" className="space-y-5">
       {spread.length > 0 && (
         <section aria-label={t("tarot.saved.spreadAria")}>
           <ol className={cn("grid grid-cols-1 gap-3", spread.length >= 5 ? "sm:grid-cols-2 xl:grid-cols-3" : "sm:grid-cols-3")}>
             {spread.map((c, i) => (
-              <li key={i} className="flex flex-col gap-2 rounded-2xl border border-[#D9C28F] bg-gradient-to-b from-[#FFFDF8] to-[#F7ECD3] p-4">
+              <li key={i} className="flex flex-col gap-2 rounded-2xl border border-[#D9C28F] bg-gradient-to-b from-[#FFF8F3] to-[#F7ECD3] p-4">
                 <div className="flex items-center gap-3">
                   <IconChip icon={Sparkles} tone="gold" size="sm" />
                   <div className="min-w-0">
-                    <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-[#A8803A]">{text(c.position) ?? t("tarot.saved.cardN", { number: i + 1 })}</p>
-                    <p className="truncate font-home-serif text-base font-semibold text-[#2A1A10]">{text(c.card) ?? "—"}</p>
+                    <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-[#B96F58]">{text(c.position) ?? t("tarot.saved.cardN", { number: i + 1 })}</p>
+                    <p className="truncate font-home-serif text-base font-semibold text-[#45232A]">{text(c.card) ?? "—"}</p>
                   </div>
                 </div>
-                {text(c.insight) && <p className="text-sm leading-relaxed text-[#4A3A2C]">{c.insight}</p>}
+                {text(c.insight) && <p className="text-sm leading-relaxed text-[#805B58]">{c.insight}</p>}
               </li>
             ))}
           </ol>
         </section>
       )}
       {LEAD.map(([k, en]) => text(output[k]) && (
-        <section key={k} className="rounded-2xl border border-[#D9C28F] bg-gradient-to-br from-[#FFFDF8] to-[#F7ECD3] p-5">
-          <h3 className="mb-1.5 font-home-serif text-base font-semibold text-[#2A1A10]">{label(k, en)}</h3>
-          <p className="whitespace-pre-line text-sm leading-relaxed text-[#4A3A2C]">{output[k] as string}</p>
+        <section key={k} className="rounded-2xl border border-[#D9C28F] bg-gradient-to-br from-[#FFF8F3] to-[#F7ECD3] p-5">
+          <h3 className="mb-1.5 font-home-serif text-base font-semibold text-[#45232A]">{label(k, en)}</h3>
+          <p className="whitespace-pre-line text-sm leading-relaxed text-[#805B58]">{output[k] as string}</p>
         </section>
       ))}
       {areas.length > 0 && (
         <section className={box}>
-          <h3 className="mb-2 font-home-serif text-base font-semibold text-[#2A1A10]">{t("tarot.saved.lifeAreas")}</h3>
-          <ul className="flex flex-wrap gap-2">{areas.map((a) => <li key={a} className="rounded-full bg-[#F3E8D4] px-3 py-1 text-xs font-medium text-[#6B4A12]">{a}</li>)}</ul>
+          <h3 className="mb-2 font-home-serif text-base font-semibold text-[#45232A]">{t("tarot.saved.lifeAreas")}</h3>
+          <ul className="flex flex-wrap gap-2">{areas.map((a) => <li key={a} className="rounded-full bg-[#FCEAE1] px-3 py-1 text-xs font-medium text-[#6B4A12]">{a}</li>)}</ul>
         </section>
       )}
       <div className="grid gap-4 md:grid-cols-2">
         {GUIDE.map(([k, en]) => text(output[k]) && (
           <section key={k} className={box}>
-            <h3 className="mb-1.5 font-home-serif text-base font-semibold text-[#2A1A10]">{label(k, en)}</h3>
-            <p className="whitespace-pre-line text-sm leading-relaxed text-[#4A3A2C]">{output[k] as string}</p>
+            <h3 className="mb-1.5 font-home-serif text-base font-semibold text-[#45232A]">{label(k, en)}</h3>
+            <p className="whitespace-pre-line text-sm leading-relaxed text-[#805B58]">{output[k] as string}</p>
           </section>
         ))}
       </div>
       {CLOSING.map(([k, en]) => text(output[k]) && (
-        <section key={k} className="rounded-2xl border border-[#E9DDC9] bg-[#FBF6EA] p-5">
-          <h3 className="mb-1.5 font-home-serif text-base font-semibold text-[#2A1A10]">{label(k, en)}</h3>
-          <p className="whitespace-pre-line text-sm italic leading-relaxed text-[#4A3A2C]">{output[k] as string}</p>
+        <section key={k} className="rounded-2xl border border-[#EBCBBE] bg-[#FBF6EA] p-5">
+          <h3 className="mb-1.5 font-home-serif text-base font-semibold text-[#45232A]">{label(k, en)}</h3>
+          <p className="whitespace-pre-line text-sm italic leading-relaxed text-[#805B58]">{output[k] as string}</p>
         </section>
       ))}
       {Object.keys(rest).length > 0 && <StructuredView output={rest} />}

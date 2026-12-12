@@ -126,7 +126,7 @@ const ScrollStorytelling = () => {
       className="fixed inset-0 overflow-hidden pointer-events-none"
       style={{
         zIndex: -1,
-        background: '#F5E9D6',
+        background: '#FCEAE1',
       }}
     >
       {/* Grain texture */}
@@ -143,7 +143,7 @@ const ScrollStorytelling = () => {
       <motion.div
         className="absolute inset-0 pointer-events-none"
         style={{
-          background: 'linear-gradient(to bottom, transparent 0%, rgba(89,34,9,0.08) 40%, rgba(89,34,9,0.06) 60%, rgba(89,34,9,0.08) 100%)',
+          background: 'linear-gradient(to bottom, transparent 0%, rgba(84, 32, 46,0.08) 40%, rgba(84, 32, 46,0.06) 60%, rgba(84, 32, 46,0.08) 100%)',
           opacity: bgLighten,
         }}
       />
@@ -382,7 +382,7 @@ const ScrollStorytelling = () => {
 
         {/* Gradient sky shift — lighter moonlight blue */}
         <div className="absolute inset-0" style={{
-          background: 'linear-gradient(to bottom, transparent 0%, rgba(89,34,9,0.08) 20%, rgba(89,34,9,0.08) 50%, rgba(89,34,9,0.08) 100%)',
+          background: 'linear-gradient(to bottom, transparent 0%, rgba(84, 32, 46,0.08) 20%, rgba(84, 32, 46,0.08) 50%, rgba(84, 32, 46,0.08) 100%)',
         }} />
 
         {/* Cloud layer 1 — back */}
@@ -468,7 +468,7 @@ const ScrollStorytelling = () => {
         >
           <div style={{
             width: '100%', height: '100%',
-            background: 'linear-gradient(to bottom, transparent 0%, rgba(89,34,9,0.06) 30%, rgba(89,34,9,0.1) 50%, rgba(89,34,9,0.08) 70%, transparent 100%)',
+            background: 'linear-gradient(to bottom, transparent 0%, rgba(84, 32, 46,0.06) 30%, rgba(84, 32, 46,0.1) 50%, rgba(84, 32, 46,0.08) 70%, transparent 100%)',
             filter: 'blur(20px)',
           }} />
         </motion.div>
@@ -641,7 +641,7 @@ const ScrollStorytelling = () => {
       <motion.div className="absolute inset-0 pointer-events-none" style={{ opacity: civilizationOpacity }}>
 
         {/* Dark ground gradient */}
-        <div className="absolute bottom-0 w-full" style={{ height: '40%', background: '#F5E9D6' }} />
+        <div className="absolute bottom-0 w-full" style={{ height: '40%', background: '#FCEAE1' }} />
 
         {/* Village & Architecture */}
         <motion.svg
@@ -784,7 +784,7 @@ const ScrollStorytelling = () => {
       {/* Unifying gradient overlay */}
       <div
         className="absolute inset-0 pointer-events-none"
-        style={{ background: 'linear-gradient(to bottom, rgba(89,34,9,0.05) 0%, rgba(89,34,9,0.05) 40%, rgba(89,34,9,0.08) 70%, rgba(89,34,9,0.08) 100%)' }}
+        style={{ background: 'linear-gradient(to bottom, rgba(84, 32, 46,0.05) 0%, rgba(84, 32, 46,0.05) 40%, rgba(84, 32, 46,0.08) 70%, rgba(84, 32, 46,0.08) 100%)' }}
       />
 
       {/* Constellation tooltip */}
@@ -798,16 +798,16 @@ const ScrollStorytelling = () => {
             className="fixed z-50 pointer-events-none max-w-xs"
             style={{ left: Math.min(tooltipPosition.x + 20, window.innerWidth - 320), top: Math.min(tooltipPosition.y - 20, window.innerHeight - 250) }}
           >
-            <div className="p-4 rounded-xl" style={{ background: 'linear-gradient(135deg, #FBF5EC 0%, #FBF5EC 100%)', border: '1px solid rgba(89,34,9,0.4)', boxShadow: '0 0 30px rgba(89,34,9,0.15), 0 20px 60px rgba(89,34,9,0.2)' }}>
-              <h3 className="font-display text-lg tracking-wider mb-2" style={{ color: '#6B4A37', textShadow: '0 0 10px rgba(89,34,9,0.5)' }}>{hoveredConstellation.name}</h3>
+            <div className="p-4 rounded-xl" style={{ background: 'linear-gradient(135deg, #FFF8F3 0%, #FFF8F3 100%)', border: '1px solid rgba(84, 32, 46,0.4)', boxShadow: '0 0 30px rgba(84, 32, 46,0.15), 0 20px 60px rgba(84, 32, 46,0.2)' }}>
+              <h3 className="font-display text-lg tracking-wider mb-2" style={{ color: '#805B58', textShadow: '0 0 10px rgba(84, 32, 46,0.5)' }}>{hoveredConstellation.name}</h3>
               <p className="text-sm text-muted-foreground mb-3 leading-relaxed">{hoveredConstellation.mythology.origin}</p>
-              <div className="text-xs mb-3 p-2 rounded-lg" style={{ background: 'rgba(89,34,9,0.1)', border: '1px solid rgba(89,34,9,0.2)' }}>
-                <span style={{ color: '#592209' }} className="font-display tracking-wider">MEANING: </span>
+              <div className="text-xs mb-3 p-2 rounded-lg" style={{ background: 'rgba(84, 32, 46,0.1)', border: '1px solid rgba(84, 32, 46,0.2)' }}>
+                <span style={{ color: '#54202e' }} className="font-display tracking-wider">MEANING: </span>
                 <span className="text-foreground/80">{hoveredConstellation.mythology.meaning}</span>
               </div>
               <div className="flex flex-wrap gap-2">
                 {hoveredConstellation.mythology.keyStars.map((star) => (
-                  <span key={star} className="text-xs px-2 py-1 rounded-full" style={{ background: 'rgba(89,34,9,0.15)', color: '#6B4A37', border: '1px solid rgba(89,34,9,0.3)' }}>★ {star}</span>
+                  <span key={star} className="text-xs px-2 py-1 rounded-full" style={{ background: 'rgba(84, 32, 46,0.15)', color: '#805B58', border: '1px solid rgba(84, 32, 46,0.3)' }}>★ {star}</span>
                 ))}
               </div>
             </div>
@@ -866,7 +866,7 @@ const ShootingStarElement = ({ star }: { star: ShootingStar }) => (
     transition={{ duration: star.speed, ease: 'easeOut' }}
   >
     <div className="w-1 h-1 rounded-full" style={{
-      background: '#592209',
+      background: '#54202e',
       boxShadow: `-${star.length / 4}px 0 ${star.length / 8}px rgba(165, 180, 252, 0.8), -${star.length / 2}px 0 ${star.length / 4}px rgba(99, 102, 241, 0.4)`,
       transform: `rotate(${star.angle}deg)`,
     }} />
@@ -877,7 +877,7 @@ const MilestoneItem = ({ scrollProgress, progress, text, topPercent }: { scrollP
   const opacity = useTransform(scrollProgress, [progress - 0.05, progress, progress + 0.08, progress + 0.15], [0, 0.8, 0.8, 0]);
   return (
     <motion.div className="absolute left-1/2 -translate-x-1/2 text-center" style={{ top: `${topPercent}%`, opacity }}>
-      <span className="text-xs tracking-[0.3em] uppercase" style={{ color: '#6B4A37', textShadow: '0 0 20px rgba(89,34,9,0.5)' }}>{text}</span>
+      <span className="text-xs tracking-[0.3em] uppercase" style={{ color: '#805B58', textShadow: '0 0 20px rgba(84, 32, 46,0.5)' }}>{text}</span>
     </motion.div>
   );
 };

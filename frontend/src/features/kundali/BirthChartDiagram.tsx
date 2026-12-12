@@ -114,10 +114,10 @@ export const BirthChartDiagram = ({ title, lagnaSign, grahas, houses, testId }: 
         <svg viewBox="0 0 400 400" role="group" aria-label={t("birthChart.diagram.aria", { title, lagna: g("rashi", lagnaSign), label })} className="block h-auto w-full">
           <defs>
             <marker id={`${uid}-arrow`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <polygon points="0,0 10,5 0,10" fill="#803003" />
+              <polygon points="0,0 10,5 0,10" fill="#722e40" />
             </marker>
           </defs>
-          <rect x="2" y="2" width="396" height="396" fill="#FBF5EC" stroke="#592209" strokeWidth="2" />
+          <rect x="2" y="2" width="396" height="396" fill="#FFF8F3" stroke="#54202e" strokeWidth="2" />
           {/* Drishti highlight sits under everything else, so the chart's lines and labels stay readable. */}
           {drishti && REGIONS.map((points, i) => {
             const house = i + 1;
@@ -130,9 +130,9 @@ export const BirthChartDiagram = ({ title, lagnaSign, grahas, houses, testId }: 
                 points={points}
                 data-drishti={isSource ? "source" : "target"}
                 data-drishti-house={house}
-                fill={isSource ? "#C18A3D" : "#803003"}
+                fill={isSource ? "#B96F58" : "#722e40"}
                 fillOpacity={isSource ? 0.28 : 0.13}
-                stroke={isTarget ? "#803003" : "none"}
+                stroke={isTarget ? "#722e40" : "none"}
                 strokeWidth={isTarget ? 2.5 : 0}
                 strokeDasharray={isTarget ? "6 4" : undefined}
                 pointerEvents="none"
@@ -157,12 +157,12 @@ export const BirthChartDiagram = ({ title, lagnaSign, grahas, houses, testId }: 
                 aria-controls={on ? `${uid}-card` : undefined}
                 aria-label={t("birthChart.houseTip.title", { n: house, name: t(`birthChart.houses.${house}.name`) }) + (lagnaIdx >= 0 ? `, ${g("rashi", sign)}` : "")}
                 data-house={house}
-                fill={on ? "#C18A3D" : "transparent"}
+                fill={on ? "#B96F58" : "transparent"}
                 fillOpacity={on ? (isPinned ? 0.3 : 0.18) : 0}
-                stroke={isPinned ? "#C18A3D" : "none"}
+                stroke={isPinned ? "#B96F58" : "none"}
                 strokeWidth={isPinned ? 4 : 0}
                 strokeLinejoin="round"
-                className="cursor-pointer outline-none transition-[fill-opacity] duration-150 focus-visible:[stroke:#803003] focus-visible:[stroke-width:4px]"
+                className="cursor-pointer outline-none transition-[fill-opacity] duration-150 focus-visible:[stroke:#722e40] focus-visible:[stroke-width:4px]"
                 onMouseEnter={() => setHover(sel)}
                 onFocus={() => setHover(sel)}
                 onBlur={() => setHover((h) => (same(h, sel) ? null : h))}
@@ -171,11 +171,11 @@ export const BirthChartDiagram = ({ title, lagnaSign, grahas, houses, testId }: 
               />
             );
           })}
-          <path d="M2 2 L398 398 M398 2 L2 398 M200 2 L398 200 L200 398 L2 200 Z" fill="none" stroke="#592209" strokeWidth="1.5" pointerEvents="none" />
+          <path d="M2 2 L398 398 M398 2 L2 398 M200 2 L398 200 L200 398 L2 200 Z" fill="none" stroke="#54202e" strokeWidth="1.5" pointerEvents="none" />
           {drishti && drishti.targets.map((x) => {
             const [x1, y1] = ANCHOR[drishti.fromHouse - 1];
             const [x2, y2] = ANCHOR[x.house - 1];
-            return <line key={`l${x.house}`} data-drishti-line={x.house} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#803003" strokeOpacity={0.55} strokeWidth={1.5} strokeDasharray="4 3" markerEnd={`url(#${uid}-arrow)`} pointerEvents="none" />;
+            return <line key={`l${x.house}`} data-drishti-line={x.house} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#722e40" strokeOpacity={0.55} strokeWidth={1.5} strokeDasharray="4 3" markerEnd={`url(#${uid}-arrow)`} pointerEvents="none" />;
           })}
           {CENTRES.map(([x, y], i) => {
             const house = i + 1;
@@ -187,7 +187,7 @@ export const BirthChartDiagram = ({ title, lagnaSign, grahas, houses, testId }: 
             const step = small ? 13 : 16;
             return (
               <g key={house}>
-                <text x={sx} y={sy} textAnchor="middle" fontSize="13" fill="#6B4A37" pointerEvents="none">{signNum}</text>
+                <text x={sx} y={sy} textAnchor="middle" fontSize="13" fill="#805B58" pointerEvents="none">{signNum}</text>
                 {ps.map((p, j) => {
                   const name = grahaName(p);
                   const ty = y + (j - (ps.length - 1) / 2) * step;
@@ -205,7 +205,7 @@ export const BirthChartDiagram = ({ title, lagnaSign, grahas, houses, testId }: 
                       aria-expanded={on}
                       aria-controls={on ? `${uid}-card` : undefined}
                       aria-label={t("birthChart.planetTip.title", { name, english: g("planet", p) }) + `, ${t("birthChart.planetTip.placementLine", { house, houseName: t(`birthChart.houses.${house}.name`), sign: g("rashi", grahas.find((gr) => gr.planet === p)?.sign ?? "") })}`}
-                      className="cursor-pointer outline-none [&:focus-visible>rect]:[stroke:#803003] [&:focus-visible>rect]:[stroke-width:2px]"
+                      className="cursor-pointer outline-none [&:focus-visible>rect]:[stroke:#722e40] [&:focus-visible>rect]:[stroke-width:2px]"
                       onMouseEnter={() => setHover(sel)}
                       onFocus={() => setHover(sel)}
                       onBlur={() => setHover((h) => (same(h, sel) ? null : h))}
@@ -218,12 +218,12 @@ export const BirthChartDiagram = ({ title, lagnaSign, grahas, houses, testId }: 
                         width={w}
                         height={size + 4}
                         rx={4}
-                        fill={on || eye === p ? "#C18A3D" : "#FBF5EC"}
+                        fill={on || eye === p ? "#B96F58" : "#FFF8F3"}
                         fillOpacity={on || eye === p ? 0.35 : 0.001}
-                        stroke={isPinned ? "#803003" : "none"}
+                        stroke={isPinned ? "#722e40" : "none"}
                         strokeWidth={isPinned ? 1.5 : 0}
                       />
-                      <text x={x} y={ty} textAnchor="middle" fontSize={size} fontWeight="700" fill="#301607" pointerEvents="none">{name}</text>
+                      <text x={x} y={ty} textAnchor="middle" fontSize={size} fontWeight="700" fill="#45232a" pointerEvents="none">{name}</text>
                     </g>
                   );
                 })}
@@ -266,12 +266,12 @@ export const BirthChartDiagram = ({ title, lagnaSign, grahas, houses, testId }: 
           );
         })()}
       </div>
-      <figcaption className="mt-1 text-center text-sm font-semibold text-[#592209]">{title}</figcaption>
-      <p className="mt-1 text-center text-xs text-[#6B4A37]">{t("birthChart.houseTip.hint")}</p>
+      <figcaption className="mt-1 text-center text-sm font-semibold text-[#54202e]">{title}</figcaption>
+      <p className="mt-1 text-center text-xs text-[#805B58]">{t("birthChart.houseTip.hint")}</p>
 
       {houses && present.length > 0 && (
         <div className="mt-2" data-testid="drishti-controls">
-          <p className="m-0 text-center text-xs font-semibold text-[#592209]">{t("birthChart.drishti.heading")}</p>
+          <p className="m-0 text-center text-xs font-semibold text-[#54202e]">{t("birthChart.drishti.heading")}</p>
           <div className="mt-1.5 flex flex-wrap justify-center gap-1.5">
             {present.map((p) => {
               const on = eye === p;
@@ -283,7 +283,7 @@ export const BirthChartDiagram = ({ title, lagnaSign, grahas, houses, testId }: 
                   aria-label={t("birthChart.drishti.chipLabel", { name: grahaFull(p) })}
                   data-eye={p}
                   onClick={() => setEye(on ? null : p)}
-                  className={`inline-flex items-center gap-1 rounded-full border px-2 py-1 text-[11px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9873A] ${on ? "border-[#803003] bg-[#803003] text-[#FBF5EC]" : "border-[#C18A3D]/60 bg-[#FFFBF3] text-[#592209] hover:bg-[#F5E9D6]"}`}
+                  className={`inline-flex items-center gap-1 rounded-full border px-2 py-1 text-[11px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B96F58] ${on ? "border-[#722e40] bg-[#722e40] text-[#FFF8F3]" : "border-[#B96F58]/60 bg-[#FFF8F3] text-[#54202e] hover:bg-[#FCEAE1]"}`}
                 >
                   {on ? <EyeOff className="h-3.5 w-3.5" aria-hidden /> : <Eye className="h-3.5 w-3.5" aria-hidden />}
                   {grahaName(p)}
@@ -304,7 +304,7 @@ export const BirthChartDiagram = ({ title, lagnaSign, grahas, houses, testId }: 
         />
       )}
 
-      {houses && <p className="mt-2 text-center text-[11px] leading-snug text-[#6B4A37]" data-testid="aspect-convention">{t("birthChart.houseTip.convention")}</p>}
+      {houses && <p className="mt-2 text-center text-[11px] leading-snug text-[#805B58]" data-testid="aspect-convention">{t("birthChart.houseTip.convention")}</p>}
     </figure>
   );
 };
@@ -363,7 +363,7 @@ const FloatingCard = ({ id, anchor, pinned, keyOf, testId, ariaLabel, dataHouse,
       data-testid={testId}
       data-house={dataHouse}
       data-planet={dataPlanet}
-      className={`z-50 overflow-y-auto rounded-xl border border-[#C18A3D] bg-[#FFFBF3] p-3 text-left text-[13px] leading-snug text-[#33251D] shadow-lg ${pinned ? "" : "pointer-events-none"}`}
+      className={`z-50 overflow-y-auto rounded-xl border border-[#B96F58] bg-[#FFF8F3] p-3 text-left text-[13px] leading-snug text-[#45232A] shadow-lg ${pinned ? "" : "pointer-events-none"}`}
       style={place}
     >
       {children}
@@ -375,11 +375,11 @@ const FloatingCard = ({ id, anchor, pinned, keyOf, testId, ariaLabel, dataHouse,
 const CardHeader = ({ title, pinned, onClose, closeLabel, sub }: { title: ReactNode; pinned: boolean; onClose: () => void; closeLabel: string; sub?: ReactNode }) => (
   <div className="mb-1.5 flex items-start justify-between gap-2">
     <div>
-      <h4 className="m-0 text-sm font-bold uppercase tracking-wide text-[#54230F]">{title}</h4>
-      {sub && <div className="text-[12px] text-[#6B4A37]">{sub}</div>}
+      <h4 className="m-0 text-sm font-bold uppercase tracking-wide text-[#54202E]">{title}</h4>
+      {sub && <div className="text-[12px] text-[#805B58]">{sub}</div>}
     </div>
     {pinned && (
-      <button type="button" onClick={onClose} aria-label={closeLabel} className="-mr-1 -mt-1 rounded p-1 text-[#6B4A37] hover:bg-[#F5E9D6]"><X className="h-4 w-4" /></button>
+      <button type="button" onClick={onClose} aria-label={closeLabel} className="-mr-1 -mt-1 rounded p-1 text-[#805B58] hover:bg-[#FCEAE1]"><X className="h-4 w-4" /></button>
     )}
   </div>
 );
@@ -439,7 +439,7 @@ const HouseCardBody = ({ house, info, sign, occupants, pinned, onClose, grahaFul
         <>
           <Row label={t("birthChart.houseTip.occupants")}>{occupantList}</Row>
           <Row label={t("birthChart.houseTip.meaning")}>{t(`birthChart.houses.${house}.meaning`)}</Row>
-          <p className="m-0 mt-1 text-[12px] text-[#6B4A37]">{t("birthChart.houseTip.unavailable")}</p>
+          <p className="m-0 mt-1 text-[12px] text-[#805B58]">{t("birthChart.houseTip.unavailable")}</p>
         </>
       )}
     </>
@@ -479,13 +479,13 @@ const PlanetCardBody = ({ planet, name, english, house, sign, rashi, pinned, can
         {t("birthChart.planetTip.significanceText", { name, themes: t(`birthChart.planetInfo.${planet}.themes`), house, areas: t(`birthChart.houses.${house}.areas`) })}
         {dignity && <span className="mt-1 block">{t(`birthChart.planetTip.dignity_${dignity}`, { name, sign: rashi(sign) })}</span>}
       </Row>
-      <p className="m-0 mb-1.5 text-[11px] italic text-[#6B4A37]">{t("birthChart.planetTip.note")}</p>
+      <p className="m-0 mb-1.5 text-[11px] italic text-[#805B58]">{t("birthChart.planetTip.note")}</p>
       {pinned && canShowAspects && (
         <button
           type="button"
           onClick={onShowAspects}
           data-testid="planet-show-aspects"
-          className="inline-flex items-center gap-1.5 rounded-full border border-[#803003] px-3 py-1 text-[12px] font-semibold text-[#803003] hover:bg-[#803003] hover:text-[#FBF5EC] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9873A]"
+          className="inline-flex items-center gap-1.5 rounded-full border border-[#722e40] px-3 py-1 text-[12px] font-semibold text-[#722e40] hover:bg-[#722e40] hover:text-[#FFF8F3] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B96F58]"
         >
           <Eye className="h-3.5 w-3.5" aria-hidden />
           {t("birthChart.planetTip.showAspects", { name })}
@@ -511,13 +511,13 @@ const DrishtiPanel = ({ drishti, planet, fromHouse, grahaFull, onClear }: Drisht
   const name = grahaFull(planet);
   const themes = t(`birthChart.planetInfo.${planet}.themes`);
   return (
-    <section data-testid="drishti-panel" data-planet={planet} aria-live="polite" className="mt-2 rounded-xl border border-[#C18A3D]/70 bg-[#FFFBF3] p-3 text-left text-[13px] leading-snug text-[#33251D]">
+    <section data-testid="drishti-panel" data-planet={planet} aria-live="polite" className="mt-2 rounded-xl border border-[#B96F58]/70 bg-[#FFF8F3] p-3 text-left text-[13px] leading-snug text-[#45232A]">
       <div className="mb-1 flex items-start justify-between gap-2">
-        <h4 className="m-0 flex items-center gap-1.5 text-sm font-bold text-[#54230F]">
+        <h4 className="m-0 flex items-center gap-1.5 text-sm font-bold text-[#54202E]">
           <Eye className="h-4 w-4" aria-hidden />
           {drishti && drishti.targets.length ? t("birthChart.drishti.from", { name, house: fromHouse }) : name}
         </h4>
-        <button type="button" onClick={onClear} className="shrink-0 rounded px-1.5 py-0.5 text-[11px] font-semibold text-[#6B4A37] hover:bg-[#F5E9D6]">{t("birthChart.drishti.clear")}</button>
+        <button type="button" onClick={onClear} className="shrink-0 rounded px-1.5 py-0.5 text-[11px] font-semibold text-[#805B58] hover:bg-[#FCEAE1]">{t("birthChart.drishti.clear")}</button>
       </div>
 
       {!drishti ? (
@@ -526,28 +526,28 @@ const DrishtiPanel = ({ drishti, planet, fromHouse, grahaFull, onClear }: Drisht
         <p className="m-0" data-testid="drishti-none">{t("birthChart.drishti.none", { name, house: fromHouse })}</p>
       ) : (
         <>
-          <div className="mb-2 flex flex-wrap gap-3 text-[11px] text-[#6B4A37]">
-            <span className="inline-flex items-center gap-1"><span className="inline-block h-3 w-3 rounded-sm bg-[#C18A3D]/50" />{t("birthChart.drishti.legendSource")}</span>
-            <span className="inline-flex items-center gap-1"><span className="inline-block h-3 w-3 rounded-sm border border-dashed border-[#803003] bg-[#803003]/15" />{t("birthChart.drishti.legendTarget")}</span>
+          <div className="mb-2 flex flex-wrap gap-3 text-[11px] text-[#805B58]">
+            <span className="inline-flex items-center gap-1"><span className="inline-block h-3 w-3 rounded-sm bg-[#B96F58]/50" />{t("birthChart.drishti.legendSource")}</span>
+            <span className="inline-flex items-center gap-1"><span className="inline-block h-3 w-3 rounded-sm border border-dashed border-[#722e40] bg-[#722e40]/15" />{t("birthChart.drishti.legendTarget")}</span>
           </div>
           <ul className="m-0 list-none space-y-2 p-0">
             {drishti.targets.map((x) => (
               <li key={x.house} data-drishti-target={x.house} className="rounded-lg border border-[#E8D6BB] bg-white/60 p-2">
-                <div className="font-semibold text-[#54230F]">{t("birthChart.drishti.targetTitle", { house: x.house, houseName: t(`birthChart.houses.${x.house}.name`) })}</div>
-                <div className="text-[11px] uppercase tracking-wide text-[#803003]">
+                <div className="font-semibold text-[#54202E]">{t("birthChart.drishti.targetTitle", { house: x.house, houseName: t(`birthChart.houses.${x.house}.name`) })}</div>
+                <div className="text-[11px] uppercase tracking-wide text-[#722e40]">
                   {x.aspect === 7 ? t("birthChart.drishti.kind_7") : t("birthChart.drishti.kind_special", { n: x.aspect, name })}
                 </div>
                 <p className="m-0 mt-1">{t("birthChart.drishti.houseAspect", { name, themes, areas: t(`birthChart.houses.${x.house}.areas`) })}</p>
                 {x.planets.length ? (
                   <p className="m-0 mt-1" data-testid="drishti-planet-aspect">{t("birthChart.drishti.planetAspect", { planets: x.planets.map(grahaFull).join(", ") })}</p>
                 ) : (
-                  <p className="m-0 mt-1 text-[#6B4A37]">{t("birthChart.drishti.emptyHouse")}</p>
+                  <p className="m-0 mt-1 text-[#805B58]">{t("birthChart.drishti.emptyHouse")}</p>
                 )}
-                {x.mutual.length > 0 && <p className="m-0 mt-1 text-[#6B4A37]">{t("birthChart.drishti.mutual", { planets: x.mutual.map(grahaFull).join(", "), name })}</p>}
+                {x.mutual.length > 0 && <p className="m-0 mt-1 text-[#805B58]">{t("birthChart.drishti.mutual", { planets: x.mutual.map(grahaFull).join(", "), name })}</p>}
               </li>
             ))}
           </ul>
-          <p className="m-0 mt-2 text-[11px] text-[#6B4A37]">{t("birthChart.drishti.difference")}</p>
+          <p className="m-0 mt-2 text-[11px] text-[#805B58]">{t("birthChart.drishti.difference")}</p>
         </>
       )}
     </section>
@@ -556,7 +556,7 @@ const DrishtiPanel = ({ drishti, planet, fromHouse, grahaFull, onClear }: Drisht
 
 const Row = ({ label, children }: { label: string; children: ReactNode }) => (
   <div className="mb-1.5">
-    <div className="text-[11px] font-semibold uppercase tracking-wide text-[#803003]">{label}</div>
+    <div className="text-[11px] font-semibold uppercase tracking-wide text-[#722e40]">{label}</div>
     <div>{children}</div>
   </div>
 );

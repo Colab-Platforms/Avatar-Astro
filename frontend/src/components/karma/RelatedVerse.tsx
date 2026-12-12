@@ -13,7 +13,7 @@ export default function RelatedVerse({ question }: { question: string }) {
   }, [question, i18n.language]);
   if (!verse || verse.question !== question) return null;
   return (
-    <aside className="rounded-xl border border-[#C9873A]/40 bg-[#FFF7E6] px-3 py-2.5 text-[13px] leading-relaxed text-[#4A2E1F]" data-testid="karma-verse">
+    <aside className="rounded-xl border border-[#B96F58]/40 bg-[#FFF4EC] px-3 py-2.5 text-[13px] leading-relaxed text-[#805B58]" data-testid="karma-verse">
       <p className="font-semibold">{t("karma.relatedVerse")} · {verse.citation}</p>
       <p>{verse.meaning}</p>
     </aside>

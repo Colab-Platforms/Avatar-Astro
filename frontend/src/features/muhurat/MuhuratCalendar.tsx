@@ -15,9 +15,9 @@ export function DayBar({ day, className = "h-1.5" }: { day: DayResult; className
   if (!day.sunrise || !day.sunset) return null;
   const a = mins(day.sunrise), b = mins(day.sunset), span = Math.max(1, b - a);
   return (
-    <span aria-hidden="true" className={`relative block w-full overflow-hidden rounded-full bg-[#592209]/10 ${className}`}>
+    <span aria-hidden="true" className={`relative block w-full overflow-hidden rounded-full bg-[#54202e]/10 ${className}`}>
       {day.windows.map((w) => (
-        <span key={w.startUtc} className="absolute inset-y-0 rounded-full bg-[#C9873A]" style={{ left: `${((mins(w.startLocal) - a) / span) * 100}%`, width: `${Math.max(3, ((mins(w.endLocal) - mins(w.startLocal)) / span) * 100)}%` }} />
+        <span key={w.startUtc} className="absolute inset-y-0 rounded-full bg-[#B96F58]" style={{ left: `${((mins(w.startLocal) - a) / span) * 100}%`, width: `${Math.max(3, ((mins(w.endLocal) - mins(w.startLocal)) / span) * 100)}%` }} />
       ))}
     </span>
   );
@@ -41,14 +41,14 @@ export default function MuhuratCalendar({ days, startDate, endDate, initialDate,
   const day = picked ? byDate.get(picked) : undefined;
 
   return (
-    <section aria-label={t("muhurat.calendar.label")} data-testid="muhurat-calendar" className="rounded-3xl border border-[#C9873A]/40 bg-[#FFFDF6] p-4 sm:p-6">
+    <section aria-label={t("muhurat.calendar.label")} data-testid="muhurat-calendar" className="rounded-3xl border border-[#B96F58]/40 bg-[#FFFDF6] p-4 sm:p-6">
       <div className="mb-4 flex items-center justify-between">
-        <button type="button" aria-label={t("muhurat.calendar.prev")} disabled={month <= first} onClick={() => setMonth(shiftMonth(month, -1))} className="rounded-full border border-[#592209]/30 p-2 text-[#592209] disabled:opacity-30"><ChevronLeft size={18} aria-hidden="true" /></button>
-        <h3 data-testid="calendar-month" aria-live="polite" className="text-lg font-bold text-[#301607]">{monthName(new Date(Date.UTC(y, m - 1, 1)))}</h3>
-        <button type="button" aria-label={t("muhurat.calendar.next")} disabled={month >= last} onClick={() => setMonth(shiftMonth(month, 1))} className="rounded-full border border-[#592209]/30 p-2 text-[#592209] disabled:opacity-30"><ChevronRight size={18} aria-hidden="true" /></button>
+        <button type="button" aria-label={t("muhurat.calendar.prev")} disabled={month <= first} onClick={() => setMonth(shiftMonth(month, -1))} className="rounded-full border border-[#54202e]/30 p-2 text-[#54202e] disabled:opacity-30"><ChevronLeft size={18} aria-hidden="true" /></button>
+        <h3 data-testid="calendar-month" aria-live="polite" className="text-lg font-bold text-[#45232a]">{monthName(new Date(Date.UTC(y, m - 1, 1)))}</h3>
+        <button type="button" aria-label={t("muhurat.calendar.next")} disabled={month >= last} onClick={() => setMonth(shiftMonth(month, 1))} className="rounded-full border border-[#54202e]/30 p-2 text-[#54202e] disabled:opacity-30"><ChevronRight size={18} aria-hidden="true" /></button>
       </div>
 
-      <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-bold uppercase tracking-wider text-[#8A5A1E]" aria-hidden="true">{weekHeads().map((h) => <span key={h}>{h}</span>)}</div>
+      <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-bold uppercase tracking-wider text-[#8E4F43]" aria-hidden="true">{weekHeads().map((h) => <span key={h}>{h}</span>)}</div>
       <div className="mt-1 grid grid-cols-7 gap-1">
         {cells.map((ymd, i) => {
           if (!ymd) return <span key={`e${i}`} />;
@@ -67,47 +67,47 @@ export default function MuhuratCalendar({ days, startDate, endDate, initialDate,
               aria-pressed={picked === ymd}
               aria-label={`${longDate(ymd)}: ${text}`}
               onClick={() => { setPicked(ymd); onPickWindow?.(ymd); }}
-              className={`flex min-h-[3.4rem] flex-col items-center justify-between rounded-xl border px-1 py-1.5 text-sm transition-colors ${picked === ymd ? "border-[#592209] bg-[#592209]/10" : "border-[#592209]/10 bg-white/60 hover:border-[#592209]/40"} ${!d ? "opacity-40" : ""}`}
+              className={`flex min-h-[3.4rem] flex-col items-center justify-between rounded-xl border px-1 py-1.5 text-sm transition-colors ${picked === ymd ? "border-[#54202e] bg-[#54202e]/10" : "border-[#54202e]/10 bg-white/60 hover:border-[#54202e]/40"} ${!d ? "opacity-40" : ""}`}
             >
-              <span className={`font-semibold ${n ? "text-[#301607]" : "text-[#6B4A37]"}`}>{Number(ymd.slice(8))}{fest.length > 0 && <span data-testid="festival-mark" aria-hidden="true" className="ml-0.5 text-[#C9873A]">✦</span>}</span>
-              {d ? (n ? <><DayBar day={d} className="h-1" /><span className="text-[10px] font-semibold text-[#8A5A1E]">{n > 1 ? t("muhurat.calendar.nShort", { count: n }) : t("muhurat.calendar.oneShort")}</span></> : <span className="text-[10px] text-[#6B4A37]/70">{t("muhurat.calendar.noneShort")}</span>) : <span className="text-[10px]">&nbsp;</span>}
+              <span className={`font-semibold ${n ? "text-[#45232a]" : "text-[#805B58]"}`}>{Number(ymd.slice(8))}{fest.length > 0 && <span data-testid="festival-mark" aria-hidden="true" className="ml-0.5 text-[#B96F58]">✦</span>}</span>
+              {d ? (n ? <><DayBar day={d} className="h-1" /><span className="text-[10px] font-semibold text-[#8E4F43]">{n > 1 ? t("muhurat.calendar.nShort", { count: n }) : t("muhurat.calendar.oneShort")}</span></> : <span className="text-[10px] text-[#805B58]/70">{t("muhurat.calendar.noneShort")}</span>) : <span className="text-[10px]">&nbsp;</span>}
             </button>
           );
         })}
       </div>
 
-      <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-[#4A2E1F]" aria-label={t("muhurat.calendar.legend")}>
-        <li className="flex items-center gap-1.5"><span className="inline-block h-1.5 w-6 rounded-full bg-[#C9873A]" /> {t("muhurat.calendar.legendWindow")}</li>
+      <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-[#805B58]" aria-label={t("muhurat.calendar.legend")}>
+        <li className="flex items-center gap-1.5"><span className="inline-block h-1.5 w-6 rounded-full bg-[#B96F58]" /> {t("muhurat.calendar.legendWindow")}</li>
         <li>{t("muhurat.calendar.legendMany")}</li>
-        <li><span aria-hidden="true" className="text-[#C9873A]">✦</span> {t("muhurat.calendar.legendFestival")}</li>
+        <li><span aria-hidden="true" className="text-[#B96F58]">✦</span> {t("muhurat.calendar.legendFestival")}</li>
         <li>{t("muhurat.calendar.legendNone")}</li>
         <li className="opacity-60">{t("muhurat.calendar.legendFaded")}</li>
       </ul>
 
-      <div aria-live="polite" data-testid="calendar-day-panel" className="mt-4 rounded-2xl border border-[#592209]/15 bg-white/60 p-4">
+      <div aria-live="polite" data-testid="calendar-day-panel" className="mt-4 rounded-2xl border border-[#54202e]/15 bg-white/60 p-4">
         {day ? (
           <>
-            <h4 className="font-bold text-[#301607]">{longDate(day.date)}</h4>
-            {day.sunrise && <p className="text-xs text-[#6B4A37]">{t("muhurat.results.sunrise")} {time12(day.sunrise)} · {t("muhurat.results.sunset")} {time12(day.sunset!)}</p>}
-            {day.festivals.length > 0 && <p data-testid="panel-festivals" className="mt-1 text-sm font-semibold text-[#8A5A1E]">✦ {day.festivals.map((x) => g("festival", x.id, x.name)).join(", ")}</p>}
+            <h4 className="font-bold text-[#45232a]">{longDate(day.date)}</h4>
+            {day.sunrise && <p className="text-xs text-[#805B58]">{t("muhurat.results.sunrise")} {time12(day.sunrise)} · {t("muhurat.results.sunset")} {time12(day.sunset!)}</p>}
+            {day.festivals.length > 0 && <p data-testid="panel-festivals" className="mt-1 text-sm font-semibold text-[#8E4F43]">✦ {day.festivals.map((x) => g("festival", x.id, x.name)).join(", ")}</p>}
             {day.windows.length ? (
               <ul className="mt-3 space-y-2">
                 {day.windows.map((w) => (
-                  <li key={w.startUtc} className="rounded-xl border border-[#C9873A]/40 bg-[#FFF7E6] px-3 py-2 text-sm">
-                    <span className="font-bold text-[#301607]">{range12(w.startLocal, w.endLocal)}</span>
-                    <span className="text-[#4A2E1F]"> · {tithiFull(`${w.panchang.paksha} ${w.panchang.tithi}`)} · {g("nakshatra", w.panchang.nakshatra)}</span>
+                  <li key={w.startUtc} className="rounded-xl border border-[#B96F58]/40 bg-[#FFF4EC] px-3 py-2 text-sm">
+                    <span className="font-bold text-[#45232a]">{range12(w.startLocal, w.endLocal)}</span>
+                    <span className="text-[#805B58]"> · {tithiFull(`${w.panchang.paksha} ${w.panchang.tithi}`)} · {g("nakshatra", w.panchang.nakshatra)}</span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <div className="mt-2 text-sm text-[#4A2E1F]">
+              <div className="mt-2 text-sm text-[#805B58]">
                 <p>{t("muhurat.calendar.noWindowDate")}</p>
-                {day.blockers.length > 0 && <ul className="mt-1 list-disc pl-5 text-[#6B4A37]">{day.blockers.map((b) => <li key={b}>{b}</li>)}</ul>}
+                {day.blockers.length > 0 && <ul className="mt-1 list-disc pl-5 text-[#805B58]">{day.blockers.map((b) => <li key={b}>{b}</li>)}</ul>}
               </div>
             )}
           </>
         ) : (
-          <p className="text-sm text-[#6B4A37]">{t("muhurat.calendar.select")}</p>
+          <p className="text-sm text-[#805B58]">{t("muhurat.calendar.select")}</p>
         )}
       </div>
     </section>

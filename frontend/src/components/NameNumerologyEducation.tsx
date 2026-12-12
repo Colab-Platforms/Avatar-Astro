@@ -1,4 +1,5 @@
 import EducationSection, { EducationBlock } from "@/components/EducationSection";
+import NamankVisualCard from "@/components/NameDestinyReport/sections/NamankVisualCard";
 import { FEATURES } from "@/data/featureCatalog";
 import { FEATURE_FAQS } from "@/data/featureFaqs";
 import { CHALDEAN_MAP, PYTHAGOREAN_MAP, buildProfile } from "@/lib/numerology";
@@ -103,9 +104,27 @@ const blocks: EducationBlock[] = [
 
 const faqs = FEATURE_FAQS.numerology;
 
+// Five explanation sections are shown above the full FAQ list. The other sections stay defined above,
+// so any of them can be shown again by adding its heading here.
+const SHOWN_BLOCKS = [
+  "What Is Name Numerology?",
+  "How Does Namank Jyotish (Lucky Name) Work?",
+  "Which Numerology System Is Used?",
+  "How Are Name Numbers Calculated?",
+  "How Can Different Spellings Affect the Result?",
+];
+const shownBlocks = blocks.filter((b) => SHOWN_BLOCKS.includes(b.heading));
+
 const DISCLAIMER =
   "Numerology is offered for personal interest, cultural exploration and reflection. It is a traditional belief system that is not scientifically proven. Results are not predictions, and they are not professional advice.";
 
-export default function NameNumerologyEducation() {
-  return <EducationSection audioToolSlug={FEATURES.numerology.id} idPrefix="numerology" title="About Namank Jyotish (Lucky Name)" blocks={blocks} faqs={faqs} disclaimer={DISCLAIMER} />;
+// Editorial introduction: the heading requested for this section, with the opening of the existing first explanation.
+const EDITORIAL = {
+  heading: "Understanding Namank Jyotish",
+  intro: blocks[0].paragraphs![0],
+  visual: <NamankVisualCard />,
+};
+
+export default function NameNumerologyEducation({ wide = false }: { wide?: boolean }) {
+  return <EducationSection editorial={EDITORIAL} wide={wide} audioToolSlug={FEATURES.numerology.id} idPrefix="numerology" title="About Namank Jyotish (Lucky Name)" blocks={shownBlocks} faqs={faqs} disclaimer={DISCLAIMER} />;
 }

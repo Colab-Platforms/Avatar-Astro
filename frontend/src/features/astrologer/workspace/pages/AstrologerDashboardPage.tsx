@@ -44,7 +44,7 @@ function PublicationCard({ profile }: { profile: { isPublished: boolean; suspend
   return (
     <div className={`${card} flex flex-wrap items-center justify-between gap-3 p-5`}>
       <div>
-        <p className="font-home-serif text-base font-semibold text-[#2A1A10]">Publication status</p>
+        <p className="font-home-serif text-base font-semibold text-[#45232A]">Publication status</p>
         <p className="mt-1 text-sm text-[#6E5D4E]">
           {profile.isPublished ? "Your profile is live." : "Your profile is not yet visible to visitors."}
         </p>
@@ -90,13 +90,13 @@ function PricingCard({ profile }: { profile: { pricePerMinute: number | null } }
   return (
     <div className={`${card} space-y-3 p-5`}>
       <div>
-        <p className="font-home-serif text-base font-semibold text-[#2A1A10]">Consultation pricing</p>
+        <p className="font-home-serif text-base font-semibold text-[#45232A]">Consultation pricing</p>
         <p className="mt-1 text-sm text-[#6E5D4E]">
           Set what you charge per minute, or offer free chat instead. Your public profile hides pricing entirely until you set one — visitors never see ₹0.
         </p>
       </div>
 
-      <label className="flex max-w-xs items-center gap-2 text-sm text-[#2A1A10]">
+      <label className="flex max-w-xs items-center gap-2 text-sm text-[#45232A]">
         <input
           type="checkbox"
           checked={isFree}
@@ -149,7 +149,7 @@ function PhotoCard({ profile }: { profile: { profilePhotoUrl: string | null } })
 
   return (
     <div className={`${card} flex items-center gap-4 p-5`}>
-      <div className="h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-[#A8803A]/50 bg-white">
+      <div className="h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-[#B96F58]/50 bg-white">
         {profile.profilePhotoUrl ? <img src={profile.profilePhotoUrl} alt="Profile" className="h-full w-full object-cover" /> : <div className="flex h-full w-full items-center justify-center"><IconChip icon={UserCog} /></div>}
       </div>
       <div>
@@ -182,7 +182,7 @@ function EditProfileCard({ profile }: { profile: { displayName: string; bio: str
 
   return (
     <div className={`${card} space-y-4 p-5`}>
-      <p className="font-home-serif text-base font-semibold text-[#2A1A10]">Profile details</p>
+      <p className="font-home-serif text-base font-semibold text-[#45232A]">Profile details</p>
       <div>
         <label className={labelCls}>Display name</label>
         <input className={`${field} mt-1`} value={form.displayName} onChange={(e) => setForm((f) => ({ ...f, displayName: e.target.value }))} />
@@ -204,7 +204,7 @@ function EditProfileCard({ profile }: { profile: { displayName: string; bio: str
         {languages.length > 0 && (
           <ul className="mt-2 flex flex-wrap gap-2">
             {languages.map((l) => (
-              <li key={l} className="flex items-center gap-1 rounded-full bg-[#F3E8D4] px-3 py-1 text-sm text-[#6B4A12]">
+              <li key={l} className="flex items-center gap-1 rounded-full bg-[#FCEAE1] px-3 py-1 text-sm text-[#6B4A12]">
                 {l}
                 <button type="button" aria-label={`Remove ${l}`} onClick={() => setLanguages((ls) => ls.filter((x) => x !== l))}><X className="h-3.5 w-3.5" /></button>
               </li>

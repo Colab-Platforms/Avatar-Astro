@@ -28,12 +28,12 @@ import {
 } from "../types";
 
 const inputCls =
-  "w-full rounded-lg border border-[#592209]/30 bg-white px-3 py-2.5 text-base text-[#301607] focus:border-[#E58A45] focus:outline-none focus:ring-2 focus:ring-[#E58A45]/40";
-const labelCls = "mb-1 block text-sm font-medium text-[#592209]";
+  "w-full rounded-lg border border-[#54202e]/30 bg-white px-3 py-2.5 text-base text-[#45232a] focus:border-[#B96F58] focus:outline-none focus:ring-2 focus:ring-[#B96F58]/40";
+const labelCls = "mb-1 block text-sm font-medium text-[#54202e]";
 const primaryBtn =
-  "inline-flex items-center justify-center gap-2 rounded-lg bg-[#592209] px-5 py-2.5 text-sm font-semibold text-[#F5E9D6] hover:bg-[#461B07] disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-lg bg-[#54202e] px-5 py-2.5 text-sm font-semibold text-[#FCEAE1] hover:bg-[#722E40] disabled:cursor-not-allowed disabled:opacity-50";
 const ghostBtn =
-  "inline-flex items-center justify-center gap-2 rounded-lg border border-[#592209]/30 bg-white px-5 py-2.5 text-sm font-semibold text-[#592209] hover:bg-[#592209]/5 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-lg border border-[#54202e]/30 bg-white px-5 py-2.5 text-sm font-semibold text-[#54202e] hover:bg-[#54202e]/5 disabled:cursor-not-allowed disabled:opacity-50";
 
 const STEPS: StepDef[] = [
   { key: "personal", label: "Personal" },
@@ -47,7 +47,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
     <div>
       <label className={labelCls}>{label}</label>
       {children}
-      {hint && <p className="mt-1 text-xs text-[#6B4A37]">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-[#805B58]">{hint}</p>}
     </div>
   );
 }
@@ -72,7 +72,7 @@ export default function ApplicationWizardPage() {
   if (applicationQuery.isLoading || configQuery.isLoading || (applicationQuery.isSuccess && application === null)) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-[#592209]" />
+        <Loader2 className="h-6 w-6 animate-spin text-[#54202e]" />
       </div>
     );
   }
@@ -80,7 +80,7 @@ export default function ApplicationWizardPage() {
   if (applicationQuery.error || configQuery.error || !application || !configQuery.data) {
     return (
       <section className="mx-auto max-w-xl px-4 py-16 text-center">
-        <p className="text-[#592209]">We could not load your application. Please try again.</p>
+        <p className="text-[#54202e]">We could not load your application. Please try again.</p>
         <button type="button" className={cnBtn()} onClick={() => { applicationQuery.refetch(); configQuery.refetch(); }}>
           Try again
         </button>
@@ -96,8 +96,8 @@ export default function ApplicationWizardPage() {
 
   return (
     <section className="mx-auto w-full max-w-3xl px-4 pb-16 pt-10 sm:px-6">
-      <h1 className="font-home-serif text-3xl font-semibold text-[#592209]">Astrologer Application</h1>
-      <p className="mt-1 text-sm text-[#6B4A37]">
+      <h1 className="font-home-serif text-3xl font-semibold text-[#54202e]">Astrologer Application</h1>
+      <p className="mt-1 text-sm text-[#805B58]">
         Signed in as {user?.email}. Your progress is saved automatically as you move between steps.
       </p>
       <div className="mt-6">
@@ -175,9 +175,9 @@ function StepPersonal({ application, onNext }: { application: AstrologerApplicat
   const photoUrl = uploadPhoto.data?.profilePhotoUrl ?? application.profilePhotoUrl;
 
   return (
-    <div className="space-y-5 rounded-2xl border border-[#592209]/20 bg-[#FBF5EC] p-6">
+    <div className="space-y-5 rounded-2xl border border-[#54202e]/20 bg-[#FFF8F3] p-6">
       <div className="flex items-center gap-4">
-        <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-full border-2 border-[#E58A45]/60 bg-white">
+        <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-full border-2 border-[#B96F58]/60 bg-white">
           {photoUrl ? <img src={photoUrl} alt="Profile" className="h-full w-full object-cover" /> : <div className="flex h-full w-full items-center justify-center text-xs text-[#9A8575]">No photo</div>}
         </div>
         <div>
@@ -186,12 +186,12 @@ function StepPersonal({ application, onNext }: { application: AstrologerApplicat
             {photoUrl ? "Replace photo" : "Upload photo"}
           </button>
           {photoUrl && (
-            <button type="button" className="ml-2 text-sm text-[#6B4A37] underline" onClick={() => removePhoto.mutate()} disabled={removePhoto.isPending}>
+            <button type="button" className="ml-2 text-sm text-[#805B58] underline" onClick={() => removePhoto.mutate()} disabled={removePhoto.isPending}>
               Remove
             </button>
           )}
           <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={onPickPhoto} />
-          <p className="mt-1 text-xs text-[#6B4A37]">JPEG, PNG or WebP, up to 10 MB. Required.</p>
+          <p className="mt-1 text-xs text-[#805B58]">JPEG, PNG or WebP, up to 10 MB. Required.</p>
         </div>
       </div>
 
@@ -291,11 +291,11 @@ function StepProfessional({
   }
 
   return (
-    <div className="space-y-5 rounded-2xl border border-[#592209]/20 bg-[#FBF5EC] p-6">
+    <div className="space-y-5 rounded-2xl border border-[#54202e]/20 bg-[#FFF8F3] p-6">
       <Field label="Specialties" hint="Select all that apply, then mark one as primary">
         <div className="flex flex-wrap gap-2">
           {config.specialties.map((s) => (
-            <label key={s.id} className={`flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm ${selected.has(s.id) ? "border-[#592209] bg-[#592209] text-[#F5E9D6]" : "border-[#592209]/30 bg-white text-[#301607]"}`}>
+            <label key={s.id} className={`flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm ${selected.has(s.id) ? "border-[#54202e] bg-[#54202e] text-[#FCEAE1]" : "border-[#54202e]/30 bg-white text-[#45232a]"}`}>
               <input type="checkbox" className="sr-only" checked={selected.has(s.id)} onChange={() => toggleSpecialty(s.id)} />
               {s.label}
             </label>
@@ -303,7 +303,7 @@ function StepProfessional({
         </div>
         {selected.size > 0 && (
           <div className="mt-2">
-            <label className="text-xs text-[#6B4A37]">Primary specialty:</label>
+            <label className="text-xs text-[#805B58]">Primary specialty:</label>
             <select className={`${inputCls} mt-1`} value={primary ?? ""} onChange={(e) => setPrimary(e.target.value)}>
               {Array.from(selected).map((id) => (
                 <option key={id} value={id}>{config.specialties.find((s) => s.id === id)?.label}</option>
@@ -313,14 +313,14 @@ function StepProfessional({
         )}
         {otherOption && selected.has(otherOption.id) && (
           <div className="mt-2">
-            <label className="text-xs text-[#6B4A37]">Describe your specialty</label>
+            <label className="text-xs text-[#805B58]">Describe your specialty</label>
             <input
               className={`${inputCls} mt-1`}
               placeholder="e.g. KP Astrology"
               value={customLabel}
               onChange={(e) => setCustomLabel(e.target.value)}
             />
-            <p className="mt-1 text-xs text-[#6B4A37]">Shown on your public profile in place of "Other".</p>
+            <p className="mt-1 text-xs text-[#805B58]">Shown on your public profile in place of "Other".</p>
           </div>
         )}
       </Field>
@@ -333,7 +333,7 @@ function StepProfessional({
         {languages.length > 0 && (
           <ul className="mt-2 flex flex-wrap gap-2">
             {languages.map((l) => (
-              <li key={l} className="flex items-center gap-1 rounded-full bg-[#592209]/10 px-3 py-1 text-sm text-[#592209]">
+              <li key={l} className="flex items-center gap-1 rounded-full bg-[#54202e]/10 px-3 py-1 text-sm text-[#54202e]">
                 {l}
                 <button type="button" aria-label={`Remove ${l}`} onClick={() => setLanguages((ls) => ls.filter((x) => x !== l))}><X className="h-3.5 w-3.5" /></button>
               </li>
@@ -397,11 +397,11 @@ function DocumentSlot({ requirement, application }: { requirement: DocumentRequi
   const status = existing ? VERIFICATION_LABEL[existing.verificationStatus] : null;
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-[#592209]/20 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-2 rounded-xl border border-[#54202e]/20 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
-        <p className="font-medium text-[#301607]">{requirement.label}{requirement.isRequired && <span className="ml-1 text-red-700">*</span>}</p>
+        <p className="font-medium text-[#45232a]">{requirement.label}{requirement.isRequired && <span className="ml-1 text-red-700">*</span>}</p>
         {existing ? (
-          <p className="mt-0.5 truncate text-sm text-[#6B4A37]">{existing.fileName} (v{existing.version})</p>
+          <p className="mt-0.5 truncate text-sm text-[#805B58]">{existing.fileName} (v{existing.version})</p>
         ) : (
           <p className="mt-0.5 text-sm text-[#9A8575]">No file uploaded yet</p>
         )}
@@ -449,8 +449,8 @@ function StepDocuments({
   const [choice, setChoice] = useState<Record<string, string>>({});
 
   return (
-    <div className="space-y-5 rounded-2xl border border-[#592209]/20 bg-[#FBF5EC] p-6">
-      <p className="text-sm text-[#6B4A37]">
+    <div className="space-y-5 rounded-2xl border border-[#54202e]/20 bg-[#FFF8F3] p-6">
+      <p className="text-sm text-[#805B58]">
         Upload PDF, JPG or PNG files. Government ID options are listed below — choose the one you can provide. Experience
         declarations and certificates are reviewed manually; a formal astrology certificate is never required on its own.
       </p>
@@ -461,7 +461,7 @@ function StepDocuments({
         const chosen = options.find((o) => o.id === existingChoiceId)!;
         return (
           <div key={group} className="space-y-2">
-            <label className="text-sm font-medium text-[#592209]">Government identity document (choose one)</label>
+            <label className="text-sm font-medium text-[#54202e]">Government identity document (choose one)</label>
             <select className={inputCls} value={existingChoiceId} onChange={(e) => setChoice((c) => ({ ...c, [group]: e.target.value }))}>
               {options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
             </select>
@@ -502,7 +502,7 @@ function StepReview({ application, onBack }: { application: AstrologerApplicatio
   }
 
   return (
-    <div className="space-y-5 rounded-2xl border border-[#592209]/20 bg-[#FBF5EC] p-6">
+    <div className="space-y-5 rounded-2xl border border-[#54202e]/20 bg-[#FFF8F3] p-6">
       <div className="grid gap-4 sm:grid-cols-2">
         <Review k="Full legal name" v={application.fullLegalName} />
         <Review k="Display name" v={application.displayName} />
@@ -514,17 +514,17 @@ function StepReview({ application, onBack }: { application: AstrologerApplicatio
         <Review k="Languages" v={application.languages.join(", ")} />
       </div>
       <div>
-        <p className="text-sm font-medium text-[#592209]">Documents</p>
-        <ul className="mt-1 space-y-1 text-sm text-[#4A2E1F]">
+        <p className="text-sm font-medium text-[#54202e]">Documents</p>
+        <ul className="mt-1 space-y-1 text-sm text-[#805B58]">
           {application.documents.length === 0 && <li className="text-[#9A8575]">No documents uploaded</li>}
           {application.documents.map((d) => <li key={d.id}>{d.fileName} — {VERIFICATION_LABEL[d.verificationStatus]?.label ?? d.verificationStatus}</li>)}
         </ul>
       </div>
 
-      <div className="space-y-2 rounded-xl border border-[#592209]/20 bg-white p-4">
-        <p className="font-medium text-[#301607]">Agreements</p>
+      <div className="space-y-2 rounded-xl border border-[#54202e]/20 bg-white p-4">
+        <p className="font-medium text-[#45232a]">Agreements</p>
         {ALL_AGREEMENT_TYPES.map((type) => (
-          <label key={type} className="flex items-start gap-2 text-sm text-[#4A2E1F]">
+          <label key={type} className="flex items-start gap-2 text-sm text-[#805B58]">
             <input
               type="checkbox"
               className="mt-0.5"
@@ -543,7 +543,7 @@ function StepReview({ application, onBack }: { application: AstrologerApplicatio
           <button type="button" className={ghostBtn} onClick={onBack}>Back</button>
           <button
             type="button"
-            className="text-sm text-[#6B4A37] underline"
+            className="text-sm text-[#805B58] underline"
             onClick={() => { if (window.confirm("Withdraw this application? You can start a new one afterward.")) withdraw.mutate(); }}
             disabled={withdraw.isPending}
           >
@@ -561,8 +561,8 @@ function StepReview({ application, onBack }: { application: AstrologerApplicatio
 function Review({ k, v }: { k: string; v: string | null | undefined }) {
   return (
     <div>
-      <dt className="text-xs font-semibold uppercase tracking-wider text-[#A8803A]">{k}</dt>
-      <dd className="mt-0.5 text-sm text-[#301607]">{v || "—"}</dd>
+      <dt className="text-xs font-semibold uppercase tracking-wider text-[#B96F58]">{k}</dt>
+      <dd className="mt-0.5 text-sm text-[#45232a]">{v || "—"}</dd>
     </div>
   );
 }
@@ -574,16 +574,16 @@ function SubmittedStatusView({ application }: { application: AstrologerApplicati
   const canWithdraw = ["SUBMITTED", "UNDER_REVIEW", "INTERVIEW_PENDING", "MORE_INFORMATION_REQUIRED"].includes(application.status);
   return (
     <section className="mx-auto w-full max-w-2xl px-4 pb-16 pt-10 sm:px-6">
-      <h1 className="font-home-serif text-3xl font-semibold text-[#592209]">Astrologer Application</h1>
-      <div className="mt-6 rounded-2xl border border-[#592209]/20 bg-[#FBF5EC] p-6">
-        <p className="text-sm text-[#6B4A37]">Current status</p>
-        <p className="mt-1 text-2xl font-semibold text-[#301607]">{STATUS_LABELS[application.status]}</p>
+      <h1 className="font-home-serif text-3xl font-semibold text-[#54202e]">Astrologer Application</h1>
+      <div className="mt-6 rounded-2xl border border-[#54202e]/20 bg-[#FFF8F3] p-6">
+        <p className="text-sm text-[#805B58]">Current status</p>
+        <p className="mt-1 text-2xl font-semibold text-[#45232a]">{STATUS_LABELS[application.status]}</p>
         {application.timeline.length > 0 && (
-          <ul className="mt-4 space-y-2 border-t border-[#592209]/15 pt-4 text-sm text-[#4A2E1F]">
+          <ul className="mt-4 space-y-2 border-t border-[#54202e]/15 pt-4 text-sm text-[#805B58]">
             {application.timeline.slice().reverse().map((t, i) => (
               <li key={i}>
-                <span className="font-medium text-[#301607]">{STATUS_LABELS[t.toStatus]}</span> — {new Date(t.at).toLocaleString()}
-                {t.reason && <span className="block text-[#6B4A37]">{t.reason}</span>}
+                <span className="font-medium text-[#45232a]">{STATUS_LABELS[t.toStatus]}</span> — {new Date(t.at).toLocaleString()}
+                {t.reason && <span className="block text-[#805B58]">{t.reason}</span>}
               </li>
             ))}
           </ul>
@@ -594,7 +594,7 @@ function SubmittedStatusView({ application }: { application: AstrologerApplicati
         {canWithdraw && (
           <button
             type="button"
-            className="mt-5 text-sm text-[#6B4A37] underline"
+            className="mt-5 text-sm text-[#805B58] underline"
             onClick={() => { if (window.confirm("Withdraw this application?")) withdraw.mutate(); }}
             disabled={withdraw.isPending}
           >
@@ -602,7 +602,7 @@ function SubmittedStatusView({ application }: { application: AstrologerApplicati
           </button>
         )}
       </div>
-      <Link to="/dashboard" className="mt-5 inline-block text-sm font-semibold text-[#592209] underline">Back to dashboard</Link>
+      <Link to="/dashboard" className="mt-5 inline-block text-sm font-semibold text-[#54202e] underline">Back to dashboard</Link>
     </section>
   );
 }
