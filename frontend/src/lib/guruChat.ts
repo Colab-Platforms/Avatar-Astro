@@ -14,11 +14,20 @@ export const MAX_GURU_INPUT_CHARS = 1000;
 /** Only the most recent turns are sent; the server applies the same limit. */
 export const MAX_HISTORY_MESSAGES = 14;
 
+export interface GuruBasis {
+  sources: string[];
+  verses: string[];
+  story?: string;
+  calendar?: string;
+  chartFacts: string[];
+}
+
 export interface GuruTurn {
   type: "greeting" | "gathering";
   message: string;
   progress?: number;
   readyForDiagnosis?: boolean;
+  basis?: GuruBasis;
   /** Set when the exchange was saved: pass it back to keep the same conversation. */
   conversationId?: string;
 }
@@ -59,7 +68,7 @@ export async function askGuru(ask: GuruAsk): Promise<GuruResult> {
   try {
     res = await authedFetch(`${API_BASE_URL}/inner-voice/guru/reply`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...(ask.conversationId ? { "x-conversation-id": ask.conversationId } : {}) },
       body: JSON.stringify({
         ...ask,
         message: ask.message.slice(0, MAX_GURU_INPUT_CHARS),

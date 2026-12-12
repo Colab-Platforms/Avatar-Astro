@@ -12,13 +12,21 @@ import { join } from "node:path";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
+// The sidebar memory switch loads saved settings; stubbed so it never makes a real request here.
+vi.mock("@/lib/innerVoiceState", () => ({
+  // Plain functions, not vi.fn(), so mock resets between tests cannot clear them.
+  fetchInnerVoiceState: async () => ({ profile: { memoryOn: true, memory: "" }, history: [], done: [] }),
+  setGuruMemory: async () => ({ memoryOn: true, memory: "" }),
+  clearGuruMemory: async () => ({ memoryOn: true, memory: "" }),
+}));
+// The sidebar lists saved chats; stubbed so no real request is made.
+vi.mock("@/lib/authClient", async (orig) => ({ ...(await orig<object>()), authRequest: async () => ({ items: [] }) }));
 vi.mock("@/lib/guruChat", async (orig) => ({ ...(await orig<object>()), askGuru: vi.fn() }));
 vi.mock("@/lib/dailyChatLimit", async (orig) => ({ ...(await orig<object>()), fetchDailyChatStatus: vi.fn() }));
 vi.mock("@/features/auth/components/GoogleAuthButton", () => ({ GoogleAuthButton: () => <button type="button">Google</button> }));
 
 import InnerVoiceChat from "@/pages/InnerVoiceChat";
 import SignInPrompt from "@/components/SignInPrompt";
-import { GuruUnavailable, SearchingGuru } from "@/components/ai-guru/PersonaCard";
 import { askGuru, GuruChatError } from "@/lib/guruChat";
 import { fetchDailyChatStatus } from "@/lib/dailyChatLimit";
 import { useDailyChatLimitStore } from "@/store/dailyChatLimitStore";
@@ -85,7 +93,7 @@ const mountChat = async () => {
   await waitFor(() => expect(screen.queryByTestId("guru-restoring")).toBeNull());
   return view;
 };
-const mountReady = async () => { await mountChat(); await screen.findByTestId("persona-header", {}, { timeout: 4000 }); };
+const mountReady = async () => { await mountChat(); await screen.findByTestId("guru-header"); };
 const composer = () => document.querySelector("textarea") as HTMLTextAreaElement;
 const typeAndSend = async (text: string) => {
   fireEvent.change(composer(), { target: { value: text } });
@@ -189,10 +197,8 @@ describe("the chat page follows the central selector in all 10 languages", () =>
     expect(screen.getAllByText(d.sidebar.newConsultation).length).toBeGreaterThan(0);
     expect(screen.getAllByText(d.sidebar.recentChats).length).toBeGreaterThan(0);
 
-    // The assigned Guru keeps their own name, expertise and image.
-    const card = screen.getByTestId("persona-card");
-    expect(ASTROLOGERS.some((a) => card.textContent?.includes(a.name))).toBe(true);
-    expect(screen.getByTestId("ai-guided-label")).toHaveTextContent(d.persona.guidedLabel);
+    // The one guide is labelled as AI in the chosen language.
+    expect(screen.getByTestId("guru-header")).toHaveTextContent(d.header.aiGuide);
 
     // Topic starters are the suggested questions.
     fireEvent.click(screen.getByRole("radio", { name: d.topic.career.title }));
@@ -204,20 +210,6 @@ describe("the chat page follows the central selector in all 10 languages", () =>
     expect(document.querySelectorAll("select").length).toBe(0);
   });
 
-  it.each(ALL)("%s: the searching screen, the 'no Guru' screen and Retry are translated, and Retry works", async (code) => {
-    await act(async () => { await setLanguage(code as LocaleCode); });
-    const d = dict(code).guru;
-    const s = render(<SearchingGuru />);
-    expect(screen.getByTestId("searching-guru")).toHaveTextContent(d.search.title);
-    expect(screen.getByTestId("searching-status")).toHaveTextContent(d.search.status1);
-    s.unmount();
-    const retry = vi.fn();
-    render(<GuruUnavailable onRetry={retry} />);
-    expect(screen.getByTestId("no-guru")).toHaveTextContent(d.search.none);
-    expect(screen.getByTestId("no-guru")).toHaveTextContent(d.search.noneBody);
-    fireEvent.click(screen.getByRole("button", { name: dict(code).common.retry }));
-    expect(retry).toHaveBeenCalledTimes(1);
-  });
 
   it.each(NON_EN.map((l) => l.code))("%s: a question typed in English is sent with this language as the reply language, and the typing indicator is translated", async (code) => {
     signIn();
@@ -228,8 +220,7 @@ describe("the chat page follows the central selector in all 10 languages", () =>
     await typeAndSend("How can I find peace of mind?");
 
     const typing = await screen.findByTestId("guru-typing");
-    const name = screen.getByTestId("persona-header").textContent!;
-    expect(ASTROLOGERS.some((a) => typing.textContent?.includes(a.name) && name.includes(a.name))).toBe(true);
+    expect(typing).toHaveTextContent(i18n.t("features.ai-guru.name"));
     expect(typing.textContent).toContain(i18n.t("guru.chat.typingNamed", { name: "" }).replace(/\s+$/, "").trim().split(" ").pop() as string);
 
     await waitFor(() => expect(askGuru).toHaveBeenCalledTimes(1));
@@ -301,7 +292,7 @@ describe("changing the language during a chat", () => {
     expect(composer().placeholder).toBe(dict("ta").guru.composer.placeholder); // interface follows immediately
     expect(screen.getByText("How do I find peace?")).toBeInTheDocument(); // earlier messages are not deleted...
     expect(screen.getByText(sample("mr"))).toBeInTheDocument(); // ...nor rewritten or silently translated
-    expect(screen.getByTestId("persona-header")).toBeInTheDocument(); // same Guru, same conversation
+    expect(screen.getByTestId("guru-header")).toBeInTheDocument(); // same guide, same conversation
 
     vi.mocked(askGuru).mockResolvedValueOnce(turn(sample("ta")));
     await typeAndSend("And what about my family?");
@@ -351,7 +342,7 @@ describe("no hard-coded English in the chat, and the old language system is gone
     const walk = (o: Record<string, unknown>, p = "") => Object.entries(o).forEach(([k, v]) => (typeof v === "string" ? keys.add(p + k) : walk(v as Record<string, unknown>, p + k + ".")));
     walk(en as Record<string, unknown>);
     const used = new Set<string>();
-    for (const f of [...files, join(SRC, "pages", "InnerVoiceChat.tsx"), join(SRC, "lib", "guruChat.ts"), join(SRC, "lib", "chatScreen.ts"), join(SRC, "lib", "dailyChatLimit.ts")]) {
+    for (const f of [...files, join(SRC, "pages", "InnerVoiceChat.tsx"), join(SRC, "lib", "guruChat.ts"), join(SRC, "lib", "dailyChatLimit.ts")]) {
       for (const m of readFileSync(f, "utf8").matchAll(/\bt\(\s*["'`]([A-Za-z][\w-]*(?:\.[\w-]+)+)["'`]/g)) used.add(m[1]);
       for (const m of readFileSync(f, "utf8").matchAll(/i18n\.t\(\s*["'`]([A-Za-z][\w-]*(?:\.[\w-]+)+)["'`]/g)) used.add(m[1]);
     }
@@ -366,7 +357,6 @@ describe("no hard-coded English in the chat, and the old language system is gone
 // ── the in-chat language selector, language requests typed in the chat, and what each Guru can really speak ──────────────────────
 import LanguageSelector from "@/components/LanguageSelector";
 import { detectLanguageRequest } from "@/i18n/languageRequest";
-import { guruLanguages, VERIFIED_GURU_LANGUAGES } from "@/lib/guruLanguages";
 
 const shownLanguages = () => screen.getAllByTestId("language-current").map((e) => e.textContent);
 const nativeOf = (code: string) => LOCALES.find((l) => l.code === code)!.native;
@@ -471,26 +461,5 @@ describe("a language request typed in the chat is a preference change, not a top
     expect(screen.getByText("An English answer to ok.")).toBeInTheDocument(); // earlier messages are not rewritten
     expect(screen.queryByTestId("guru-welcome")).toBeNull();
     expect(askGuru).toHaveBeenCalledTimes(2); // 'ok' and the career question were sent; the language request was not
-  });
-});
-
-describe("what each Guru can really speak", () => {
-  it("no profile advertises a language the Guru cannot reply in (Sanskrit is not offered), and every profile still lists at least two", () => {
-    for (const a of ASTROLOGERS) {
-      const shown = guruLanguages(a);
-      expect(shown.length, a.name).toBeGreaterThanOrEqual(2);
-      for (const l of shown) expect(VERIFIED_GURU_LANGUAGES, `${a.name}: ${l}`).toContain(l);
-      expect(shown).not.toContain("Sanskrit");
-    }
-    expect(VERIFIED_GURU_LANGUAGES).toEqual(LOCALES.map((l) => l.english));
-  });
-
-  it("the Guru card in the chat shows only the verified languages", async () => {
-    signIn();
-    await mountReady();
-    const card = screen.getByTestId("persona-card");
-    expect(card.textContent).not.toContain("Sanskrit");
-    const persona = ASTROLOGERS.find((a) => card.textContent?.includes(a.name))!;
-    expect(card.textContent).toContain(guruLanguages(persona).join(" · "));
   });
 });

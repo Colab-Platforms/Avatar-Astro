@@ -1,15 +1,13 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { PersonaCard } from "./PersonaCard";
 import LotusOm from "./LotusOm";
-import type { Astrologer } from "@/data/astrologers";
+import GuruMemoryControl from "./GuruMemoryControl";
 import { motion } from "framer-motion";
 import {
   Sparkles,
   Home,
   Mic,
   ClipboardList,
-  BookOpen,
   Clock,
   Bookmark,
   Settings,
@@ -21,7 +19,7 @@ import { cn } from "@/lib/utils";
 export type GuruTab = "consultation" | "voice" | "report";
 
 interface ChatSession {
-  id: number;
+  id: string;
   text: string;
   date: string;
 }
@@ -47,11 +45,12 @@ interface GuruSidebarProps {
   savedMantras: SavedMantra[];
   activePanel: string | null;
   onTogglePanel: (name: "saved" | "recent") => void;
+  onOpenChat: (id: string) => void;
+  /** All saved chats, when there are more than the ones listed. */
+  chatTotal?: number;
   profile: Profile | null;
   open: boolean;
   onClose: () => void;
-  /** The guidance profile for the current conversation, if one has been assigned. */
-  persona?: Astrologer | null;
 }
 
 const navItems: { key: GuruTab; label: string; icon: typeof Home }[] = [
@@ -68,10 +67,11 @@ const GuruSidebar = ({
   savedMantras,
   activePanel,
   onTogglePanel,
+  onOpenChat,
+  chatTotal,
   profile,
   open,
   onClose,
-  persona,
 }: GuruSidebarProps) => {
   const { t } = useTranslation();
   const navLabels: Record<GuruTab, string> = { consultation: t("guru.sidebar.home"), voice: t("guru.sidebar.voice"), report: t("guru.sidebar.report") };
@@ -129,52 +129,35 @@ const GuruSidebar = ({
               </button>
             </li>
           ))}
-          <li>
-            <Link
-              to="/inner-voice/wisdom"
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-muted-foreground transition-colors hover:bg-primary/10"
-            >
-              <BookOpen className="h-[18px] w-[18px] shrink-0" />
-              <span>{t("guru.sidebar.remedies")}</span>
-            </Link>
-          </li>
         </ul>
 
         <div className="mt-4 px-2 pb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
           {t("guru.sidebar.recentChats")}
+          {chatSessions.length > 0 && <span className="ml-1 normal-case tracking-normal">({Math.max(chatTotal ?? 0, chatSessions.length)})</span>}
         </div>
-        <button
-          onClick={() => onTogglePanel("recent")}
-          className={cn(
-            "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-muted-foreground transition-colors hover:bg-primary/10",
-            activePanel === "recent" && "bg-card text-foreground",
-          )}
-        >
-          <Clock className="h-[18px] w-[18px] shrink-0" />
-          <span className="truncate">
-            {chatSessions.length > 0 ? t("guru.sidebar.conversations", { count: chatSessions.length }) : t("guru.sidebar.noHistory")}
-          </span>
-        </button>
-        {activePanel === "recent" && (
-          <div className="mb-1 mt-1 space-y-1 rounded-xl bg-card p-2">
+          <div className="space-y-0.5">
             {chatSessions.length === 0 ? (
               <div className="px-2 py-3 text-center text-xs italic text-muted-foreground">
                 {t("guru.sidebar.noRecent")}
               </div>
             ) : (
               chatSessions.map((s) => (
-                <div
+                <button
+                  type="button"
                   key={s.id}
-                  className="truncate rounded-lg px-2.5 py-2 text-xs text-muted-foreground hover:bg-primary/10"
+                  onClick={() => onOpenChat(String(s.id))}
+                  title={s.text}
+                  className="block w-full truncate rounded-lg px-3 py-2 text-left text-[13px] text-foreground/85 hover:bg-primary/10"
                 >
                   {s.text}
-                  <span className="ml-1 text-muted-foreground">· {s.date}</span>
-                </div>
+                  <span className="ml-1 text-[11px] text-muted-foreground">· {s.date}</span>
+                </button>
               ))
             )}
           </div>
-        )}
 
+        {savedMantras.length > 0 && (
+        <>
         <div className="mt-4 px-2 pb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
           {t("guru.sidebar.savedRemedies")}
         </div>
@@ -211,9 +194,11 @@ const GuruSidebar = ({
           </div>
         )}
 
+        </>
+        )}
       </nav>
 
-      <PersonaCard persona={persona ?? null} />
+      <GuruMemoryControl />
 
       {/* Bottom user profile */}
       <Link
