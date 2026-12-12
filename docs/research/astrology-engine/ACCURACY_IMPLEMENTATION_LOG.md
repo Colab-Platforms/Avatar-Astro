@@ -111,6 +111,118 @@ precession approximation to both. See `chart.engine.ts: LAHIRI_ANCHOR_J2000`.
 
 ## 6. Progress log (newest first)
 
+### 2026-12-12 — Financial integrity Phase 2: settlement review, metering failures, historical audit
+
+- **Billing settlement checkpoint commit.** `ea57726b3cd8dc3eff8f628d250cfd9d46617698`
+  ("fix the transaction wallet issue"). It was **already committed and already on
+  `origin/dev-nikhil`** (branch HEAD `587a95f` is a merge containing it), so it was NOT
+  re-committed or rewritten — history was left intact. It touches exactly three files:
+  `toolBilling.service.ts`, `src/__tests__/financial/toolScoping.node-test.ts`, and this log.
+- **Settlement review (all 7 confirmation points verified in code):**
+  1. *Same transaction client* — `settleToolExecution`/`releaseToolExecution` open one
+     `prisma.$transaction`; `settleFromReservation`, `releaseReservation` and
+     `toolExecution.update` all receive that `tx`. `wallet.service.ts`'s `isOpenTransaction`
+     test (no `$connect`) correctly joins the open tx instead of opening a sibling.
+  2. *No provider calls inside the tx* — the route calls the AI provider BEFORE
+     `settleToolExecution`; the tx body is pure DB work.
+  3. *Release/settlement cannot race* — both take `SELECT … FOR UPDATE` on the
+     `tool_executions` row (`lockPendingToolExecution`) and no-op on an already-terminal row.
+  4. *Rollback preserves both coin buckets* — fault-injection test (`CHECK` rejecting a
+     marked payload) proves balance 600 / promo 150 / purchased 450 / reserved 400 / 0 debits
+     restored, execution `COINS_RESERVED`, reservation `HELD`.
+  5. *Lost HTTP response → no second deduction* — `reserveToolExecution` returns
+     `alreadySettled` with the stored `resultPayload`; replay test confirms one debit.
+  6. *Failed cleanup is recoverable* — `releaseToolExecution("FAILED")` + retry; the
+     legacy-debit path reuses idempotency key `tool-exec:<id>` and releases the new hold
+     without a second charge (regression test present).
+  7. *Optional library archive can't double-charge or void a paid result* —
+     `readingCapture.ts` archives AFTER settlement via response middleware; a save failure
+     only sets `X-Reading-Saved:false` and never touches the wallet or `resultPayload`.
+- **Six aiPipeline metering failures — reproduced** on the disposable UTF-8 Postgres 17
+  (`src/__tests__/routes/aiPipeline.node-test.ts`, 15 tests → 9 pass / 6 fail before fixes).
+  All six are **pre-existing** (the files involved — `gemstone.route.ts`, `toolMeters.ts`,
+  `modelFallback.ts`, `tarotRoutes.ts`, the test itself — were last changed by `6216496`,
+  the `toolMeters` commits and `bc71c37`, i.e. BEFORE the settlement/Lahiri work; none were
+  touched by `ea57726`/`55fb9ff`/`8da45a9`/`a875db1`/`c8f241a`). Root causes:
+
+  | # | Test | Expected | Actual | Root cause | Category |
+  |---|---|---|---|---|---|
+  | 1 | `every AI feature …` | provider reached for all 9 cases | gemstone anon case HTTP 401, aiRows 8≠9 | `/calculate` is now a **paid, auth-gated** premium tool (`auth("USER")`); anonymous no longer reaches a provider | anonymous-access (approved policy) |
+  | 2 | `Admin cost summary …` | `totalAiRequests` 9 | 8 | same as #1 (one fewer AI row) | aggregate count (downstream of #1) |
+  | 3 | `failed provider call …` | `ai.calls` 1 | 2 | tarot does one **fallback-model** attempt on a 5xx (`modelFallback.ts`); `ai.calls` counts real attempts, so 2 is correct. User NOT charged (reservation released) | provider fallback — outdated expectation |
+  | 4 | `anonymous visitor stays anonymous` | 200 | 401 | same as #1 | anonymous-access (approved policy) |
+  | 5 | `bad/expired/forged token … public route` | 200 | 401 | same as #1 | anonymous-access (approved policy) |
+  | 6 | `gemstone non-AI … kundali` | kundali row under `gemstone` | none (row is under `birth-chart`) | `/kundali` is the live Birth Chart, mounted under `feature("birth-chart")` and metered as `birth-chart` (registerApiRoutes.ts:63, toolMeters.ts) | feature attribution — outdated expectation |
+
+  None affect real users negatively: #3 never charges; #6 is attribution only; #1/#2/#4/#5
+  reflect the deliberate decision that the gemstone AI explanation is a paid premium tool.
+- **Fixes applied (test-only, UNCOMMITTED per restriction 11).** `aiPipeline.node-test.ts`:
+  (a) #6 — look up the `/kundali` row under `birth-chart`, not `gemstone`; (b) #3 — expect
+  `ai.calls === 2` (primary + one fallback attempt), with a comment. After the fixes: **15
+  tests → 11 pass / 4 fail**. No business rule, meter, price, auth or retry policy changed.
+- **Needs approval (NOT applied) — the remaining 4 failures (#1/#2/#4/#5).** They all encode
+  the OLD contract that gemstone `/calculate` is a public/anonymous AI route. Realigning them
+  (anonymous request → expect 401; the signed-in case already passes) changes an
+  **anonymous-access expectation**, which is approval-gated. Proposed change for review:
+  make the gemstone CASE in the main loop authenticated (`t.alice`, `customer:true`), and
+  replace the two dedicated anonymous-gemstone tests with assertions that `/calculate` now
+  requires auth (HTTP 401) while the public routes (`/locations`, `/products/:stone`) stay
+  200. Confirm this matches the intended product rule before editing.
+- **Historical billing audit (read-only) — designed + validated.** New folder
+  `docs/research/astrology-engine/audit/`:
+  - `historical-billing-audit.sql` — Q0 headline + Q1–Q9 read-only `SELECT`s covering: SETTLED
+    reservation on a non-SETTLED execution (Q1, core victim), debit without a settled result
+    (Q2), SETTLED execution with null payload (Q3), debit without execution (Q4), duplicate
+    debits (Q5), stuck-HELD reservations (Q6), wallet/ledger invariants (Q7a/b/c), refunds +
+    duplicate refunds (Q8), and the un-refunded remediation candidate list (Q9). Built-in
+    false-positive guards for free executions, rule-based/provider-failed releases, report
+    reuse/replay, post-fix legacy-debit recovery, chat billing, and in-flight reservations.
+    Needs only `SELECT` on the public schema; run inside `BEGIN; SET TRANSACTION READ ONLY; …
+    ROLLBACK;`. Index scans / hash joins, sub-second expected; `EXPLAIN` first on prod.
+  - `validate-audit.mts` — seeds synthetic historical scenarios into the disposable test DB
+    only (refuses any non-54329 target), runs the queries, asserts each flags exactly the
+    right rows, cleans up. Result 2026-12-12: `Q0={q1:2,q2:2,q3:0,q4:0,q5:1,q6:1,q7a:0}`,
+    `Q9=[B]` → **ALL ASSERTIONS PASSED**. Not run against production.
+- **Historical remediation proposal — `audit/README.md`.** Reuses `refundTransaction`
+  (mirrors the original promotional/purchased split, idempotent on
+  `refund:<txnId>`); dry-run default + `--apply`; per-row `prisma.$transaction` with the
+  wallet `FOR UPDATE` lock; skips already-refunded candidates (Q9 filter re-checked in-tx);
+  SUPERADMIN-gated; append-only ledger trail. NOT implemented or executed.
+- **Regression (all on disposable Postgres 17 @ 127.0.0.1:54329 unless noted):**
+  - `npm run test:calculations` → **358/358**.
+  - Golden ICRC gate (`benchmarks/prod/run-prod.mts`) → **346/346**, default snapshot
+    unchanged (the runner's `generatedAt` timestamp bump in `prod-results.json` was reverted).
+  - `test:db:run` default set (walletLedger, walletReservations, freeAllowance, toolBilling,
+    chatStateMachine, billingFormula, `financial/*`, `security/*`) → **207/207 pass, 0 fail**.
+    (The runner's process exit was 1 solely because the security suite's *deliberate*
+    process-exit-code subtests spawn non-zero children; every assertion passed.)
+  - `financial/*` alone (incl. `toolScoping` settlement) → **117/117**.
+  - `toolLimits + userLibrary + toolBilling` → **26/26**.
+  - `aiPipeline` → **11/15** (4 approval-gated failures above).
+  - Backend `tsc --noEmit` clean; backend `npm run build` OK.
+  - Frontend Kundali suite → **113/113**; frontend `tsc --noEmit` clean; frontend `npm run
+    build` OK.
+  - Frontend full `npm test` → **96/107 files pass; 11 files / 20 tests fail** — all
+    pre-existing and unrelated to this phase (i18n, AdminSidebar, vehicleNumber UI,
+    weeklyDesign, dashboard library, AdminPages, voiceConsultation, karmaDashboard,
+    faqAndGender, authGate); no frontend source was changed this session.
+- **Remaining risks.** (1) The 4 approval-gated aiPipeline tests stay red until the
+  anonymous-access expectation is confirmed and realigned. (2) The pre-existing frontend UI
+  failures are untriaged (out of scope here). (3) The historical audit has only been run on
+  synthetic data; real counts are unknown until it is run (with approval) against a replica.
+- **Production rollout considerations.** The settlement fix (`ea57726`) is already on the
+  branch and verified; it is forward-only and needs no migration. Before enabling more paid
+  tools: run the read-only audit on a replica, triage any Q9 candidates through the
+  dry-run remediation, and resolve the anonymous-access expectation. Rollback for the
+  settlement change is a plain revert of `ea57726` (no data migration to undo).
+- **Git status at handoff.** Working tree: `M backend/src/__tests__/routes/aiPipeline.node-test.ts`
+  (2 permitted test-fixture fixes) + untracked `docs/research/astrology-engine/audit/`. No new
+  commit, push or deployment. The settlement commit remains `ea57726`.
+- **Recommended next phase.** Get the anonymous-access decision, then finish the aiPipeline
+  realignment and commit the metering test fixes as a reviewed, separate checkpoint; run the
+  audit against a replica. Only after financial sign-off, resume the approved astrology
+  sequence (Phase 2: expose True Node as an option, Mean Node default) from §6 below.
+
 ### 2026-12-11 — Atomic premium-tool settlement
 
 - **Checkpoint.** Local commit `c8f241a0760d1c789152a80d8796797da0097e6b` records the verified Lahiri work in `55fb9ff` and `8da45a9` and the wallet-fixture fix in `a875db1`. The 29 focused Kundali, auth and report checks and the 346-invariant golden gate passed before settlement changes. Billing work is a separate uncommitted diff.
