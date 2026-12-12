@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { generateHumanReadableInterpretation } from '../services/chatgptService.js';
 import { WrongLanguageError, requestLanguage } from '../utils/responseLanguage.js';
 import { getWeeklyHoroscope, WeeklyInvalidResponseError } from '../services/weeklyHoroscopeService.js';
+import { getMonthlyHoroscope, MonthlyInvalidResponseError } from '../services/monthlyHoroscopeService.js';
 import { getDailyHoroscope, parseSign, toPlainText, HoroscopeUnavailableError } from '../services/dailyHoroscopeService.js';
 import { getExecutionId, reserveToolExecution, settleToolExecution, releaseToolExecution } from '../modules/payment/toolBilling.service.js';
 import { TOOL_KEYS } from '../modules/payment/toolKeys.js';
@@ -77,11 +78,11 @@ export const interpretBirthChart = async (req: Request, res: Response) => {
   }
 };
 
-// Daily horoscope for a Sun sign: one stored reading per sign per Asia/Kolkata day (see dailyHoroscopeService).
+// Daily horoscope for a Vedic Rashi: one stored reading per Rashi per Asia/Kolkata day (see dailyHoroscopeService).
 export const generateAIDailyHoroscope = async (req: Request, res: Response) => {
   const sign = parseSign(req.params.sign);
   if (!sign) {
-    return res.status(400).json({ success: false, error: 'Unknown zodiac sign' });
+    return res.status(400).json({ success: false, error: 'Unknown Rashi' });
   }
   try {
     const h = await getDailyHoroscope(sign);
@@ -97,11 +98,11 @@ export const generateAIDailyHoroscope = async (req: Request, res: Response) => {
   }
 };
 
-// Weekly horoscope for a Sun sign: one stored reading per sign per Monday-Sunday week (Asia/Kolkata).
+// Weekly horoscope for a Vedic Rashi: one stored reading per sign per Monday-Sunday week (Asia/Kolkata).
 export const generateAIWeeklyHoroscope = async (req: Request, res: Response) => {
   const sign = parseSign(req.params.sign);
   if (!sign) {
-    return res.status(400).json({ success: false, error: 'Unknown zodiac sign' });
+    return res.status(400).json({ success: false, error: 'Unknown Rashi' });
   }
   try {
     const h = await getWeeklyHoroscope(sign);
@@ -123,6 +124,28 @@ export const generateAIWeeklyHoroscope = async (req: Request, res: Response) => 
     }
     console.error('Weekly Horoscope Error:', error?.code ?? error?.message);
     res.status(500).json({ success: false, code: 'WEEKLY_FAILED', error: 'Failed to load the weekly horoscope' });
+  }
+};
+
+// Monthly horoscope for a Vedic Rashi: the current Asia/Kolkata calendar month (kept in memory; see monthlyHoroscopeService.ts).
+export const generateAIMonthlyHoroscope = async (req: Request, res: Response) => {
+  const sign = parseSign(req.params.sign);
+  if (!sign) {
+    return res.status(400).json({ success: false, error: 'Unknown Rashi' });
+  }
+  try {
+    const h = await getMonthlyHoroscope(sign);
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ success: true, data: h });
+  } catch (error: any) {
+    if (error instanceof MonthlyInvalidResponseError) {
+      return res.status(502).json({ success: false, code: 'HOROSCOPE_INVALID', error: 'The monthly horoscope could not be completed. Please try again.' });
+    }
+    if (error instanceof HoroscopeUnavailableError) {
+      return res.status(503).json({ success: false, code: 'HOROSCOPE_UNAVAILABLE', error: "This month's horoscope is not available right now. Please try again later." });
+    }
+    console.error('Monthly Horoscope Error:', error?.message);
+    res.status(500).json({ success: false, code: 'MONTHLY_FAILED', error: 'Failed to load the monthly horoscope' });
   }
 };
 

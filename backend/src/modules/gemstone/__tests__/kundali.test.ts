@@ -4,7 +4,7 @@ import { buildKundali, navamsaSignIndex, parseKundaliInput, RASHI_NAMES } from "
 import { ValidationError } from "../gemstone.service.js";
 import { BirthTimeError } from "../birth.time.js";
 import { SIGNS } from "../gemstone.catalogue.js";
-import { computeBirthChart, lahiriAyanamsa, wholeSignHouse } from "../chart.engine.js";
+import { computeBirthChart, lahiriAyanamsa, lahiriAyanamsaTrue, nutationInLongitude, wholeSignHouse } from "../chart.engine.js";
 import { nakshatraOf, vimshottari } from "../analysis.js";
 import { limbsAt } from "../panchang.js";
 
@@ -19,7 +19,10 @@ const body = (dateOfBirth: string, timeOfBirth: string | null, place = delhi) =>
 const run = (dateOfBirth: string, timeOfBirth: string | null, place = delhi) =>
   buildKundali(parseKundaliInput(body(dateOfBirth, timeOfBirth, place)), now);
 
-test("Lahiri mode reaches the full chart and Panchang at a Moon boundary", () => {
+// "icrc" and "sweph" are both ACCEPTED (API compatibility with the ayanamsa parameter) but are ONE calculation: the corrected Lahiri convention
+// (chart.engine.ts), which agrees with Swiss Ephemeris SE_SIDM_LAHIRI to a constant 0.17". These cases sit on boundaries where the old
+// "icrc" anchor (14.3" lower) and a Swiss-aligned one gave different answers; the engine must give the Swiss answer for both options.
+test("both ayanamsa options give the same chart, and the full chart and Panchang agree at a Moon boundary", () => {
   const birth = body("1990-05-06", "06:20");
   const charts = (["icrc", "sweph"] as const).map(ayanamsa => {
     const k = buildKundali(parseKundaliInput({ ...birth, ayanamsa }), now);
@@ -41,8 +44,12 @@ test("Lahiri mode reaches the full chart and Panchang at a Moon boundary", () =>
     assert.deepEqual(k.dasha, vimshottari(c.planets.Moon.longitude, instant, now));
     return k;
   });
-  assert.equal(charts[0].moon.nakshatra?.name, "Hasta");
+  // Swiss Ephemeris (Moshier, SE_SIDM_LAHIRI) puts this Moon at 159.99580 deg: Uttara Phalguni, 0.1" from the engine.
+  assert.equal(charts[0].moon.nakshatra?.name, "Uttara Phalguni");
   assert.equal(charts[1].moon.nakshatra?.name, "Uttara Phalguni");
+  assert.deepEqual({ ...charts[0], method: null }, { ...charts[1], method: null }, "the option changes nothing but the echoed value");
+  assert.equal(charts[0].method.ayanamsa, charts[1].method.ayanamsa);
+  assert.equal(charts[0].method.ayanamsaDegrees, charts[1].method.ayanamsaDegrees);
   assert.deepEqual(charts[0].panchang.tithi, charts[1].panchang.tithi);
   assert.equal(charts[0].panchang.karana, charts[1].panchang.karana);
   assert.deepEqual(run("1990-05-06", "06:20"), charts[0]);
@@ -65,18 +72,18 @@ test("unknown-time charts retain the selected mode and birth-date constraints", 
   }
 });
 
-test("unknown-time Sun and stable signs reflect the convention at a midnight Sankranti", () => {
+test("unknown-time Sun and stable signs at a midnight Sankranti: the same, ambiguous, answer for both options", () => {
   const birth = body("1974-08-17", null);
   const icrc = buildKundali(parseKundaliInput(birth), now);
   const sweph = buildKundali(parseKundaliInput({ ...birth, ayanamsa: "sweph" }), now);
-  assert.equal(icrc.sun.rashi?.sign, "Leo");
-  assert.equal(icrc.stableSigns.find(p => p.planet === "Sun")?.rashi.sign, "Leo");
-  assert.equal(sweph.sun.rashi, null);
-  assert.deepEqual(sweph.sun.candidates.map(r => r.sign), ["Cancer", "Leo"]);
-  assert.equal(sweph.stableSigns.find(p => p.planet === "Sun"), undefined);
+  for (const k of [icrc, sweph]) {
+    assert.equal(k.sun.rashi, null); // the sidereal Sun changes sign during that day, so no single Rashi is stated
+    assert.deepEqual(k.sun.candidates.map(r => r.sign), ["Cancer", "Leo"]);
+    assert.equal(k.stableSigns.find(p => p.planet === "Sun"), undefined);
+  }
 });
 
-test("alternative mean ayanamsa agrees at the epochs sampled in Document 05 B2", () => {
+test("the mean ayanamsa agrees with the Swiss Ephemeris samples of Document 05 B2 to a constant 0.17 arcsecond (either option)", () => {
   const reference = [
     ["1900-01-01T00:00:00Z", 22.460531],
     ["1950-01-01T00:00:00Z", 23.158725],
@@ -84,7 +91,10 @@ test("alternative mean ayanamsa agrees at the epochs sampled in Document 05 B2",
     ["2025-01-01T00:00:00Z", 24.206343],
   ] as const;
   for (const [date, degrees] of reference) {
-    assert.ok(Math.abs(lahiriAyanamsa(new Date(date), "sweph") - degrees) * 3600 < 0.1, date);
+    for (const mode of ["icrc", "sweph"] as const) {
+      const d = (lahiriAyanamsa(new Date(date), mode) - degrees) * 3600;
+      assert.ok(Math.abs(d + 0.17) < 0.03, `${date} ${mode}: engine minus Swiss ${d.toFixed(3)} arcsec (expected -0.17)`);
+    }
   }
 });
 
@@ -98,6 +108,17 @@ describe("Janma Kundali is sidereal (Vedic), not tropical", () => {
     assert.equal(k.panchang.moonRashi, "Cancer");
     assert.equal(k.timeKnown, true);
     assert.ok(k.method.ayanamsaDegrees! > 23 && k.method.ayanamsaDegrees! < 24);
+  });
+
+  test("the method block states both ayanamsa values: ayanamsaDegrees is the MEAN Lahiri, ayanamsaTrueDegrees adds nutation", () => {
+    const k = run("1990-05-05", "10:00");
+    assert.equal(k.method.ayanamsa, "Lahiri (Chitrapaksha), mean"); // unchanged descriptor (shown in the UI)
+    const instant = new Date(k.birth.resolvedInstantUtc!);
+    assert.equal(k.method.ayanamsaDegrees, Math.round(lahiriAyanamsa(instant) * 1e4) / 1e4);
+    assert.equal(k.method.ayanamsaTrueDegrees, Math.round(lahiriAyanamsaTrue(instant) * 1e4) / 1e4);
+    const dpsi = nutationInLongitude(instant);
+    assert.ok(Math.abs(k.method.ayanamsaTrueDegrees! - k.method.ayanamsaDegrees! - dpsi) < 2e-4, "true - mean = nutation in longitude");
+    assert.equal(run("1990-05-05", null).method.ayanamsaTrueDegrees, null); // no exact instant without a birth time
   });
 
   test("the Vedic Sun sign differs from the Western one on 5 May 1990 (Western Taurus, Vedic Mesha)", () => {

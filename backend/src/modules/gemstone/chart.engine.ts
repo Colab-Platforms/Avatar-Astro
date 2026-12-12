@@ -1,39 +1,60 @@
 /**
- * Sidereal birth-chart engine for Ratna Jyotish.
+ * Sidereal birth-chart engine (Vedic: sidereal zodiac, Lahiri / Chitrapaksha ayanamsa).
  *
- * Method (documented, reproducible):
- *  - Planet positions: `astronomy-engine` (geocentric, with aberration).
- *  - Zodiac: sidereal, Lahiri (Chitrapaksha) ayanamsa, mean value.
- *    Lahiri ayanamsa at J2000.0 = 23.85306° (23°51'11"), advanced with IAU
- *    general precession in longitude. This matches published Lahiri values
- *    to within about 0.01°.
- *  - Rahu/Ketu: mean lunar node (Meeus), Ketu opposite Rahu.
- *  - Ascendant: from local apparent sidereal time, true obliquity and the
- *    geographic latitude/longitude, then shifted by the ayanamsa.
+ * EXACT CONVENTION (every number below is reproducible from the code):
+ *  - Planet positions: `astronomy-engine`, geocentric, apparent (aberration included), referred to the TRUE equinox and ecliptic of
+ *    date (nutation included). Checked against NASA JPL Horizons to about 0.003 degree (see gochar/__tests__/reference.test.ts).
+ *  - Ayanamsa: the standard Lahiri (Chitrapaksha) ayanamsa as defined by the Indian Calendar Reform Committee (1956) and the Indian
+ *    Astronomical Ephemeris (1985): 23 deg 15' 00.658" on 21 March 1956, 0h Terrestrial Time (JD 2435553.5). That value is a TRUE
+ *    ayanamsa: it includes the nutation in longitude of that instant and is measured against the true equinox of date.
+ *      MEAN ayanamsa at t0   = 23 deg 15' 00.658" - dPsi(t0)
+ *      MEAN ayanamsa at t    = MEAN(t0) + the longitude of the mean equinox of t, measured on the mean ecliptic of t0 from the
+ *                              mean equinox of t0 (IAU 2006 / P03 precession, Fukushima-Williams angles)
+ *      TRUE ayanamsa at t    = MEAN(t) + dPsi(t)       (IAU 2000B nutation in longitude, `Astronomy.e_tilt`)
+ *    This is the same definition the Swiss Ephemeris documents for SE_SIDM_LAHIRI (ICRC/IAE 1985).
+ *  - Swiss Ephemeris evidence (see backend/docs/vedic-conversion-notes.md, section 0):
+ *      (a) RECORDED reference: Swiss output for 11 charts stored in docs/research/astrology-engine/benchmarks and checked by
+ *          gochar/__tests__/lahiri.reference.test.ts. Those numbers were recorded earlier and are taken on trust.
+ *      (b) LIVE independent comparison (2026-12-10): Swiss Ephemeris 2.10.03 (swisseph-wasm 0.1.0, Moshier mode, SE_SIDM_LAHIRI,
+ *          SEFLG_SIDEREAL, geocentric apparent, mean node, whole-sign Ascendant) run in a throwaway sandbox OUTSIDE this
+ *          application, over 400 instants 1900-2100 at 10 locations. Engine minus Swiss: ayanamsa true 0.4" max, mean a constant
+ *          -0.17"; mean Rahu/Ketu 0.16"; Ascendant 3.6"; Sun 5.6", Moon 69" (both almost entirely the Delta-T difference after
+ *          2020: with Delta-T matched, Sun 1.8", Moon 3.8"); other planets up to 18" (astronomy-engine vs Moshier). Swiss
+ *          Ephemeris is NOT a dependency of this application.
+ *  - Sidereal longitude of a body or point referred to the TRUE equinox of date (planets, Ascendant) = tropical longitude - TRUE
+ *    ayanamsa. This is the same as (mean-equinox longitude - MEAN ayanamsa): nutation cancels, as it must, because the sidereal
+ *    zodiac is fixed to the stars and does not wobble. (Subtracting the MEAN ayanamsa from a TRUE-equinox longitude, as this
+ *    engine did before, left an extra nutation term of up to 17.7 arcseconds in every sidereal longitude.)
+ *  - Rahu/Ketu: mean lunar node (Meeus ch. 47, referred to the MEAN equinox of date), so they use the MEAN ayanamsa. Ketu is
+ *    opposite Rahu. The true (osculating) node is available only when a caller asks for it (`node: "true"`, referred to the true
+ *    equinox of date, so it uses the TRUE ayanamsa); the default and everything the app shows is the mean node.
+ *  - Ascendant: from local apparent sidereal time, true obliquity and the geographic latitude/longitude, true equinox of date, then
+ *    shifted by the TRUE ayanamsa.
  *  - Houses: whole sign (house 1 = the sign of the Ascendant).
  *
- * Limitations: latitudes beyond ±66° are rejected (the Ascendant is
- * unreliable near the polar circles); planets are geocentric, not
- * topocentric (Moon parallax of up to ~1° can very rarely matter on a sign
- * boundary).
+ * Limitations: latitudes beyond +-66 degrees are rejected (the Ascendant is unreliable near the polar circles); planets are
+ * geocentric, not topocentric (Moon parallax of up to ~1 degree can very rarely matter on a sign boundary).
  */
 import * as Astronomy from "astronomy-engine";
 import { SIGNS, type Planet, type Sign } from "./gemstone.catalogue.js";
 
-export const LAHIRI_AYANAMSA_J2000 = 23.85306;
+/** Epoch of the Lahiri definition: 21 March 1956, 0h TDT, as a Julian Day (TT). */
+export const LAHIRI_T0_JD_TT = 2435553.5;
+/** The defined (TRUE, nutation-inclusive) Lahiri ayanamsa at t0: 23 deg 15' 00.658" (IAE 1985). */
+export const LAHIRI_TRUE_AT_T0_DEG = 23 + 15 / 60 + 0.658 / 3600;
 export const MAX_LATITUDE = 66;
 
 /**
- * Lahiri anchor convention. The precession rate is identical in both; only the J2000 anchor differs by a
- * constant 14.52" (see docs/research/astrology-engine/05_ACCURACY_BENCHMARKS.md B2):
- *  - "icrc": existing ICRC-aligned MyBhagya default.
- *  - "sweph": alternative anchor sampled from Swiss Ephemeris SE_SIDM_LAHIRI, with MyBhagya precession.
+ * API compatibility for the `ayanamsa` parameter ("icrc" | "sweph"), which other parts of MyBhagya accept and echo.
+ *
+ * THERE IS ONE LAHIRI CALCULATION. Both names resolve to the corrected convention documented above (the IAE 1985 value
+ * 23 deg 15' 00.658" at t0, IAU 2006 precession, true/mean split), which was verified against Swiss Ephemeris SE_SIDM_LAHIRI:
+ * mean 23.857045 deg at J2000 against Swiss 23.857092 deg (a constant 0.17"), true within 0.4". The older "icrc" anchor
+ * 23.85306 deg at J2000 (14.3" lower) is NOT used by this engine any more. Accepting "sweph" therefore changes nothing; it is
+ * not a second convention, and results must not be presented as if it were.
  */
 export type AyanamsaMode = "icrc" | "sweph";
-export const LAHIRI_ANCHOR_J2000: Record<AyanamsaMode, number> = {
-  icrc: LAHIRI_AYANAMSA_J2000,
-  sweph: 23.857092,
-};
+export const AYANAMSA_MODES: readonly AyanamsaMode[] = ["icrc", "sweph"];
 
 export interface PlanetPosition {
   planet: Planet;
@@ -65,14 +86,62 @@ const deg = (r: number) => (r * 180) / Math.PI;
 /** Julian centuries (TT) since J2000.0. */
 const centuries = (time: Astronomy.AstroTime): number => time.tt / 36525;
 
-/** General precession in longitude since J2000.0, in degrees. */
-const precessionDegrees = (T: number): number =>
-  (5028.796195 * T + 1.1054348 * T * T) / 3600;
+const ARCSEC = Math.PI / 648000;
+const poly = (c: number[], T: number): number => c.reduce((sum, k, i) => sum + k * Math.pow(T, i), 0);
+type Vec = [number, number, number];
+type Mat = [Vec, Vec, Vec];
+const R1 = (a: number): Mat => [[1, 0, 0], [0, Math.cos(a), Math.sin(a)], [0, -Math.sin(a), Math.cos(a)]];
+const R3 = (a: number): Mat => [[Math.cos(a), Math.sin(a), 0], [-Math.sin(a), Math.cos(a), 0], [0, 0, 1]];
+const mul = (a: Mat, b: Mat): Mat => a.map((r) => [0, 1, 2].map((j) => r[0] * b[0][j] + r[1] * b[1][j] + r[2] * b[2][j])) as Mat;
+const apply = (m: Mat, v: Vec): Vec => [m[0][0] * v[0] + m[0][1] * v[1] + m[0][2] * v[2], m[1][0] * v[0] + m[1][1] * v[1] + m[1][2] * v[2], m[2][0] * v[0] + m[2][1] * v[1] + m[2][2] * v[2]];
+const transpose = (m: Mat): Mat => [[m[0][0], m[1][0], m[2][0]], [m[0][1], m[1][1], m[2][1]], [m[0][2], m[1][2], m[2][2]]];
 
-/** Mean Lahiri ayanamsa (degrees) for an instant. Defaults to the ICRC-aligned anchor. */
-export const lahiriAyanamsa = (date: Date, mode: AyanamsaMode = "icrc"): number =>
-  LAHIRI_ANCHOR_J2000[mode] +
-  precessionDegrees(centuries(Astronomy.MakeTime(date)));
+/** IAU 2006 (P03) Fukushima-Williams precession angles (radians) and mean obliquity of date, T = Julian centuries TT from J2000. */
+const fwAngles = (T: number) => ({
+  gamma: poly([-0.052928, 10.556378, 0.4932044, -0.00031238, -0.000002788, 0.000000026], T) * ARCSEC,
+  phi: poly([84381.412819, -46.811016, 0.0511268, 0.00053289, -0.00000044, -0.0000000176], T) * ARCSEC,
+  psi: poly([-0.041775, 5038.481484, 1.5584175, -0.00018522, -0.000026452, -0.0000000148], T) * ARCSEC,
+  eps: poly([84381.406, -46.836769, -0.0001831, 0.0020034, -0.000000576, -0.0000000434], T) * ARCSEC,
+});
+/** Rotation from the J2000 frame to the mean equator and equinox of date. */
+const precessionMatrix = (T: number): Mat => {
+  const f = fwAngles(T);
+  return mul(R1(-f.eps), mul(R3(-f.psi), mul(R1(f.phi), R3(f.gamma))));
+};
+
+const T_T0 = (LAHIRI_T0_JD_TT - 2451545.0) / 36525;
+const M_T0 = precessionMatrix(T_T0);
+const EPS_T0 = fwAngles(T_T0).eps;
+
+/** Nutation in longitude (IAU 2000B), degrees. */
+export const nutationInLongitude = (date: Date): number => Astronomy.e_tilt(Astronomy.MakeTime(date)).dpsi / 3600;
+
+/** Mean Lahiri ayanamsa at t0 = the defined TRUE value minus the nutation in longitude at t0. */
+const LAHIRI_MEAN_AT_T0_DEG =
+  LAHIRI_TRUE_AT_T0_DEG - nutationInLongitude(new Date((LAHIRI_T0_JD_TT - 2440587.5) * 86_400_000));
+
+/**
+ * MEAN Lahiri ayanamsa (degrees), no nutation. Use it for quantities referred to the MEAN equinox (the mean lunar node).
+ * See the file header for the exact definition.
+ */
+export const lahiriAyanamsa = (date: Date, _mode?: AyanamsaMode): number => {
+  const T = centuries(Astronomy.MakeTime(date));
+  const equinoxOfDate = apply(transpose(precessionMatrix(T)), [1, 0, 0]); // mean equinox of date, in J2000 coordinates
+  const q = apply(M_T0, equinoxOfDate); //                                   ... in the equator frame of t0
+  const y = q[1] * Math.cos(EPS_T0) + q[2] * Math.sin(EPS_T0); //            ... in the ecliptic frame of t0
+  return LAHIRI_MEAN_AT_T0_DEG - deg(Math.atan2(y, q[0]));
+};
+
+/**
+ * TRUE Lahiri ayanamsa (mean + nutation in longitude). Subtract THIS from longitudes referred to the true equinox of date.
+ */
+export const lahiriAyanamsaTrue = (date: Date, _mode?: AyanamsaMode): number => lahiriAyanamsa(date) + nutationInLongitude(date);
+
+/** Both values at once (one precession evaluation). */
+const ayanamsaPair = (date: Date): { mean: number; true: number } => {
+  const mean = lahiriAyanamsa(date);
+  return { mean, true: mean + nutationInLongitude(date) };
+};
 
 const toPosition = (
   longitude: number,
@@ -107,8 +176,8 @@ const tropicalLongitudeOfDate = (body: Astronomy.Body, date: Date): number => {
 };
 
 /** Sidereal (Lahiri) geocentric longitude of the Sun, degrees [0, 360). */
-export const siderealSunLongitude = (date: Date, ayanamsa?: AyanamsaMode): number =>
-  norm(tropicalLongitudeOfDate(Astronomy.Body.Sun, date) - lahiriAyanamsa(date, ayanamsa));
+export const siderealSunLongitude = (date: Date, _ayanamsa?: AyanamsaMode): number =>
+  norm(tropicalLongitudeOfDate(Astronomy.Body.Sun, date) - lahiriAyanamsaTrue(date));
 
 /** Mean ascending node of the Moon (tropical, of date) — Meeus ch. 47. */
 const meanNodeTropical = (date: Date): number => {
@@ -134,7 +203,7 @@ const trueNodeTropical = (date: Date): number => {
 export interface PlanetOptions {
   /** Rahu/Ketu from the mean node (the default, and what the app shows) or the true node. */
   node?: "mean" | "true";
-  /** Lahiri anchor convention: "icrc" (default, Indian official) or "sweph" (AstroSage/JHora/Swiss-Eph). */
+  /** Accepted for API compatibility only: both values use the same corrected Lahiri calculation (see AyanamsaMode). */
   ayanamsa?: AyanamsaMode;
 }
 
@@ -174,9 +243,21 @@ export const assertValidLocation = (latitude: number, longitude: number) => {
   }
 };
 
+/**
+ * Sidereal (Lahiri) longitude of ONE graha, degrees [0, 360). Identical arithmetic to `computePlanets` (which the tests tie it to),
+ * but cheap enough to sample thousands of times for ingress and station searches.
+ */
+export const siderealPlanetLongitude = (planet: Planet, date: Date): number => {
+  if (planet === "Rahu") return norm(meanNodeTropical(date) - lahiriAyanamsa(date));
+  if (planet === "Ketu") return norm(meanNodeTropical(date) - lahiriAyanamsa(date) + 180);
+  const body = BODIES[planet];
+  if (!body) throw new Error(`No body for ${planet}`);
+  return norm(tropicalLongitudeOfDate(body, date) - lahiriAyanamsaTrue(date));
+};
+
 /** Sidereal positions of the nine grahas (no houses). */
-export const computePlanets = (date: Date, { node = "mean", ayanamsa = "icrc" }: PlanetOptions = {}): Record<Planet, PlanetPosition> => {
-  const ayan = lahiriAyanamsa(date, ayanamsa);
+export const computePlanets = (date: Date, { node = "mean" }: PlanetOptions = {}): Record<Planet, PlanetPosition> => {
+  const ayan = ayanamsaPair(date);
   const out = {} as Record<Planet, PlanetPosition>;
   for (const [name, body] of Object.entries(BODIES) as [
     Planet,
@@ -184,10 +265,11 @@ export const computePlanets = (date: Date, { node = "mean", ayanamsa = "icrc" }:
   ][]) {
     out[name] = {
       planet: name,
-      ...toPosition(tropicalLongitudeOfDate(body, date) - ayan),
+      ...toPosition(tropicalLongitudeOfDate(body, date) - ayan.true), // true-equinox longitude: true ayanamsa
     };
   }
-  const rahu = (node === "true" ? trueNodeTropical(date) : meanNodeTropical(date)) - ayan;
+  // Mean node: mean-equinox longitude, MEAN ayanamsa. True node: true-equinox longitude, TRUE ayanamsa (nutation cancels either way).
+  const rahu = node === "true" ? trueNodeTropical(date) - ayan.true : meanNodeTropical(date) - ayan.mean;
   out.Rahu = { planet: "Rahu", ...toPosition(rahu) };
   out.Ketu = { planet: "Ketu", ...toPosition(rahu + 180) };
   return out;
@@ -200,12 +282,12 @@ export const computeBirthChart = (
   { node = "mean", ayanamsa = "icrc" }: PlanetOptions = {},
 ): BirthChart => {
   assertValidLocation(latitude, longitude);
-  const ayanamsaValue = lahiriAyanamsa(date, ayanamsa);
+  const ayan = ayanamsaPair(date);
   return {
     instant: date,
-    ayanamsa: ayanamsaValue,
-    ascendant: toPosition(tropicalAscendant(date, latitude, longitude) - ayanamsaValue),
-    planets: computePlanets(date, { node, ayanamsa }),
+    ayanamsa: ayan.mean, // the MEAN value (quoted as ayanamsaDegrees); the TRUE value is used for the planets and the Ascendant
+    ascendant: toPosition(tropicalAscendant(date, latitude, longitude) - ayan.true),
+    planets: computePlanets(date, { node }),
   };
 };
 

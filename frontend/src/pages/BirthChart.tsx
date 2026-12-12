@@ -42,6 +42,7 @@ import { cleanNameInput, isValidName, NAME_FORMAT_MESSAGE } from "@/lib/inputRul
 import { useTranslation } from "react-i18next";
 import i18n from "@/i18n";
 import { useGlossary } from "@/i18n/glossary";
+import { rashiPrimary, rashiWithVedic } from "@/lib/rashiNames";
 import { useZodiacText } from "@/data/zodiacData";
 
 // ── Google Fonts ─────────────────────────────────────────────────────────────
@@ -353,11 +354,6 @@ const YEARS  = Array.from({length:120},(_,i)=>new Date().getFullYear()-i);
 const HOURS  = Array.from({length:12},(_,i)=>String(i+1).padStart(2,"0"));
 const MINS   = ["00","05","10","15","20","25","30","35","40","45","50","55"];
 
-function getZodiac(d,m){
-  const s=[["Capricorn",1,19],["Aquarius",2,18],["Pisces",3,20],["Aries",4,19],["Taurus",5,20],["Gemini",6,20],["Cancer",7,22],["Leo",8,22],["Virgo",9,22],["Libra",10,22],["Scorpio",11,21],["Sagittarius",12,21],["Capricorn",12,31]];
-  for(const[z,mo,dy]of s)if(m<mo||(m===mo&&d<=dy))return z;
-  return "Capricorn";
-}
 function getLP(dob){
   let s=dob.replace(/-/g,"").split("").map(Number).reduce((a,b)=>a+b,0);
   while(s>9&&s!==11&&s!==22)s=String(s).split("").map(Number).reduce((a,b)=>a+b,0);
@@ -529,9 +525,9 @@ function getInsightText(category, zodiac, name, lifePath){
 }
 
 // ── Results ───────────────────────────────────────────────────────────────────
-// Everything shown here depends on the user's inputs: the Sun sign (date lookup) and the Life Path
-// number (digit sum). The interpretive text is fixed per sign / number — nothing is generated at random
-// and no planetary positions, houses or ascendant are calculated.
+// The insight cards depend on two inputs: the Janma Rashi (the Moon's sidereal sign, calculated by the server's Kundali engine)
+// and the Life Path number (a digit sum from Pythagorean numerology, a separate tradition that is not Vedic). The interpretive
+// text is fixed per Rashi / number; nothing is generated at random.
 function lifePathWorking(dob:string){
   const digits=dob.replace(/-/g,"").split("").map(Number);
   const steps=[`${digits.join(" + ")} = ${digits.reduce((a,b)=>a+b,0)}`];
@@ -565,7 +561,8 @@ function Results({data,onReset}){
   const {g}=useGlossary();
   const zt=useZodiacText();
   const {name,zodiac,lifePath,dob,time,place,kundali}=data;
-  const rashiOf=(sign:string,fallback:string)=>t(`birthChart.rashiName.${sign}`,{defaultValue:fallback});
+  // Primary display name (English "Leo" in English, the language's own name elsewhere); the Vedic name is shown beside it.
+  const rashiOf=(sign:string,fallback:string)=>rashiPrimary(sign||fallback);
   const rashiName=rashiOf(zodiac,RASHI_BY_SIGN[zodiac]||zodiac);
   const sign=zodiacSigns.find(z=>z.name===zodiac);
   const zodiacImg=ZODIAC_IMAGES[zodiac];
@@ -573,7 +570,7 @@ function Results({data,onReset}){
 
   const [dy,dm,dd]=dob.split("-");
   const dobFormatted=`${dd} ${t(`birthChart.months.${+dm-1}`,{defaultValue:MONTHS[+dm-1]})} ${dy}`;
-  const heroDesc=t("birthChart.hero.desc",{rashi:rashiName,traits:ZODIAC_HERO_TRAITS[zodiac]?t(`birthChart.heroTraits.${zodiac}`,{defaultValue:ZODIAC_HERO_TRAITS[zodiac]}):t("birthChart.heroTraitsFallback"),lifePath,lpTraits:LIFE_PATH_TRAITS[lifePath]?t(`birthChart.lifePathTraits.${lifePath}`,{defaultValue:LIFE_PATH_TRAITS[lifePath]}):t("birthChart.lifePathFallbackHero")});
+  const heroDesc=t("birthChart.hero.desc",{rashi:rashiWithVedic(zodiac),traits:ZODIAC_HERO_TRAITS[zodiac]?t(`birthChart.heroTraits.${zodiac}`,{defaultValue:ZODIAC_HERO_TRAITS[zodiac]}):t("birthChart.heroTraitsFallback"),lifePath,lpTraits:LIFE_PATH_TRAITS[lifePath]?t(`birthChart.lifePathTraits.${lifePath}`,{defaultValue:LIFE_PATH_TRAITS[lifePath]}):t("birthChart.lifePathFallbackHero")});
   const working=lifePathWorking(dob);
 
   const cardStyle:CSSProperties={background:"#FBF5EC",border:"1px solid rgba(89,34,9,0.2)",borderRadius:16,padding:28};
@@ -581,7 +578,8 @@ function Results({data,onReset}){
   const smallLabel:CSSProperties={color:"#6B4A37",fontWeight:700,fontSize:13,letterSpacing:"0.08em",textTransform:"uppercase",marginBottom:10};
 
   const activeTab=INSIGHT_TABS.find(tb=>tb.key===insightTab);
-  const insightText=getInsightText(insightTab,zodiac,name,lifePath);
+  // The written insights are keyed by sign id; show them under the Vedic Rashi name, never the Western sign name.
+  const insightText=getInsightText(insightTab,zodiac,name,lifePath).replace(new RegExp("\\b"+zodiac+"\\b","g"),rashiName);
   const insightExtra=INSIGHT_EXTRA[insightTab];
 
   return(
@@ -622,22 +620,24 @@ function Results({data,onReset}){
       {kundali&&<div className="r-sec" style={{marginBottom:40}}><KundaliGuide k={kundali}/></div>}
       {kundali&&<div className="r-sec" style={{marginBottom:40}}>
         <div style={{...sectionTitle,marginBottom:16}}>{t("birthChart.results.chartDetails")}</div>
-        <p className="mb-4 text-sm text-[#6B4A37]">{t(`birthChart.calculation.${kundali.method.ayanamsaMode ?? "icrc"}`)}</p>
+        <p className="mb-4 text-sm text-[#6B4A37]">{t("birthChart.calculation.method")}</p>
         <KundaliPanels k={kundali}/>
       </div>}
       {kundali&&<div className="r-sec" style={{marginBottom:40}}><KundaliAiReading k={kundali}/></div>}
 
-      {/* ── SUN SIGN + LIFE PATH ── */}
+      {/* ── JANMA RASHI + LIFE PATH (numerology) ── */}
       <div className="r-sec bcp-two">
         <div className="r-hcard" style={cardStyle}>
-          <div style={smallLabel}>{t("birthChart.card.suryaLabel")}</div>
-          <div style={{color:"#301607",fontWeight:800,fontSize:26,marginBottom:4}}>{rashiName} ({g("rashi",zodiac)}) {ZODIAC_SYMBOLS[zodiac]}</div>
+          <div style={smallLabel}>{t("birthChart.card.chandraLabel")}</div>
+          <div style={{color:"#301607",fontWeight:800,fontSize:26,marginBottom:2}}>{rashiName} {ZODIAC_SYMBOLS[zodiac]}</div>
+          <div data-testid="rashi-secondary" style={{color:"#592209",fontSize:16,marginBottom:6}}>{zt.vedic(zodiac)}</div>
+          {kundali&&!kundali.moon.certain&&kundali.moon.candidates.length>1&&<p data-testid="moon-uncertain" style={{fontSize:14,lineHeight:1.5,color:"#6B4A37",margin:"0 0 12px"}}>{t("birthChart.card.moonUncertain",{signs:kundali.moon.candidates.map((c)=>rashiOf(c.sign,c.name)).join(" / "),first:rashiName})}</p>}
           {sign&&<>
-            <div style={{color:"rgba(48,22,7,0.85)",fontSize:15,marginBottom:14}}>{zt.element(sign.element)} · {t("birthChart.card.ruler",{ruler:sign.traditionalRuling?t("birthChart.card.rulerPair",{modern:zt.planet(sign.ruling),traditional:zt.planet(sign.traditionalRuling)}):zt.planet(sign.ruling)})}</div>
+            <div style={{color:"rgba(48,22,7,0.85)",fontSize:15,marginBottom:14}}>{zt.element(sign.element)} · {t("birthChart.card.ruler",{ruler:zt.lord(sign.ruling)})}</div>
             <p style={{fontSize:16,lineHeight:1.65,color:"#4A2E1F",marginBottom:16}}>{zt.description(sign)}</p>
             <div style={{marginBottom:12}}>{sign.traits.map((tr,i)=><span key={tr} className="bcp-chip">{zt.trait(sign,i)}</span>)}</div>
             <div style={{fontSize:15,lineHeight:1.6,color:"#4A2E1F"}}><b style={{color:"#301607"}}>{t("birthChart.card.strengths")}</b> {sign.strengths.map((_,i)=>zt.strength(sign,i)).join(", ")}.<br/><b style={{color:"#301607"}}>{t("birthChart.card.watch")}</b> {sign.weaknesses.map((_,i)=>zt.weakness(sign,i)).join(", ")}.</div>
-            <Link to={`/zodiac/${zodiac.toLowerCase()}`} style={{display:"inline-block",marginTop:16,color:"#592209",fontWeight:700,fontSize:14}}>{t("birthChart.card.readFull",{sign:g("rashi",zodiac)})}</Link>
+            <Link to={`/zodiac/${sign.rashi}`} style={{display:"inline-block",marginTop:16,color:"#592209",fontWeight:700,fontSize:14}}>{t("birthChart.card.readFull",{sign:g("rashi",zodiac)})}</Link>
           </>}
         </div>
         <div className="r-hcard" style={cardStyle}>
@@ -698,7 +698,7 @@ function Results({data,onReset}){
         </div>
       </div>
 
-      {kundali&&<div className="r-sec" style={{marginBottom:40}}><KundaliGrowthGuide k={kundali} sunSign={zodiac} lifePath={lifePath} name={name}/></div>}
+      {kundali&&<div className="r-sec" style={{marginBottom:40}}><KundaliGrowthGuide k={kundali} sunSign={(kundali.sun.rashi||kundali.sun.candidates[0]||{sign:zodiac}).sign} lifePath={lifePath} name={name}/></div>}
 
       <p style={{maxWidth:640,margin:"0 auto 28px",textAlign:"center",fontSize:14,lineHeight:1.7,fontStyle:"italic",color:"#6B4A37"}}>
         {t("birthChart.results.disclaimer")}
@@ -822,9 +822,9 @@ export default function App(){
       return;
     }
     if(run!==runRef.current)return; // user went back while loading
-    // The Vedic Surya Rashi (sidereal Sun sign) drives the sign text and artwork. On a Sankranti date with no
-    // birth time it can be either of two signs; the first is shown and the result says so.
-    const zodiac=(kundali.sun.rashi||kundali.sun.candidates[0]).sign;
+    // The Janma Rashi (Chandra Rashi: the sidereal Moon sign) drives the sign text and artwork. With no exact birth time
+    // the Moon can be in more than one sign; the first is shown and the result says so.
+    const zodiac=(kundali.moon.rashi||kundali.moon.candidates[0]||kundali.sun.rashi||kundali.sun.candidates[0]).sign;
     setChartData({name,zodiac,lifePath,dob,time,place:pl,kundali});
     setPhase("results");
   },[form,phase]);
@@ -921,25 +921,6 @@ export default function App(){
               <LocationPicker value={form.place} onSelect={v=>up("place",v)} error={placeError} compactList hideChevron inputId="bc-place"/>
             </div>
 
-            <details className="mb-5 rounded-xl border border-[#592209]/20 px-4 py-3 text-sm text-[#592209]">
-              <summary className="cursor-pointer font-semibold">{t("birthChart.calculation.title")}</summary>
-              <fieldset className="mt-3 space-y-3">
-                <legend className="sr-only">{t("birthChart.calculation.ayanamsa")}</legend>
-                {(["icrc", "sweph"] as const).map(mode => (
-                  <div key={mode}>
-                    <label className="flex items-center gap-2 font-medium">
-                      <input type="radio" name="bc-ayanamsa" value={mode}
-                        className="accent-[#592209]" checked={form.ayanamsa===mode}
-                        aria-describedby={`bc-ayanamsa-${mode}`} onChange={()=>up("ayanamsa",mode)}/>
-                      {t(`birthChart.calculation.${mode}`)}
-                    </label>
-                    <p id={`bc-ayanamsa-${mode}`} className="ml-5 mt-1 text-[#6B4A37]">
-                      {t(`birthChart.calculation.${mode}Description`)}
-                    </p>
-                  </div>
-                ))}
-              </fieldset>
-            </details>
 
             <button
               onClick={generate}

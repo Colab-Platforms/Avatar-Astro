@@ -30,7 +30,7 @@ const renderPage = () =>
     </QueryClientProvider>,
   );
 const pick = (name: string) => {
-  fireEvent.click(screen.getByText(/choose your zodiac sign|^Aries$|^Leo$|^Virgo$/i, { selector: "span, div" }).closest("button")!);
+  fireEvent.click(screen.getByText(/choose your janma rashi|^Aries$|^Leo$|^Virgo$/i, { selector: "span, div" }).closest("button")!);
   const list = document.querySelector(".max-h-80") as HTMLElement;
   fireEvent.click(within(list).getByText(name).closest("button")!);
 };
@@ -81,35 +81,35 @@ describe("Daily / Weekly tabs on the horoscope page", () => {
     pick("Leo");
     daily.fetch.mockClear();
     fireEvent.click(screen.getByRole("tab", { name: /weekly horoscope/i }));
-    expect(await screen.findByTestId("weekly-overview")).toHaveTextContent("leo overview");
-    for (const k of ["career", "love", "finance", "health", "family"]) expect(screen.getByTestId(`weekly-${k}`)).toHaveTextContent(`leo ${k}`);
-    expect(screen.getByTestId("weekly-advice")).toHaveTextContent("leo advice");
+    expect(await screen.findByTestId("weekly-overview")).toHaveTextContent("simha overview");
+    for (const k of ["career", "love", "finance", "health", "family"]) expect(screen.getByTestId(`weekly-${k}`)).toHaveTextContent(`simha ${k}`);
+    expect(screen.getByTestId("weekly-advice")).toHaveTextContent("simha advice");
     expect(screen.getByTestId("weekly-lucky")).toHaveTextContent(/gold/i);
     expect(screen.getByTestId("week-range")).toHaveTextContent("16 Nov – 22 Nov 2026");
     expect(screen.queryByText(/DAILY TEXT/)).toBeNull();
     expect(daily.fetch).not.toHaveBeenCalled(); // the daily reading is not re-requested while on Weekly
     expect(weeklyUrls()).toHaveLength(1);
-    expect(weeklyUrls()[0]).toMatch(/\/interpretation\/horoscope\/weekly\/leo$/);
+    expect(weeklyUrls()[0]).toMatch(/\/interpretation\/horoscope\/weekly\/simha$/);
   });
 
   it("choosing another sign on Weekly updates the prediction", async () => {
     renderPage();
     pick("Leo");
     fireEvent.click(screen.getByRole("tab", { name: /weekly horoscope/i }));
-    await screen.findByText("leo overview");
+    await screen.findByText("simha overview");
     pick("Virgo");
-    expect(await screen.findByText("virgo overview")).toBeInTheDocument();
-    expect(screen.queryByText("leo overview")).toBeNull();
+    expect(await screen.findByText("kanya overview")).toBeInTheDocument();
+    expect(screen.queryByText("simha overview")).toBeNull();
   });
 
   it("switching tabs back and forth does not repeat the weekly request", async () => {
     renderPage();
     pick("Leo");
     fireEvent.click(screen.getByRole("tab", { name: /weekly horoscope/i }));
-    await screen.findByText("leo overview");
+    await screen.findByText("simha overview");
     fireEvent.click(screen.getByRole("tab", { name: /daily horoscope/i }));
     fireEvent.click(screen.getByRole("tab", { name: /weekly horoscope/i }));
-    expect(await screen.findByText("leo overview")).toBeInTheDocument();
+    expect(await screen.findByText("simha overview")).toBeInTheDocument();
     expect(weeklyUrls()).toHaveLength(1);
   });
 
@@ -142,38 +142,39 @@ describe("Daily / Weekly tabs on the horoscope page", () => {
 
   it("an answer with a missing section, or for a different sign, is rejected rather than shown", async () => {
     const good = (sign: string) => ({ sign, weekStart: "2026-11-16", weekEnd: "2026-11-22", timezone: "Asia/Kolkata", system: "x", cached: false, sections: sections(sign) });
-    const { finance, ...partial } = sections("leo"); void finance;
-    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({ success: true, data: { ...good("leo"), sections: partial } }) })));
+    const { finance, ...partial } = sections("simha"); void finance;
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({ success: true, data: { ...good("simha"), sections: partial } }) })));
     open();
     expect(await screen.findByRole("alert")).toHaveTextContent(/could not be completed/i);
     expect(screen.queryByTestId("weekly-overview")).toBeNull();
   });
 
   it("a reading for another sign is not shown under this sign", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({ success: true, data: { sign: "aries", weekStart: "2026-11-16", weekEnd: "2026-11-22", timezone: "Asia/Kolkata", system: "x", cached: true, sections: sections("aries") } }) })));
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({ success: true, data: { sign: "mesha", weekStart: "2026-11-16", weekEnd: "2026-11-22", timezone: "Asia/Kolkata", system: "x", cached: true, sections: sections("aries") } }) })));
     open();
     expect(await screen.findByRole("alert")).toHaveTextContent(/could not be completed/i);
-    expect(screen.queryByText("aries overview")).toBeNull();
+    expect(screen.queryByText("mesha overview")).toBeNull();
   });
 
   it("Try again asks the server once more and shows the reading when it works; a stored reading is not asked for twice", async () => {
-    const ok = { ok: true, json: async () => ({ success: true, data: { sign: "leo", weekStart: "2026-11-16", weekEnd: "2026-11-22", timezone: "Asia/Kolkata", system: "x", cached: true, sections: sections("leo") } }) };
+    const ok = { ok: true, json: async () => ({ success: true, data: { sign: "simha", weekStart: "2026-11-16", weekEnd: "2026-11-22", timezone: "Asia/Kolkata", system: "x", cached: true, sections: sections("simha") } }) };
     const f = vi.fn().mockResolvedValueOnce({ ok: false, status: 503, json: async () => ({ code: "WEEKLY_NOT_READY" }) }).mockResolvedValue(ok);
-    vi.stubGlobal("fetch", f);
+    // The sign selector also asks for the Sun ingress dates; that request is answered on its own so f sees only weekly requests.
+    vi.stubGlobal("fetch", (url: string) => (String(url).includes("/zodiac/sun-ingress") ? Promise.resolve({ ok: false, status: 503, json: async () => ({}) }) : f(url)));
     open();
     fireEvent.click(await screen.findByRole("button", { name: /try again/i }));
-    expect(await screen.findByText("leo overview")).toBeInTheDocument();
+    expect(await screen.findByText("simha overview")).toBeInTheDocument();
     expect(f).toHaveBeenCalledTimes(2); // the failure, then one retry
     fireEvent.click(screen.getByRole("tab", { name: /daily horoscope/i }));
     fireEvent.click(screen.getByRole("tab", { name: /weekly horoscope/i }));
-    expect(await screen.findByText("leo overview")).toBeInTheDocument();
+    expect(await screen.findByText("simha overview")).toBeInTheDocument();
     expect(f).toHaveBeenCalledTimes(2); // no further request
   });
 
   it("Weekly with no sign chosen asks for one and calls nothing", () => {
     renderPage();
     fireEvent.click(screen.getByRole("tab", { name: /weekly horoscope/i }));
-    expect(screen.getByText(/choose your zodiac sign to see this week/i)).toBeInTheDocument();
+    expect(screen.getByText(/choose your janma rashi \(your moon sign\) to see this week/i)).toBeInTheDocument();
     expect(weeklyUrls()).toHaveLength(0);
   });
 });

@@ -1,14 +1,23 @@
 import { useTranslation } from 'react-i18next';
 import { useGlossary } from '@/i18n/glossary';
+import { grahaWithSanskrit, rashiByVedic, rashiPrimary, rashiSecondary, rashiWithVedic } from '@/lib/rashiNames';
 
+/**
+ * One of the twelve Vedic Rashis (sidereal zodiac, Lahiri). `name` is the stable internal id (it keys images, translations and the
+ * horoscope API). It is ALSO the familiar English name shown first in English ("Gemini"), with the Vedic name beside it
+ * ("Mithuna Rashi · मिथुन"): see lib/rashiNames.ts. Only the display name is English: every position, date and reading is sidereal.
+ * Index order is the sidereal order, Mesha first.
+ *
+ * The Sun's transit dates are NOT stored here: they change from year to year and are calculated by the server (lib/sunIngress.ts).
+ */
 export interface ZodiacSign {
   name: string;
+  /** URL / API key: the Vedic Rashi name in lower case ("mesha"). */
+  rashi: string;
   symbol: string;
-  dates: string;
   element: 'Fire' | 'Earth' | 'Air' | 'Water';
+  /** The classical Vedic lord of the Rashi (no outer planets). */
   ruling: string;
-  /** Traditional (pre-1781) ruler, shown when it differs from the modern ruler in `ruling`. */
-  traditionalRuling?: string;
   traits: string[];
   strengths: string[];
   weaknesses: string[];
@@ -20,8 +29,8 @@ export interface ZodiacSign {
 export const zodiacSigns: ZodiacSign[] = [
   {
     name: 'Aries',
+    rashi: 'mesha',
     symbol: '♈',
-    dates: 'Mar 21 - Apr 19',
     element: 'Fire',
     ruling: 'Mars',
     traits: ['Courageous', 'Determined', 'Confident', 'Enthusiastic'],
@@ -33,8 +42,8 @@ export const zodiacSigns: ZodiacSign[] = [
   },
   {
     name: 'Taurus',
+    rashi: 'vrishabha',
     symbol: '♉',
-    dates: 'Apr 20 - May 20',
     element: 'Earth',
     ruling: 'Venus',
     traits: ['Reliable', 'Patient', 'Practical', 'Devoted'],
@@ -46,8 +55,8 @@ export const zodiacSigns: ZodiacSign[] = [
   },
   {
     name: 'Gemini',
+    rashi: 'mithuna',
     symbol: '♊',
-    dates: 'May 21 - Jun 20',
     element: 'Air',
     ruling: 'Mercury',
     traits: ['Adaptable', 'Outgoing', 'Intelligent', 'Curious'],
@@ -59,8 +68,8 @@ export const zodiacSigns: ZodiacSign[] = [
   },
   {
     name: 'Cancer',
+    rashi: 'karka',
     symbol: '♋',
-    dates: 'Jun 21 - Jul 22',
     element: 'Water',
     ruling: 'Moon',
     traits: ['Intuitive', 'Sentimental', 'Compassionate', 'Protective'],
@@ -72,8 +81,8 @@ export const zodiacSigns: ZodiacSign[] = [
   },
   {
     name: 'Leo',
+    rashi: 'simha',
     symbol: '♌',
-    dates: 'Jul 23 - Aug 22',
     element: 'Fire',
     ruling: 'Sun',
     traits: ['Creative', 'Passionate', 'Generous', 'Warm-hearted'],
@@ -85,8 +94,8 @@ export const zodiacSigns: ZodiacSign[] = [
   },
   {
     name: 'Virgo',
+    rashi: 'kanya',
     symbol: '♍',
-    dates: 'Aug 23 - Sep 22',
     element: 'Earth',
     ruling: 'Mercury',
     traits: ['Analytical', 'Hardworking', 'Kind', 'Practical'],
@@ -98,8 +107,8 @@ export const zodiacSigns: ZodiacSign[] = [
   },
   {
     name: 'Libra',
+    rashi: 'tula',
     symbol: '♎',
-    dates: 'Sep 23 - Oct 22',
     element: 'Air',
     ruling: 'Venus',
     traits: ['Diplomatic', 'Gracious', 'Fair-minded', 'Social'],
@@ -111,11 +120,10 @@ export const zodiacSigns: ZodiacSign[] = [
   },
   {
     name: 'Scorpio',
+    rashi: 'vrishchika',
     symbol: '♏',
-    dates: 'Oct 23 - Nov 21',
     element: 'Water',
-    ruling: 'Pluto',
-    traditionalRuling: 'Mars',
+    ruling: 'Mars',
     traits: ['Resourceful', 'Brave', 'Passionate', 'Stubborn'],
     strengths: ['Determination', 'Loyalty', 'Intuition'],
     weaknesses: ['Jealousy', 'Secretiveness', 'Resentfulness'],
@@ -125,8 +133,8 @@ export const zodiacSigns: ZodiacSign[] = [
   },
   {
     name: 'Sagittarius',
+    rashi: 'dhanu',
     symbol: '♐',
-    dates: 'Nov 22 - Dec 21',
     element: 'Fire',
     ruling: 'Jupiter',
     traits: ['Generous', 'Idealistic', 'Humorous', 'Adventurous'],
@@ -138,8 +146,8 @@ export const zodiacSigns: ZodiacSign[] = [
   },
   {
     name: 'Capricorn',
+    rashi: 'makara',
     symbol: '♑',
-    dates: 'Dec 22 - Jan 19',
     element: 'Earth',
     ruling: 'Saturn',
     traits: ['Responsible', 'Disciplined', 'Self-control', 'Ambitious'],
@@ -151,11 +159,10 @@ export const zodiacSigns: ZodiacSign[] = [
   },
   {
     name: 'Aquarius',
+    rashi: 'kumbha',
     symbol: '♒',
-    dates: 'Jan 20 - Feb 18',
     element: 'Air',
-    ruling: 'Uranus',
-    traditionalRuling: 'Saturn',
+    ruling: 'Saturn',
     traits: ['Progressive', 'Original', 'Independent', 'Humanitarian'],
     strengths: ['Innovation', 'Vision', 'Humanitarianism'],
     weaknesses: ['Aloofness', 'Rebelliousness', 'Unpredictability'],
@@ -165,11 +172,10 @@ export const zodiacSigns: ZodiacSign[] = [
   },
   {
     name: 'Pisces',
+    rashi: 'meena',
     symbol: '♓',
-    dates: 'Feb 19 - Mar 20',
     element: 'Water',
-    ruling: 'Neptune',
-    traditionalRuling: 'Jupiter',
+    ruling: 'Jupiter',
     traits: ['Compassionate', 'Artistic', 'Intuitive', 'Gentle'],
     strengths: ['Empathy', 'Creativity', 'Wisdom'],
     weaknesses: ['Escapism', 'Idealism', 'Martyrdom'],
@@ -179,22 +185,51 @@ export const zodiacSigns: ZodiacSign[] = [
   },
 ];
 
+/**
+ * Rashis traditionally counted as friendly to each other: those whose lords are the same graha or mutual natural friends
+ * (Naisargika maitri, the table the Graha Maitri koota of Ashtakoota uses). It is a traditional pointer for reflection; the actual
+ * matching score uses both Moon Rashis and Nakshatras (Kundali Matching).
+ */
+const MUTUAL_FRIENDS: Record<string, string[]> = {
+  Sun: ['Moon', 'Mars', 'Jupiter'], Moon: ['Sun'], Mars: ['Sun', 'Jupiter'], Mercury: ['Venus'], Jupiter: ['Sun', 'Mars'], Venus: ['Mercury', 'Saturn'], Saturn: ['Venus'],
+};
+export const friendlyRashis = (sign: ZodiacSign): string[] =>
+  zodiacSigns.filter((o) => o.name !== sign.name && (o.ruling === sign.ruling || MUTUAL_FRIENDS[sign.ruling].includes(o.ruling))).map((o) => o.name);
+
+/** Canonical URL for a Rashi page. */
+export const rashiPath = (sign: ZodiacSign): string => `/zodiac/${sign.rashi}`;
+/** Finds a Rashi by its key ("mesha") or by the older sign id used in earlier URLs ("aries"). */
+export const findRashi = (slug: string): ZodiacSign | undefined => {
+  const s = slug.toLowerCase();
+  return zodiacSigns.find((z) => z.rashi === s || z.name.toLowerCase() === s || (s === 'vrischika' && z.rashi === 'vrishchika'));
+};
+
+// The static lists above are placeholders for the Rashi-friendship rule, which is the single source of `compatibility`.
+zodiacSigns.forEach((z) => { z.compatibility = friendlyRashis(z); });
+
 export const horoscopeCategories = ['Love', 'Career', 'Health', 'Lucky Numbers'];
 
 /**
  * Translated look-ups for the static sign data above. The data keeps its English values and ids; the English text is the
- * `defaultValue`, and each item has a stable key (`zodiac.sign.<Name>.<field>`). Sign and planet names go through the glossary.
+ * `defaultValue`, and each item has a stable key (`zodiac.sign.<Name>.<field>`). Sign and planet names go through lib/rashiNames.ts.
  */
 export function useZodiacText() {
   const { t } = useTranslation();
   const { g } = useGlossary();
   return {
-    /** Sign name (Aries ... Pisces) in the chosen language. */
-    sign: (name: string) => g('rashi', name),
-    /** Planet name (Mars, Pluto ...) in the chosen language. */
+    /** Primary display name of a Rashi given by its internal id: "Gemini" in English, the language's own name (मिथुन) elsewhere. */
+    sign: (name: string) => rashiPrimary(name),
+    /** The secondary Vedic line under a primary name: "Mithuna Rashi · मिथुन" in English. */
+    vedic: (name: string) => rashiSecondary(name),
+    /** Primary name with the Vedic name in brackets, for running text and compact labels: "Gemini (Mithuna Rashi)". */
+    withVedic: (name: string) => rashiWithVedic(name),
+    /** A Rashi given by its Sanskrit name as the server writes it ("Mesha"): its primary display name. */
+    rashiName: (rashi: string) => { const r = rashiByVedic(rashi); return r ? rashiPrimary(r.sign) : rashi; },
+    /** Graha name (Mars, Saturn ...) in the chosen language. */
     planet: (name: string) => g('planet', name),
+    /** A Rashi lord with its Sanskrit graha name: "Mercury (Budha)" in English. */
+    lord: (name: string) => grahaWithSanskrit(name),
     element: (element: string) => t(`zodiac.element.${element}`, { defaultValue: element }),
-    dates: (z: ZodiacSign) => t(`zodiac.sign.${z.name}.dates`, { defaultValue: z.dates }),
     description: (z: ZodiacSign) => t(`zodiac.sign.${z.name}.description`, { defaultValue: z.description }),
     trait: (z: ZodiacSign, i: number) => t(`zodiac.sign.${z.name}.traits.${i}`, { defaultValue: z.traits[i] }),
     strength: (z: ZodiacSign, i: number) => t(`zodiac.sign.${z.name}.strengths.${i}`, { defaultValue: z.strengths[i] }),
