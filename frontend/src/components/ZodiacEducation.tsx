@@ -86,5 +86,5 @@ export default function ZodiacEducation() {
       ]),
     },
   }));
-  return <EducationSection wide idPrefix="zodiac" title={t("zodiac.education.title", { defaultValue: "About Daily Horoscope" })} blocks={localized} faqs={faqs} disclaimer={t("zodiac.education.disclaimer", { defaultValue: DISCLAIMER })} />;
+  return <EducationSection layout="split" idPrefix="zodiac" title={t("zodiac.education.title", { defaultValue: "About Daily Horoscope" })} blocks={localized} faqs={faqs} disclaimer={t("zodiac.education.disclaimer", { defaultValue: DISCLAIMER })} />;
 }

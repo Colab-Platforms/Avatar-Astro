@@ -9,16 +9,48 @@ import type { PalmObservation } from "../modules/palmistry/observation.js";
 
 const router = Router();
 
+const LOOPBACK = ["127.0.0.1", "::1", "::ffff:127.0.0.1"];
+
+/**
+ * FAIL-CLOSED Palmistry release gate. Access is granted in exactly two ways, and ANY missing/failed config
+ * DENIES (returns false) — the gate never silently enables Palmistry:
+ *   1. Production opt-in: the operator explicitly set PALMISTRY_PUBLIC_ENABLED=1. This is the deliberate,
+ *      documented way to serve Palmistry publicly. It is independent of NODE_ENV and loopback. It is OFF unless
+ *      the value is exactly "1", so a missing/empty/other value keeps Palmistry disabled.
+ *   2. Local dev preview: NODE_ENV is development AND PALMISTRY_LOCAL_PREVIEW=1 AND the caller is loopback.
+ *
+ * Note: the platform feature system fails OPEN (a missing admin key defaults to enabled, a DB error is
+ * swallowed), so `featureGate("palm-reading")` ALONE cannot control Palmistry — this predicate is the decisive,
+ * config-independent gate. With PALMISTRY_PUBLIC_ENABLED unset, production is denied by construction.
+ */
+export function palmPreviewAllowed(env: NodeJS.ProcessEnv, remoteAddress: string | undefined): boolean {
+  if (env.PALMISTRY_PUBLIC_ENABLED === "1") return true;
+  return env.NODE_ENV === "development" && env.PALMISTRY_LOCAL_PREVIEW === "1" && LOOPBACK.includes(remoteAddress ?? "");
+}
+
 function localPreviewOnly(req: Request, res: Response, next: NextFunction) {
-  const loopback = ["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(req.socket.remoteAddress ?? "");
-  if (process.env.NODE_ENV !== "development" || process.env.PALMISTRY_LOCAL_PREVIEW !== "1" || !loopback) {
+  if (!palmPreviewAllowed(process.env, req.socket.remoteAddress)) {
     return res.status(404).json({ success: false, code: "PALMISTRY_PREVIEW_DISABLED" });
   }
   next();
 }
 
-// Legacy clients can still use the original usage check.
-router.post("/api/palm-reading/check", ...feature("palm-reading"), auth("USER"), (_req: Request, res: Response) => {
+// §8: the app mounts a GLOBAL express.json({ limit: "200kb" }) (src/app.ts) BEFORE the routers, and express.json
+// skips an already-parsed body — so a route-level express.json({ limit: "120kb" }) is a no-op and the tighter
+// limit would NOT be enforced. This Content-Length guard enforces the route's intended cap independently, before
+// the handler runs. A well-formed observation is a few KB; 120kb is already generous.
+const MAX_OBSERVATION_BYTES = 120 * 1024;
+function limitObservationBody(req: Request, res: Response, next: NextFunction) {
+  const len = Number(req.headers["content-length"] ?? 0);
+  if (Number.isFinite(len) && len > MAX_OBSERVATION_BYTES) {
+    return res.status(413).json({ success: false, error: "Observation payload too large", code: "PAYLOAD_TOO_LARGE" });
+  }
+  next();
+}
+
+// Legacy usage-check stub. The live workflow does NOT use it; it is gated behind the same §5 fail-closed preview
+// gate so NO Palmistry endpoint is reachable in production while the admin feature system fails open.
+router.post("/api/palm-reading/check", localPreviewOnly, ...feature("palm-reading"), auth("USER"), (_req: Request, res: Response) => {
   res.json({ success: true });
 });
 
@@ -30,6 +62,7 @@ router.post("/api/palm-reading/check", ...feature("palm-reading"), auth("USER"),
 router.post(
   "/api/palm-reading/standard-report",
   localPreviewOnly,
+  limitObservationBody,
   createRateLimiter({ windowMs: 60_000, max: 20 }),
   trackFeature("palm-reading"),
   featureGate("palm-reading"),

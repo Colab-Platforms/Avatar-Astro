@@ -23,6 +23,7 @@ import CompatibilityChecker from "./pages/CompatibilityChecker";
 import BirthChart from "./pages/BirthChart";
 import NameDestinyReportPage from "./pages/NameDestinyReportPage";
 import Blog from "./pages/Blog";
+import BlogArticle from "./pages/BlogArticle";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
 import PalmReading from "./pages/PalmReading";
@@ -100,20 +101,27 @@ const AdminChatEscalationsPage = lazy(
 const AdminInnerVoicePage = lazy(
   () => import("./features/admin/panel/pages/InnerVoiceAdminPage"),
 );
+const AdminKnowledgeBasePage = lazy(
+  () => import("./features/admin/panel/pages/KnowledgeBasePage"),
+);
 const AdminDevotionPage = lazy(() =>
   import("./features/admin/panel/pages/CatalogPages").then((m) => ({
     default: m.DevotionAdminPage,
   })),
 );
-const AdminShopOrdersPage = lazy(() =>
-  import("./features/admin/panel/pages/CatalogPages").then((m) => ({
-    default: m.ShopAdminPage,
-  })),
-);
+// Shop disabled
+// const AdminShopOrdersPage = lazy(() =>
+//   import("./features/admin/panel/pages/CatalogPages").then((m) => ({
+//     default: m.ShopAdminPage,
+//   })),
+// );
 const AdminPaymentsPage = lazy(() =>
   import("./features/admin/panel/pages/CatalogPages").then((m) => ({
     default: m.PaymentsAdminPage,
   })),
+);
+const AdminBlogPage = lazy(
+  () => import("./features/admin/panel/pages/BlogPage"),
 );
 const AdminContentPage = lazy(
   () => import("./features/admin/panel/pages/ContentPage"),
@@ -182,12 +190,13 @@ const ProfileSettings = lazy(() =>
   })),
 );
 const AdminChadhawaPage = lazy(() => import("./features/admin/pages/Chadhawa"));
-const AdminShopCategoriesPage = lazy(
-  () => import("./features/admin/pages/ShopCategories"),
-);
-const AdminShopProductsPage = lazy(
-  () => import("./features/admin/pages/ShopProducts"),
-);
+// Shop disabled
+// const AdminShopCategoriesPage = lazy(
+//   () => import("./features/admin/pages/ShopCategories"),
+// );
+// const AdminShopProductsPage = lazy(
+//   () => import("./features/admin/pages/ShopProducts"),
+// );
 const AdminDevotionLibraryPage = lazy(
   () => import("./features/admin/pages/DevotionLibrary"),
 );
@@ -232,8 +241,9 @@ const AdminAstrologerApplicationDetailPage = lazy(
 const AdminAstrologerSettingsPage = lazy(
   () => import("./features/admin/astrologers/pages/AstrologerSettingsPage"),
 );
-const ShopPage = lazy(() => import("./pages/Shop/index"));
-const ShopDetail = lazy(() => import("./pages/Shop/ShopDetail"));
+// Shop disabled
+// const ShopPage = lazy(() => import("./pages/Shop/index"));
+// const ShopDetail = lazy(() => import("./pages/Shop/ShopDetail"));
 const AvatarLivePage = lazy(() => import("./pages/AvatarLive/index"));
 const DarshanPage = lazy(() => import("./pages/AvatarLive/DarshanPage"));
 const DarshanDetail = lazy(() => import("./pages/AvatarLive/DarshanDetail"));
@@ -363,6 +373,14 @@ export const AnimatedRoutes = () => {
         element={
           <PageTransition>
             <Blog />
+          </PageTransition>
+        }
+      />
+      <Route
+        path="/blog/:slug"
+        element={
+          <PageTransition>
+            <BlogArticle />
           </PageTransition>
         }
       />
@@ -576,6 +594,7 @@ export const AnimatedRoutes = () => {
           </PageTransition>
         }
       />
+      {/* Shop disabled
       <Route
         path="/shop"
         element={
@@ -596,6 +615,7 @@ export const AnimatedRoutes = () => {
           </PageTransition>
         }
       />
+      */}
       <Route
         path="/avatar-live"
         element={
@@ -876,6 +896,16 @@ const App = () => {
                   }
                 />
                 <Route
+                  path="knowledge"
+                  element={
+                    <Suspense fallback={<AdminLazyFallback />}>
+                      <MainOnly>
+                        <AdminKnowledgeBasePage />
+                      </MainOnly>
+                    </Suspense>
+                  }
+                />
+                <Route
                   path="chat-escalations"
                   element={
                     <Suspense fallback={<AdminLazyFallback />}>
@@ -895,12 +925,24 @@ const App = () => {
                     </Suspense>
                   }
                 />
+                {/* Shop disabled
                 <Route
                   path="shop-orders"
                   element={
                     <Suspense fallback={<AdminLazyFallback />}>
                       <MainOnly>
                         <AdminShopOrdersPage />
+                      </MainOnly>
+                    </Suspense>
+                  }
+                />
+                */}
+                <Route
+                  path="blog"
+                  element={
+                    <Suspense fallback={<AdminLazyFallback />}>
+                      <MainOnly>
+                        <AdminBlogPage />
                       </MainOnly>
                     </Suspense>
                   }
@@ -1015,6 +1057,7 @@ const App = () => {
                     </Suspense>
                   }
                 />
+                {/* Shop disabled
                 <Route
                   path="shop/categories"
                   element={
@@ -1035,6 +1078,7 @@ const App = () => {
                     </Suspense>
                   }
                 />
+                */}
                 <Route
                   path="devotion-library"
                   element={

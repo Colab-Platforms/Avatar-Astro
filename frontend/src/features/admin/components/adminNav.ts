@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, Users, Activity, Sparkles, MessageCircleHeart, MessageCircleWarning, Flame, Store, FileText, CreditCard,
   Plug, BarChart3, ScrollText, ShieldCheck, Library, History, AudioLines, UserCog, ClipboardList, Settings, BookOpen,
-  Coins, AlertTriangle, Landmark, Package, Tags, Boxes,
+  Coins, AlertTriangle, Landmark, Package, Tags, Boxes, Newspaper,
   type LucideIcon,
 } from "lucide-react";
 
@@ -53,6 +53,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { to: "/admin/tool-pricing", label: "Tool Pricing", icon: Coins, mainOnly: true },
       { to: "/admin/astrology-audio", label: "Astrology Audio", icon: AudioLines, mainOnly: true },
       { to: "/admin/inner-voice", label: "Inner Voice", icon: MessageCircleHeart, mainOnly: true },
+      { to: "/admin/knowledge", label: "Knowledge Base", icon: BookOpen, mainOnly: true },
     ],
   },
   {
@@ -66,15 +67,17 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     id: "devotion",
-    label: "Devotion & Shop",
+    label: "Devotion", // Shop disabled (was "Devotion & Shop")
     items: [
       { to: "/admin/devotion", label: "Devotion & Live", icon: Flame, mainOnly: true },
       { to: "/admin/puja", label: "Puja Catalogue", icon: Landmark, mainOnly: true },
       { to: "/admin/chadhawa", label: "Chadhawa Catalogue", icon: Package, mainOnly: true },
       { to: "/admin/devotion-library", label: "Books & Mantras", icon: BookOpen, mainOnly: true },
-      { to: "/admin/shop-orders", label: "Shop & Orders", icon: Store, mainOnly: true },
-      { to: "/admin/shop/categories", label: "Shop Categories", icon: Tags, mainOnly: true },
-      { to: "/admin/shop/products", label: "Shop Products", icon: Boxes, mainOnly: true },
+      // Shop disabled
+      // { to: "/admin/shop-orders", label: "Shop & Orders", icon: Store, mainOnly: true },
+      // { to: "/admin/shop/categories", label: "Shop Categories", icon: Tags, mainOnly: true },
+      // { to: "/admin/shop/products", label: "Shop Products", icon: Boxes, mainOnly: true },
+      { to: "/admin/blog", label: "Blog", icon: Newspaper, mainOnly: true },
       { to: "/admin/content", label: "Content & Banners", icon: FileText, mainOnly: true },
     ],
   },

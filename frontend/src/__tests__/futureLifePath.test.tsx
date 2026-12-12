@@ -3,6 +3,8 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
+// The published-verse lookup is a separate request; these tests count only the reading requests.
+vi.mock("@/lib/knowledge", () => ({ withKnowledge: vi.fn(async (_query: string, base: unknown) => base) }));
 vi.mock("@/lib/authedFetch", async (orig) => ({
   ...(await orig<object>()),
   authedFetch: vi.fn(),
@@ -74,7 +76,9 @@ const fill = async () => {
   fireEvent.change(screen.getByLabelText(/Date of birth/), { target: { value: "1990-05-17" } });
   await pickPlace();
 };
-const submit = () => fireEvent.click(screen.getByRole("button", { name: /generate|reveal|read|path/i }));
+// FAQ questions are accordion buttons too (they carry aria-expanded), so they are excluded here.
+const submit = () =>
+  fireEvent.click(screen.getAllByRole("button", { name: /generate|reveal|read|path/i }).find((b) => !b.hasAttribute("aria-expanded"))!);
 const bodyOf = () => JSON.parse((vi.mocked(authedFetch).mock.calls[0][1] as RequestInit).body as string);
 
 beforeEach(() => {

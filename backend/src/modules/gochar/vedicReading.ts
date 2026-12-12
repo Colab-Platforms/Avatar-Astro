@@ -67,6 +67,11 @@ export async function composeVerifiedReading<T>(opts: {
   /** Turns the model's JSON into the typed sections, or null when incomplete. Lucky details are removed before this. */
   parse: (raw: unknown) => T | null;
   attempts?: number;
+  /**
+   * Further checks that run ONLY after the facts validator has passed (so it always runs first). Each returned string is a violation;
+   * both validators must be clean for a reading to be accepted, and the violations of either are fed back to the model on a retry.
+   */
+  extraChecks?: (sections: T, facts: VedicFacts) => string[];
 }): Promise<{ sections: T; attempts: number }> {
   const max = opts.attempts ?? 2;
   let feedback: string[] = [];
@@ -80,6 +85,7 @@ export async function composeVerifiedReading<T>(opts: {
     const sections = raw ? opts.parse(raw) : null;
     if (!sections) { feedback = ["was not the complete JSON object asked for"]; lastIssue = feedback[0]; continue; }
     const violations = validateAgainstFacts(stringsOf(sections), opts.facts);
+    if (!violations.length && opts.extraChecks) violations.push(...opts.extraChecks(sections, opts.facts));
     if (!violations.length) return { sections, attempts: i };
     feedback = violations.slice(0, 5);
     lastIssue = `made claims the facts do not support (${feedback.join("; ")})`;

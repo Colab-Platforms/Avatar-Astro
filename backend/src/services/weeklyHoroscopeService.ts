@@ -12,6 +12,7 @@ import { HoroscopeUnavailableError } from "./horoscopeErrors.js";
 import { parseRashi } from "../modules/gochar/rashi.js";
 import { buildFacts, publicFacts } from "../modules/gochar/facts.js";
 import { composeVerifiedReading, UnverifiedReadingError, type CallModel } from "../modules/gochar/vedicReading.js";
+import { uncalculatedAstronomyClaims } from "./horoscopeChecks.js";
 import { makeCallModel } from "./vedicAi.js";
 
 export { weekRangeOf, sanitizeWeekly, type WeeklySections, type WeeklyHoroscope } from "./weeklyHoroscopeCore.js";
@@ -29,6 +30,7 @@ export async function generateWeekly(sign: Sign, start: string, end: string): Pr
   try {
     const { sections } = await composeVerifiedReading<WeeklySections>({
       facts: factsFor(sign, start, end), callModel, parse: (raw) => { const r = sanitizeWeekly(raw); if (r) delete r.lucky; return r; },
+      extraChecks: (sections, f) => uncalculatedAstronomyClaims(sections, f), // runs after the facts validator; both must pass
     });
     return { sections, model: OPENROUTER_MODEL };
   } catch (e) {

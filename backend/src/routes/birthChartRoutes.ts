@@ -1,4 +1,5 @@
 import { Router, Request, Response } from "express";
+import { retiredRoute } from "../utils/retiredRoute.js";
 import { createRateLimiter } from "../utils/rateLimit.js";
 import { auth } from "../middleware/authMiddleware.js";
 import { getExecutionId, reserveToolExecution, settleToolExecution, releaseToolExecution } from "../modules/payment/toolBilling.service.js";
@@ -29,7 +30,7 @@ router.use(auth("USER"));
 router.use(createRateLimiter({ windowMs: 60_000, max: 10 }));
 
 // ── POST /api/birthchart/analyze ─────────────────────────────────────────────
-router.post("/analyze", async (req: Request, res: Response) => {
+router.post("/analyze", retiredRoute, async (req: Request, res: Response) => {
   const userId = req.user?.id;
   const executionId = getExecutionId(req);
   let billed: Awaited<ReturnType<typeof reserveToolExecution>> | null = null;
@@ -156,7 +157,7 @@ Respond ONLY with valid JSON (no markdown, no code fences) in EXACTLY this struc
 });
 
 // ── POST /api/birthchart/chat ─────────────────────────────────────────────────
-router.post("/chat", async (req: Request, res: Response) => {
+router.post("/chat", retiredRoute, async (req: Request, res: Response) => {
   const userId = req.user?.id;
   const executionId = getExecutionId(req);
   let billed: Awaited<ReturnType<typeof reserveToolExecution>> | null = null;

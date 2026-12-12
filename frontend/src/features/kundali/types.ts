@@ -47,6 +47,8 @@ export interface KundaliResult {
   method: {
     zodiac: string;
     ayanamsa: string;
+    /** The ayanamsa option the caller asked for, echoed. "icrc" and "sweph" are the SAME corrected Lahiri calculation (see backend chart.engine.ts). */
+    ayanamsaMode?: AyanamsaMode;
     /** Lahiri ayanamsa, MEAN value (no nutation); kept under this name for compatibility. */
     ayanamsaDegrees: number | null;
     /** Lahiri ayanamsa, TRUE value (mean + nutation): the value subtracted from the planets and the Ascendant. Optional: older responses lack it. */
@@ -77,7 +79,10 @@ export interface KundaliResult {
   basis: string[];
 }
 
+export type AyanamsaMode = "icrc" | "sweph";
+
 export interface KundaliRequest {
+  ayanamsa?: AyanamsaMode;
   dateOfBirth: string;
   timeOfBirth: string | null;
   timeUnknown: boolean;
@@ -95,4 +100,4 @@ export interface MatchResult {
   };
   mangal: { a: { present: boolean; marsHouse: number; note: string }; b: { present: boolean; marsHouse: number; note: string }; verdict: string };
 }
-export type MatchPerson = KundaliRequest;
+export type MatchPerson = Omit<KundaliRequest, "ayanamsa">;

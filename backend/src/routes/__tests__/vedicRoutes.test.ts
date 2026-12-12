@@ -12,6 +12,8 @@ process.env.DATABASE_URL = "postgresql://forbidden:forbidden@127.0.0.1:1/forbidd
 for (const k of ["GROQ_API_KEY", "OPENAI_API_KEY", "ELEVENLABS_API_KEY"]) process.env[k] = "";
 process.env.OPENROUTER_API_KEY = "test-only-not-a-real-key";
 process.env.JWT_SECRET = "test-only-jwt-secret";
+// /api/birthchart/chat and /analyze are retired (410) unless LEGACY_AI_ROUTES=true. Their Vedic hardening is still tested with the switch on.
+process.env.LEGACY_AI_ROUTES = "true";
 
 import { test, before, after, mock } from "node:test";
 import assert from "node:assert/strict";
@@ -124,6 +126,14 @@ test("GET /api/zodiac/signs/:sign accepts Rashi keys and the older ids, and an u
   assert.equal(((await (await get("/api/zodiac/signs/simha")).json()) as any).data.name, "Simha");
   assert.equal(((await (await get("/api/zodiac/signs/Aries")).json()) as any).data.name, "Mesha");
   assert.equal((await get("/api/zodiac/signs/ophiuchus")).status, 404);
+});
+
+test("POST /api/birthchart/chat and /analyze are retired (410) unless the legacy switch is on", async () => {
+  process.env.LEGACY_AI_ROUTES = "false";
+  try {
+    assert.equal((await post("/api/birthchart/chat", { question: "Career?", birthData })).status, 410);
+    assert.equal((await post("/api/birthchart/analyze", { name: "Asha", birthData })).status, 410);
+  } finally { process.env.LEGACY_AI_ROUTES = "true"; }
 });
 
 test("POST /api/birthchart/chat still requires sign-in", async () => {

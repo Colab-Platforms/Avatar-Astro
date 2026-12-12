@@ -8,7 +8,7 @@ type Availability = "all" | "online" | "offline";
 type SortKey = "default" | "rating" | "experience";
 
 const selectCls =
-  "w-full rounded-lg border border-[#592209]/30 bg-[#FBF5EC] px-3 py-2.5 text-base text-[#301607] focus:border-[#E58A45] focus:outline-none focus:ring-2 focus:ring-[#E58A45]/40";
+  "w-full rounded-lg border border-[#592209]/30 bg-[#FBF5EC] px-3 py-2 text-[15px] text-[#301607] focus:border-[#E58A45] focus:outline-none focus:ring-2 focus:ring-[#E58A45]/40";
 
 /** "Consult Astrologers": searchable, filterable directory, backed by the real published-profile API. */
 const Astrologers = () => {
@@ -47,11 +47,11 @@ const Astrologers = () => {
   };
 
   return (
-    <section className="mx-auto w-full max-w-6xl px-4 pb-16 pt-10 sm:px-6" data-testid="astrologers-page">
+    <section className="mx-auto w-full max-w-6xl px-4 pb-16 pt-24 sm:px-6 lg:pt-16" data-testid="astrologers-page">
       <header className="text-center">
-        <h1 className="font-home-serif text-4xl font-semibold text-[#592209] sm:text-5xl">Consult Astrologers</h1>
+        <h1 className="t-h1 text-[#592209]">Consult Astrologers</h1>
         <span aria-hidden="true" className="mx-auto mt-3 block h-[3px] w-14 rounded-full bg-[#E58A45]" />
-        <p className="mx-auto mt-4 max-w-2xl text-lg text-[#4A2E1F]">
+        <p className="t-lead mx-auto mt-3 max-w-2xl text-[#4A2E1F]">
           Browse astrologers by expertise and language, and read each profile before you decide.
         </p>
       </header>
@@ -60,7 +60,7 @@ const Astrologers = () => {
         role="search"
         aria-label="Find an astrologer"
         onSubmit={(e) => e.preventDefault()}
-        className="mt-6 grid gap-3 rounded-2xl border border-[#592209]/20 bg-[#F5E9D6]/60 p-4 sm:grid-cols-2 lg:grid-cols-5"
+        className="mt-5 grid gap-2.5 rounded-2xl border border-[#592209]/20 bg-[#F5E9D6]/60 p-3 sm:grid-cols-2 lg:grid-cols-5"
       >
         <div className="relative sm:col-span-2 lg:col-span-1">
           <label htmlFor="ast-search" className="sr-only">
@@ -130,12 +130,12 @@ const Astrologers = () => {
         </div>
       ) : (
         <>
-          <p className="mt-4 text-sm text-[#6B4A37]" role="status" aria-live="polite" data-testid="astrologer-count">
+          <p className="mt-4 text-[14px] font-medium text-[#6B4A37]" role="status" aria-live="polite" data-testid="astrologer-count">
             {shown.length} {shown.length === 1 ? "astrologer" : "astrologers"} found
           </p>
 
           {shown.length > 0 ? (
-            <div className="mt-3 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-3 grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
               {shown.map((a) => (
                 <AstrologerCard key={a.id} a={a} />
               ))}

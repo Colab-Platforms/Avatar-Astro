@@ -15,10 +15,10 @@ const HomeAstrologersSection = () => {
         <div className="mx-auto flex max-w-6xl flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="hl-eyebrow mb-2"><Tx k="home.astrologers.eyebrow" /></p>
-            <h2 id="home-astrologers-h" className="hl-serif text-[1.625rem] font-semibold normal-case leading-[1.15] tracking-[0.03em] text-home-ink sm:text-[1.875rem] md:text-[2.25rem]">
+            <h2 id="home-astrologers-h" className="hl-serif t-h2 normal-case text-home-ink">
               <Tx k="home.astrologers.lead" /> <span className="text-home-gerua"><Tx k="home.astrologers.accent" /></span>
             </h2>
-            <p className="mt-2 max-w-2xl font-home-sans text-base text-home-muted">
+            <p className="mt-2 max-w-2xl font-home-sans t-body text-home-muted">
               <Tx k="home.astrologers.body" />
             </p>
           </div>

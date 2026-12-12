@@ -60,7 +60,7 @@ const FeaturedCarousel = () => {
                     <span className="mb-1 inline-block font-home-sans text-[0.75rem] font-bold uppercase tracking-[0.2em] text-home-gerua">
                       <Tx k="home.slides.badge" def={slide.badge} />
                     </span>
-                    <h3 className="hl-serif mb-1.5 text-[1.625rem] font-semibold normal-case leading-tight tracking-[0.03em] text-home-ink">
+                    <h3 className="hl-serif t-card-title mb-1.5 !text-[1.375rem] normal-case text-home-ink">
                       <Tx k={`home.slides.${slideKey(slide.title)}.title`} def={slide.title} />
                     </h3>
                     <p className="mx-auto mb-3 max-w-sm font-home-sans text-[0.9rem] leading-[1.45] text-home-muted md:mx-0">

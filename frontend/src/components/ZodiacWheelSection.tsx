@@ -94,8 +94,7 @@ export const ZodiacWheelSection = () => {
         <div className="mb-4 text-center md:mb-5">
           <h2
             id="home-zodiac-h"
-            className="hl-serif mb-2 font-semibold leading-[1.15] tracking-[0.04em]"
-            style={{ fontSize: 'clamp(28px, 4.6vw, 50px)' }}
+            className="hl-serif t-h2 mb-2"
           >
             <span className="block text-home-gerua md:inline"><Tx k="home.zodiac.title" /></span>
           </h2>

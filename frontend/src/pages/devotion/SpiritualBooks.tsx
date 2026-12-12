@@ -83,7 +83,7 @@ export default function SpiritualBooksPage() {
     <DevotionLayout>
       <div className="relative z-10 mx-auto max-w-[88rem] px-4 pb-14 pt-28 sm:px-6 sm:pt-24 lg:px-10">
         <header className="max-w-3xl">
-          <h1 className="hl-serif text-4xl font-semibold leading-tight text-[#592209] sm:text-5xl">{t("spiritualBooks.title")}</h1>
+          <h1 className="hl-serif t-h1 text-[#592209]">{t("spiritualBooks.title")}</h1>
           <div className="mt-2"><LotusDivider label={t("spiritualBooks.dividerAlt")} /></div>
           <p className="mt-3 font-home-sans text-base leading-relaxed text-[#5b3a2a] md:text-lg">{t("spiritualBooks.intro")}</p>
           {/* Library Switcher */}
@@ -163,7 +163,7 @@ export default function SpiritualBooksPage() {
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="font-home-sans text-[11px] font-semibold uppercase tracking-wider text-[#B8892B]">{catLabel(book.category)}</p>
-                          <h2 className="hl-serif mt-1 break-words text-xl font-semibold leading-snug text-[#592209] transition-colors duration-300 group-hover:text-[#7A1F14]">{book.title}</h2>
+                          <h2 className="hl-serif t-card-title mt-1 break-words text-[#592209] transition-colors duration-300 group-hover:text-[#7A1F14]">{book.title}</h2>
                           {book.author && <p className="mt-0.5 break-words font-home-sans text-sm text-home-muted">{t("spiritualBooks.by", { author: book.author })}</p>}
                           {book.description && <Description text={book.description} />}
                         </div>

@@ -47,7 +47,7 @@ const ToolCard = ({ tool, index }: ToolCardProps) => (
     </div>
 
     <div className="flex flex-1 flex-col px-2 pb-2 pt-4">
-      <h3 className="hl-serif mb-1.5 text-lg font-semibold normal-case tracking-[0.03em] text-home-ink">
+      <h3 className="hl-serif t-card-title mb-1.5 normal-case text-home-ink">
         <Tx k={cardKey(tool.path, "title")} def={tool.title} />
       </h3>
       <p className="mb-4 line-clamp-3 font-home-sans text-[0.9rem] leading-[1.5] text-home-muted">

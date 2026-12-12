@@ -30,7 +30,7 @@ const ZodiacSigns = () => {
       <div className="mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-8">
         {/* A. Heading */}
         <header className="mb-6 text-center">
-          <h1 className="font-display text-4xl font-bold tracking-wider text-[#301607] md:text-5xl">{FEATURES.zodiac.name}</h1>
+          <h1 className="t-h1 text-[#301607]">{FEATURES.zodiac.name}</h1>
           <div className="mx-auto mt-3 h-px w-24 bg-gradient-to-r from-transparent via-[#592209] to-transparent" aria-hidden="true" />
           <p className="mx-auto mt-3 max-w-2xl text-base text-[#6B4A37] md:text-lg">{FEATURES.zodiac.subtitle}</p>
         </header>

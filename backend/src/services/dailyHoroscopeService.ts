@@ -14,6 +14,7 @@ import { DAILY_CHAT_TIMEZONE } from "../config/dailyChatLimit.js";
 import { RASHI_KEYS, parseRashi, type RashiKey } from "../modules/gochar/rashi.js";
 import { buildFacts, publicFacts, type PublicFacts } from "../modules/gochar/facts.js";
 import { composeVerifiedReading, UnverifiedReadingError, type CallModel } from "../modules/gochar/vedicReading.js";
+import { uncalculatedAstronomyClaims } from "./horoscopeChecks.js";
 import { makeCallModel } from "./vedicAi.js";
 
 export const HOROSCOPE_TIMEZONE = DAILY_CHAT_TIMEZONE; // Asia/Kolkata: the same product-wide "today" as the daily chat limit
@@ -60,6 +61,7 @@ async function generate(sign: Sign, dateKey: string): Promise<{ sections: Horosc
   try {
     const { sections, attempts } = await composeVerifiedReading<HoroscopeSections>({
       facts, callModel, parse: (raw) => { const r = sanitizeSections(raw); if (r) delete r.lucky; return r; },
+      extraChecks: (sections, f) => uncalculatedAstronomyClaims(sections, f), // runs after the facts validator; both must pass
     });
     return { sections, model: OPENROUTER_MODEL, attempts };
   } catch (e) {

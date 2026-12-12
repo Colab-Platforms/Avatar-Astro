@@ -22,6 +22,8 @@ import {
 import { CALENDAR_WORDS } from "../../utils/responseLanguage.terms.js";
 
 process.env.JWT_SECRET = "test-only-jwt-secret";
+process.env.LEGACY_AI_ROUTES = "true"; // retired routes still serve as fixtures here
+process.env.IV_LEGACY_ROUTES = "true"; // the retired Inner Voice routes still serve as fixtures here
 process.env.LIFE_PATH_RETRY_DELAY_MS = "0";
 setAccountStatusChecker(async () => true);
 const userToken = jwt.sign({ id: "test-user", role: "USER" }, process.env.JWT_SECRET);
@@ -444,4 +446,26 @@ test("birth chart analyze and chat: same guard (retry once, then refuse)", async
   assert.equal(plain.status, 200);
   assert.equal(plain.data.answer, EN_TEXT);
   assert.equal(upstreamCalls.length, 1);
+});
+
+test("retired Inner Voice routes answer 410 unless switched on", async () => {
+  delete process.env.IV_LEGACY_ROUTES;
+  try {
+    for (const route of ["diagnose", "guru-chat", "analyze-journal", "wisdom"]) {
+      assert.equal((await post(`/api/inner-voice/${route}`, { text: "x", message: "x", entry: "x", situation: "x" })).status, 410, route);
+    }
+  } finally {
+    process.env.IV_LEGACY_ROUTES = "true";
+  }
+});
+
+test("retired AI routes answer 410 unless switched on", async () => {
+  delete process.env.LEGACY_AI_ROUTES;
+  try {
+    for (const route of ["compatibility/analyze", "birthchart/analyze", "birthchart/chat", "name-analysis/narrative"]) {
+      assert.equal((await post(`/api/${route}`, {})).status, 410, route);
+    }
+  } finally {
+    process.env.LEGACY_AI_ROUTES = "true";
+  }
 });

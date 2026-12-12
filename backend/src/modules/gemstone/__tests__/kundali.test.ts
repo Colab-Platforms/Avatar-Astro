@@ -1,10 +1,12 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { buildKundali, parseKundaliInput, RASHI_NAMES } from "../kundali.js";
+import { buildKundali, navamsaSignIndex, parseKundaliInput, RASHI_NAMES } from "../kundali.js";
 import { ValidationError } from "../gemstone.service.js";
 import { BirthTimeError } from "../birth.time.js";
 import { SIGNS } from "../gemstone.catalogue.js";
-import { lahiriAyanamsa, lahiriAyanamsaTrue, nutationInLongitude } from "../chart.engine.js";
+import { computeBirthChart, lahiriAyanamsa, lahiriAyanamsaTrue, nutationInLongitude, wholeSignHouse } from "../chart.engine.js";
+import { nakshatraOf, vimshottari } from "../analysis.js";
+import { limbsAt } from "../panchang.js";
 
 const delhi = { name: "New Delhi", admin1: "Delhi", country: "India", latitude: 28.6139, longitude: 77.209, timezone: "Asia/Kolkata" };
 const now = new Date("2026-10-30T00:00:00Z");
@@ -16,6 +18,85 @@ const body = (dateOfBirth: string, timeOfBirth: string | null, place = delhi) =>
 });
 const run = (dateOfBirth: string, timeOfBirth: string | null, place = delhi) =>
   buildKundali(parseKundaliInput(body(dateOfBirth, timeOfBirth, place)), now);
+
+// "icrc" and "sweph" are both ACCEPTED (API compatibility with the ayanamsa parameter) but are ONE calculation: the corrected Lahiri convention
+// (chart.engine.ts), which agrees with Swiss Ephemeris SE_SIDM_LAHIRI to a constant 0.17". These cases sit on boundaries where the old
+// "icrc" anchor (14.3" lower) and a Swiss-aligned one gave different answers; the engine must give the Swiss answer for both options.
+test("both ayanamsa options give the same chart, and the full chart and Panchang agree at a Moon boundary", () => {
+  const birth = body("1990-05-06", "06:20");
+  const charts = (["icrc", "sweph"] as const).map(ayanamsa => {
+    const k = buildKundali(parseKundaliInput({ ...birth, ayanamsa }), now);
+    const instant = new Date(k.birth.resolvedInstantUtc!);
+    const c = computeBirthChart(instant, delhi.latitude, delhi.longitude, { ayanamsa });
+    assert.equal(k.lagna?.rashi.sign, c.ascendant.sign);
+    assert.equal(k.navamsa?.lagna.sign, SIGNS[navamsaSignIndex(c.ascendant.longitude)]);
+    for (const graha of k.planets!) {
+      const p = c.planets[graha.planet];
+      const nak = nakshatraOf(p.longitude);
+      assert.deepEqual([graha.rashi.sign, graha.nakshatra, graha.pada, graha.house],
+        [p.sign, nak.name, nak.pada, wholeSignHouse(c.ascendant.signIndex, p.signIndex)]);
+      const d9Sign = SIGNS[navamsaSignIndex(p.longitude)];
+      assert.equal(k.navamsa?.planets.find(g => g.planet === graha.planet)?.rashi.sign, d9Sign);
+    }
+    assert.deepEqual(k.panchang.nakshatra, k.moon.nakshatra);
+    assert.equal(k.panchang.moonRashi, k.moon.rashi?.sign);
+    assert.equal(k.panchang.yoga, limbsAt(instant, ayanamsa).yoga);
+    assert.deepEqual(k.dasha, vimshottari(c.planets.Moon.longitude, instant, now));
+    return k;
+  });
+  // Swiss Ephemeris (Moshier, SE_SIDM_LAHIRI) puts this Moon at 159.99580 deg: Uttara Phalguni, 0.1" from the engine.
+  assert.equal(charts[0].moon.nakshatra?.name, "Uttara Phalguni");
+  assert.equal(charts[1].moon.nakshatra?.name, "Uttara Phalguni");
+  assert.deepEqual({ ...charts[0], method: null }, { ...charts[1], method: null }, "the option changes nothing but the echoed value");
+  assert.equal(charts[0].method.ayanamsa, charts[1].method.ayanamsa);
+  assert.equal(charts[0].method.ayanamsaDegrees, charts[1].method.ayanamsaDegrees);
+  assert.deepEqual(charts[0].panchang.tithi, charts[1].panchang.tithi);
+  assert.equal(charts[0].panchang.karana, charts[1].panchang.karana);
+  assert.deepEqual(run("1990-05-06", "06:20"), charts[0]);
+});
+
+test("unknown-time charts retain the selected mode and birth-date constraints", () => {
+  for (const ayanamsa of ["icrc", "sweph"] as const) {
+    const k = buildKundali(parseKundaliInput({ ...body("1900-01-01", null), ayanamsa }), now);
+    assert.equal(k.method.ayanamsaMode, ayanamsa);
+    assert.equal(k.method.ayanamsaDegrees, null);
+    assert.equal(k.lagna, null);
+    assert.equal(k.dasha, null);
+    const sunrise = limbsAt(new Date(k.panchang.reckonedAtUtc), ayanamsa);
+    assert.equal(k.panchang.nakshatra.name, sunrise.nakshatra.name);
+    assert.equal(k.panchang.nakshatra.pada, sunrise.nakshatra.pada);
+    assert.throws(() => buildKundali(parseKundaliInput({ ...body("2100-01-01", "12:00"), ayanamsa })), /between 1900 and today|future/);
+  }
+  for (const ayanamsa of [null, "", {}, "SWEph"]) {
+    assert.throws(() => parseKundaliInput({ ...body("1900-01-01", null), ayanamsa }), ValidationError);
+  }
+});
+
+test("unknown-time Sun and stable signs at a midnight Sankranti: the same, ambiguous, answer for both options", () => {
+  const birth = body("1974-08-17", null);
+  const icrc = buildKundali(parseKundaliInput(birth), now);
+  const sweph = buildKundali(parseKundaliInput({ ...birth, ayanamsa: "sweph" }), now);
+  for (const k of [icrc, sweph]) {
+    assert.equal(k.sun.rashi, null); // the sidereal Sun changes sign during that day, so no single Rashi is stated
+    assert.deepEqual(k.sun.candidates.map(r => r.sign), ["Cancer", "Leo"]);
+    assert.equal(k.stableSigns.find(p => p.planet === "Sun"), undefined);
+  }
+});
+
+test("the mean ayanamsa agrees with the Swiss Ephemeris samples of Document 05 B2 to a constant 0.17 arcsecond (either option)", () => {
+  const reference = [
+    ["1900-01-01T00:00:00Z", 22.460531],
+    ["1950-01-01T00:00:00Z", 23.158725],
+    ["2000-01-01T12:00:00Z", 23.857092],
+    ["2025-01-01T00:00:00Z", 24.206343],
+  ] as const;
+  for (const [date, degrees] of reference) {
+    for (const mode of ["icrc", "sweph"] as const) {
+      const d = (lahiriAyanamsa(new Date(date), mode) - degrees) * 3600;
+      assert.ok(Math.abs(d + 0.17) < 0.03, `${date} ${mode}: engine minus Swiss ${d.toFixed(3)} arcsec (expected -0.17)`);
+    }
+  }
+});
 
 describe("Janma Kundali is sidereal (Vedic), not tropical", () => {
   test("India's independence, 15 Aug 1947 00:00 Delhi: Chandra Rashi Karka (Pushya), Surya Rashi Karka, Lagna Vrishabha", () => {

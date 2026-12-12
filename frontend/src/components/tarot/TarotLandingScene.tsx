@@ -167,7 +167,7 @@ const ModeCard: React.FC<{ mode: TarotMode; onSelect: (id: string) => void; anim
         <CardFan ids={mode.preview} />
         <div className="tls-card-head">
           <span className="tls-badge">{t("tarot.landing.cardsBadge", { number: mode.cardCount })}</span>
-          <h2>{name}<sup>™</sup>{mode.id === "karma-mirror" && <NewAdvancedBadge className="ml-2" />}</h2>
+          <h2><span>{name}<sup>™</sup></span>{mode.id === "karma-mirror" && <NewAdvancedBadge />}</h2>
         </div>
       </div>
       <p className="tls-intro">{t(`tarot.modes.${mode.key}.intro`, { defaultValue: mode.intro })}</p>
@@ -216,7 +216,7 @@ const Comparison: React.FC = () => {
 const LANDING_CSS = `
 .tls-root{align-items:flex-start!important;overflow-x:clip}
 .tls-inner{position:relative;z-index:1;width:100%;max-width:1100px;margin:0 auto;display:flex;flex-direction:column;align-items:center}
-.tls-sub{margin:0 0 clamp(24px,4vw,40px);max-width:560px;text-align:center;font-size:16px;line-height:1.65;color:#4A3022}
+.tls-sub{margin:0 0 clamp(22px,4vw,40px);max-width:560px;text-align:center;font-size:clamp(14.5px,3.6vw,16px);line-height:1.65;color:#4A3022}
 .tls-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,28px);width:100%;align-items:stretch}
 .tls-card{display:flex;flex-direction:column;gap:14px;padding:clamp(20px,3vw,30px);border-radius:20px;background:#FBF5EC;border:1px solid rgba(89,34,9,.28);box-shadow:0 6px 22px rgba(48,22,7,.1);transition:transform .25s,box-shadow .25s}
 .tls-card:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(89,34,9,.2)}
@@ -232,8 +232,10 @@ const LANDING_CSS = `
 .tls-card:hover .tls-fan-card--2{transform:rotate(14deg) translateX(4px)}
 .tls-fan-name{position:absolute;left:0;right:0;bottom:0;padding:10px 2px 3px;text-align:center;font-size:7px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#F5E9D6;background:linear-gradient(to top,rgba(18,6,2,.95) 40%,transparent)}
 .tls-badge{display:inline-block;margin-bottom:6px;padding:3px 12px;border-radius:999px;background:#592209;color:#F5E9D6;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
-.tls-card h2{margin:0;font-size:clamp(24px,3vw,30px);font-weight:700;line-height:1.15;color:#301607}
+.tls-card h2{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:clamp(22px,3vw,30px);font-weight:700;line-height:1.15;color:#301607}
 .tls-card h2 sup{font-size:.45em;margin-left:2px}
+.tls-eyebrow-row{display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,16px);width:100%;max-width:100%;margin-bottom:12px}
+.tls-eyebrow-line{flex:0 1 40px;min-width:14px}
 .tls-intro{margin:0;font-size:16px;line-height:1.65;color:#4A3022}
 .tls-steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
 .tls-steps li{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.5;color:#301607}
@@ -257,13 +259,43 @@ const LANDING_CSS = `
 .tls-reco{margin:16px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .tls-reco li{padding:12px 14px;border-radius:12px;background:#F5E9D6;border-left:4px solid #C9873A;font-size:15px;line-height:1.55;color:#301607}
 .tls-foot{margin-top:clamp(22px,4vw,34px);text-align:center}
+/* Compact landing typography and spacing (scoped to this page via .tls-root) */
+.tls-root.tarot-landing-root{padding-top:64px;padding-bottom:28px}
+.tls-root .tarot-eyebrow{font-size:13px;letter-spacing:.24em}
+.tls-root .tarot-headline{font-size:clamp(28px,2.8vw,36px);line-height:1.12;letter-spacing:.015em;margin-bottom:10px!important}
+.tls-root .tls-sub{font-size:15px;line-height:1.5;margin-bottom:clamp(16px,2vw,20px)}
+.tls-root .tls-grid{gap:clamp(14px,2vw,22px)}
+.tls-root .tls-card{gap:9px;padding:clamp(16px,1.6vw,20px)}
+.tls-root .tls-card-top{gap:14px}
+.tls-root .tls-fan{flex-basis:96px;height:100px}
+.tls-root .tls-fan-card{width:50px}
+.tls-root .tls-fan-card--1{left:23px}
+.tls-root .tls-fan-card--2{left:46px}
+.tls-root .tls-fan-name{font-size:6px}
+.tls-root .tls-badge{font-size:11px;padding:2px 10px;margin-bottom:4px}
+.tls-root .tls-card h2{font-size:clamp(20px,1.9vw,24px)}
+.tls-root .tls-intro{font-size:14.5px;line-height:1.55}
+.tls-root .tls-steps{gap:6px}
+.tls-root .tls-steps li{font-size:14px;line-height:1.45;gap:10px}
+.tls-root .tls-step-n{flex-basis:22px;height:22px;font-size:12px}
+.tls-root .tls-purpose{font-size:14px;line-height:1.5;padding:9px 12px}
+.tls-root .tls-cta{min-height:44px;padding:10px 18px;font-size:15px}
+.tls-root .tls-compare{margin-top:clamp(22px,3vw,32px)}
+.tls-root .tls-compare h2{font-size:clamp(19px,2vw,23px)}
+.tls-root .tls-compare table{font-size:14.5px}
+.tls-root .tls-compare th,.tls-root .tls-compare td{padding:10px 12px}
+.tls-root .tls-reco li{font-size:14px}
+@media (max-width:600px){.tls-root.tarot-landing-root{padding-top:28px}}
 @media (max-width:820px){
   .tls-grid{grid-template-columns:1fr}
   .tls-reco{grid-template-columns:1fr}
 }
 @media (max-width:480px){
-  .tls-card-top{flex-direction:column;align-items:flex-start}
-  .tls-compare th,.tls-compare td{padding:10px;font-size:14px}
+  .tls-card{padding:18px 16px;gap:12px}
+  .tls-card-top{flex-direction:column;align-items:flex-start;gap:12px}
+  .tls-compare{padding:16px 12px}
+  .tls-compare th,.tls-compare td{padding:10px 8px;font-size:13.5px;overflow-wrap:break-word}
+  .tls-reco li{padding:11px 12px;font-size:14px}
 }
 `;
 
@@ -276,10 +308,10 @@ const TarotLandingScene: React.FC<TarotLandingSceneProps> = ({ onModeSelect }) =
       <style>{LANDING_CSS}</style>
 
       <div className="tls-inner">
-        <div className="tarot-anim-fade" style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 10, animationDelay: "0.05s" }}>
-          <div className="tarot-divider-line tarot-divider-line--gold-right" style={{ flex: "none", width: 40 }} />
+        <div className="tls-eyebrow-row tarot-anim-fade" style={{ animationDelay: "0.05s" }}>
+          <div className="tarot-divider-line tarot-divider-line--gold-right tls-eyebrow-line" />
           <span className="tarot-eyebrow">{t("tarot.landing.eyebrow")}</span>
-          <div className="tarot-divider-line tarot-divider-line--gold-left" style={{ flex: "none", width: 40 }} />
+          <div className="tarot-divider-line tarot-divider-line--gold-left tls-eyebrow-line" />
         </div>
 
         <h1 className="tarot-headline tarot-anim-slide-up" style={{ animationDelay: "0.15s", marginBottom: 14 }}>

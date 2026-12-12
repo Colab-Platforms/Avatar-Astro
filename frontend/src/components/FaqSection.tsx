@@ -14,10 +14,10 @@ const FaqSection = () => {
       <div className="grid gap-6 lg:grid-cols-[0.8fr_1.3fr] lg:gap-12">
         <div className="text-center lg:text-left">
           <p className="hl-eyebrow mb-3"><Tx k="home.faq.eyebrow" /></p>
-          <h2 id="home-faq-h" className="hl-serif text-3xl font-bold leading-tight text-home-ink sm:text-4xl md:text-[2.5rem]">
+          <h2 id="home-faq-h" className="hl-serif t-h2 text-home-ink">
             <Tx k="home.faq.lead" /> <span className="text-home-gerua"><Tx k="home.faq.accent" /></span>
           </h2>
-          <p className="mx-auto mt-4 max-w-sm font-home-sans text-base italic leading-relaxed text-home-muted lg:mx-0">
+          <p className="mx-auto mt-4 max-w-sm font-home-sans t-body italic text-home-muted lg:mx-0">
             <Tx k="home.faq.body" />
           </p>
         </div>
@@ -31,7 +31,7 @@ const FaqSection = () => {
             >
               <AccordionPrimitive.Header>
                 <AccordionPrimitive.Trigger className="flex w-full items-center justify-between gap-4 rounded-2xl px-5 py-4 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-home-gerua">
-                  <span className="font-home-sans text-base font-semibold text-home-ink sm:text-lg">
+                  <span className="font-home-sans t-body font-semibold text-home-ink">
                     {faq.question}
                   </span>
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-home-line text-home-ink transition-colors duration-300 group-data-[state=open]:border-transparent group-data-[state=open]:bg-home-gerua group-data-[state=open]:text-home-ivory">
@@ -41,7 +41,7 @@ const FaqSection = () => {
                 </AccordionPrimitive.Trigger>
               </AccordionPrimitive.Header>
               <AccordionPrimitive.Content className="overflow-hidden data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down">
-                <p className="px-5 pb-4 pr-14 font-home-sans text-sm leading-[1.6] text-home-muted sm:text-base">
+                <p className="px-5 pb-4 pr-14 font-home-sans t-body text-home-muted">
                   {faq.answer}
                 </p>
               </AccordionPrimitive.Content>

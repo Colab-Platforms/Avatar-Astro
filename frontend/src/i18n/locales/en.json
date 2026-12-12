@@ -857,6 +857,15 @@
       "complete": "{{progress}}% Complete",
       "generate": "Generate Diagnosis Report"
     },
+    "chart": {
+      "use": "Use my birth chart",
+      "loading": "Calculating your chart…",
+      "failed": "Your chart could not be loaded. Replies will not use it.",
+      "missing": "Your birth date and place are not saved yet.",
+      "add": "Add birth details",
+      "basis": "What the guide is given",
+      "privacy": "Only these calculated results are sent to the AI, not your birth date, time or place. It cannot predict the future."
+    },
     "limit": {
       "timeLeft": "Free session time left: {{time}}",
       "ended": "Your free 5-minute chat for today has ended.",
@@ -1428,6 +1437,9 @@
     }
   },
   "birthChart": {
+    "calculation": {
+      "method": "Ayanamsa: Lahiri (Chitrapaksha), the standard used in India. It agrees with the Swiss Ephemeris Lahiri to within 0.2 arcseconds."
+    },
     "heroTraits": {
       "Aries": "boldness, energy, and pioneering spirit",
       "Taurus": "steadiness, sensuality, and quiet determination",
@@ -1975,7 +1987,8 @@
       "future": "{{who}}: the date of birth can't be in the future.",
       "unavailable": "This feature is temporarily unavailable. Please try again later.",
       "usageLimit": "Couldn't verify usage limit. Please check your connection and try again.",
-      "needTimePlace": "{{who}}: please enter both the birth time and the birth place. Guna Milan cannot be calculated without them."
+      "needTimePlace": "{{who}}: please enter both the birth time and the birth place. Guna Milan cannot be calculated without them.",
+      "invalidTime": "{{who}}: the birth time is not valid. Please enter it as hours and minutes (for example 10:30)."
     },
     "results": {
       "howMadeTitle": "How this match was made",
@@ -3326,6 +3339,7 @@
   "karma": {
     "hello": "Namaste",
     "intro": "Ask me anything about your karma. I will keep my answers short and simple.",
+    "relatedVerse": "A related verse",
     "calendarTitle": "Today's Calendar",
     "calLoading": "Looking up today's calendar…",
     "signIn": "Sign in",
@@ -5036,6 +5050,14 @@
       "unknownDominance": "Mixed or unsure",
       "rejectPhoto": "Use a different photo",
       "startTracing": "Start tracing",
+      "autoAnalyze": "Find my palm lines",
+      "autoDetecting": "Finding your palm lines…",
+      "detectedTitle": "Review the lines we found",
+      "detectedIntro": "We detected your main palm lines automatically from the photo. The Heart and Head lines are detected directly; the Life and Fate lines are provisional. Generate your report, or adjust any line.",
+      "detectedNote": "Automatic detection is still being refined. You can fine-tune any line, or mark one that is wrong.",
+      "noAutoLines": "We could not confidently detect your palm lines. Retake with an open, evenly lit palm, or adjust the lines yourself.",
+      "adjustLines": "Adjust lines",
+      "autoLimitation": "Automatically detected (provisional, uncalibrated score).",
       "backOfHand": "This reading needs the palm side. Take another photo with your palm facing the camera.",
       "facingMismatch": "The hand orientation does not match your choices. Check that the palm faces the camera, and verify the hand and mirror setting.",
       "lowResolution": "Use a sharper photo at least 320 pixels wide and high.",
@@ -5102,7 +5124,8 @@
         "NOT_VISIBLE": "Not visible",
         "NOT_SUPPORTED": "Unsupported",
         "NOT_OBSERVED": "Not observed",
-        "DRAFT": "Draft trace"
+        "DRAFT": "Draft trace",
+        "autoDetected": "Automatically detected (unconfirmed)"
       },
       "finger": {
         "index": "Index finger / palm length",

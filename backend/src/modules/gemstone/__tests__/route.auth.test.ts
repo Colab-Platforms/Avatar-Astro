@@ -21,6 +21,7 @@ import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
 import express from "express";
 import jwt from "jsonwebtoken";
+import type { KundaliResult } from "../kundali.js";
 
 // ---- stubs (must be registered before the route module is imported)
 const billingCalls: { fn: string; args: unknown[] }[] = [];
@@ -70,11 +71,11 @@ const body = {
   timeUnknown: false,
   place: { name: "New Delhi", latitude: 28.6139, longitude: 77.209, timezone: "Asia/Kolkata" },
 };
-const post = (path: string, token?: string) =>
+const post = (path: string, token?: string, payload: object = body) =>
   fetch(`${base}/api/gemstone-calculator${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-    body: JSON.stringify(body),
+    body: JSON.stringify(payload),
   });
 
 test("the stubs are in force: billing is stubbed and any Prisma use throws", () => {
@@ -118,6 +119,25 @@ test("/calculate bills through the stubbed wallet service exactly once, for the 
   assert.equal(reserve.length, 1);
   assert.equal(reserve[0].args[0], "test-user");
   assert.equal(billingCalls.filter((c) => c.fn === "settle").length, 0, "the rule-based explanation (no AI key) is never billed");
+});
+
+test("/kundali accepts and validates the ayanamsa option; both accepted values are the same Lahiri calculation", async () => {
+  const calculate = async (payload: object) => {
+    const res = await post("/kundali", userToken, payload);
+    assert.equal(res.status, 200);
+    return ((await res.json()) as { data: KundaliResult }).data;
+  };
+  const defaults = await calculate(body);
+  const explicit = await calculate({ ...body, ayanamsa: "icrc" });
+  const alternative = await calculate({ ...body, ayanamsa: "sweph" });
+  assert.deepEqual(defaults.method, explicit.method);
+  assert.equal(defaults.method.ayanamsaMode, "icrc");
+  assert.equal(alternative.method.ayanamsaMode, "sweph"); // echoed
+  assert.equal(alternative.method.ayanamsa, defaults.method.ayanamsa); // one calculation, one label
+  assert.equal(alternative.method.ayanamsaDegrees, defaults.method.ayanamsaDegrees);
+  assert.deepEqual(alternative.dasha, defaults.dasha);
+  assert.deepEqual(alternative.moon, defaults.moon);
+  assert.equal((await post("/kundali", userToken, { ...body, ayanamsa: "other" })).status, 400);
 });
 
 test("the birthplace search stays public (not a generated result)", async () => {

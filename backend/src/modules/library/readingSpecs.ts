@@ -1,4 +1,5 @@
 import type { Request } from "express";
+import { createHash } from "node:crypto";
 import { isConversationFeature, type ConversationFeature, type ReadingFeature } from "@/config/readingFeatures.js";
 
 /**
@@ -96,7 +97,22 @@ export const SPECS: CaptureSpec[] = [
         requiresProvider: false, clientRequestId: `horoscope-${String(data.sign).toLowerCase()}-${String(data.date)}` };
     },
   },
-  simple("POST", /^\/interpretation\/birth-chart$/, "birth-chart", "Birth chart interpretation", dataBody),
+  {
+    method: "POST", path: /^\/interpretation\/birth-chart$/,
+    build: (req, body) => {
+      const data = dataBody(body);
+      if (!data || (isObj(data) && Object.keys(data).every(key => key === "ayanamsaMode"))) return null;
+      const ayanamsaMode = data.ayanamsaMode;
+      const key = req.get("X-Client-Request-Id");
+      return {
+        kind: "reading", feature: "birth-chart", title: "Birth chart interpretation", output: wrapIfText(data),
+        inputMeta: ayanamsaMode ? { ayanamsaMode } : undefined,
+        clientRequestId: ayanamsaMode === "sweph" && key && /^[\w.-]{8,80}$/.test(key)
+          ? `sweph-${createHash("sha256").update(key).digest("hex")}`
+          : undefined,
+      };
+    },
+  },
   {
     method: "GET", path: /^\/interpretation\/compatibility$/,
     build: (_req, body) => {

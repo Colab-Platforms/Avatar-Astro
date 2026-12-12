@@ -55,11 +55,15 @@ describe("Ratna Jyotish form: personal details, no Panchang input", () => {
   it("validates name, weight and the Samvat range", async () => {
     renderApp();
     fillPersonalAndPanchang();
+    // Digits never get into the field: they are dropped as they are typed.
     fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "R2D2" } });
+    expect(screen.getByLabelText("Full name")).toHaveValue("RD");
+    // A name that does not start with a letter is still refused on submit.
+    fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "-Rahul" } });
     fireEvent.change(screen.getByLabelText("Weight (kg)"), { target: { value: "-4" } });
     fireEvent.change(screen.getByLabelText("Date of birth"), { target: { value: "1700-01-01" } });
     fireEvent.click(screen.getByRole("button", { name: "CALCULATE MY RATNA" }));
-    expect(await screen.findByText(/letters, spaces, dots/)).toBeInTheDocument();
+    expect(await screen.findByText(/letters only/)).toBeInTheDocument();
     expect(screen.getByText("Enter a weight between 2 and 300 kg.")).toBeInTheDocument();
     expect(screen.getByText("Please enter a year from 1800 onwards.")).toBeInTheDocument();
     expect(api.calculate).not.toHaveBeenCalled();
@@ -189,7 +193,7 @@ describe("Ratna Jyotish form", () => {
     expect(api.calculate.mock.calls[0][0]).toMatchObject({ timeOfBirth: null, timeUnknown: true });
     expect(screen.getByTestId("method-label")).toHaveTextContent("Method: Birth-Date & Place Ratna Method");
     expect(screen.queryByText(/No recommendation/i)).toBeNull();
-    await waitFor(() => expect(api.products).toHaveBeenCalledWith("emerald"));
+    // SHOP TEMPORARILY HIDDEN: await waitFor(() => expect(api.products).toHaveBeenCalledWith("emerald"));
   });
 
   it("clears a stale stored result when a new calculation starts", async () => {
@@ -245,7 +249,7 @@ describe("Ratna Jyotish results page", () => {
     expect(await screen.findByRole("link", { name: "Back to Birth Details" })).toHaveAttribute("href", "/ratna-jyotish");
   });
 
-  it("shows an honest empty state when the stone is not in the shop", async () => {
+  it.skip("shows an honest empty state when the stone is not in the shop", async () => {
     saveResult(complete);
     renderApp("/ratna-jyotish/result");
     expect(await screen.findByText(/is currently listed in the shop/)).toBeInTheDocument();
@@ -254,7 +258,7 @@ describe("Ratna Jyotish results page", () => {
     expect(screen.getByText(/Buying is optional/)).toBeInTheDocument();
   });
 
-  it("renders real products with real prices and links, separating general accessories", async () => {
+  it.skip("renders real products with real prices and links, separating general accessories", async () => {
     const p = (id: string, name: string, price: number, extra = {}) => ({
       id, slug: id, name, price, originalPrice: null, image: "https://img/x.jpg",
       categoryName: "Cat", categorySlug: "cat", url: `/shop/${id}`, sellerDescription: "d", ...extra,
@@ -276,7 +280,7 @@ describe("Ratna Jyotish results page", () => {
     expect(screen.queryByText(/left in stock|only \d+ left/i)).toBeNull();
   });
 
-  it("shows an error with retry when the shop API fails, keeping the result", async () => {
+  it.skip("shows an error with retry when the shop API fails, keeping the result", async () => {
     api.products.mockRejectedValue(new Error("boom"));
     saveResult(complete);
     renderApp("/ratna-jyotish/result");

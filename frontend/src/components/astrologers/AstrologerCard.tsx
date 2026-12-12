@@ -27,7 +27,7 @@ export const AstrologerAvatar = ({ a, size = 96, className = "" }: { a: Astrolog
   );
 
 export const StatusDot = ({ online }: { online: boolean }) => (
-  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4A2E1F]">
+  <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#4A2E1F]">
     <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${online ? "bg-[#2F7D4B]" : "bg-[#9A8575]"}`} />
     {online ? "Online" : "Offline"}
   </span>
@@ -35,14 +35,14 @@ export const StatusDot = ({ online }: { online: boolean }) => (
 
 /** Hides entirely rather than showing ₹0 — a real, just-approved astrologer may not have set a price yet. */
 export const PriceLine = ({ a }: { a: Astrologer }) => {
-  if (a.pricePerMin == null) return <p className="text-sm text-[#6B4A37]">Pricing not set yet</p>;
+  if (a.pricePerMin == null) return <p className="text-[13px] text-[#6B4A37]">Pricing not set yet</p>;
   return (
     <p className="text-[#301607]">
       {a.originalPricePerMin != null && a.originalPricePerMin > a.pricePerMin && (
-        <span className="mr-1.5 text-sm text-[#6B4A37] line-through">₹{a.originalPricePerMin}</span>
+        <span className="mr-1.5 text-[13px] text-[#6B4A37] line-through">₹{a.originalPricePerMin}</span>
       )}
-      <span className="text-lg font-semibold">₹{a.pricePerMin}</span>
-      <span className="text-sm text-[#6B4A37]">/min</span>
+      <span className="text-[17px] font-semibold">₹{a.pricePerMin}</span>
+      <span className="text-[13px] text-[#6B4A37]">/min</span>
     </p>
   );
 };
@@ -79,53 +79,54 @@ export const AstrologerCard = ({ a }: { a: Astrologer }) => (
       )}
     </div>
 
-    <div className="flex items-start gap-4">
-      <AstrologerAvatar a={a} size={84} className="shrink-0" />
-      <div className="min-w-0 pt-6">
-        <h3 className="flex flex-wrap items-center gap-1.5 font-home-serif text-lg font-semibold leading-tight text-[#301607]">
+    <div className={`flex items-center gap-3 ${a.recognition ? "pr-20" : ""}`}>
+      <AstrologerAvatar a={a} size={64} className="shrink-0" />
+      <div className="min-w-0 flex-1">
+        {/* The tick stays attached to the last word instead of wrapping onto its own line. */}
+        <h3 className="font-home-serif text-[17px] font-semibold leading-snug text-[#301607] [overflow-wrap:anywhere]">
           <Link to={`/astrologers/${a.slug}`} className="hover:text-[#592209] focus-visible:underline">
             {a.name}
           </Link>
-          {a.verified && <BadgeCheck className="h-4 w-4 text-[#592209]" aria-label="Verified" />}
+          {a.verified && <BadgeCheck className="ml-1 inline-block h-4 w-4 -translate-y-px align-middle text-[#592209]" aria-label="Verified" />}
         </h3>
-        <StatusDot online={a.online} />
+        <div className="mt-0.5"><StatusDot online={a.online} /></div>
       </div>
     </div>
 
     <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Expertise">
       {a.expertise.map((x) => (
-        <li key={x} className="rounded-full border border-[#592209]/25 bg-[#F5E9D6] px-2.5 py-0.5 text-xs text-[#592209]">
+        <li key={x} className="rounded-full border border-[#592209]/25 bg-[#F5E9D6] px-2.5 py-0.5 text-[12.5px] leading-5 text-[#592209]">
           {x}
         </li>
       ))}
     </ul>
-    <p className="mt-2 text-sm text-[#6B4A37]">{a.languages.join(" · ")}</p>
+    <p className="mt-2 text-[14px] leading-snug text-[#6B4A37]">{a.languages.join(" · ")}</p>
 
     {/* Chips wrap onto a second line on a narrow card instead of spilling out of their box. */}
-    <dl className="mt-auto flex flex-wrap gap-2 pt-3 text-center text-sm">
-      <div className="min-w-fit flex-1 rounded-lg bg-[#592209]/5 px-2.5 py-2">
+    <dl className="mt-auto flex flex-wrap gap-2 pt-3 text-center text-[14px]">
+      <div className="min-w-fit flex-1 rounded-lg bg-[#592209]/5 px-2 py-1.5">
         <dt className="sr-only">Experience</dt>
         <dd className="flex items-center justify-center gap-1 whitespace-nowrap font-semibold text-[#301607]">
           <Clock3 className="h-3.5 w-3.5 text-[#592209]" aria-hidden="true" />
           {a.experienceYears != null ? `${a.experienceYears} yrs` : "—"}
         </dd>
       </div>
-      <div className="min-w-fit flex-1 rounded-lg bg-[#592209]/5 px-2.5 py-2">
+      <div className="min-w-fit flex-1 rounded-lg bg-[#592209]/5 px-2 py-1.5">
         <dt className="sr-only">Rating</dt>
         <dd className="flex items-center justify-center gap-1 whitespace-nowrap font-semibold text-[#301607]">
           <Star className="h-3.5 w-3.5 fill-[#E58A45] text-[#E58A45]" aria-hidden="true" />
           {a.rating != null ? a.rating.toFixed(1) : "New"}
         </dd>
       </div>
-      <div className="min-w-fit flex-1 rounded-lg bg-[#592209]/5 px-2.5 py-2">
+      <div className="min-w-fit flex-1 rounded-lg bg-[#592209]/5 px-2 py-1.5">
         <dt className="sr-only">Consultations</dt>
         <dd className="whitespace-nowrap font-semibold text-[#301607]">{formatCount(a.consultations)} <span className="text-xs font-normal text-[#6B4A37]">chats</span></dd>
       </div>
     </dl>
 
-    <div className="mt-3 flex items-end justify-between">
+    <div className="mt-3 flex items-center justify-between gap-3">
       <PriceLine a={a} />
-      <Link to={`/astrologers/${a.slug}`} className="text-sm font-semibold text-[#592209] underline underline-offset-2">
+      <Link to={`/astrologers/${a.slug}`} className="text-[14px] font-semibold text-[#592209] underline underline-offset-2">
         View profile
       </Link>
     </div>

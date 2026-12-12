@@ -14,6 +14,7 @@ import { parseRashi } from "../modules/gochar/rashi.js";
 import { buildFacts, publicFacts, type PublicFacts } from "../modules/gochar/facts.js";
 import { addDays } from "../modules/gochar/transit.js";
 import { composeVerifiedReading, UnverifiedReadingError, type CallModel } from "../modules/gochar/vedicReading.js";
+import { uncalculatedAstronomyClaims } from "./horoscopeChecks.js";
 import { makeCallModel } from "./vedicAi.js";
 import { sanitizeWeekly, HOROSCOPE_SYSTEM, type WeeklySections } from "./weeklyHoroscopeCore.js";
 
@@ -60,7 +61,7 @@ export async function getMonthlyHoroscope(sign: Sign, now: Date = new Date()): P
 
   const job = (async () => {
     try {
-      const { sections } = await composeVerifiedReading<MonthlySections>({ facts, callModel, parse: (raw) => { const r = sanitizeWeekly(raw); if (r) delete r.lucky; return r; } });
+      const { sections } = await composeVerifiedReading<MonthlySections>({ facts, callModel, parse: (raw) => { const r = sanitizeWeekly(raw); if (r) delete r.lucky; return r; }, extraChecks: (sections, f) => uncalculatedAstronomyClaims(sections, f) });
       for (const k of memory.keys()) if (!k.endsWith(`:${start}`)) memory.delete(k); // keep only the current month
       memory.set(key, { sections, model: OPENROUTER_MODEL });
       return make(sections, false);

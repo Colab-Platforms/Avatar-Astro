@@ -105,8 +105,11 @@ export interface Grounding {
   calendarAsked: boolean;
 }
 
+/** The most verses handed to the guide for one question; weaker matches add length without helping. */
+export const MAX_VERSES = 3;
+
 export function buildGrounding(question: string, calendar: TodayCalendar | null, calendarAsked = wantsCalendar(question)): Grounding {
-  return { verses: matchVerses(question), story: matchStory(question), calendar: calendarAsked ? calendar : null, calendarAsked };
+  return { verses: matchVerses(question, MAX_VERSES), story: matchStory(question), calendar: calendarAsked ? calendar : null, calendarAsked };
 }
 
 /** The references (as "chapter.verse") a reply may cite. */
@@ -117,14 +120,14 @@ export function groundingPrompt(g: Grounding): string {
   const parts: string[] = [];
   if (g.verses.length) {
     parts.push(
-      `Verified Bhagavad Gita verse you may use (the reference and meaning are checked; do not change them):\n` +
+      `Verified Bhagavad Gita verse${g.verses.length > 1 ? "s" : ""} you may use (references and meanings are checked; do not change them):\n` +
         g.verses.map((v) => `- Bhagavad Gita, ${v.reference}: ${v.meaning} (${v.context})`).join("\n") +
-        `\nIf you use it, say the reference exactly as written and explain it in simple words.`,
+        `\nUse only those that really fit the question; one is often enough. For each you use, say the reference exactly as written and explain it in simple words.`,
     );
   }
   if (g.story) {
     parts.push(
-      `A well-known Bhagavata story you may retell in 2 or 3 simple sentences (do not add details, and do not give any verse or canto number):\n- ${g.story.title}: ${g.story.summary} Lesson: ${g.story.lesson}`,
+      `A well-known Bhagavata story you may retell in 2 or 3 simple sentences, only if it truly fits their situation; otherwise leave it out (do not add details, and do not give any verse or canto number):\n- ${g.story.title}: ${g.story.summary} Lesson: ${g.story.lesson}`,
     );
   }
   if (g.calendarAsked) {
