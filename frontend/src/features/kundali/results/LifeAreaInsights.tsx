@@ -12,8 +12,8 @@ export interface LifeAreaInsightsProps {
 }
 
 const cardStyle: CSSProperties = {
-  background: "rgba(251, 245, 236, 0.85)",
-  border: "1px solid rgba(89, 34, 9, 0.16)",
+  background: "rgba(255, 248, 243, 0.85)",
+  border: "1px solid rgba(84, 32, 46, 0.16)",
   borderRadius: 16,
   padding: "28px 24px",
 };
@@ -21,7 +21,7 @@ const cardStyle: CSSProperties = {
 const sectionTitle: CSSProperties = {
   fontFamily: "'DM Sans', system-ui, sans-serif",
   fontSize: "clamp(20px,3.2vw,24px)",
-  color: "#301607",
+  color: "#45232a",
   fontWeight: 700,
   textAlign: "center",
   textTransform: "uppercase",
@@ -80,7 +80,7 @@ export default function LifeAreaInsights({ zodiac, name, lifePath }: LifeAreaIns
                 padding: "12px 18px",
                 fontSize: 15,
                 fontWeight: 600,
-                color: insightTab === tb.key ? "#301607" : "#6B4A37",
+                color: insightTab === tb.key ? "#45232a" : "#805B58",
                 borderBottom: insightTab === tb.key ? `2px solid ${tb.color}` : "2px solid transparent",
               }}
             >
@@ -104,26 +104,26 @@ export default function LifeAreaInsights({ zodiac, name, lifePath }: LifeAreaIns
           </div>
 
           <div>
-            <div style={{ fontSize: 24, fontWeight: 800, color: "#301607", marginBottom: 6 }}>
+            <div style={{ fontSize: 24, fontWeight: 800, color: "#45232a", marginBottom: 6 }}>
               {t(`birthChart.insightTabs.${activeTab.key}`, { defaultValue: activeTab.label })}
             </div>
-            <div style={{ fontSize: 13, color: "#6B4A37", marginBottom: 14 }}>
+            <div style={{ fontSize: 13, color: "#805B58", marginBottom: 14 }}>
               {t("birthChart.insights.themes", { sign: g("rashi", zodiac) })}
             </div>
-            <div style={{ fontSize: 16, lineHeight: 1.7, color: "#4A2E1F", marginBottom: 20 }}>
+            <div style={{ fontSize: 16, lineHeight: 1.7, color: "#805B58", marginBottom: 20 }}>
               {insightText}
             </div>
             <div
               style={{
-                background: "rgba(89,34,9,0.06)",
-                border: "1px solid rgba(89,34,9,0.25)",
+                background: "rgba(84, 32, 46,0.06)",
+                border: "1px solid rgba(84, 32, 46,0.25)",
                 borderRadius: 12,
                 padding: "16px 18px",
               }}
             >
               <div
                 style={{
-                  color: "#592209",
+                  color: "#54202e",
                   fontWeight: 700,
                   fontSize: 14,
                   marginBottom: 6,
@@ -134,7 +134,7 @@ export default function LifeAreaInsights({ zodiac, name, lifePath }: LifeAreaIns
               >
                 <Star size={16} /> {t("birthChart.insights.prompt")}
               </div>
-              <div style={{ fontSize: 15, color: "#301607" }}>
+              <div style={{ fontSize: 15, color: "#45232a" }}>
                 {t(`birthChart.insightExtra.${insightTab}.advice`, { defaultValue: insightExtra.advice })}
               </div>
             </div>
@@ -148,7 +148,7 @@ export default function LifeAreaInsights({ zodiac, name, lifePath }: LifeAreaIns
                     width: 36,
                     height: 36,
                     borderRadius: "50%",
-                    background: "rgba(89,34,9,0.1)",
+                    background: "rgba(84, 32, 46,0.1)",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -158,8 +158,8 @@ export default function LifeAreaInsights({ zodiac, name, lifePath }: LifeAreaIns
                   <Icon size={16} color="#ff7e47" />
                 </div>
                 <div>
-                  <div style={{ color: "#301607", fontWeight: 700, fontSize: 15, marginBottom: 3 }}>{label}</div>
-                  <div style={{ color: "#4A2E1F", fontSize: 14, lineHeight: 1.5 }}>{text}</div>
+                  <div style={{ color: "#45232a", fontWeight: 700, fontSize: 15, marginBottom: 3 }}>{label}</div>
+                  <div style={{ color: "#805B58", fontSize: 14, lineHeight: 1.5 }}>{text}</div>
                 </div>
               </div>
             ))}

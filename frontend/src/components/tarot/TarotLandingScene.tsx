@@ -216,48 +216,48 @@ const Comparison: React.FC = () => {
 const LANDING_CSS = `
 .tls-root{align-items:flex-start!important;overflow-x:clip}
 .tls-inner{position:relative;z-index:1;width:100%;max-width:1100px;margin:0 auto;display:flex;flex-direction:column;align-items:center}
-.tls-sub{margin:0 0 clamp(22px,4vw,40px);max-width:560px;text-align:center;font-size:clamp(14.5px,3.6vw,16px);line-height:1.65;color:#4A3022}
+.tls-sub{margin:0 0 clamp(22px,4vw,40px);max-width:560px;text-align:center;font-size:clamp(14.5px,3.6vw,16px);line-height:1.65;color:#805B58}
 .tls-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,28px);width:100%;align-items:stretch}
-.tls-card{display:flex;flex-direction:column;gap:14px;padding:clamp(20px,3vw,30px);border-radius:20px;background:#FBF5EC;border:1px solid rgba(89,34,9,.28);box-shadow:0 6px 22px rgba(48,22,7,.1);transition:transform .25s,box-shadow .25s}
-.tls-card:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(89,34,9,.2)}
-.tls-card--a{border-top:5px solid #C9873A}
-.tls-card--b{border-top:5px solid #592209;background:#F5E9D6}
+.tls-card{display:flex;flex-direction:column;gap:14px;padding:clamp(20px,3vw,30px);border-radius:20px;background:#FFF8F3;border:1px solid rgba(84, 32, 46,.28);box-shadow:0 6px 22px rgba(69, 35, 42,.1);transition:transform .25s,box-shadow .25s}
+.tls-card:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(84, 32, 46,.2)}
+.tls-card--a{border-top:5px solid #B96F58}
+.tls-card--b{border-top:5px solid #54202e;background:#FCEAE1}
 .tls-card-top{display:flex;gap:18px;align-items:center}
 .tls-fan{position:relative;flex:0 0 118px;height:124px}
-.tls-fan-card{position:absolute;bottom:0;width:62px;aspect-ratio:2/3;border-radius:7px;overflow:hidden;border:1.5px solid #C9873A;background:#2A0F04;box-shadow:0 4px 12px rgba(48,22,7,.35);transition:transform .3s}
+.tls-fan-card{position:absolute;bottom:0;width:62px;aspect-ratio:2/3;border-radius:7px;overflow:hidden;border:1.5px solid #B96F58;background:#2A0F04;box-shadow:0 4px 12px rgba(69, 35, 42,.35);transition:transform .3s}
 .tls-fan-card--0{left:0;transform:rotate(-9deg);transform-origin:bottom center}
 .tls-fan-card--1{left:28px;z-index:1;bottom:4px}
 .tls-fan-card--2{left:56px;transform:rotate(9deg);transform-origin:bottom center}
 .tls-card:hover .tls-fan-card--0{transform:rotate(-14deg) translateX(-4px)}
 .tls-card:hover .tls-fan-card--2{transform:rotate(14deg) translateX(4px)}
-.tls-fan-name{position:absolute;left:0;right:0;bottom:0;padding:10px 2px 3px;text-align:center;font-size:7px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#F5E9D6;background:linear-gradient(to top,rgba(18,6,2,.95) 40%,transparent)}
-.tls-badge{display:inline-block;margin-bottom:6px;padding:3px 12px;border-radius:999px;background:#592209;color:#F5E9D6;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
-.tls-card h2{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:clamp(22px,3vw,30px);font-weight:700;line-height:1.15;color:#301607}
+.tls-fan-name{position:absolute;left:0;right:0;bottom:0;padding:10px 2px 3px;text-align:center;font-size:7px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#FCEAE1;background:linear-gradient(to top,rgba(18,6,2,.95) 40%,transparent)}
+.tls-badge{display:inline-block;margin-bottom:6px;padding:3px 12px;border-radius:999px;background:#54202e;color:#FCEAE1;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.tls-card h2{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:clamp(22px,3vw,30px);font-weight:700;line-height:1.15;color:#45232a}
 .tls-card h2 sup{font-size:.45em;margin-left:2px}
 .tls-eyebrow-row{display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,16px);width:100%;max-width:100%;margin-bottom:12px}
 .tls-eyebrow-line{flex:0 1 40px;min-width:14px}
-.tls-intro{margin:0;font-size:16px;line-height:1.65;color:#4A3022}
+.tls-intro{margin:0;font-size:16px;line-height:1.65;color:#805B58}
 .tls-steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
-.tls-steps li{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.5;color:#301607}
-.tls-steps strong{color:#592209}
-.tls-steps em{font-style:normal;color:#4A3022}
-.tls-step-n{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;background:rgba(89,34,9,.12);color:#592209;font-size:13px;font-weight:700}
-.tls-purpose{margin:2px 0 0;padding:12px 14px;border-radius:12px;background:rgba(89,34,9,.07);font-size:15px;line-height:1.55;color:#301607}
-.tls-purpose strong{color:#592209}
-.tls-cta{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;padding:13px 20px;border:0;border-radius:12px;background:#592209;color:#F5E9D6;font:700 15px/1 'DM Sans',system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:background .2s,box-shadow .2s}
-.tls-cta:hover{background:#461B07;box-shadow:0 8px 20px rgba(89,34,9,.3)}
-.tls-cta:focus-visible{outline:3px solid #C9873A;outline-offset:3px}
+.tls-steps li{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.5;color:#45232a}
+.tls-steps strong{color:#54202e}
+.tls-steps em{font-style:normal;color:#805B58}
+.tls-step-n{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;background:rgba(84, 32, 46,.12);color:#54202e;font-size:13px;font-weight:700}
+.tls-purpose{margin:2px 0 0;padding:12px 14px;border-radius:12px;background:rgba(84, 32, 46,.07);font-size:15px;line-height:1.55;color:#45232a}
+.tls-purpose strong{color:#54202e}
+.tls-cta{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;padding:13px 20px;border:0;border-radius:12px;background:#54202e;color:#FCEAE1;font:700 15px/1 'DM Sans',system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:background .2s,box-shadow .2s}
+.tls-cta:hover{background:#722E40;box-shadow:0 8px 20px rgba(84, 32, 46,.3)}
+.tls-cta:focus-visible{outline:3px solid #B96F58;outline-offset:3px}
 .tls-cta .arrow{transition:transform .2s}
-.tls-compare{width:100%;margin-top:clamp(28px,5vw,48px);padding:clamp(18px,3vw,28px);border-radius:20px;background:#FBF5EC;border:1px solid rgba(89,34,9,.28)}
-.tls-compare h2{margin:0 0 16px;text-align:center;font-size:clamp(20px,3vw,26px);font-weight:700;color:#301607}
+.tls-compare{width:100%;margin-top:clamp(28px,5vw,48px);padding:clamp(18px,3vw,28px);border-radius:20px;background:#FFF8F3;border:1px solid rgba(84, 32, 46,.28)}
+.tls-compare h2{margin:0 0 16px;text-align:center;font-size:clamp(20px,3vw,26px);font-weight:700;color:#45232a}
 .tls-table-wrap{overflow-x:auto}
 .tls-compare table{width:100%;border-collapse:separate;border-spacing:0;font-size:15.5px}
-.tls-compare th{padding:12px 14px;text-align:left;font-weight:700;color:#F5E9D6;background:#592209}
+.tls-compare th{padding:12px 14px;text-align:left;font-weight:700;color:#FCEAE1;background:#54202e}
 .tls-compare th:first-child{border-top-left-radius:12px}.tls-compare th:last-child{border-top-right-radius:12px}
-.tls-compare td{padding:12px 14px;vertical-align:top;color:#301607;border-bottom:1px solid rgba(89,34,9,.18);width:50%}
-.tls-compare tbody tr:nth-child(even) td{background:rgba(89,34,9,.05)}
+.tls-compare td{padding:12px 14px;vertical-align:top;color:#45232a;border-bottom:1px solid rgba(84, 32, 46,.18);width:50%}
+.tls-compare tbody tr:nth-child(even) td{background:rgba(84, 32, 46,.05)}
 .tls-reco{margin:16px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.tls-reco li{padding:12px 14px;border-radius:12px;background:#F5E9D6;border-left:4px solid #C9873A;font-size:15px;line-height:1.55;color:#301607}
+.tls-reco li{padding:12px 14px;border-radius:12px;background:#FCEAE1;border-left:4px solid #B96F58;font-size:15px;line-height:1.55;color:#45232a}
 .tls-foot{margin-top:clamp(22px,4vw,34px);text-align:center}
 /* Compact landing typography and spacing (scoped to this page via .tls-root) */
 .tls-root.tarot-landing-root{padding-top:64px;padding-bottom:28px}

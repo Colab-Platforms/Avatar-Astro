@@ -14,7 +14,7 @@ export interface ZoneAChartProps {
 const chartHeadingStyle: CSSProperties = {
   fontFamily: "'DM Sans', system-ui, sans-serif",
   fontSize: "clamp(20px, 3.2vw, 24px)",
-  color: "#301607",
+  color: "#45232a",
   fontWeight: 700,
   textAlign: "center",
   textTransform: "uppercase",
@@ -42,7 +42,7 @@ export default function ZoneA_Chart({ kundali }: ZoneAChartProps) {
         </div>
         <div className="r-sec">
           <h3 style={chartHeadingStyle}>{t("birthChart.results.chartDetails")}</h3>
-          <p className="mb-4 text-center text-sm text-[#6B4A37]">
+          <p className="mb-4 text-center text-sm text-[#805B58]">
             {t("birthChart.calculation.method")}
           </p>
           <KundaliPanels k={kundali} />

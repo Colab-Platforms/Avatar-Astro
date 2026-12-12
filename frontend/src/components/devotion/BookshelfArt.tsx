@@ -2,8 +2,8 @@
  * Local vector artwork for the Spiritual Books page (no remote images). Decorative pieces are hidden from screen readers;
  * the hero illustration carries an accessible label that the page passes in (it is translated).
  */
-const GOLD = "#C9A24A";
-const MAROON = "#592209";
+const GOLD = "#B96F58";
+const MAROON = "#54202e";
 
 /** Krishna playing the flute, with a soft golden halo. To use real artwork instead, replace this component's use in the page. */
 export const KrishnaIllustration = ({ label }: { label: string }) => (
@@ -109,6 +109,6 @@ export const Diya = () => (
     <path d="M10 56h44c0 12-10 20-22 20S10 68 10 56Z" fill="#C79632" />
     <path d="M14 60h36" stroke="#E7C873" strokeWidth="2" />
     <path d="M26 76h12l4 14H22Z" fill="#B8862B" />
-    <ellipse cx="32" cy="92" rx="18" ry="3" fill="#592209" opacity="0.18" />
+    <ellipse cx="32" cy="92" rx="18" ry="3" fill="#54202e" opacity="0.18" />
   </svg>
 );

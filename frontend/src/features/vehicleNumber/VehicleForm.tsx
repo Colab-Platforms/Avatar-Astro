@@ -30,8 +30,8 @@ const MODES: { value: Mode; label: string }[] = [
   { value: "compare", label: "vehicle.form.modeCompare" },
 ];
 
-const input = "w-full rounded-xl border border-[#592209]/25 bg-[#FBF5EC] px-4 py-3 text-base text-[#301607] outline-none focus:border-[#592209]";
-const label = "mb-2 block text-[15px] font-bold text-[#592209]";
+const input = "w-full rounded-xl border border-[#54202e]/25 bg-[#FFF8F3] px-4 py-3 text-base text-[#45232a] outline-none focus:border-[#54202e]";
+const label = "mb-2 block text-[15px] font-bold text-[#54202e]";
 const NAME_RE = /^[A-Za-z][A-Za-z .'’-]{1,59}$/;
 export const todayIso = () => localToday(); // local date: UTC would still be "yesterday" in India before 5:30 am
 
@@ -115,19 +115,19 @@ export default function VehicleForm({ onSubmit, busy, serverError }: { onSubmit:
   };
 
   const err = (k: string) => errors[k] && <p role="alert" className="mt-1.5 text-sm text-[#9B2C1D]">⚠ {errors[k]}</p>;
-  const chip = (active: boolean) => `flex cursor-pointer items-center gap-2.5 rounded-xl border px-4 py-2.5 text-[15px] ${active ? "border-[#592209] bg-[#592209]/10 font-semibold text-[#301607]" : "border-[#592209]/20 text-[#4A2E1F]"}`;
+  const chip = (active: boolean) => `flex cursor-pointer items-center gap-2.5 rounded-xl border px-4 py-2.5 text-[15px] ${active ? "border-[#54202e] bg-[#54202e]/10 font-semibold text-[#45232a]" : "border-[#54202e]/20 text-[#805B58]"}`;
 
   return (
-    <form id="vehicle-form" onSubmit={submit} noValidate className="mx-auto max-w-3xl rounded-3xl border border-[#592209]/20 bg-[#592209]/5 p-5 sm:p-8">
+    <form id="vehicle-form" onSubmit={submit} noValidate className="mx-auto max-w-3xl rounded-3xl border border-[#54202e]/20 bg-[#54202e]/5 p-5 sm:p-8">
       <div className="mb-6 text-center">
-        <span className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-[#592209] text-[#F7DC8A]"><Car size={24} aria-hidden="true" /></span>
-        <h2 className="text-2xl font-bold uppercase tracking-wide text-[#301607]" style={{ fontFamily: "'DM Sans', system-ui, sans-serif" }}>{t("vehicle.form.title")}</h2>
+        <span className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-[#54202e] text-[#D9A38F]"><Car size={24} aria-hidden="true" /></span>
+        <h2 className="text-2xl font-bold uppercase tracking-wide text-[#45232a]" style={{ fontFamily: "'DM Sans', system-ui, sans-serif" }}>{t("vehicle.form.title")}</h2>
       </div>
 
       {serverError && <div role="alert" className="mb-4 rounded-xl border border-[#9B2C1D]/30 bg-[#9B2C1D]/5 px-4 py-3 text-center text-sm text-[#9B2C1D]">⚠ {serverError}</div>}
 
       <fieldset className="mb-6">
-        <legend className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#8A5A1E]">{t("vehicle.form.aboutYou")}</legend>
+        <legend className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#8E4F43]">{t("vehicle.form.aboutYou")}</legend>
         <div className="mb-5">
           <label htmlFor="veh-name" className={label}>{t("vehicle.form.fullName")} <span className="font-normal opacity-60">({t("common.optional")})</span></label>
           <input id="veh-name" className={input} maxLength={60} value={name} onChange={(e) => setName(cleanNameInput(e.target.value, { latinOnly: true }))} placeholder={t("vehicle.form.namePlaceholder")} autoComplete="name" aria-invalid={!!errors.name} />
@@ -153,18 +153,18 @@ export default function VehicleForm({ onSubmit, busy, serverError }: { onSubmit:
       </fieldset>
 
       <fieldset className="mb-6">
-        <legend className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#8A5A1E]">{t("vehicle.form.yourVehicle")}</legend>
+        <legend className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#8E4F43]">{t("vehicle.form.yourVehicle")}</legend>
         <div className="mb-5">
           <span className={label}>{t("vehicle.form.vehicleType")}</span>
           <div role="radiogroup" aria-label={t("vehicle.form.vehicleType")} className="grid grid-cols-2 gap-2">
             {(Object.keys(VEHICLE_TYPE_LABEL) as VehicleType[]).map((t) => (
               <label key={t} className={chip(vehicleType === t)}>
-                <input type="radio" name="veh-type" value={t} checked={vehicleType === t} onChange={() => setVehicleType(t)} className="h-4 w-4 accent-[#592209]" />
+                <input type="radio" name="veh-type" value={t} checked={vehicleType === t} onChange={() => setVehicleType(t)} className="h-4 w-4 accent-[#54202e]" />
                 {VEHICLE_TYPE_LABEL[t]}
               </label>
             ))}
           </div>
-          <p className="mt-1.5 text-xs text-[#6B4A37]">{t("vehicle.form.vehicleTypeNote")}</p>
+          <p className="mt-1.5 text-xs text-[#805B58]">{t("vehicle.form.vehicleTypeNote")}</p>
         </div>
 
         <div className="mb-5">
@@ -172,7 +172,7 @@ export default function VehicleForm({ onSubmit, busy, serverError }: { onSubmit:
           <div role="radiogroup" aria-label={t("vehicle.form.whatToDo")} className="grid grid-cols-1 gap-2">
             {MODES.map((m) => (
               <label key={m.value} className={chip(mode === m.value)}>
-                <input type="radio" name="veh-mode" value={m.value} checked={mode === m.value} onChange={() => setMode(m.value)} className="h-4 w-4 accent-[#592209]" />
+                <input type="radio" name="veh-mode" value={m.value} checked={mode === m.value} onChange={() => setMode(m.value)} className="h-4 w-4 accent-[#54202e]" />
                 {t(m.label)}
               </label>
             ))}
@@ -224,20 +224,20 @@ export default function VehicleForm({ onSubmit, busy, serverError }: { onSubmit:
         )}
       </fieldset>
 
-      <details className="mb-6 rounded-xl border border-[#592209]/20 bg-white/50 p-3">
-        <summary className="cursor-pointer text-sm font-semibold text-[#592209]">{t("vehicle.form.whichDigits")}</summary>
+      <details className="mb-6 rounded-xl border border-[#54202e]/20 bg-white/50 p-3">
+        <summary className="cursor-pointer text-sm font-semibold text-[#54202e]">{t("vehicle.form.whichDigits")}</summary>
         <div role="radiogroup" aria-label={t("vehicle.form.digitsToEvaluate")} className="mt-3 grid gap-2">
           {(Object.keys(SCOPE_LABEL) as Scope[]).map((s) => (
             <label key={s} className={chip(scope === s)}>
-              <input type="radio" name="veh-scope" value={s} checked={scope === s} onChange={() => setScope(s)} className="h-4 w-4 accent-[#592209]" />
+              <input type="radio" name="veh-scope" value={s} checked={scope === s} onChange={() => setScope(s)} className="h-4 w-4 accent-[#54202e]" />
               {SCOPE_LABEL[s]}{s === "number" ? " (default)" : ""}
             </label>
           ))}
         </div>
-        <p className="mt-2 text-xs text-[#6B4A37]">{t("vehicle.form.digitsNote")}</p>
+        <p className="mt-2 text-xs text-[#805B58]">{t("vehicle.form.digitsNote")}</p>
       </details>
 
-      <button type="submit" disabled={busy} className="w-full rounded-full bg-[#592209] px-6 py-4 text-base font-extrabold uppercase tracking-wider text-[#F5E9D6] shadow-[0_0_30px_rgba(89,34,9,0.35)] disabled:opacity-60">
+      <button type="submit" disabled={busy} className="w-full rounded-full bg-[#54202e] px-6 py-4 text-base font-extrabold uppercase tracking-wider text-[#FCEAE1] shadow-[0_0_30px_rgba(84,32,46,0.35)] disabled:opacity-60">
         {busy ? t("common.calculating") : `✦ ${t("vehicle.form.submit")} ✦`}
       </button>
     </form>

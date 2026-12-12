@@ -20,14 +20,14 @@ export interface SunSignLifePathCardsProps {
 }
 
 const cardStyle: CSSProperties = {
-  background: "rgba(251, 245, 236, 0.85)",
-  border: "1px solid rgba(89, 34, 9, 0.16)",
+  background: "rgba(255, 248, 243, 0.85)",
+  border: "1px solid rgba(84, 32, 46, 0.16)",
   borderRadius: 16,
   padding: 28,
 };
 
 const smallLabel: CSSProperties = {
-  color: "#6B4A37",
+  color: "#805B58",
   fontWeight: 700,
   fontSize: 13,
   letterSpacing: "0.08em",
@@ -49,16 +49,16 @@ export default function SunSignLifePathCards({ zodiac, lifePath, dob, kundali }:
     <div className="r-sec bcp-two">
       <div className="r-hcard" style={cardStyle}>
         <div style={smallLabel}>{t("birthChart.card.chandraLabel")}</div>
-        <div style={{ color: "#301607", fontWeight: 800, fontSize: 26, marginBottom: 2 }}>
+        <div style={{ color: "#45232a", fontWeight: 800, fontSize: 26, marginBottom: 2 }}>
           {rashiName} {ZODIAC_SYMBOLS[zodiac]}
         </div>
-        <div data-testid="rashi-secondary" style={{ color: "#592209", fontSize: 16, marginBottom: 6 }}>
+        <div data-testid="rashi-secondary" style={{ color: "#54202e", fontSize: 16, marginBottom: 6 }}>
           {zt.vedic(zodiac)}
         </div>
         {kundali && !kundali.moon.certain && kundali.moon.candidates.length > 1 && (
           <p
             data-testid="moon-uncertain"
-            style={{ fontSize: 14, lineHeight: 1.5, color: "#6B4A37", margin: "0 0 12px" }}
+            style={{ fontSize: 14, lineHeight: 1.5, color: "#805B58", margin: "0 0 12px" }}
           >
             {t("birthChart.card.moonUncertain", {
               signs: kundali.moon.candidates.map((c) => rashiOf(c.sign, c.name)).join(" / "),
@@ -68,10 +68,10 @@ export default function SunSignLifePathCards({ zodiac, lifePath, dob, kundali }:
         )}
         {sign && (
           <>
-            <div style={{ color: "rgba(48,22,7,0.85)", fontSize: 15, marginBottom: 14 }}>
+            <div style={{ color: "rgba(69, 35, 42,0.85)", fontSize: 15, marginBottom: 14 }}>
               {zt.element(sign.element)} · {t("birthChart.card.ruler", { ruler: zt.lord(sign.ruling) })}
             </div>
-            <p style={{ fontSize: 16, lineHeight: 1.65, color: "#4A2E1F", marginBottom: 16 }}>
+            <p style={{ fontSize: 16, lineHeight: 1.65, color: "#805B58", marginBottom: 16 }}>
               {zt.description(sign)}
             </p>
             <div style={{ marginBottom: 12 }}>
@@ -81,16 +81,16 @@ export default function SunSignLifePathCards({ zodiac, lifePath, dob, kundali }:
                 </span>
               ))}
             </div>
-            <div style={{ fontSize: 15, lineHeight: 1.6, color: "#4A2E1F" }}>
-              <b style={{ color: "#301607" }}>{t("birthChart.card.strengths")}</b>{" "}
+            <div style={{ fontSize: 15, lineHeight: 1.6, color: "#805B58" }}>
+              <b style={{ color: "#45232a" }}>{t("birthChart.card.strengths")}</b>{" "}
               {sign.strengths.map((_, i) => zt.strength(sign, i)).join(", ")}.
               <br />
-              <b style={{ color: "#301607" }}>{t("birthChart.card.watch")}</b>{" "}
+              <b style={{ color: "#45232a" }}>{t("birthChart.card.watch")}</b>{" "}
               {sign.weaknesses.map((_, i) => zt.weakness(sign, i)).join(", ")}.
             </div>
             <Link
               to={`/zodiac/${sign.rashi}`}
-              style={{ display: "inline-block", marginTop: 16, color: "#592209", fontWeight: 700, fontSize: 14 }}
+              style={{ display: "inline-block", marginTop: 16, color: "#54202e", fontWeight: 700, fontSize: 14 }}
             >
               {t("birthChart.card.readFull", { sign: g("rashi", zodiac) })}
             </Link>
@@ -100,10 +100,10 @@ export default function SunSignLifePathCards({ zodiac, lifePath, dob, kundali }:
 
       <div className="r-hcard" style={cardStyle}>
         <div style={smallLabel}>{t("birthChart.card.lifePathLabel")}</div>
-        <div style={{ color: "#301607", fontWeight: 800, fontSize: 26, marginBottom: 14 }}>
+        <div style={{ color: "#45232a", fontWeight: 800, fontSize: 26, marginBottom: 14 }}>
           {t("birthChart.hero.lifePathTitle", { n: lifePath })}
         </div>
-        <p style={{ fontSize: 16, lineHeight: 1.65, color: "#4A2E1F", marginBottom: 16 }}>
+        <p style={{ fontSize: 16, lineHeight: 1.65, color: "#805B58", marginBottom: 16 }}>
           {t("birthChart.card.numerology", {
             n: lifePath,
             traits: LIFE_PATH_TRAITS[lifePath]
@@ -118,9 +118,9 @@ export default function SunSignLifePathCards({ zodiac, lifePath, dob, kundali }:
             fontFamily: "'Space Mono',monospace",
             fontSize: 14,
             lineHeight: 1.9,
-            color: "#301607",
-            background: "rgba(89,34,9,0.05)",
-            border: "1px solid rgba(89,34,9,0.28)",
+            color: "#45232a",
+            background: "rgba(84, 32, 46,0.05)",
+            border: "1px solid rgba(84, 32, 46,0.28)",
             borderRadius: 10,
             padding: "12px 14px",
           }}
@@ -128,9 +128,9 @@ export default function SunSignLifePathCards({ zodiac, lifePath, dob, kundali }:
           {working.map((w, i) => (
             <div key={i}>{w}</div>
           ))}
-          <div style={{ color: "#592209" }}>{t("birthChart.card.lifePathEquals", { n: lifePath })}</div>
+          <div style={{ color: "#54202e" }}>{t("birthChart.card.lifePathEquals", { n: lifePath })}</div>
         </div>
-        <p style={{ fontSize: 13, lineHeight: 1.6, color: "#6B4A37", marginTop: 10 }}>
+        <p style={{ fontSize: 13, lineHeight: 1.6, color: "#805B58", marginTop: 10 }}>
           {t("birthChart.card.digitsNote", { dob })}
         </p>
       </div>

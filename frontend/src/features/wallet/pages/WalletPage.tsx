@@ -47,19 +47,19 @@ export default function WalletPage() {
       </div>
 
       <div className={`mt-6 ${card}`}>
-        <div className="border-b border-[#E9DDC9] px-5 py-4">
-          <h2 className="text-sm font-semibold text-[#2A1A10]">Recent transactions</h2>
+        <div className="border-b border-[#EBCBBE] px-5 py-4">
+          <h2 className="text-sm font-semibold text-[#45232A]">Recent transactions</h2>
         </div>
         {data.transactions.length === 0 ? (
           <Empty icon={Coins} title="No transactions yet" body="Recharges, chats and AI tool usage will show up here." />
         ) : (
-          <ul className="divide-y divide-[#E9DDC9]">
+          <ul className="divide-y divide-[#EBCBBE]">
             {data.transactions.map((t) => {
               const isCredit = t.type === "CREDIT";
               return (
                 <li key={t.id} className="flex items-center justify-between gap-3 px-5 py-3">
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-[#2A1A10]">{REASON_LABEL[t.reason] ?? t.reason}</p>
+                    <p className="text-sm font-medium text-[#45232A]">{REASON_LABEL[t.reason] ?? t.reason}</p>
                     <p className="mt-0.5 text-xs text-[#8C7A6B]">
                       {fmtDateTime(t.createdAt)}
                       {t.allocations.length > 0 && (
@@ -72,7 +72,7 @@ export default function WalletPage() {
                       )}
                     </p>
                   </div>
-                  <span className={`shrink-0 text-sm font-semibold ${isCredit ? "text-emerald-700" : "text-[#2A1A10]"}`}>
+                  <span className={`shrink-0 text-sm font-semibold ${isCredit ? "text-emerald-700" : "text-[#45232A]"}`}>
                     {isCredit ? "+" : "-"}
                     {formatRupees(t.amountPaise)}
                   </span>

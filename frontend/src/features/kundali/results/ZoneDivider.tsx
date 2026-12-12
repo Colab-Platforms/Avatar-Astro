@@ -25,7 +25,7 @@ export default function ZoneDivider({ label, caption }: ZoneDividerProps) {
           style={{
             flex: 1,
             height: 1,
-            background: "linear-gradient(to right, transparent, rgba(89, 34, 9, 0.28))",
+            background: "linear-gradient(to right, transparent, rgba(84, 32, 46, 0.28))",
           }}
         />
         <h2
@@ -35,7 +35,7 @@ export default function ZoneDivider({ label, caption }: ZoneDividerProps) {
             fontSize: "clamp(20px, 3vw, 26px)",
             fontWeight: 700,
             letterSpacing: "0.05em",
-            color: "#301607",
+            color: "#45232a",
           }}
         >
           {label}
@@ -45,7 +45,7 @@ export default function ZoneDivider({ label, caption }: ZoneDividerProps) {
           style={{
             flex: 1,
             height: 1,
-            background: "linear-gradient(to left, transparent, rgba(89, 34, 9, 0.28))",
+            background: "linear-gradient(to left, transparent, rgba(84, 32, 46, 0.28))",
           }}
         />
       </div>
@@ -56,7 +56,7 @@ export default function ZoneDivider({ label, caption }: ZoneDividerProps) {
             maxWidth: 560,
             fontSize: 15,
             lineHeight: 1.5,
-            color: "#6B4A37",
+            color: "#805B58",
           }}
         >
           {caption}

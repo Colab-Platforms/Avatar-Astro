@@ -35,7 +35,7 @@ export default function KundaliResults({ data, onReset }: KundaliResultsProps) {
         maxWidth: 1100,
         margin: "0 auto",
         padding: "20px 20px 100px",
-        color: "#301607",
+        color: "#45232a",
         fontFamily: "'DM Sans',sans-serif",
       }}
     >
@@ -74,7 +74,7 @@ export default function KundaliResults({ data, onReset }: KundaliResultsProps) {
             fontSize: 14,
             lineHeight: 1.7,
             fontStyle: "italic",
-            color: "#6B4A37",
+            color: "#805B58",
           }}
         >
           {t("birthChart.results.disclaimer")}
@@ -93,9 +93,9 @@ export default function KundaliResults({ data, onReset }: KundaliResultsProps) {
             margin: "28px auto 0",
             padding: "14px 40px",
             background: "transparent",
-            border: "1px solid rgba(89,34,9,0.28)",
+            border: "1px solid rgba(84, 32, 46,0.28)",
             borderRadius: 50,
-            color: "#4A2E1F",
+            color: "#805B58",
             fontSize: 13,
             letterSpacing: "0.1em",
             textTransform: "uppercase",

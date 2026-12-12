@@ -62,7 +62,7 @@ describe("Ratna Jyotish form: personal details, no Panchang input", () => {
     fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "-Rahul" } });
     fireEvent.change(screen.getByLabelText("Weight (kg)"), { target: { value: "-4" } });
     fireEvent.change(screen.getByLabelText("Date of birth"), { target: { value: "1700-01-01" } });
-    fireEvent.click(screen.getByRole("button", { name: "CALCULATE MY RATNA" }));
+    fireEvent.click(screen.getByRole("button", { name: "FIND MY GEMSTONE" }));
     expect(await screen.findByText(/letters only/)).toBeInTheDocument();
     expect(screen.getByText("Enter a weight between 2 and 300 kg.")).toBeInTheDocument();
     expect(screen.getByText("Please enter a year from 1800 onwards.")).toBeInTheDocument();
@@ -79,9 +79,9 @@ describe("Ratna Jyotish form: personal details, no Panchang input", () => {
 describe("Ratna Jyotish form", () => {
   it("shows only the four primary inputs, the emblem and the CTA", () => {
     renderApp();
-    expect(screen.getByRole("heading", { level: 1, name: "Ratna Jyotish (Lucky Gemstone)" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Discover Your Lucky Gemstone" })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Ratna Jyotish emblem" })).toBeInTheDocument();
-    expect(screen.getByText("Know your Rashi Ratna and explore traditional gemstone guidance based on your Kundali.")).toBeInTheDocument();
+    expect(screen.getByText("Explore traditional gemstone guidance based on your Kundali.")).toBeInTheDocument();
     expect(screen.getByLabelText("Full name")).toBeInTheDocument();
     expect(screen.getByLabelText("Gender")).toBeInTheDocument();
     expect(screen.getByLabelText("Weight (kg)")).toBeInTheDocument();
@@ -94,7 +94,7 @@ describe("Ratna Jyotish form", () => {
     expect(screen.getByLabelText("Exact birth time")).toBeInTheDocument();
     expect(screen.getByLabelText("I don't know my exact birth time")).toBeInTheDocument();
     expect(screen.getByRole("combobox", { name: "Birthplace" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "CALCULATE MY RATNA" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "FIND MY GEMSTONE" })).toBeInTheDocument();
     expect(screen.queryByText(/preferred name|area of interest|current city|method/i)).toBeNull();
   });
 
@@ -106,7 +106,7 @@ describe("Ratna Jyotish form", () => {
 
   it("validates required fields without calling the API", async () => {
     renderApp();
-    fireEvent.click(screen.getByRole("button", { name: "CALCULATE MY RATNA" }));
+    fireEvent.click(screen.getByRole("button", { name: "FIND MY GEMSTONE" }));
     expect(await screen.findByText("Please enter your full name.")).toBeInTheDocument();
     expect(screen.getByText("Please select an option.")).toBeInTheDocument();
     expect(screen.getByText("Please enter your date of birth.")).toBeInTheDocument();
@@ -120,7 +120,7 @@ describe("Ratna Jyotish form", () => {
     fillPersonalAndPanchang();
     fireEvent.change(screen.getByLabelText("Exact birth time"), { target: { value: "10:00" } });
     fireEvent.change(screen.getByRole("combobox", { name: "Birthplace" }), { target: { value: "Delhi" } });
-    fireEvent.click(screen.getByRole("button", { name: "CALCULATE MY RATNA" }));
+    fireEvent.click(screen.getByRole("button", { name: "FIND MY GEMSTONE" }));
     expect(await screen.findByText("Please choose your birthplace from the suggestions.")).toBeInTheDocument();
     expect(api.calculate).not.toHaveBeenCalled();
   });
@@ -130,7 +130,7 @@ describe("Ratna Jyotish form", () => {
     api.calculate.mockReturnValue(new Promise((r) => (resolve = r)));
     renderApp();
     await fillAndSelectPlace();
-    fireEvent.click(screen.getByRole("button", { name: "CALCULATE MY RATNA" }));
+    fireEvent.click(screen.getByRole("button", { name: "FIND MY GEMSTONE" }));
 
     const loader = await screen.findByTestId("ratna-loader");
     expect(within(loader).getByText("Reading Your Birth Chart")).toBeInTheDocument();
@@ -157,7 +157,7 @@ describe("Ratna Jyotish form", () => {
     api.calculate.mockReturnValue(new Promise(() => {}));
     renderApp();
     await fillAndSelectPlace();
-    const btn = screen.getByRole("button", { name: "CALCULATE MY RATNA" });
+    const btn = screen.getByRole("button", { name: "FIND MY GEMSTONE" });
     fireEvent.click(btn);
     fireEvent.click(btn);
     await screen.findByTestId("ratna-loader");
@@ -168,7 +168,7 @@ describe("Ratna Jyotish form", () => {
     api.calculate.mockRejectedValue(new Error("Birthplaces beyond 66° latitude are not supported"));
     renderApp();
     await fillAndSelectPlace();
-    fireEvent.click(screen.getByRole("button", { name: "CALCULATE MY RATNA" }));
+    fireEvent.click(screen.getByRole("button", { name: "FIND MY GEMSTONE" }));
     expect(await screen.findByText(/66° latitude/)).toBeInTheDocument();
     expect(screen.queryByTestId("ratna-loader")).toBeNull();
     expect(screen.getByLabelText("Full name")).toHaveValue("Asha Verma");
@@ -177,7 +177,7 @@ describe("Ratna Jyotish form", () => {
     expect(loadResult()).toBeNull();
     // retry works
     api.calculate.mockResolvedValue(complete);
-    fireEvent.click(screen.getByRole("button", { name: "CALCULATE MY RATNA" }));
+    fireEvent.click(screen.getByRole("button", { name: "FIND MY GEMSTONE" }));
     expect(await screen.findByTestId("recommended-stone")).toBeInTheDocument();
   });
 
@@ -188,7 +188,7 @@ describe("Ratna Jyotish form", () => {
     fireEvent.click(screen.getByLabelText("I don't know my exact birth time"));
     fireEvent.change(screen.getByRole("combobox", { name: "Birthplace" }), { target: { value: "Delhi" } });
     fireEvent.mouseDown(await screen.findByRole("option", { name: delhi.label }));
-    fireEvent.click(screen.getByRole("button", { name: "CALCULATE MY RATNA" }));
+    fireEvent.click(screen.getByRole("button", { name: "FIND MY GEMSTONE" }));
     expect(await screen.findByTestId("recommended-stone")).toHaveTextContent("Emerald");
     expect(api.calculate.mock.calls[0][0]).toMatchObject({ timeOfBirth: null, timeUnknown: true });
     expect(screen.getByTestId("method-label")).toHaveTextContent("Method: Birth-Date & Place Ratna Method");
@@ -201,7 +201,7 @@ describe("Ratna Jyotish form", () => {
     api.calculate.mockReturnValue(new Promise(() => {}));
     renderApp();
     await fillAndSelectPlace();
-    fireEvent.click(screen.getByRole("button", { name: "CALCULATE MY RATNA" }));
+    fireEvent.click(screen.getByRole("button", { name: "FIND MY GEMSTONE" }));
     await screen.findByTestId("ratna-loader");
     expect(loadResult()).toBeNull();
   });
@@ -239,7 +239,7 @@ describe("Ratna Jyotish results page", () => {
     saveResult(complete);
     renderApp("/ratna-jyotish/result");
     fireEvent.click(await screen.findByRole("button", { name: "Calculate Again" }));
-    expect(await screen.findByRole("button", { name: "CALCULATE MY RATNA" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "FIND MY GEMSTONE" })).toBeInTheDocument();
     expect(loadResult()).toBeNull();
   });
 

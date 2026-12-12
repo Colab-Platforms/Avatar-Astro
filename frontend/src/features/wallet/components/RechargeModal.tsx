@@ -8,7 +8,7 @@ import { useRecharge } from "../hooks/useWallet";
 const PRESETS_RUPEES = [49, 99, 199, 499];
 
 const inputCls =
-  "w-full rounded-lg border border-[#592209]/30 bg-white px-3 py-2.5 text-base text-[#2C1810] placeholder:text-[#2C1810]/35 focus:border-[#592209] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#592209]/40";
+  "w-full rounded-lg border border-[#54202e]/30 bg-white px-3 py-2.5 text-base text-[#45232A] placeholder:text-[#45232A]/35 focus:border-[#54202e] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#54202e]/40";
 
 interface Props {
   open: boolean;
@@ -60,16 +60,16 @@ export default function RechargeModal({ open, onOpenChange, minimumRupees, onSuc
   return (
     <Dialog open={open && !isCheckoutActive} onOpenChange={(next) => !recharge.isPending && onOpenChange(next)}>
       <DialogContent
-        className="max-w-md border-[#592209]/15 bg-[#FBF5EC] sm:rounded-2xl"
+        className="max-w-md border-[#54202e]/15 bg-[#FFF8F3] sm:rounded-2xl"
         onInteractOutside={(e) => {
           if (isCheckoutActive) e.preventDefault();
         }}
       >
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 font-home-serif text-xl text-[#301607]">
-            <Wallet className="h-5 w-5 text-[#592209]" aria-hidden="true" /> Recharge your wallet
+          <DialogTitle className="flex items-center gap-2 font-home-serif text-xl text-[#45232a]">
+            <Wallet className="h-5 w-5 text-[#54202e]" aria-hidden="true" /> Recharge your wallet
           </DialogTitle>
-          <DialogDescription className="text-[#6B4A37]">
+          <DialogDescription className="text-[#805B58]">
             {minimumRupees
               ? `You need at least ₹${minimumRupees} to start this chat. Add funds below to continue.`
               : "Add funds to start chatting with astrologers. Minutes are deducted at each astrologer's own rate."}
@@ -87,8 +87,8 @@ export default function RechargeModal({ open, onOpenChange, minimumRupees, onSuc
               }}
               className={`rounded-xl border px-2 py-3 text-sm font-semibold transition ${
                 selected === amt && !custom
-                  ? "border-[#592209] bg-[#592209] text-[#F5E9D6]"
-                  : "border-[#592209]/25 bg-white text-[#592209] hover:bg-[#592209]/5"
+                  ? "border-[#54202e] bg-[#54202e] text-[#FCEAE1]"
+                  : "border-[#54202e]/25 bg-white text-[#54202e] hover:bg-[#54202e]/5"
               }`}
             >
               ₹{amt}
@@ -97,7 +97,7 @@ export default function RechargeModal({ open, onOpenChange, minimumRupees, onSuc
         </div>
 
         <div>
-          <label htmlFor="custom-amount" className="mb-1 block text-sm font-semibold text-[#2C1810]">
+          <label htmlFor="custom-amount" className="mb-1 block text-sm font-semibold text-[#45232A]">
             Or enter a custom amount (₹)
           </label>
           <input
@@ -121,14 +121,14 @@ export default function RechargeModal({ open, onOpenChange, minimumRupees, onSuc
           type="button"
           onClick={pay}
           disabled={!valid || recharge.isPending}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#592209] px-5 py-3 text-base font-semibold text-[#F5E9D6] transition hover:bg-[#431906] disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#54202e] px-5 py-3 text-base font-semibold text-[#FCEAE1] transition hover:bg-[#431906] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {recharge.isPending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
           {recharge.isPending
             ? "Processing..."
             : `Pay ₹${amountRupees && Number.isFinite(amountRupees) ? amountRupees : "—"}`}
         </button>
-        <p className="text-center text-xs text-[#6B4A37]">
+        <p className="text-center text-xs text-[#805B58]">
           Secure payments powered by Razorpay (UPI, Cards, NetBanking). 100% encrypted.
         </p>
       </DialogContent>

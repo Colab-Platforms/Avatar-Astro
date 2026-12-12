@@ -48,14 +48,14 @@ export default function ResultsHero({ name, zodiac, lifePath, dob, time, place, 
   return (
     <div className="r-sec bcp-hero">
       <div>
-        <div style={{ color: "#6B4A37", fontWeight: 700, fontSize: 14, letterSpacing: "0.15em", marginBottom: 12 }}>
+        <div style={{ color: "#805B58", fontWeight: 700, fontSize: 14, letterSpacing: "0.15em", marginBottom: 12 }}>
           {t("birthChart.hero.eyebrow", { feature: FEATURES.birthChart.name.toUpperCase() })}
         </div>
         <h1
           style={{
             fontFamily: "'DM Sans', system-ui, sans-serif",
             fontSize: "clamp(30px,5vw,52px)",
-            color: "#301607",
+            color: "#45232a",
             fontWeight: 700,
             textTransform: "uppercase",
             letterSpacing: "0.04em",
@@ -66,31 +66,31 @@ export default function ResultsHero({ name, zodiac, lifePath, dob, time, place, 
         >
           {name}
         </h1>
-        <div style={{ color: "#592209", fontWeight: 700, fontSize: 18, marginBottom: 20 }}>
+        <div style={{ color: "#54202e", fontWeight: 700, fontSize: 18, marginBottom: 20 }}>
           {rashiLine} &nbsp;•&nbsp; {t("birthChart.hero.lifePath", { n: lifePath })}
         </div>
-        <p style={{ fontSize: 18, fontStyle: "italic", lineHeight: 1.7, color: "#301607", marginBottom: 28 }}>
+        <p style={{ fontSize: 18, fontStyle: "italic", lineHeight: 1.7, color: "#45232a", marginBottom: 28 }}>
           {heroDesc}
         </p>
         <div className="bcp-facts">
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <div style={{ width: 44, height: 44, borderRadius: "50%", background: "rgba(89,34,9,0.12)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <Calendar size={20} color="#592209" />
+            <div style={{ width: 44, height: 44, borderRadius: "50%", background: "rgba(84, 32, 46,0.12)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <Calendar size={20} color="#54202e" />
             </div>
             <div style={{ textAlign: "left" }}>
               <div style={{ fontWeight: 700, fontSize: 15 }}>{t("birthChart.hero.born", { date: dobFormatted })}</div>
-              <div style={{ fontSize: 13, color: "#6B4A37" }}>{time || t("birthChart.hero.noTime")}</div>
+              <div style={{ fontSize: 13, color: "#805B58" }}>{time || t("birthChart.hero.noTime")}</div>
             </div>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <div style={{ width: 44, height: 44, borderRadius: "50%", background: "rgba(89,34,9,0.12)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <div style={{ width: 44, height: 44, borderRadius: "50%", background: "rgba(84, 32, 46,0.12)", display: "flex", alignItems: "center", justifyContent: "center" }}>
               <MapPin size={20} color="#ff7e47" />
             </div>
             <div style={{ textAlign: "left" }}>
               <div style={{ fontWeight: 700, fontSize: 15 }}>
                 {place?.name ? `${place.name}${place.country ? ", " + place.country : ""}` : t("birthChart.hero.noPlace")}
               </div>
-              <div style={{ fontSize: 13, color: "#6B4A37" }}>
+              <div style={{ fontSize: 13, color: "#805B58" }}>
                 {place?.latitude != null
                   ? `${formatCoord(place.latitude, "N", "S")}, ${formatCoord(place.longitude, "E", "W")} · ${place.timezone}`
                   : "—"}
@@ -105,7 +105,7 @@ export default function ResultsHero({ name, zodiac, lifePath, dob, time, place, 
             position: "absolute",
             inset: "2%",
             borderRadius: "50%",
-            background: "radial-gradient(circle,rgba(89,34,9,0.18),transparent 70%)",
+            background: "radial-gradient(circle,rgba(84, 32, 46,0.18),transparent 70%)",
             filter: "blur(20px)",
           }}
         />

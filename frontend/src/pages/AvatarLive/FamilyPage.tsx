@@ -21,9 +21,9 @@ const FamilyCard = ({ event, index }: { event: (typeof familyEvents)[0]; index: 
   >
     <div
       style={{
-        background: 'rgba(89,34,9,0.25)', borderRadius: 20,
-        border: '1.5px solid rgba(89,34,9,0.13)',
-        boxShadow: '0 4px 20px rgba(89,34,9,0.2)',
+        background: 'rgba(84, 32, 46,0.25)', borderRadius: 20,
+        border: '1.5px solid rgba(84, 32, 46,0.13)',
+        boxShadow: '0 4px 20px rgba(84, 32, 46,0.2)',
         overflow: 'hidden',
         transition: 'transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease',
         cursor: 'pointer',
@@ -32,13 +32,13 @@ const FamilyCard = ({ event, index }: { event: (typeof familyEvents)[0]; index: 
         const el = e.currentTarget as HTMLElement;
         el.style.transform = 'translateY(-5px)';
         el.style.boxShadow = '0 16px 48px rgba(120,60,20,0.13)';
-        el.style.borderColor = 'rgba(89,34,9,0.38)';
+        el.style.borderColor = 'rgba(84, 32, 46,0.38)';
       }}
       onMouseLeave={e => {
         const el = e.currentTarget as HTMLElement;
         el.style.transform = 'translateY(0)';
         el.style.boxShadow = '0 4px 20px rgba(120,60,20,0.07)';
-        el.style.borderColor = 'rgba(89,34,9,0.13)';
+        el.style.borderColor = 'rgba(84, 32, 46,0.13)';
       }}
     >
       {/* Thumbnail */}
@@ -47,29 +47,29 @@ const FamilyCard = ({ event, index }: { event: (typeof familyEvents)[0]; index: 
         <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <span style={{ fontSize: 72, opacity: 0.25 }}>{eventEmoji[event.type] ?? '🎊'}</span>
         </div>
-        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, #FBF5EC 0%, transparent 60%)' }} />
+        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, #FFF8F3 0%, transparent 60%)' }} />
 
         {/* Live / Upcoming badge */}
         <div style={{
           position: 'absolute', top: 12, left: 12,
-          background: event.isLive ? '#E53935' : '#FBF5EC',
-          color: '#301607', fontSize: 10, fontWeight: 700,
+          background: event.isLive ? '#E53935' : '#FFF8F3',
+          color: '#45232a', fontSize: 10, fontWeight: 700,
           padding: '4px 10px', borderRadius: 99, letterSpacing: '0.12em',
           display: 'flex', alignItems: 'center', gap: 5,
         }}>
-          {event.isLive && <span style={{ width: 6, height: 6, background: 'rgba(89,34,9,0.25)', borderRadius: '50%' }} />}
+          {event.isLive && <span style={{ width: 6, height: 6, background: 'rgba(84, 32, 46,0.25)', borderRadius: '50%' }} />}
           {event.isLive ? 'LIVE' : 'UPCOMING'}
         </div>
 
         {/* Private badge */}
         {event.isPrivate && (
-          <div style={{ position: 'absolute', top: 12, right: 12, background: '#FBF5EC', color: '#F5E9D6', fontSize: 10, padding: '4px 10px', borderRadius: 99, display: 'flex', alignItems: 'center', gap: 5 }}>
+          <div style={{ position: 'absolute', top: 12, right: 12, background: '#FFF8F3', color: '#FCEAE1', fontSize: 10, padding: '4px 10px', borderRadius: 99, display: 'flex', alignItems: 'center', gap: 5 }}>
             <Lock style={{ width: 10, height: 10 }} /> Private
           </div>
         )}
 
         {/* Viewer / scheduled */}
-        <div style={{ position: 'absolute', bottom: 10, right: 10, background: '#FBF5EC', color: '#F5E9D6', fontSize: 11, padding: '4px 10px', borderRadius: 99, display: 'flex', alignItems: 'center', gap: 5 }}>
+        <div style={{ position: 'absolute', bottom: 10, right: 10, background: '#FFF8F3', color: '#FCEAE1', fontSize: 11, padding: '4px 10px', borderRadius: 99, display: 'flex', alignItems: 'center', gap: 5 }}>
           {event.isLive ? (
             <>Live</>
           ) : (
@@ -85,24 +85,24 @@ const FamilyCard = ({ event, index }: { event: (typeof familyEvents)[0]; index: 
           <span style={{ fontSize: 14 }}>{eventEmoji[event.type] ?? '🎊'}</span>
           <span style={{
             fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase',
-            color: '#592209', background: 'rgba(89,34,9,0.1)', padding: '3px 10px', borderRadius: 99,
+            color: '#54202e', background: 'rgba(84, 32, 46,0.1)', padding: '3px 10px', borderRadius: 99,
           }}>{event.type}</span>
         </div>
 
-        <h3 className="font-display uppercase tracking-wide leading-tight" style={{ fontSize: 24, fontWeight: 700, color: '#301607', marginBottom: 5 }}>
+        <h3 className="font-display uppercase tracking-wide leading-tight" style={{ fontSize: 24, fontWeight: 700, color: '#45232a', marginBottom: 5 }}>
           {event.title}
         </h3>
-        <p style={{ fontSize: 14, color: '#592209', fontWeight: 600, marginBottom: 7 }}>{event.family}</p>
+        <p style={{ fontSize: 14, color: '#54202e', fontWeight: 600, marginBottom: 7 }}>{event.family}</p>
         <p style={{ fontSize: 15, color: '#6B4E3D', display: 'flex', alignItems: 'center', gap: 5, marginBottom: 14 }}>
-          <MapPin style={{ width: 13, height: 13, color: '#592209', flexShrink: 0 }} />
+          <MapPin style={{ width: 13, height: 13, color: '#54202e', flexShrink: 0 }} />
           {event.city}
         </p>
 
-        <p style={{ fontSize: 15, color: 'rgba(48,22,7,0.55)', lineHeight: 1.6, marginBottom: 14 }}>
+        <p style={{ fontSize: 15, color: 'rgba(69, 35, 42,0.55)', lineHeight: 1.6, marginBottom: 14 }}>
           {event.description}
         </p>
 
-        <div style={{ height: 1, background: 'rgba(89,34,9,0.08)', marginBottom: 14 }} />
+        <div style={{ height: 1, background: 'rgba(84, 32, 46,0.08)', marginBottom: 14 }} />
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <span style={{ fontSize: 11, color: '#9C7B62' }}>
@@ -111,13 +111,13 @@ const FamilyCard = ({ event, index }: { event: (typeof familyEvents)[0]; index: 
           <span style={{
             display: 'inline-flex', alignItems: 'center', gap: 6,
             background: event.isLive
-              ? 'linear-gradient(135deg, #592209 0%, #592209 100%)'
-              : 'rgba(89,34,9,0.10)',
-            color: event.isLive ? '#F5E9D6' : '#592209',
+              ? 'linear-gradient(135deg, #54202e 0%, #54202e 100%)'
+              : 'rgba(84, 32, 46,0.10)',
+            color: event.isLive ? '#FCEAE1' : '#54202e',
             fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase',
             padding: '9px 16px', borderRadius: 10,
             fontFamily: "'DM Sans', system-ui, sans-serif",
-            border: event.isLive ? 'none' : '1px solid rgba(89,34,9,0.25)',
+            border: event.isLive ? 'none' : '1px solid rgba(84, 32, 46,0.25)',
           }}>
             <Play style={{ width: 12, height: 12 }} />
             {event.isLive ? 'Join Live' : 'Set Reminder'}
@@ -149,26 +149,26 @@ const FamilyPage = () => {
         <section className="text-center" style={{ paddingTop: 56, paddingBottom: 56, paddingLeft: 48, paddingRight: 48 }}>
           <div style={{ maxWidth: 780, margin: '0 auto' }}>
             <div className="flex items-center justify-center gap-3 mb-5">
-              <div style={{ height: 1, width: 56, background: 'linear-gradient(to right, transparent, #FBF5EC)' }} />
-              <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.32em', color: '#592209', textTransform: 'uppercase' }}>✦ Live Celebrations ✦</p>
-              <div style={{ height: 1, width: 56, background: 'linear-gradient(to left, transparent, #FBF5EC)' }} />
+              <div style={{ height: 1, width: 56, background: 'linear-gradient(to right, transparent, #FFF8F3)' }} />
+              <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.32em', color: '#54202e', textTransform: 'uppercase' }}>✦ Live Celebrations ✦</p>
+              <div style={{ height: 1, width: 56, background: 'linear-gradient(to left, transparent, #FFF8F3)' }} />
             </div>
 
             <h1 className="font-display font-bold tracking-widest uppercase leading-none mb-5"
               style={{ fontSize: 'clamp(64px, 10vw, 116px)' }}>
-              <span style={{ color: '#301607' }}>Family </span>
-              <span style={{ background: '#592209', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
+              <span style={{ color: '#45232a' }}>Family </span>
+              <span style={{ background: '#54202e', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
                 Functions
               </span>
             </h1>
 
-            <p style={{ fontSize: 20, color: 'rgba(48,22,7,0.55)', lineHeight: 1.7, marginBottom: 36 }}>
+            <p style={{ fontSize: 20, color: 'rgba(69, 35, 42,0.55)', lineHeight: 1.7, marginBottom: 36 }}>
               Watch family weddings, pujas, naming ceremonies, and celebrations streamed live for loved ones everywhere.
             </p>
 
             {/* Search */}
             <div style={{ maxWidth: 520, margin: '0 auto', position: 'relative' }}>
-              <Search style={{ position: 'absolute', left: 18, top: '50%', transform: 'translateY(-50%)', width: 20, height: 20, color: '#592209', pointerEvents: 'none' }} />
+              <Search style={{ position: 'absolute', left: 18, top: '50%', transform: 'translateY(-50%)', width: 20, height: 20, color: '#54202e', pointerEvents: 'none' }} />
               <input
                 type="text"
                 value={query}
@@ -176,12 +176,12 @@ const FamilyPage = () => {
                 placeholder="Search by family name, event type, city..."
                 style={{
                   width: '100%', height: 54, paddingLeft: 52, paddingRight: 20,
-                  fontSize: 15, color: '#301607', background: '#FFFFFF',
-                  border: '1.5px solid rgba(89,34,9,0.22)', borderRadius: 14,
-                  boxShadow: '0 4px 20px rgba(89,34,9,0.08)', outline: 'none',
+                  fontSize: 15, color: '#45232a', background: '#FFFFFF',
+                  border: '1.5px solid rgba(84, 32, 46,0.22)', borderRadius: 14,
+                  boxShadow: '0 4px 20px rgba(84, 32, 46,0.08)', outline: 'none',
                 }}
-                onFocus={e => { (e.target as HTMLInputElement).style.borderColor = 'rgba(89,34,9,0.55)'; }}
-                onBlur={e => { (e.target as HTMLInputElement).style.borderColor = 'rgba(89,34,9,0.22)'; }}
+                onFocus={e => { (e.target as HTMLInputElement).style.borderColor = 'rgba(84, 32, 46,0.55)'; }}
+                onBlur={e => { (e.target as HTMLInputElement).style.borderColor = 'rgba(84, 32, 46,0.22)'; }}
               />
             </div>
           </div>
@@ -199,9 +199,9 @@ const FamilyPage = () => {
                   flexShrink: 0,
                   padding: '8px 18px', borderRadius: 99, fontSize: 12, fontWeight: 600,
                   letterSpacing: '0.04em', cursor: 'pointer',
-                  border: active === cat ? '1.5px solid #592209' : '1.5px solid rgba(89,34,9,0.25)',
-                  background: active === cat ? 'rgba(89,34,9,0.08)' : 'transparent',
-                  color: active === cat ? '#592209' : '#7A5C42',
+                  border: active === cat ? '1.5px solid #54202e' : '1.5px solid rgba(84, 32, 46,0.25)',
+                  background: active === cat ? 'rgba(84, 32, 46,0.08)' : 'transparent',
+                  color: active === cat ? '#54202e' : '#7A5C42',
                   transition: 'all 0.2s',
                 }}
               >
@@ -232,7 +232,7 @@ const FamilyPage = () => {
         <section style={{ paddingLeft: 48, paddingRight: 48, paddingTop: 32, paddingBottom: 48 }}>
           <div style={{ maxWidth: 1280, margin: '0 auto' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
-              <h2 className="font-display font-bold tracking-wide uppercase" style={{ fontSize: 32, color: '#301607' }}>
+              <h2 className="font-display font-bold tracking-wide uppercase" style={{ fontSize: 32, color: '#45232a' }}>
                 All Events
                 <span style={{ fontSize: 16, color: '#9C7B62', fontWeight: 400, marginLeft: 12, fontFamily: "'DM Sans', system-ui, sans-serif", textTransform: 'none', letterSpacing: 0 }}>
                   {filtered.length} events
@@ -260,31 +260,31 @@ const FamilyPage = () => {
           <div style={{ maxWidth: 1280, margin: '0 auto' }}>
             <div style={{
               borderRadius: 24, overflow: 'hidden',
-              background: '#F5E9D6',
+              background: '#FCEAE1',
               padding: '56px 64px',
               display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 32,
-              boxShadow: '0 20px 60px rgba(89,34,9,0.2)',
+              boxShadow: '0 20px 60px rgba(84, 32, 46,0.2)',
             }}>
               <div>
-                <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.28em', color: 'rgba(48,22,7,0.95)', textTransform: 'uppercase', marginBottom: 12 }}>Host Your Event</p>
-                <h2 className="font-display uppercase tracking-wide" style={{ fontSize: 'clamp(28px, 4vw, 42px)', color: '#301607', fontWeight: 800, lineHeight: 1.1, marginBottom: 12 }}>
+                <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.28em', color: 'rgba(69, 35, 42,0.95)', textTransform: 'uppercase', marginBottom: 12 }}>Host Your Event</p>
+                <h2 className="font-display uppercase tracking-wide" style={{ fontSize: 'clamp(28px, 4vw, 42px)', color: '#45232a', fontWeight: 800, lineHeight: 1.1, marginBottom: 12 }}>
                   Stream Your Sacred<br />Moments Live
                 </h2>
-                <p style={{ fontSize: 17, color: 'rgba(48,22,7,1)', maxWidth: 440, lineHeight: 1.7 }}>
+                <p style={{ fontSize: 17, color: 'rgba(69, 35, 42,1)', maxWidth: 440, lineHeight: 1.7 }}>
                   Let your family and friends join from anywhere in the world. We handle the streaming so you can focus on what matters.
                 </p>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14, flexShrink: 0 }}>
                 <Link to="/contact" style={{
                   display: 'inline-flex', alignItems: 'center', gap: 10,
-                  background: '#FFF', color: '#592209',
+                  background: '#FFF', color: '#54202e',
                   fontSize: 13, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase',
                   padding: '16px 32px', borderRadius: 12, cursor: 'pointer', border: 'none',
                   fontFamily: "'DM Sans', system-ui, sans-serif", textDecoration: 'none',
                 }}>
                   <ArrowRight style={{ width: 15, height: 15 }} /> Book Your Stream
                 </Link>
-                <p style={{ fontSize: 12, color: 'rgba(48,22,7,0.9)', textAlign: 'center' }}>
+                <p style={{ fontSize: 12, color: 'rgba(69, 35, 42,0.9)', textAlign: 'center' }}>
                   Starting ₹1,999 · Setup in 24 hrs
                 </p>
               </div>

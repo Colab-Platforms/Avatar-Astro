@@ -75,7 +75,7 @@ const ShopPage = () => {
                   height: 1,
                   width: 56,
                   background:
-                    "linear-gradient(to right, transparent, rgba(89,34,9,0.5))",
+                    "linear-gradient(to right, transparent, rgba(84, 32, 46,0.5))",
                 }}
               />
               <p
@@ -83,7 +83,7 @@ const ShopPage = () => {
                   fontSize: 11,
                   fontWeight: 700,
                   letterSpacing: "0.32em",
-                  color: "#592209",
+                  color: "#54202e",
                   textTransform: "uppercase",
                   display: "flex",
                   alignItems: "center",
@@ -97,7 +97,7 @@ const ShopPage = () => {
                   height: 1,
                   width: 56,
                   background:
-                    "linear-gradient(to left, transparent, rgba(89,34,9,0.5))",
+                    "linear-gradient(to left, transparent, rgba(84, 32, 46,0.5))",
                 }}
               />
             </div>
@@ -106,11 +106,11 @@ const ShopPage = () => {
               className="shop-hero-title font-display font-bold tracking-widest uppercase leading-none mb-5"
               style={{ fontSize: "clamp(54px, 8vw, 96px)" }}
             >
-              <span style={{ color: "#301607" }}>Divine </span>
+              <span style={{ color: "#45232a" }}>Divine </span>
               <span
                 style={{
                   background:
-                    "linear-gradient(135deg, #592209 0%, #592209 60%, #592209 100%)",
+                    "linear-gradient(135deg, #54202e 0%, #54202e 60%, #54202e 100%)",
                   WebkitBackgroundClip: "text",
                   WebkitTextFillColor: "transparent",
                   backgroundClip: "text",
@@ -123,7 +123,7 @@ const ShopPage = () => {
             <p
               style={{
                 fontSize: 16,
-                color: "rgba(48,22,7,0.55)",
+                color: "rgba(69, 35, 42,0.55)",
                 lineHeight: 1.7,
                 marginBottom: 32,
               }}
@@ -143,7 +143,7 @@ const ShopPage = () => {
                     transform: "translateY(-50%)",
                     width: 20,
                     height: 20,
-                    color: "#592209",
+                    color: "#54202e",
                     pointerEvents: "none",
                   }}
                 />
@@ -158,20 +158,20 @@ const ShopPage = () => {
                     paddingLeft: 52,
                     paddingRight: 20,
                     fontSize: 15,
-                    color: "#301607",
+                    color: "#45232a",
                     background: "#FFFFFF",
-                    border: "1.5px solid rgba(89,34,9,0.22)",
+                    border: "1.5px solid rgba(84, 32, 46,0.22)",
                     borderRadius: 16,
-                    boxShadow: "0 4px 20px rgba(89,34,9,0.08)",
+                    boxShadow: "0 4px 20px rgba(84, 32, 46,0.08)",
                     outline: "none",
                   }}
                   onFocus={(e) => {
                     (e.target as HTMLInputElement).style.borderColor =
-                      "rgba(89,34,9,0.55)";
+                      "rgba(84, 32, 46,0.55)";
                   }}
                   onBlur={(e) => {
                     (e.target as HTMLInputElement).style.borderColor =
-                      "rgba(89,34,9,0.22)";
+                      "rgba(84, 32, 46,0.22)";
                   }}
                 />
               </div>
@@ -200,12 +200,12 @@ const ShopPage = () => {
                     onClick={() => setActiveCategory(cat.slug)}
                     className={`flex-shrink-0 font-display text-xs tracking-wider px-4 py-2 rounded-full border transition-all duration-200 ${
                       activeCategory === cat.slug
-                        ? "border-[#592209] text-[#592209]"
-                        : "border-[#D4B896] text-muted-foreground hover:border-[#592209] hover:text-[#592209]"
+                        ? "border-[#54202e] text-[#54202e]"
+                        : "border-[#D4B896] text-muted-foreground hover:border-[#54202e] hover:text-[#54202e]"
                     }`}
                     style={
                       activeCategory === cat.slug
-                        ? { background: "rgba(89,34,9,0.08)" }
+                        ? { background: "rgba(84, 32, 46,0.08)" }
                         : { background: "transparent" }
                     }
                   >
@@ -234,8 +234,8 @@ const ShopPage = () => {
                     style={{
                       background: "#FFFFFF",
                       borderRadius: 18,
-                      border: "1.5px solid rgba(89,34,9,0.13)",
-                      boxShadow: "0 4px 20px rgba(89,34,9,0.2)",
+                      border: "1.5px solid rgba(84, 32, 46,0.13)",
+                      boxShadow: "0 4px 20px rgba(84, 32, 46,0.2)",
                       overflow: "hidden",
                       textDecoration: "none",
                       transition:
@@ -245,13 +245,13 @@ const ShopPage = () => {
                       const el = e.currentTarget as HTMLElement;
                       el.style.transform = "translateY(-4px)";
                       el.style.boxShadow = "0 12px 36px rgba(120,60,20,0.12)";
-                      el.style.borderColor = "rgba(89,34,9,0.35)";
+                      el.style.borderColor = "rgba(84, 32, 46,0.35)";
                     }}
                     onMouseLeave={(e) => {
                       const el = e.currentTarget as HTMLElement;
                       el.style.transform = "translateY(0)";
                       el.style.boxShadow = "0 4px 20px rgba(120,60,20,0.07)";
-                      el.style.borderColor = "rgba(89,34,9,0.13)";
+                      el.style.borderColor = "rgba(84, 32, 46,0.13)";
                     }}
                   >
                     {/* Image */}
@@ -277,8 +277,8 @@ const ShopPage = () => {
                             fontWeight: 600,
                             letterSpacing: "0.12em",
                             textTransform: "uppercase",
-                            color: "#301607",
-                            background: "#FBF5EC",
+                            color: "#45232a",
+                            background: "#FFF8F3",
                             backdropFilter: "blur(6px)",
                             padding: "3px 10px",
                             borderRadius: 99,
@@ -292,8 +292,8 @@ const ShopPage = () => {
                           <span
                             style={{
                               fontSize: 10,
-                              color: "#301607",
-                              background: "#FBF5EC",
+                              color: "#45232a",
+                              background: "#FFF8F3",
                               padding: "3px 8px",
                               borderRadius: 99,
                               fontWeight: 700,
@@ -308,8 +308,8 @@ const ShopPage = () => {
                     {/* Card content */}
                     <div className="p-5">
                       <h3
-                        className="font-display text-sm tracking-wider uppercase mb-2 line-clamp-1 group-hover:text-[#592209] transition-colors duration-300"
-                        style={{ color: "#301607" }}
+                        className="font-display text-sm tracking-wider uppercase mb-2 line-clamp-1 group-hover:text-[#54202e] transition-colors duration-300"
+                        style={{ color: "#45232a" }}
                       >
                         {product.name}
                       </h3>
@@ -321,7 +321,7 @@ const ShopPage = () => {
                       </p>
                       <div className="flex items-center justify-between">
                         <div className="flex items-baseline gap-1.5">
-                          <span className="text-[#592209] font-bold text-lg">
+                          <span className="text-[#54202e] font-bold text-lg">
                             ₹{product.price.toLocaleString()}
                           </span>
                           {product.originalPrice && (

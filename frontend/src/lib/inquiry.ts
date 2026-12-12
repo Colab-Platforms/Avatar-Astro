@@ -68,8 +68,30 @@ async function postSimple(path: string, payload: unknown, fallback: string): Pro
   return { ok: false, message: typeof data?.error === "string" ? data.error : fallback };
 }
 
-export const submitContact = (f: { name: string; email: string; subject: string; message: string }) =>
+export const submitContact = (f: { name: string; email: string; phone?: string; subject: string; message: string }) =>
   postSimple("/contact/send", f, "We couldn't send your message right now. Please try again in a moment.");
 
-export const subscribeNewsletter = (email: string) =>
-  postSimple("/newsletter/subscribe", { email }, "We couldn't process your subscription right now. Please try again.");
+/**
+ * Newsletter sign-up. Resolves ok only when the server confirms it accepted the request.
+ * Each failure gets a message that says what actually went wrong (the server's generic
+ * "couldn't send your message" text is written for the contact form).
+ */
+export async function subscribeNewsletter(email: string): Promise<SubmitResult> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE_URL}/newsletter/subscribe`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
+    });
+  } catch {
+    return { ok: false, message: "We couldn't reach our server. Please check your connection and try again." };
+  }
+  const data = await res.json().catch(() => null);
+  if (res.ok && data?.success === true) return { ok: true };
+  if (res.status === 400) return { ok: false, message: data?.fields?.email || "Please enter a valid email address." };
+  if (res.status === 429) return { ok: false, message: "Too many attempts. Please wait a minute and try again." };
+  if (res.status === 502 || res.status === 503)
+    return { ok: false, message: "Newsletter sign-up is temporarily unavailable on our side. Please try again later." };
+  return { ok: false, message: "We couldn't complete your subscription. Please try again later." };
+}

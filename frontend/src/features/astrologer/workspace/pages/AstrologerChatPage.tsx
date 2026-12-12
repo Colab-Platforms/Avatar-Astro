@@ -19,10 +19,10 @@ export default function AstrologerChatPage() {
   const hasConversations = !!conversations && conversations.length > 0;
 
   return (
-    <div className="flex h-full overflow-hidden bg-[#FFFDF8]">
-      <aside className={`${sessionId ? "hidden" : "flex"} w-full flex-col border-r border-[#E9DDC9] lg:flex lg:w-[380px] lg:shrink-0`}>
-        <header className="shrink-0 border-b border-[#E9DDC9] px-4 py-4">
-          <h1 className="font-home-serif text-xl font-semibold text-[#2A1A10]">Chats</h1>
+    <div className="flex h-full overflow-hidden bg-[#FFF8F3]">
+      <aside className={`${sessionId ? "hidden" : "flex"} w-full flex-col border-r border-[#EBCBBE] lg:flex lg:w-[380px] lg:shrink-0`}>
+        <header className="shrink-0 border-b border-[#EBCBBE] px-4 py-4">
+          <h1 className="font-home-serif text-xl font-semibold text-[#45232A]">Chats</h1>
           <p className="mt-0.5 text-xs text-[#6E5D4E]">People who've started a conversation with you.</p>
         </header>
 
@@ -34,10 +34,10 @@ export default function AstrologerChatPage() {
           )}
           {!isLoading && !hasConversations && (
             <div className="flex flex-col items-center gap-3 px-6 py-14 text-center">
-              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#A8803A]/10 text-[#A8803A]">
+              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#B96F58]/10 text-[#B96F58]">
                 <MessageCircle className="h-6 w-6" aria-hidden="true" />
               </span>
-              <p className="font-home-serif text-lg font-semibold text-[#2A1A10]">No conversations yet</p>
+              <p className="font-home-serif text-lg font-semibold text-[#45232A]">No conversations yet</p>
               <p className="max-w-sm text-sm text-[#6E5D4E]">Chats started with you by visitors will show up here.</p>
             </div>
           )}
@@ -77,10 +77,10 @@ export default function AstrologerChatPage() {
           <ChatWindow sessionId={sessionId} role="ASTROLOGER" onBack={() => navigate("/astrologer-dashboard/chat")} />
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
-            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#A8803A]/10 text-[#A8803A]">
+            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#B96F58]/10 text-[#B96F58]">
               <MessageCircle className="h-7 w-7" aria-hidden="true" />
             </span>
-            <p className="font-home-serif text-lg font-semibold text-[#2A1A10]">Select a conversation</p>
+            <p className="font-home-serif text-lg font-semibold text-[#45232A]">Select a conversation</p>
             <p className="max-w-xs text-sm text-[#6E5D4E]">Choose a chat from the list to view its messages.</p>
           </div>
         )}

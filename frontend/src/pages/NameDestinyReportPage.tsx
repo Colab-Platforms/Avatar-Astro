@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { Loader2 } from "lucide-react";
+import { useScrollReveal } from "@/hooks/useScrollReveal";
 import { useTranslation } from "react-i18next";
 import i18n from "@/i18n";
 import AskDivyaSection from "@/features/guru/AskDivyaSection";
@@ -23,12 +25,12 @@ const emptyForm = (): FormState => ({ firstName: "", lastName: "", dob: "" });
 
 const inputStyle: React.CSSProperties = {
   width: "100%",
-  background: "#FBF5EC",
-  border: "1px solid rgba(89,34,9,0.2)",
-  borderBottom: "2px solid rgba(89,34,9,0.5)",
+  background: "#FFF8F3",
+  border: "1px solid rgba(84, 32, 46,0.2)",
+  borderBottom: "2px solid rgba(84, 32, 46,0.5)",
   borderRadius: 10,
   padding: "10px 14px",
-  color: "#301607",
+  color: "#45232a",
   fontSize: 16,
   minHeight: 46,
   outline: "none",
@@ -40,6 +42,14 @@ export default function NameDestinyReportPage() {
   const [form, setForm] = useState<FormState>(emptyForm());
   const [profile, setProfile] = useState<NameProfile | null>(null);
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const pageRef = useRef<HTMLDivElement>(null);
+  // Result sections, Ask Divya and the About section fade up once as they scroll into view.
+  useScrollReveal(
+    pageRef,
+    "[data-testid=recommendations], [data-testid=nd-results] > *, [data-testid=ask-divya]",
+    [profile],
+  );
 
   const today = localToday();
 
@@ -77,6 +87,8 @@ export default function NameDestinyReportPage() {
     }
     setError("");
     if (!requireSignIn(() => handleSubmit({ preventDefault() {} } as React.FormEvent))) return; // signed out: ask, keep the form, then run this once
+    if (submitting) return;
+    setSubmitting(true);
     try {
       const checkRes = await authedFetch(`${AUTH_API_BASE_URL}/name-analysis/check`, { method: "POST" });
       if (!checkRes.ok) {
@@ -87,6 +99,8 @@ export default function NameDestinyReportPage() {
     } catch (err) {
       if (!(err instanceof SignInRequiredError)) setError(i18n.t("namank.page.errUsage"));
       return;
+    } finally {
+      setSubmitting(false);
     }
     setError("");
     setProfile(result);
@@ -94,31 +108,38 @@ export default function NameDestinyReportPage() {
   }
 
   return (
-    <div style={{ maxWidth: 1200, margin: "0 auto", padding: "8px 20px 32px" }}>
+    <div ref={pageRef} className="mx-auto w-full max-w-[1600px] px-4 pb-8 pt-2 sm:px-6 lg:px-8">
+      {/* One width system for the whole page: up to 1600px, full width below that, padding scales with the screen. */}
       {!profile && (
-        <>
-          <header className="mx-auto mb-4 max-w-3xl px-4 pt-[88px] text-center sm:pt-12">
-            <p className="mb-2 text-[12.5px] font-semibold uppercase tracking-[0.3em] text-[#592209]">{t("namank.page.eyebrow")}</p>
-            <h1 className="t-h1 mb-3 text-[#301607]">
+        <div className="grid gap-6 pt-16 sm:pt-12 lg:pt-[94px] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-x-10 lg:gap-y-1 xl:gap-x-14">
+          {/* Source order is heading, carousel, form (the original reading order, kept on tablet and phone);
+              on desktop the carousel takes the left column and the heading and form sit on the right. */}
+          <div className="mx-auto w-full max-w-[640px] lg:col-start-2 lg:row-start-1 lg:mx-0 lg:max-w-none lg:self-start">
+          <header className="mb-2 text-center lg:text-left">
+            <p className="nd-rise mb-2 text-[12.5px] font-semibold uppercase tracking-[0.3em] text-[#54202e]">{t("namank.page.eyebrow")}</p>
+            <h1 className="nd-rise t-h1 text-[#45232a]" style={{ animationDelay: "0.08s" }}>
               {FEATURES.numerology.name}
             </h1>
-            <p className="t-lead mx-auto max-w-2xl text-[#4A2E1F]">{FEATURES.numerology.subtitle}</p>
+            <span aria-hidden="true" className="nd-line mx-auto lg:mx-0" />
+            <p className="nd-rise t-lead mx-auto max-w-2xl text-[#805B58] lg:mx-0" style={{ animationDelay: "0.2s" }}>{FEATURES.numerology.subtitle}</p>
           </header>
 
-          <p className="t-body mx-auto mb-2 max-w-2xl px-4 text-center text-foreground/75">
+          <p style={{ animationDelay: "0.28s" }} className="nd-rise t-body mx-auto mb-2 max-w-2xl text-center text-foreground/75 lg:mx-0 lg:mb-0 lg:text-left">
             {t("namank.page.intro")}
           </p>
-
-          <div id="celebrity-name-changes" style={{ scrollMarginTop: 90 }}>
-            <CelebrityCarousel />
           </div>
 
-          <form id="destiny-form" onSubmit={handleSubmit} noValidate style={{ maxWidth: 600, margin: "0 auto", padding: "16px 0 12px", scrollMarginTop: 100 }}>
-            <div style={{ textAlign: "center", marginBottom: 18 }}>
-              <h2 className="t-h2" style={{ color: "#301607", marginBottom: 6 }}>
+          <div id="celebrity-name-changes" className="min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start" style={{ scrollMarginTop: 90 }}>
+            <CelebrityCarousel inColumn />
+          </div>
+
+          <div className="nd-rise mx-auto w-full max-w-[640px] lg:col-start-2 lg:row-start-2 lg:mx-0 lg:max-w-none lg:self-start" style={{ animationDelay: "0.32s" }}>
+          <form id="destiny-form" onSubmit={handleSubmit} noValidate style={{ padding: "6px 0 4px", scrollMarginTop: 100 }}>
+            <div className="text-center lg:text-left" style={{ marginBottom: 6 }}>
+              <h2 className="t-h2" style={{ color: "#45232a", marginBottom: 6 }}>
                 {t("namank.page.detailsTitle")}
               </h2>
-              <p style={{ color: "#6B4A37", fontStyle: "italic", fontSize: 15 }}>{t("namank.page.freeNote")}</p>
+              <p style={{ color: "#805B58", fontStyle: "italic", fontSize: 15 }}>{t("namank.page.freeNote")}</p>
             </div>
 
             {error && (
@@ -127,50 +148,62 @@ export default function NameDestinyReportPage() {
               </div>
             )}
 
-            <div className="px-4 py-5 sm:px-7 sm:py-6" style={{ background: "#F5E9D6", border: "1px solid rgba(89,34,9,0.22)", borderRadius: 20, boxShadow: "0 8px 26px rgba(89,34,9,0.10)" }}>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2" style={{ marginBottom: 16 }}>
+            <div className="px-4 py-5 sm:px-7 sm:py-6 lg:py-5" style={{ background: "#FCEAE1", border: "1px solid rgba(84, 32, 46,0.22)", borderRadius: 20, boxShadow: "0 8px 26px rgba(84, 32, 46,0.10)" }}>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2" style={{ marginBottom: 14 }}>
                 <div>
-                  <label htmlFor="nd-first" style={{ display: "block", color: "#592209", fontWeight: 700, fontSize: 14, marginBottom: 6 }}>{t("namank.page.firstName")}</label>
-                  <input id="nd-first" style={inputStyle} maxLength={60} autoComplete="given-name" value={form.firstName} onChange={(e) => up("firstName", cleanNameInput(e.target.value))} placeholder={t("namank.page.firstPlaceholder")} />
+                  <label htmlFor="nd-first" style={{ display: "block", color: "#54202e", fontWeight: 700, fontSize: 14, marginBottom: 6 }}>{t("namank.page.firstName")}</label>
+                  <input id="nd-first" className="nd-input" style={inputStyle} maxLength={60} autoComplete="given-name" value={form.firstName} onChange={(e) => up("firstName", cleanNameInput(e.target.value))} placeholder={t("namank.page.firstPlaceholder")} />
                 </div>
                 <div>
-                  <label htmlFor="nd-last" style={{ display: "block", color: "#592209", fontWeight: 700, fontSize: 14, marginBottom: 6 }}>{t("namank.page.lastName")} <span style={{ opacity: 0.6, fontWeight: 400 }}>{t("namank.page.optional")}</span></label>
-                  <input id="nd-last" style={inputStyle} maxLength={60} autoComplete="family-name" value={form.lastName} onChange={(e) => up("lastName", cleanNameInput(e.target.value))} placeholder={t("namank.page.lastPlaceholder")} />
+                  <label htmlFor="nd-last" style={{ display: "block", color: "#54202e", fontWeight: 700, fontSize: 14, marginBottom: 6 }}>{t("namank.page.lastName")} <span style={{ opacity: 0.6, fontWeight: 400 }}>{t("namank.page.optional")}</span></label>
+                  <input id="nd-last" className="nd-input" style={inputStyle} maxLength={60} autoComplete="family-name" value={form.lastName} onChange={(e) => up("lastName", cleanNameInput(e.target.value))} placeholder={t("namank.page.lastPlaceholder")} />
                 </div>
               </div>
 
-              <div style={{ marginBottom: 20 }}>
-                <label htmlFor="nd-dob" style={{ display: "block", color: "#592209", fontWeight: 700, fontSize: 14, marginBottom: 6 }}>{t("namank.page.dob")}</label>
-                <input id="nd-dob" type="date" min="1900-01-01" max={today} style={inputStyle} value={form.dob} onChange={(e) => up("dob", e.target.value)} />
+              <div style={{ marginBottom: 16 }}>
+                <label htmlFor="nd-dob" style={{ display: "block", color: "#54202e", fontWeight: 700, fontSize: 14, marginBottom: 6 }}>{t("namank.page.dob")}</label>
+                <input id="nd-dob" className="nd-input" type="date" min="1900-01-01" max={today} style={inputStyle} value={form.dob} onChange={(e) => up("dob", e.target.value)} />
               </div>
 
               <button
                 type="submit"
+                className="nd-btn shadow-[0_0_30px_rgba(84,32,46,0.35)] disabled:opacity-80"
+                disabled={submitting}
+                aria-busy={submitting}
                 style={{
-                  width: "100%", padding: "14px 18px", background: "#592209", border: "none", borderRadius: 40,
-                  color: "#F5E9D6", fontWeight: 800, fontSize: 15, letterSpacing: "0.05em", textTransform: "uppercase",
-                  cursor: "pointer", boxShadow: "0 0 30px rgba(89,34,9,0.35)",
+                  width: "100%", padding: "14px 18px", background: "#54202e", border: "none", borderRadius: 40,
+                  color: "#FCEAE1", fontWeight: 800, fontSize: 15, letterSpacing: "0.05em", textTransform: "uppercase",
+                  cursor: submitting ? "progress" : "pointer",
                 }}
               >
-                {t("namank.page.submit")}
+                {submitting ? (
+                  <span className="inline-flex items-center justify-center gap-2">
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> {t("common.calculating", { defaultValue: "Calculating…" })}
+                  </span>
+                ) : (
+                  t("namank.page.submit")
+                )}
               </button>
             </div>
           </form>
-        </>
+          </div>
+
+        </div>
       )}
 
       {profile && (
-        <>
+        <div className="nd-rise">
           <div id="celebrity-name-changes" style={{ scrollMarginTop: 90 }}>
             <CelebrityCarousel />
           </div>
           <RecommendedSpellings profile={profile} />
           <NameDestinyReport profile={profile} />
-        </>
+        </div>
       )}
 
       {profile && (
         <AskDivyaSection
+          wide
           feature="numerology"
           context={`Name: ${profile.name}. Born ${profile.dob}. Destiny ${profile.destiny.result}, Soul Urge ${profile.soulUrge.result}, Personality ${profile.personality.result}, Chaldean ${profile.chaldean.result}, Life Path ${profile.lifePath.result}, Birth number ${profile.birth.result}.`}
         />

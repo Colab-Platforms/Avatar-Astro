@@ -10,7 +10,7 @@ const SHIMMER_CSS = `
     }
   }
   .shop-shimmer-bg {
-    background: linear-gradient(90deg, #F0DFC7 25%, #FBF5EC 50%, #F0DFC7 75%);
+    background: linear-gradient(90deg, #F5DCD0 25%, #FFF8F3 50%, #F5DCD0 75%);
     background-size: 200% 100%;
     animation: shop-shimmer 1.6s infinite linear;
   }
@@ -21,8 +21,8 @@ export const ShopCardSkeleton = () => (
     style={{
       background: '#FFFFFF',
       borderRadius: 18,
-      border: '1.5px solid rgba(89,34,9,0.13)',
-      boxShadow: '0 4px 20px rgba(89,34,9,0.2)',
+      border: '1.5px solid rgba(84, 32, 46,0.13)',
+      boxShadow: '0 4px 20px rgba(84, 32, 46,0.2)',
       overflow: 'hidden',
     }}
   >

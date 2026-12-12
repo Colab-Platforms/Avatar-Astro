@@ -71,10 +71,10 @@ export function lifePathWorking(dob: string) {
 
 export const INSIGHT_TABS = [
   { key: "love", label: "Love", image: loveInsightImg, color: "#9B2C1D" },
-  { key: "career", label: "Career", image: careerInsightImg, color: "#592209" },
-  { key: "money", label: "Money", image: moneyInsightImg, color: "#301607" },
-  { key: "health", label: "Health", image: healthInsightImg, color: "#592209" },
-  { key: "spirituality", label: "Spirituality", image: spiritualityInsightImg, color: "#592209" },
+  { key: "career", label: "Career", image: careerInsightImg, color: "#54202e" },
+  { key: "money", label: "Money", image: moneyInsightImg, color: "#45232a" },
+  { key: "health", label: "Health", image: healthInsightImg, color: "#54202e" },
+  { key: "spirituality", label: "Spirituality", image: spiritualityInsightImg, color: "#54202e" },
 ] as const;
 
 export const INSIGHT_EXTRA: Record<string, { advice: string; pattern: string; focus: string; growth: string }> = {

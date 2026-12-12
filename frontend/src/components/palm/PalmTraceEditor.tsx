@@ -129,9 +129,9 @@ export function PalmTraceEditor({ photo, lines, busy, reportError, onLine, onSub
   };
 
   const correctionSelect = (label: string, values: string[], value: string | undefined, update: (value: string) => void) => (
-    <label className="block space-y-1.5 text-sm font-medium text-[#301607]">
+    <label className="block space-y-1.5 text-sm font-medium text-[#45232a]">
       <span>{label}</span>
-      <select className="block min-h-11 w-full rounded-lg border border-[#592209]/25 bg-[#FBF5EC] px-3 text-[#301607] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E58A45]" value={value ?? ""} disabled={busy || !!current.length} onChange={(e) => update(e.target.value)}>
+      <select className="block min-h-11 w-full rounded-lg border border-[#54202e]/25 bg-[#FFF8F3] px-3 text-[#45232a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B96F58]" value={value ?? ""} disabled={busy || !!current.length} onChange={(e) => update(e.target.value)}>
         <option value="">{t("palm.standard.unset")}</option>
         {values.map((choice) => <option key={choice} value={choice}>{t(`palm.standard.values.${choice}`)}</option>)}
       </select>
@@ -141,20 +141,20 @@ export function PalmTraceEditor({ photo, lines, busy, reportError, onLine, onSub
   return (
     <section data-testid="palm-tracing" className="space-y-6">
       <header className="space-y-2">
-        <h1 className="t-h1 text-2xl text-[#301607] sm:text-3xl">{t("palm.standard.traceTitle")}</h1>
-        <p className="max-w-[68ch] text-sm leading-relaxed text-[#4A2E1F] sm:text-base">{t("palm.standard.traceIntro")}</p>
+        <h1 className="t-h1 text-2xl text-[#45232a] sm:text-3xl">{t("palm.standard.traceTitle")}</h1>
+        <p className="max-w-[68ch] text-sm leading-relaxed text-[#805B58] sm:text-base">{t("palm.standard.traceIntro")}</p>
       </header>
       <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-8">
         <div className="flex min-w-0 flex-col items-center space-y-3 md:items-start">
           <PalmPhoto photo={photo} paths={paths} enhanced={enhanced} cursor={cursor}
             onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp}
             onPointerCancel={() => { pointer.current = null; }} onKeyDown={onKeyDown} />
-          {photo.enhancedUrl && <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm text-[#301607]">
-            <input type="checkbox" className="h-4 w-4 accent-[#592209]" checked={enhanced} onChange={(e) => setEnhanced(e.target.checked)} />
+          {photo.enhancedUrl && <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm text-[#45232a]">
+            <input type="checkbox" className="h-4 w-4 accent-[#54202e]" checked={enhanced} onChange={(e) => setEnhanced(e.target.checked)} />
             {t("palm.standard.enhance")}
           </label>}
         </div>
-        <div className="min-w-0 space-y-4 rounded-2xl border border-[#592209]/15 bg-[#FBF5EC] p-4 shadow-sm sm:p-6">
+        <div className="min-w-0 space-y-4 rounded-2xl border border-[#54202e]/15 bg-[#FFF8F3] p-4 shadow-sm sm:p-6">
           <div className="grid grid-cols-2 gap-2.5" aria-label={t("palm.standard.linesTitle")}>
             {PALM_LINES.map((id) => (
               <Button key={id} type="button" variant={active === id ? "default" : "outline"} aria-pressed={active === id}
@@ -167,17 +167,17 @@ export function PalmTraceEditor({ photo, lines, busy, reportError, onLine, onSub
               </Button>
             ))}
           </div>
-          <p className="text-sm leading-relaxed text-[#4A2E1F]" aria-live="polite">{t(`palm.standard.guide.${active}`)}</p>
+          <p className="text-sm leading-relaxed text-[#805B58]" aria-live="polite">{t(`palm.standard.guide.${active}`)}</p>
           {error && <p className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive" role="alert">{error}</p>}
           <div className="flex flex-wrap gap-2.5">
             <Button type="button" className="min-h-11 rounded-xl" data-testid="palm-confirm-trace" onClick={() => confirm(current)} disabled={busy || current.length < TRACE.MIN_POINTS}>
               {t("palm.standard.confirmTrace")}
             </Button>
-            <Button type="button" variant="outline" className="min-h-11 rounded-xl border-[#592209]/30 text-[#301607]" disabled={busy || !current.length}
+            <Button type="button" variant="outline" className="min-h-11 rounded-xl border-[#54202e]/30 text-[#45232a]" disabled={busy || !current.length}
               onClick={() => { setDrafts((prev) => ({ ...prev, [active]: current.slice(0, -1) })); setError(null); }}>
               {t("palm.standard.undo")}
             </Button>
-            <Button type="button" variant="outline" className="min-h-11 rounded-xl border-[#592209]/30 text-[#301607]" disabled={busy || (!current.length && !saved)}
+            <Button type="button" variant="outline" className="min-h-11 rounded-xl border-[#54202e]/30 text-[#45232a]" disabled={busy || (!current.length && !saved)}
               onClick={() => { setDrafts((prev) => ({ ...prev, [active]: undefined })); onLine(active, undefined); setError(null); }}>
               {t("palm.standard.resetLine")}
             </Button>
@@ -186,7 +186,7 @@ export function PalmTraceEditor({ photo, lines, busy, reportError, onLine, onSub
             <Button type="button" variant="secondary" className="min-h-11 rounded-xl" disabled={busy} onClick={() => mark("NOT_VISIBLE")}>{t("palm.standard.markMissing")}</Button>
             <Button type="button" variant="secondary" className="min-h-11 rounded-xl" disabled={busy} onClick={() => mark("UNCERTAIN")}>{t("palm.standard.markUncertain")}</Button>
           </div>
-          {saved && savedLine.path && <div className="space-y-3 border-t border-[#592209]/10 pt-3">
+          {saved && savedLine.path && <div className="space-y-3 border-t border-[#54202e]/10 pt-3">
             {correctionSelect(t("palm.standard.continuity"), ["continuous"], confirmations?.continuity,
               (value) => amend({ continuity: value === "continuous" ? value : undefined }))}
             {active === "heart" && correctionSelect(t("palm.standard.heartEnd"), ["Jupiter", "Saturn", "between", "other"], confirmations?.terminationRegion,
@@ -201,8 +201,8 @@ export function PalmTraceEditor({ photo, lines, busy, reportError, onLine, onSub
           </div>}
         </div>
       </div>
-      <div className="space-y-3 rounded-2xl border border-[#592209]/15 bg-[#FBF5EC] p-4 shadow-sm sm:p-6">
-        <p className="text-sm text-[#6B4A37]" aria-live="polite">
+      <div className="space-y-3 rounded-2xl border border-[#54202e]/15 bg-[#FFF8F3] p-4 shadow-sm sm:p-6">
+        <p className="text-sm text-[#805B58]" aria-live="polite">
           {t(dirty ? "palm.standard.pendingDraft" : detectedCount ? "palm.standard.traceReady" : "palm.standard.traceNeeded", { count: detectedCount })}
         </p>
         {reportError && <p className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive" role="alert">{reportError}</p>}
@@ -210,7 +210,7 @@ export function PalmTraceEditor({ photo, lines, busy, reportError, onLine, onSub
           <Button type="button" className="min-h-11 rounded-xl px-5" data-testid="palm-generate" onClick={onSubmit} disabled={busy || dirty || !detectedCount}>
             {t(busy ? "palm.standard.generating" : reportError ? "palm.standard.retryReport" : "palm.standard.generate")}
           </Button>
-          <Button type="button" variant="outline" className="min-h-11 rounded-xl border-[#592209]/30 px-5 text-[#301607]" onClick={onRetake}>{t("palm.standard.retake")}</Button>
+          <Button type="button" variant="outline" className="min-h-11 rounded-xl border-[#54202e]/30 px-5 text-[#45232a]" onClick={onRetake}>{t("palm.standard.retake")}</Button>
         </div>
       </div>
     </section>

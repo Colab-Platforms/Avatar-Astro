@@ -1,9 +1,9 @@
 /* ── Compatibility heart hub (centre of the two partner rings) ── */
 .love-hub { position: relative; width: 112px; height: 112px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%;
   background: radial-gradient(circle at 50% 45%, #5A2208 0%, #3A1505 55%, #1F0B03 100%);
-  box-shadow: 0 0 0 1px rgba(233, 184, 114, 0.55), 0 10px 26px rgba(89, 34, 9, 0.35), inset 0 0 18px rgba(0, 0, 0, 0.45); }
-.love-hub-halo { position: absolute; inset: -6px; border-radius: 50%; border: 1px solid rgba(229, 138, 69, 0.55); animation: love-halo 3s ease-in-out infinite; }
-.love-heart { position: relative; filter: drop-shadow(0 0 10px rgba(229, 138, 69, 0.7)); animation: love-beat 2.4s ease-in-out infinite; }
+  box-shadow: 0 0 0 1px rgba(233, 184, 114, 0.55), 0 10px 26px rgba(84, 32, 46, 0.35), inset 0 0 18px rgba(0, 0, 0, 0.45); }
+.love-hub-halo { position: absolute; inset: -6px; border-radius: 50%; border: 1px solid rgba(185, 111, 88, 0.55); animation: love-halo 3s ease-in-out infinite; }
+.love-heart { position: relative; filter: drop-shadow(0 0 10px rgba(185, 111, 88, 0.7)); animation: love-beat 2.4s ease-in-out infinite; }
 .love-spark { position: absolute; animation: love-float 3.6s ease-in-out infinite; }
 .love-spark-1 { top: 14px; right: 16px; }
 .love-spark-2 { bottom: 18px; left: 16px; animation-delay: 1.2s; }
@@ -18,7 +18,7 @@
 @media (prefers-reduced-motion: reduce) { .tarot-face .tarot-art { transition: none; transform: none !important; } }
 
 /* Keyboard focus ring for the selectable tarot fan cards */
-div[role="button"][aria-label^="Choose card"]:focus-visible { outline: 3px solid #E58A45; outline-offset: 4px; border-radius: 14px; }
+div[role="button"][aria-label^="Choose card"]:focus-visible { outline: 3px solid #B96F58; outline-offset: 4px; border-radius: 14px; }
 
 /* Navbar tagline under the MyBhagya Astro wordmark */
 nav.navbar-gerua .nav-tagline { color: #F3D8AA; font-family: "DM Sans", system-ui, sans-serif; white-space: nowrap; }
@@ -49,31 +49,31 @@ nav.navbar-gerua .nav-tagline { color: #F3D8AA; font-family: "DM Sans", system-u
 /* ── Zodiac cards: light parchment surface, gerua type, warm-brown line art ── */
 .zodiac-card-body {
   background:
-    radial-gradient(ellipse 80% 46% at 50% 20%, rgba(229, 138, 69, 0.22) 0%, transparent 72%),
-    linear-gradient(165deg, #FFFBF4 0%, #F9EDD9 55%, #F1DFC5 100%);
-  border-color: rgba(89, 34, 9, 0.28);
-  box-shadow: 0 10px 28px rgba(89, 34, 9, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    radial-gradient(ellipse 80% 46% at 50% 20%, rgba(185, 111, 88, 0.22) 0%, transparent 72%),
+    linear-gradient(165deg, #FFF8F3 0%, #F9EDD9 55%, #F1DFC5 100%);
+  border-color: rgba(84, 32, 46, 0.28);
+  box-shadow: 0 10px 28px rgba(84, 32, 46, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 .zodiac-card-body::before {
   content: ""; position: absolute; top: 0; left: 22%; right: 22%; height: 3px; z-index: 2;
-  background: linear-gradient(90deg, transparent, #E58A45, transparent); border-radius: 0 0 4px 4px;
+  background: linear-gradient(90deg, transparent, #B96F58, transparent); border-radius: 0 0 4px 4px;
 }
-.home-light .zodiac-card-body .zodiac-card-name { color: #592209; }
-.home-light .group:hover .zodiac-card-body .zodiac-card-name { color: #461B07; }
-.home-light .zodiac-card-body p { color: #4A2E1F; }
-.home-light .zodiac-card-body p.text-xs { color: #6B4A37; }
-.home-light .zodiac-card-body .flex-wrap span { color: #592209; background: rgba(89, 34, 9, 0.07); border-color: rgba(89, 34, 9, 0.3); }
+.home-light .zodiac-card-body .zodiac-card-name { color: #54202e; }
+.home-light .group:hover .zodiac-card-body .zodiac-card-name { color: #722E40; }
+.home-light .zodiac-card-body p { color: #805B58; }
+.home-light .zodiac-card-body p.text-xs { color: #805B58; }
+.home-light .zodiac-card-body .flex-wrap span { color: #54202e; background: rgba(84, 32, 46, 0.07); border-color: rgba(84, 32, 46, 0.3); }
 /* pale-blue illustrations -> warm brown line art */
 .zodiac-card-body img { filter: invert(1) brightness(0.7) contrast(1.4); }
-.zodiac-card-body:hover { box-shadow: 0 16px 36px rgba(89, 34, 9, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.8); }
+.zodiac-card-body:hover { box-shadow: 0 16px 36px rgba(84, 32, 46, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.8); }
 
 /* ═══════════════════════════════════════════════════════════════════════════
    Astrolabe loaders (Birth Chart, Compatibility, Ratna, route fallback)
    Light parchment page; the loader itself is a deep-chocolate / gold astrolabe
    disc (public/images/loader/astrolabe.webp) turning slowly, with a pulsing sun.
    ═══════════════════════════════════════════════════════════════════════════ */
-.load-screen, .loading-screen { background: #F5E9D6 !important; }
-.orbital-fullscreen, .ratna-loader { background: #FBF5EC !important; }
+.load-screen, .loading-screen { background: #FCEAE1 !important; }
+.orbital-fullscreen, .ratna-loader { background: #FFF8F3 !important; }
 
 .load-cosmos, .loading-cosmos, .orbital-stage {
   position: relative; width: min(320px, 74vw); height: min(320px, 74vw);
@@ -99,12 +99,12 @@ nav.navbar-gerua .nav-tagline { color: #F3D8AA; font-family: "DM Sans", system-u
 .orb-core::after, .orbit-center::after { display: none !important; }
 @keyframes astrolabe-sun { 0%, 100% { opacity: 0.55; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1.18); } }
 
-.load-name { color: #301607 !important; opacity: 1 !important; letter-spacing: 0.12em; text-shadow: none; }
-.load-step, .loading-step { color: #301607 !important; opacity: 0.6; text-shadow: none; font-size: 13px; }
-.load-step.active, .loading-step.active { color: #592209 !important; opacity: 1; font-weight: 700; text-shadow: none; }
-.load-step.done, .loading-step.done { color: #6B4A37 !important; opacity: 0.9; }
-.orbital-step { color: #301607; }
-.orbital-step-dot { background: #592209; }
+.load-name { color: #45232a !important; opacity: 1 !important; letter-spacing: 0.12em; text-shadow: none; }
+.load-step, .loading-step { color: #45232a !important; opacity: 0.6; text-shadow: none; font-size: 13px; }
+.load-step.active, .loading-step.active { color: #54202e !important; opacity: 1; font-weight: 700; text-shadow: none; }
+.load-step.done, .loading-step.done { color: #805B58 !important; opacity: 0.9; }
+.orbital-step { color: #45232a; }
+.orbital-step-dot { background: #54202e; }
 @media (prefers-reduced-motion: reduce) {
   .load-cosmos::before, .loading-cosmos::before, .orbital-stage::before, .orb-core, .orbit-center, .orbital-core { animation: none !important; }
 }
