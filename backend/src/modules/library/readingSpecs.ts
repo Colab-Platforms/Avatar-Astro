@@ -151,6 +151,19 @@ export const SPECS: CaptureSpec[] = [
       return { kind: "conversation", feature: "inner-voice", user, assistant: parts.join("\n\n"), conversationId: cid ?? null };
     },
   },
+  simple("POST", /^\/inner-voice\/karma\/reply$/, "karma", "Karma reading", dataBody),
+  simple("POST", /^\/inner-voice\/shloka\/reply$/, "shloka", "Sacred shloka", dataBody),
+  {
+    // AI Guru text chat: the reply is written on the server, so the saved exchange is exactly what was shown.
+    method: "POST", path: /^\/inner-voice\/guru\/reply$/,
+    build: (req, body) => {
+      if (body?.data?.action !== "REPLY") return null;
+      const user = str((req.body as any)?.message, 1000);
+      const assistant = typeof body.data.reply?.message === "string" ? body.data.reply.message : "";
+      if (!user || !assistant) return null;
+      return { kind: "conversation", feature: "ai-guru", user, assistant, conversationId: str((req.body as any)?.conversationId, 40) ?? null };
+    },
+  },
   {
     // The shared Groq chat proxy serves Karma, Sacred Shloka and AI Guru. The client says which one (a label only).
     method: "POST", path: /^\/ai\/chat$/,

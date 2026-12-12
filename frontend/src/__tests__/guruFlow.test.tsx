@@ -3,27 +3,31 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-vi.mock("@/lib/knowledge", () => ({ withKnowledge: vi.fn(async (_question: string, base: unknown) => base) }));
+// The server writes the whole reply (screening, daily limit, verses, chart, prompt and checks): askGuru is MOCKED so the chat page is tested without a server.
+// The sidebar memory switch loads saved settings; stubbed so it never makes a real request here.
+vi.mock("@/lib/innerVoiceState", () => ({
+  // Plain functions, not vi.fn(), so mock resets between tests cannot clear them.
+  fetchInnerVoiceState: async () => ({ profile: { memoryOn: true, memory: "" }, history: [], done: [] }),
+  setGuruMemory: async () => ({ memoryOn: true, memory: "" }),
+  clearGuruMemory: async () => ({ memoryOn: true, memory: "" }),
+}));
+// The sidebar lists saved chats; stubbed so no real request is made.
+vi.mock("@/lib/authClient", async (orig) => ({ ...(await orig<object>()), authRequest: async () => ({ items: [] }) }));
 vi.mock("@/lib/guruChat", async (orig) => ({ ...(await orig<object>()), askGuru: vi.fn() }));
-// The server-side checks around every message (screening and the free daily session) are MOCKED so the chat can be tested without a server.
-vi.mock("@/lib/chatScreen", () => ({ screenChatMessage: vi.fn() }));
-vi.mock("@/lib/dailyChatLimit", async (orig) => ({ ...(await orig<object>()), fetchDailyChatStatus: vi.fn(), consumeDailyChatSession: vi.fn() }));
+vi.mock("@/lib/dailyChatLimit", async (orig) => ({ ...(await orig<object>()), fetchDailyChatStatus: vi.fn() }));
 vi.mock("@/features/auth/components/GoogleAuthButton", () => ({ GoogleAuthButton: () => <button type="button">Google</button> }));
 
 import InnerVoiceChat from "@/pages/InnerVoiceChat";
 import SignInPrompt from "@/components/SignInPrompt";
 import AskDivyaSection from "@/features/guru/AskDivyaSection";
 import { askGuru } from "@/lib/guruChat";
-import { screenChatMessage } from "@/lib/chatScreen";
-import { fetchDailyChatStatus, consumeDailyChatSession } from "@/lib/dailyChatLimit";
+import { fetchDailyChatStatus } from "@/lib/dailyChatLimit";
 import { useDailyChatLimitStore } from "@/store/dailyChatLimitStore";
 import { useAuthStore } from "@/store/authStore";
 import { useSignInPrompt } from "@/lib/authedFetch";
 import { saveHandoff, takeHandoff } from "@/lib/guruHandoff";
 import { ASTROLOGERS } from "@/data/astrologers";
-import { assignPersona, eligibleProfiles, personaInstruction } from "@/lib/guruPersona";
 import { guruTiming } from "@/lib/guruTiming";
-import * as karmaCalendar from "@/lib/karmaCalendar";
 
 beforeAll(() => {
   class IO {
@@ -41,13 +45,16 @@ beforeAll(() => {
 
 const signIn = () => useAuthStore.setState({ user: { id: "u1" } as never, accessToken: "tok", refreshToken: "ref", isAuthenticated: true });
 const signOut = () => useAuthStore.setState({ user: null, accessToken: null, refreshToken: null, isAuthenticated: false });
-const reply = { type: "gathering" as const, message: "Here is a thoughtful reply." };
+const turn = (message: string) => ({ action: "REPLY" as const, turn: { type: "gathering" as const, message }, session: null });
+const reply = turn("Here is a thoughtful reply.");
 
 // The tests run without the visual waits; the timing tests below set their own values.
 const REAL_TIMING = { ...guruTiming };
 const fastTiming = () => Object.assign(guruTiming, { searchMinMs: 0, typingMinMs: 0, typingPerCharMs: 0, typingMaxMs: 0 });
 
 beforeEach(() => {
+  // No real requests: with a backend running locally, a refused one would sign the test user out.
+  vi.stubGlobal("fetch", async () => new Response("{}", { status: 404 }));
   fastTiming();
   vi.clearAllMocks();
   sessionStorage.clear();
@@ -55,40 +62,8 @@ beforeEach(() => {
   useSignInPrompt.setState({ open: false, pending: null });
   signOut();
   vi.mocked(askGuru).mockResolvedValue(reply);
-  vi.mocked(screenChatMessage).mockResolvedValue({ action: "ALLOW" });
   vi.mocked(fetchDailyChatStatus).mockResolvedValue({ status: "NOT_STARTED", allowed: true, remainingSeconds: 0, startedAt: null, expiresAt: null, nextAvailableAt: null });
-  vi.mocked(consumeDailyChatSession).mockResolvedValue({ status: "ACTIVE", allowed: true, remainingSeconds: 300, startedAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 300_000).toISOString(), nextAvailableAt: null });
   useDailyChatLimitStore.getState().setSession({ status: "NOT_STARTED", allowed: true, remainingSeconds: 0, startedAt: null, expiresAt: null, nextAvailableAt: null });
-});
-
-describe("persona assignment", () => {
-  it("matches expertise to the question and the feature the user came from", () => {
-    const tarot = assignPersona(ASTROLOGERS, "What does my card mean?", "tarot", [], () => 0);
-    expect(tarot?.profile.expertise).toContain("Tarot Reading");
-    const palm = assignPersona(ASTROLOGERS, "Tell me about my hand", "palm", [], () => 0);
-    expect(palm?.profile.expertise.some((e) => e === "Palmistry" || e === "Face Reading")).toBe(true);
-  });
-
-  it("does not hand every conversation to the same profile", () => {
-    const first = assignPersona(ASTROLOGERS, "hello", undefined, [], () => 0)!;
-    const next = assignPersona(ASTROLOGERS, "hello", undefined, [first.profile.id], () => 0)!;
-    expect(next.profile.id).not.toBe(first.profile.id);
-  });
-
-  it("returns null for an empty list and ignores the invented online flag of placeholder profiles only", () => {
-    expect(assignPersona([], "hi")).toBeNull();
-    const real = { ...ASTROLOGERS[0], demo: false, online: false };
-    const sample = { ...ASTROLOGERS[1], demo: true, online: false };
-    expect(eligibleProfiles([real])).toEqual([]); // a real profile that is offline is skipped
-    expect(eligibleProfiles([sample])).toEqual([sample]); // availability of a placeholder is not real data
-  });
-
-  it("frames the answer as AI-guided and never as a human", () => {
-    const text = personaInstruction(assignPersona(ASTROLOGERS, "career", undefined, [], () => 0));
-    expect(text).toMatch(/You are an AI/);
-    expect(text).toMatch(/Never say or imply that you are a human/);
-    expect(personaInstruction(null)).toBe("");
-  });
 });
 
 describe("handoff storage", () => {
@@ -181,72 +156,52 @@ const mountChat = async () => {
   return view;
 };
 
-/** Mounts the chat and waits for the guru search to finish and a profile to be assigned. */
+/** Mounts the chat. The one guide is there at once: there is nothing to search for. */
 const mountReady = async () => {
   await mountChat();
-  await screen.findByTestId("persona-header", {}, { timeout: 4000 });
+  await screen.findByTestId("guru-header");
 };
 
 describe("Divya Margdarshak conversation", () => {
   const handoff = { question: "Will Saturn affect my career?", feature: "birthChart", featureName: "Janma Kundali", context: "Chandra Rashi: Karka. Lagna: Vrishabha." };
 
-  it("has no hardcoded human identity or invented statistics", async () => {
+  it("has one AI guide from the start: no search, no changing profile, no invented identity or statistics", async () => {
     signIn();
-    guruTiming.searchMinMs = 600; // keep the search screen up so the state before assignment can be checked
-    await mountChat();
+    await mountReady();
     const text = document.body.textContent ?? "";
-    expect(text).not.toMatch(/Rameshwar|Pandit Ji|40\+|120K|12K\+ Reviews|Online · Available/);
-    // The product name appears once (sidebar); no profile card or header before a guru is assigned.
-    expect(screen.queryByTestId("persona-header")).toBeNull();
-    expect(screen.queryByTestId("persona-card")).toBeNull();
-    expect(screen.getAllByText("Divya Margdarshak").length).toBeLessThanOrEqual(2); // sidebar name and the composer label
+    expect(text).not.toMatch(/Rameshwar|Pandit Ji|40\+|120K|12K\+ Reviews|Online · Available|Searching for/);
+    expect(screen.getByTestId("guru-header")).toHaveTextContent("Divya Margdarshak");
+    expect(screen.getByTestId("guru-header")).toHaveTextContent("AI");
+    for (const id of ["searching-guru", "persona-card", "persona-header"]) expect(screen.queryByTestId(id)).toBeNull();
+    for (const a of ASTROLOGERS) expect(text).not.toContain(a.name);
   });
 
-  it("signed in: searches, assigns a profile, answers once using the profile's expertise and the result context", async () => {
+  it("signed in: answers a handoff question once, with the result context and no prompt text", async () => {
     signIn();
-    guruTiming.searchMinMs = 800; // long enough to see the searching screen
     saveHandoff(handoff);
     await mountChat();
-
-    const searching = await screen.findByTestId("searching-guru");
-    expect(searching).toHaveTextContent("Searching for an available Guru...");
-    expect(screen.getByTestId("searching-status")).toHaveTextContent("Finding an available Guru...");
-    expect(askGuru).not.toHaveBeenCalled(); // nothing is asked until a profile is assigned
-
     expect(await screen.findByText("Here is a thoughtful reply.", {}, { timeout: 4000 })).toBeInTheDocument();
-    expect(screen.queryByTestId("searching-guru")).toBeNull();
     expect(askGuru).toHaveBeenCalledTimes(1);
-    const [, sent, , , extra] = vi.mocked(askGuru).mock.calls[0];
-    expect(sent).toBe("Will Saturn affect my career?");
-    expect(extra).toContain("Lean your guidance toward this area of expertise");
-    expect(extra).toContain("You are an AI guide");
-    expect(extra).toContain("Chandra Rashi: Karka. Lagna: Vrishabha.");
-    expect(extra).toContain("Janma Kundali");
-
-    // The assigned profile comes from the astrologer data and is labelled AI-guided, with no online status.
-    const card = screen.getByTestId("persona-card");
-    expect(ASTROLOGERS.some((a) => card.textContent?.includes(a.name))).toBe(true);
-    expect(within(card).getByTestId("ai-guided-label")).toHaveTextContent("Guided response based on this astrologer's area of expertise");
-    expect(document.body.textContent).not.toMatch(/Online ·|Available for Consultation/);
+    const [ask] = vi.mocked(askGuru).mock.calls[0];
+    expect(ask.message).toBe("Will Saturn affect my career?");
+    expect(ask.handoff?.context).toContain("Chandra Rashi: Karka. Lagna: Vrishabha.");
+    expect(ask.handoff?.featureName).toContain("Janma Kundali");
+    expect(JSON.stringify(ask)).not.toMatch(/You are|Lean your guidance/); // no prompt text leaves the browser
     expect(screen.getByText("Will Saturn affect my career?")).toBeInTheDocument();
     expect(screen.getByTestId("result-context-note")).toHaveTextContent("Janma Kundali");
   });
 
-  it("a follow-up keeps the same profile, shows no new search, and still sends the context", async () => {
+  it("a follow-up still sends the context and the earlier messages", async () => {
     signIn();
     saveHandoff(handoff);
     await mountChat();
     await screen.findByText("Here is a thoughtful reply.", {}, { timeout: 4000 });
-    const nameBefore = screen.getByTestId("persona-header").textContent;
-
     const box = screen.getByLabelText("Message Divya Margdarshak");
     fireEvent.change(box, { target: { value: "And what about relationships?" } });
     fireEvent.keyDown(box, { key: "Enter" });
     await waitFor(() => expect(askGuru).toHaveBeenCalledTimes(2));
-    expect(screen.queryByTestId("searching-guru")).toBeNull();
-    expect(screen.getByTestId("persona-header").textContent).toBe(nameBefore);
-    expect(vi.mocked(askGuru).mock.calls[1][4]).toContain("Chandra Rashi: Karka");
-    expect(vi.mocked(askGuru).mock.calls[1][0].length).toBeGreaterThan(0); // earlier messages are sent as history
+    expect(vi.mocked(askGuru).mock.calls[1][0].handoff?.context).toContain("Chandra Rashi: Karka");
+    expect(vi.mocked(askGuru).mock.calls[1][0].history.length).toBeGreaterThan(0);
   });
 
   it("signed out: nothing is sent before login; after login the question is answered once", async () => {
@@ -308,8 +263,7 @@ describe("redesigned welcome screen", () => {
 
     fireEvent.keyDown(box, { key: "Enter" });
     await waitFor(() => expect(askGuru).toHaveBeenCalledTimes(1), { timeout: 4000 });
-    expect(vi.mocked(askGuru).mock.calls[0][4]).toContain("Topic chosen by the user: Career & Finance");
-    expect(vi.mocked(askGuru).mock.calls[0][4]).toContain("Do not give financial, investment or legal advice");
+    expect(vi.mocked(askGuru).mock.calls[0][0].topicId).toBe("career");
   });
 
   it("clicking the selected topic again clears it", async () => {
@@ -319,65 +273,6 @@ describe("redesigned welcome screen", () => {
     fireEvent.click(rel);
     expect(rel).toHaveAttribute("aria-checked", "false");
     expect(screen.queryByTestId("topic-starters")).toBeNull();
-  });
-});
-
-describe("active guru search on entry", () => {
-  beforeEach(() => signIn());
-
-  it("starts searching on entry, then opens with the assigned profile's real name and avatar, without sending anything", async () => {
-    guruTiming.searchMinMs = 600;
-    await mountChat();
-    expect(screen.getByTestId("searching-guru")).toHaveTextContent("Searching for an available Guru...");
-    const header = await screen.findByTestId("persona-header", {}, { timeout: 4000 });
-    expect(screen.queryByTestId("searching-guru")).toBeNull();
-    expect(ASTROLOGERS.some((a) => header.textContent?.includes(a.name))).toBe(true);
-    expect(within(header).getByRole("img", { hidden: true }) ?? header).toBeTruthy();
-    expect(screen.getByLabelText("Message Divya Margdarshak")).toBeInTheDocument();
-    expect(askGuru).not.toHaveBeenCalled();
-  });
-
-  it("keeps the same assigned profile for the whole conversation", async () => {
-    await mountReady();
-    const name = screen.getByTestId("persona-header").textContent;
-    const box = screen.getByLabelText("Message Divya Margdarshak");
-    fireEvent.change(box, { target: { value: "Hello" } });
-    fireEvent.keyDown(box, { key: "Enter" });
-    await screen.findByText("Here is a thoughtful reply.", {}, { timeout: 4000 });
-    expect(screen.getByTestId("persona-header").textContent).toBe(name);
-    expect(screen.getAllByTestId("persona-header")).toHaveLength(1);
-  });
-
-  it("never assigns an offline profile", () => {
-    const pool = ASTROLOGERS.map((a) => ({ ...a, demo: false, online: a.id === "a2" }));
-    for (let i = 0; i < 20; i++) expect(assignPersona(pool, "hello", undefined, [], Math.random)?.profile.id).toBe("a2");
-    expect(assignPersona(pool.map((a) => ({ ...a, online: false })), "hello")).toBeNull();
-  });
-
-  it("shows a friendly message with a retry, and no chat, when no profile is available", async () => {
-    const mod = await import("@/data/astrologers");
-    const saved = mod.ASTROLOGERS.splice(0, mod.ASTROLOGERS.length);
-    try {
-      await mountChat();
-      const none = await screen.findByTestId("no-guru", {}, { timeout: 4000 });
-      expect(none).toHaveTextContent("No Guru is currently available.");
-      expect(none).toHaveTextContent("Please try again shortly.");
-      expect(screen.queryByTestId("persona-header")).toBeNull();
-      expect(screen.queryByLabelText("Message Divya Margdarshak")).toBeNull();
-      expect(askGuru).not.toHaveBeenCalled();
-      mod.ASTROLOGERS.push(...saved); // a profile comes online
-      fireEvent.click(within(none).getByRole("button", { name: "Try again" }));
-      expect(await screen.findByTestId("persona-header", {}, { timeout: 4000 })).toBeInTheDocument();
-    } finally {
-      if (mod.ASTROLOGERS.length === 0) mod.ASTROLOGERS.push(...saved);
-    }
-  });
-
-  it("a handoff question waits for the assignment, then is sent once", async () => {
-    saveHandoff({ question: "Will Saturn affect my career?", feature: "birthChart", featureName: "Janma Kundali", context: "ctx" });
-    await mountChat();
-    await screen.findByText("Here is a thoughtful reply.", {}, { timeout: 4000 });
-    expect(askGuru).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -405,7 +300,7 @@ describe("typing indicator", () => {
     signIn();
     await mountReady();
     Object.assign(guruTiming, { typingMinMs: 600, typingPerCharMs: 0, typingMaxMs: 600 });
-    const name = ASTROLOGERS.find((a) => screen.getByTestId("persona-header").textContent?.includes(a.name))!.name;
+    const name = "Divya Margdarshak";
     const box = screen.getByLabelText("Message Divya Margdarshak");
     fireEvent.change(box, { target: { value: "Hello" } });
     fireEvent.keyDown(box, { key: "Enter" });
@@ -417,57 +312,13 @@ describe("typing indicator", () => {
   });
 });
 
-describe("Guru search and typing timing", () => {
+describe("typing timing", () => {
   beforeEach(() => signIn());
   afterAll(() => Object.assign(guruTiming, REAL_TIMING));
 
-  it("the real defaults are about 5 seconds of searching and 1 to 5 seconds of typing", () => {
-    expect(REAL_TIMING.searchMinMs).toBe(5000);
+  it("the real defaults are 1 to 5 seconds of typing", () => {
     expect(REAL_TIMING.typingMinMs).toBe(1000);
     expect(REAL_TIMING.typingMaxMs).toBe(5000);
-  });
-
-  it("shows 'Searching for an available Guru...' straight away and keeps it up for at least the minimum time, then opens with the real Guru", async () => {
-    guruTiming.searchMinMs = 700;
-    const t0 = Date.now();
-    await mountChat();
-    expect(screen.getByTestId("searching-guru")).toHaveTextContent("Searching for an available Guru...");
-    await new Promise((r) => setTimeout(r, 350));
-    expect(screen.queryByTestId("persona-header")).toBeNull(); // still searching, although a Guru was found at once
-    const header = await screen.findByTestId("persona-header", {}, { timeout: 3000 });
-    expect(Date.now() - t0).toBeGreaterThanOrEqual(650);
-    expect(ASTROLOGERS.some((a) => header.textContent?.includes(a.name))).toBe(true);
-    expect(screen.queryByTestId("searching-guru")).toBeNull();
-  });
-
-  it("when no Guru is available the message shows at once, without waiting out the minimum", async () => {
-    guruTiming.searchMinMs = 5000;
-    const mod = await import("@/data/astrologers");
-    const saved = mod.ASTROLOGERS.splice(0, mod.ASTROLOGERS.length);
-    try {
-      await mountChat();
-      const none = await screen.findByTestId("no-guru", {}, { timeout: 1500 });
-      expect(none).toHaveTextContent("No Guru is currently available.");
-      guruTiming.searchMinMs = 0;
-      mod.ASTROLOGERS.push(...saved);
-      fireEvent.click(within(none).getByRole("button", { name: "Try again" }));
-      expect(await screen.findByTestId("persona-header", {}, { timeout: 2000 })).toBeInTheDocument();
-    } finally {
-      if (mod.ASTROLOGERS.length === 0) mod.ASTROLOGERS.push(...saved);
-    }
-  });
-
-  it("only one search runs, and the same Guru stays for the whole conversation", async () => {
-    guruTiming.searchMinMs = 300;
-    await mountChat();
-    const found = await screen.findByTestId("persona-header", {}, { timeout: 3000 });
-    const name = found.textContent;
-    const box = screen.getByLabelText("Message Divya Margdarshak");
-    fireEvent.change(box, { target: { value: "Hello" } });
-    fireEvent.keyDown(box, { key: "Enter" });
-    await screen.findByText("Here is a thoughtful reply.", {}, { timeout: 3000 });
-    expect(screen.getAllByTestId("persona-header")).toHaveLength(1);
-    expect(screen.getByTestId("persona-header").textContent).toBe(name);
   });
 
   it("the reply waits for the typing time, but the request itself is sent immediately", async () => {
@@ -488,7 +339,7 @@ describe("Guru search and typing timing", () => {
   it("a slow reply is shown as soon as it arrives, with no extra wait added", async () => {
     await mountReady();
     Object.assign(guruTiming, { typingMinMs: 200, typingPerCharMs: 0, typingMaxMs: 200 });
-    vi.mocked(askGuru).mockImplementation(() => new Promise((r) => setTimeout(() => r({ type: "gathering", message: "Slow but real answer." }), 900)));
+    vi.mocked(askGuru).mockImplementation(() => new Promise((r) => setTimeout(() => r(turn("Slow but real answer.")), 900)));
     const box = screen.getByLabelText("Message Divya Margdarshak");
     fireEvent.change(box, { target: { value: "Hello" } });
     const t0 = Date.now();
@@ -513,60 +364,40 @@ describe("Guru search and typing timing", () => {
   });
 });
 
-describe("verified sources in the answer", () => {
+// Verses, stories and the calendar are chosen on the server: see backend/src/modules/guru/__tests__/guru.test.ts.
+
+describe("screened messages and the daily limit", () => {
   beforeEach(() => signIn());
-  const send = async (text: string) => {
-    await mountReady();
+  const sendText = async (text: string) => {
     const box = screen.getByLabelText("Message Divya Margdarshak");
     fireEvent.change(box, { target: { value: text } });
     fireEvent.keyDown(box, { key: "Enter" });
-    await waitFor(() => expect(askGuru).toHaveBeenCalledTimes(1), { timeout: 3000 });
-    return vi.mocked(askGuru).mock.calls[0];
   };
-  const cal = { date: "2026-11-02", place: "New Delhi, India", timezone: "Asia/Kolkata", reckonedAtLocal: "x", vara: "Monday", paksha: "Krishna" as const, masa: "Ashvina", tithi: { name: "Navami", numberInPaksha: 9, endsAtLocal: "x" }, nakshatra: { name: "Ashlesha", pada: 3 }, yoga: "Shukla", karana: "Taitila", sunrise: null, sunset: null, festivals: null, notes: [] };
 
-  it("a Bhagavad Gita style question is given the verified verse and its allowed reference", async () => {
-    const [, , , , extra, allowed] = await send("I am very anxious about my exam results and the outcome");
-    expect(extra).toContain("Bhagavad Gita, Chapter 2, Verse 47");
-    expect(allowed).toEqual(["2.47"]);
+  it("a screened message shows the fixed reply and is not sent as history next time", async () => {
+    vi.mocked(askGuru).mockResolvedValueOnce({ action: "OFF_TOPIC", reply: "I can only help with astrology and spiritual questions." });
+    await mountReady();
+    await sendText("write me python code");
+    expect(await screen.findByText("I can only help with astrology and spiritual questions.", {}, { timeout: 3000 })).toBeInTheDocument();
+    await sendText("ok, my career then");
+    await waitFor(() => expect(askGuru).toHaveBeenCalledTimes(2), { timeout: 3000 });
+    expect(vi.mocked(askGuru).mock.calls[1][0].history).toEqual([]);
   });
 
-  it("a fear question is given the Prahlada story, with no verse or canto number", async () => {
-    const [, , , , extra, allowed] = await send("I am afraid and scared of my boss");
-    expect(extra).toContain("Prahlada");
-    expect(extra).toMatch(/do not give any verse or canto number/);
-    expect(allowed).toEqual([]);
-  });
-
-  it("a calendar question fetches the verified Panchang and passes only those facts", async () => {
-    const spy = vi.spyOn(karmaCalendar, "fetchTodayCalendar").mockResolvedValue(cal);
-    const [, , , , extra] = await send("What is today's tithi?");
-    expect(spy).toHaveBeenCalledTimes(1);
-    expect(extra).toContain("- Tithi: Navami");
-    expect(extra).toContain("- Nakshatra: Ashlesha");
-    expect(extra).toMatch(/Festivals and auspicious timings are NOT available/);
-  });
-
-  it("a calendar question with the calendar down says so, and states no calendar value", async () => {
-    vi.spyOn(karmaCalendar, "fetchTodayCalendar").mockResolvedValue(null);
-    const [, , , , extra] = await send("Is today a good day, which nakshatra?");
-    expect(extra).toMatch(/calendar service is not available right now/);
-    expect(extra).not.toContain("- Tithi:");
-  });
-
-  it("an unrelated question does not fetch the calendar or mention it", async () => {
-    const spy = vi.spyOn(karmaCalendar, "fetchTodayCalendar").mockResolvedValue(cal);
-    const [, , , , extra] = await send("How can I be more patient with my children?");
-    expect(spy).not.toHaveBeenCalled();
-    expect(extra).toMatch(/Do not mention any tithi, nakshatra/);
-    expect(extra).not.toContain("- Tithi:");
+  it("when the daily time is used up, nothing is added and the message goes back into the box", async () => {
+    const { DailyChatLimitError } = await import("@/lib/dailyChatLimit");
+    vi.mocked(askGuru).mockRejectedValueOnce(new DailyChatLimitError("Your daily AI astrology chat limit has been reached.", null));
+    await mountReady();
+    await sendText("guide me with my career");
+    await waitFor(() => expect((screen.getByLabelText("Message Divya Margdarshak") as HTMLTextAreaElement).value).toBe("guide me with my career"), { timeout: 3000 });
+    expect(screen.queryByText("guide me with my career", { selector: "p" })).toBeNull();
   });
 });
 
 describe("answer formatting", () => {
   it("shows **bold** section headings as bold text, not as asterisks", async () => {
     signIn();
-    vi.mocked(askGuru).mockResolvedValue({ type: "gathering", message: "**What this means**\nWe can only do our best.\n\n**Remember**\nEvery honest effort counts." });
+    vi.mocked(askGuru).mockResolvedValue(turn("**What this means**\nWe can only do our best.\n\n**Remember**\nEvery honest effort counts."));
     await mountReady();
     const box = screen.getByLabelText("Message Divya Margdarshak");
     fireEvent.change(box, { target: { value: "Hello" } });

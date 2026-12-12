@@ -12,142 +12,57 @@ import GuruProgressBar from "@/components/ai-guru/GuruProgressBar";
 import GuruConversation from "@/components/ai-guru/GuruConversation";
 import GuruChatInput from "@/components/ai-guru/GuruChatInput";
 import GuruChartSwitch from "@/components/ai-guru/GuruChartSwitch";
-import { chartFactsFor, chartPrompt, fetchChartRules, fetchGuruChart, type GuruChart } from "@/lib/guruChart";
+import { fetchGuruChart, type GuruChart } from "@/lib/guruChart";
 import { useTranslation } from "react-i18next";
-import { chosenLanguage, detectInputLanguage, replyLanguage } from "@/i18n/aiLanguage";
+import { chosenLanguage, replyLanguage } from "@/i18n/aiLanguage";
 import { isLocale, localeInfo } from "@/i18n/languages";
 import { detectLanguageRequest } from "@/i18n/languageRequest";
 import { setLanguage } from "@/i18n";
 import { intlTag } from "@/features/muhurat/format";
-import { aiChat } from "@/lib/aiClient";
-import { screenChatMessage } from "@/lib/chatScreen";
 import { SignInRequiredError } from "@/lib/authedFetch";
 import { authRequest, AuthApiError } from "@/lib/authClient";
 import { resolveRestoreTarget, conversationUrl } from "@/lib/guruSessionRestore";
 import { stripUncalculated } from "@/lib/guruReport";
-import { withKnowledge } from "@/lib/knowledge";
 import { askGuru, GuruChatError, MAX_GURU_INPUT_CHARS } from "@/lib/guruChat";
-import { fetchDailyChatStatus, consumeDailyChatSession, DailyChatLimitError } from "@/lib/dailyChatLimit";
+import { fetchDailyChatStatus, DailyChatLimitError } from "@/lib/dailyChatLimit";
 import { useDailyChatLimitStore, useDailyChatCountdownTicker, formatRemaining } from "@/store/dailyChatLimitStore";
 import { authedFetch, requireSignIn } from "@/lib/authedFetch";
-import { ASTROLOGERS } from "@/data/astrologers";
-import { assignPersona, lastPersonaId, personaInstruction, rememberPersona, type PersonaChoice } from "@/lib/guruPersona";
 import { takeHandoff, hasPendingHandoff } from "@/lib/guruHandoff";
 import WelcomePanel from "@/components/ai-guru/WelcomePanel";
 import { type GuruTopic } from "@/components/ai-guru/topics";
 import { useAuthStore } from "@/store/authStore";
-import { SearchingGuru, GuruUnavailable } from "@/components/ai-guru/PersonaCard";
-import { guruTiming, typingDelayMs } from "@/lib/guruTiming";
-import { allowedReferences, buildGrounding, groundingPrompt, wantsCalendar } from "@/lib/guruScripture";
-import { fetchTodayCalendar } from "@/lib/karmaCalendar";
+import { typingDelayMs } from "@/lib/guruTiming";
 
-
-// Configurable so a deprecated/renamed model doesn't require a code change —
-// set GROQ_MODEL on the backend to override. "llama-3.3-70b-versatile" was retired by
-// Groq; openai/gpt-oss-120b is the current large json_mode-capable model.
-
-const PANDIT_DIAGNOSIS_SYSTEM = `Write all text in Hinglish (Roman-script Hindi mixed with English), keeping the JSON keys unchanged. `+`You are AI Guru, an AI guide offering reflective guidance inspired by Vedic traditions (you are not a human astrologer and you have no birth chart). Generate a spiritual reflection report from the consultation. Base it only on what the seeker actually said; nothing has been calculated, so never state planet positions, dasha, scores, dates, forecasts or a scripture reference. Avoid fear-based language and guaranteed predictions. Return ONLY valid JSON with this exact structure:
-{
-  "diagnosis": {
-    "rootCause": "1-2 sentence root cause, based on what the seeker said",
-    "karmicPattern": "The karmic pattern or past-life influence",
-    "lifeAreaAffected": ["Career","Confidence","Financial Stability"],
-    "summary": "2-3 sentence overall diagnosis"
-  },
-  "spiritualInsight": {
-    "soulLesson": "Key lesson the soul is learning",
-    "currentPhase": "Name of current life phase",
-    "phaseDescription": "2-3 sentences describing this phase",
-    "growthOpportunity": "How this challenge is an opportunity"
-  },
-  "remedies": [
-    {"name":"Remedy name","description":"What to do exactly","duration":"21 Days","benefit":"Expected benefit","icon":"🪔","cost":"Free","effort":"Low"}
-  ],
-  "mantra": {
-    "sanskrit":"Mantra in Devanagari","transliteration":"Phonetic romanized with hyphens",
-    "translation":"Literal word-by-word meaning","meaning":"Full spiritual significance",
-    "purpose":"Health / Wealth / Peace / Protection / Career","deity":"Deity invoked",
-    "count":"108","duration":"40",
-    "bestTime":"Brahma Muhurta (4:30-6 AM)","precautions":"Specific precautions or None",
-    "repetitionSymbolism":"Why this specific count"
-  },
-  "puja": {
-    "name":"Puja name","procedure":"Step by step procedure",
-    "estimatedCost":"Rs. 500 - Rs. 1000","duration":"1-2 hours",
-    "materials":["Item 1","Item 2","Item 3"],"benefits":"Expected spiritual benefits"
-  },
-  "donations": {
-    "items":["Black sesame","Blankets","Food to laborers","Feeding stray dogs"],
-    "bestDay":"Saturday","significance":"Why these donations help"
-  },
-  "practicalGuidance": [
-    "Vedic spiritual guidance 1 (e.g., offer Surya Arghya at sunrise, recite Hanuman Chalisa on Tuesdays)",
-    "Vedic spiritual guidance 2 (e.g., fast on Saturdays and donate black sesame to the poor)",
-    "Vedic spiritual guidance 3 (e.g., avoid anger and speak truth — Satya is a Vedic vow of protection)",
-    "Vedic spiritual guidance 4 (e.g., place a Shri Yantra or Kuber Yantra in your home for prosperity)"
-  ],
-  "dailyActions": [
-    {"task":"Chant mantra 108 times","done":false},
-    {"task":"Offer mustard oil lamp","done":false},
-    {"task":"Read Hanuman Chalisa","done":false},
-    {"task":"Donate black sesame","done":false},
-    {"task":"Practice patience in conflicts","done":false}
-  ],
-  "dailyPractices": [
-    {"name":"Morning Meditation","duration":"10 mins","icon":"🧘","benefit":"Mental clarity"},
-    {"name":"Gratitude Journal","duration":"5 mins","icon":"📝","benefit":"Positive mindset"},
-    {"name":"Mantra Chanting","duration":"20 mins","icon":"📿","benefit":"Spiritual protection"}
-  ],
-  "followUpPrompts": [
-    "What is the root of this?",
-    "Will this impact my career?",
-    "Which remedy is most important?",
-    "What should I avoid this month?"
-  ],
-  "guidance": "Warm personalized message from AI Guru. 3-4 sentences. Start with My child, end with encouragement."
-}`;
 
 async function callDiagnosis(conversationHistory) {
-  const summary = conversationHistory
-    .map(m => `${m.role === "user" ? "Seeker" : "AI Guru"}: ${typeof m.content === "string" ? m.content : m.content?.message || ""}`)
-    .join("\n");
-  const res = await aiChat({
-      temperature: 0.6, max_tokens: 4000,
-      json: true,
-      language: chosenLanguage(), // the report is written in the language the visitor chose (nothing is sent if they never chose one)
-      library: { feature: "guru-report" },
-      messages: [
-        { role: "system", content: PANDIT_DIAGNOSIS_SYSTEM },
-        { role: "user", content: `Based on this consultation, generate the complete diagnosis report:\n\n${summary}` },
-      ],
-    });
-  const data = await res.json();
-  if (data.error) throw new Error(data.error.message);
-  try { return stripUncalculated(JSON.parse(data.choices?.[0]?.message?.content || "{}")); }
-  catch { return null; }
-}
-
-type JsPdfModule = { jsPDF: new (opts: { orientation: string; unit: string; format: string }) => any }; // eslint-disable-line @typescript-eslint/no-explicit-any
-const jspdfOnWindow = () => (window as unknown as { jspdf?: JsPdfModule }).jspdf;
-
-function loadJsPDF(): Promise<JsPdfModule> {
-  return new Promise((resolve, reject) => {
-    const existing = jspdfOnWindow();
-    if (existing) { resolve(existing); return; }
-    const s = document.createElement("script");
-    s.src = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
-    s.onload = () => { const m = jspdfOnWindow(); if (m) resolve(m); else reject(new Error("jsPDF did not load")); };
-    s.onerror = reject;
-    document.head.appendChild(s);
+  const history = conversationHistory
+    .map(m => ({
+      role: m.role === "user" ? "user" : "assistant",
+      content: typeof m.content === "string" ? m.content : m.content?.message || "",
+    }))
+    .filter(m => m.content.trim());
+  const language = chosenLanguage();
+  const res = await authedFetch(`${API_BASE_URL}/inner-voice/guru/report`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ history, ...(language ? { language } : {}) }),
   });
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data?.success) {
+    // The page shows a translated message for these; anything else is a general failure.
+    const code = data?.code === "TOO_SHORT" ? "tooShort" : data?.code === "TOOL_LIMIT_REACHED" ? "limit" : data?.code === "BILLING" ? "billing" : "failed";
+    throw Object.assign(new Error(data?.error || "Failed to generate report"), { reportCode: code });
+  }
+  return stripUncalculated(data.data);
 }
 
 async function downloadReportPDF(report, userName) {
-  const { jsPDF } = await loadJsPDF();
+  const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
   const PW = 210, PH = 297, M = 18, CW = PW - M * 2;
   let y = 0;
-  const GOLD = [188,106,77], WHITE = [236,236,236], DARK = [14,14,24], MID = [40,40,60], LIGHT = [160,160,180];
+  type RGB = [number, number, number];
+  const GOLD: RGB = [188,106,77], WHITE: RGB = [236,236,236], DARK: RGB = [14,14,24], MID: RGB = [40,40,60], LIGHT: RGB = [160,160,180];
 
   const ensurePage = (need=20) => { if (y+need>PH-15) { doc.addPage(); y=M; } };
   const sectionHeader = (icon, title, color=GOLD) => {
@@ -192,7 +107,7 @@ async function downloadReportPDF(report, userName) {
   }
   if (report.diagnosis?.severityScore) {
     const sc = report.diagnosis.severityScore;
-    const col = sc>=8?[239,68,68]:sc>=6?[188,106,77]:[34,197,94];
+    const col: RGB = sc>=8?[239,68,68]:sc>=6?[188,106,77]:[34,197,94];
     doc.setFillColor(...col); doc.roundedRect(PW/2-25,166,50,14,3,3,"F");
     doc.setFont("helvetica","bold"); doc.setFontSize(9); doc.setTextColor(255,255,255);
     doc.text(`${sc>=8?"HIGH":sc>=6?"MODERATE":"MANAGEABLE"}  ${sc}/10`,PW/2,175,{align:"center"});
@@ -245,14 +160,14 @@ async function downloadReportPDF(report, userName) {
   }
   if (report.planetDashboard?.length) {
     ensurePage(60); sectionHeader("🪐","Planet Dashboard",GOLD);
-    report.planetDashboard.forEach(p => { const col=p.score>=70?[34,197,94]:p.score>=50?[188,106,77]:[239,68,68]; progressBar(`${p.icon}  ${p.planet}`,p.score,col); });
+    report.planetDashboard.forEach(p => { const col: RGB=p.score>=70?[34,197,94]:p.score>=50?[188,106,77]:[239,68,68]; progressBar(`${p.icon}  ${p.planet}`,p.score,col); });
   }
 
   // Page 5: Mantra + Puja
   doc.addPage(); doc.setFillColor(...DARK); doc.rect(0,0,PW,PH,"F"); y=M;
   if (report.mantra) {
     sectionHeader("📿","Mantra Recommendation",[188,106,77]);
-    if (report.mantra.sanskrit) { label("Mantra"); body(report.mantra.sanskrit,GOLD); }
+    if (report.mantra.sanskrit || report.mantra.name) { label("Mantra"); body(report.mantra.sanskrit || report.mantra.name,GOLD); }
     if (report.mantra.transliteration) body(report.mantra.transliteration,[188,106,77]);
     if (report.mantra.translation) { label("Translation"); body(report.mantra.translation,[188,106,77]); }
     if (report.mantra.meaning) { label("Meaning"); body(report.mantra.meaning); }
@@ -756,7 +671,7 @@ function MantraCard({m,onSave}){
   return(
     <div className="ivc-mc">
       <div className="ivc-mc-top">
-        {m.sanskrit&&<div className="ivc-mc-san">{m.sanskrit}</div>}
+        {m.sanskrit?<div className="ivc-mc-san">{m.sanskrit}</div>:m.name&&<div className="ivc-mc-san">{m.name}</div>}
         {m.transliteration&&<div className="ivc-mc-rom">{m.transliteration}</div>}
       </div>
       <div className="ivc-audio-row">
@@ -1083,39 +998,9 @@ export default function InnerVoiceChat(){
   const {t,i18n}=useTranslation();
   const [activeTab,setActiveTab]=useState("consultation");
   // Guidance profile for this conversation (from the astrologer data) and the result the user came from, if any.
-  const [persona,setPersona]=useState<PersonaChoice|null>(null);
-  // Searching starts as soon as the page opens; a handoff question turns it off again (it searches inside send).
-  const [searching,setSearching]=useState(true);
-  const [noGuru,setNoGuru]=useState(false);
-  const searchRef=useRef<Promise<PersonaChoice|null>|null>(null);
   const [resultName,setResultName]=useState("");
-  const personaChosen=useRef(false);
-  const personaRef=useRef<PersonaChoice|null>(null);
   const ctxRef=useRef<{feature:string;featureName:string;context:string}|null>(null);
   const handoffTaken=useRef(false);
-  // Looks for an available profile (real profiles must be online). One search at a time; once a profile is
-  // assigned it is kept for the whole conversation.
-  const findGuru=(question:string):Promise<PersonaChoice|null>=>{
-    if(personaRef.current)return Promise.resolve(personaRef.current);
-    if(searchRef.current)return searchRef.current;
-    setNoGuru(false);setSearching(true);
-    const run=(async()=>{
-      // The search itself starts now and is not delayed. Once an eligible Guru is found the screen stays up for at least
-      // guruTiming.searchMinMs so it does not flash; a slower search simply takes as long as it takes, and when no Guru
-      // is available the message appears straight away (no waiting to say "none").
-      await Promise.resolve(); // let searchRef be set before this finishes, even when there is nothing to wait for
-      const started=Date.now();
-      const choice=assignPersona(ASTROLOGERS,question,ctxRef.current?.feature,lastPersonaId());
-      if(choice){const wait=guruTiming.searchMinMs-(Date.now()-started);if(wait>0)await new Promise<void>(r=>setTimeout(r,wait));}
-      searchRef.current=null;
-      if(choice){personaRef.current=choice;personaChosen.current=true;rememberPersona(choice.profile.id);setPersona(choice);}
-      else setNoGuru(true);
-      setSearching(false);
-      return choice;
-    })();
-    searchRef.current=run;
-    return run;
-  };
   const [topic,setTopic]=useState<GuruTopic|null>(null);
   const authUser=useAuthStore(s=>s.user) as {firstName?:string;lastName?:string;email?:string}|null;
   const displayName=[authUser?.firstName,authUser?.lastName].filter(Boolean).join(" ")||authUser?.email?.split("@")[0]||t("guru.sidebar.seeker");
@@ -1136,10 +1021,12 @@ export default function InnerVoiceChat(){
   const [sidebarOpen,setSidebarOpen]=useState(false);
   const [suggestionPulse,setSuggestionPulse]=useState(false);
   const [savedMantras,setSavedMantras]=useState(()=>{try{return JSON.parse(localStorage.getItem("iv_saved_mantras")||"[]");}catch{return [];}});
-  const [chatSessions,setChatSessions]=useState(()=>{try{return JSON.parse(localStorage.getItem("iv_chat_sessions")||"[]");}catch{return [];}});
+  const [chatSessions,setChatSessions]=useState<{id:string;text:string;date:string}[]>([]);
+  const [chatTotal,setChatTotal]=useState(0); // all saved chats, which can be more than the ones listed
   const conversationIdRef=useRef(null); // the saved conversation this chat belongs to (set by the server)
   const bottomRef=useRef(null),textareaRef=useRef(null),recognitionRef=useRef(null),mainScrollRef=useRef(null);
-  const profile=(()=>{try{return JSON.parse(localStorage.getItem("iv_profile")||"null");}catch{return null;}})();
+  // The signed-in user's own name (for the sidebar and the report), from the account rather than a browser copy.
+  const profile=authUser?{name:authUser.firstName||undefined}:null;
 
   // Daily free-tier timer: backend is the source of truth; we only mirror it.
   // The 1s ticker is a local countdown derived from expiresAt (on the server's clock), never a source of truth.
@@ -1223,16 +1110,32 @@ export default function InnerVoiceChat(){
     return()=>{document.body.style.overflow=prevOverflow;};
   },[]);
 
+  // Recent chats are the ones saved to the account, so they open on any device.
+  const signedIn=useAuthStore(s=>s.isAuthenticated);
   useEffect(()=>{
-    if(messages.length>0){
-      const firstUserMsg=messages.find(m=>m.role==="user"&&!m.local);
-      if(firstUserMsg){
-        const session={id:Date.now(),text:firstUserMsg.content.slice(0,40)+"...",date:new Date().toLocaleDateString("en-IN")};
-        const updated=[session,...chatSessions.filter(s=>s.text!==session.text)].slice(0,10);
-        setChatSessions(updated);localStorage.setItem("iv_chat_sessions",JSON.stringify(updated));
-      }
-    }
-  },[messages.length]);
+    if(!signedIn){setChatSessions([]);setChatTotal(0);return;}
+    let live=true;
+    authRequest<any>("/me/conversations?feature=ai-guru&pageSize=50")
+      .then(r=>{if(live&&Array.isArray(r?.items)){setChatSessions(r.items.map((c:any)=>({id:c.id,text:c.title,date:new Date(c.lastMessageAt).toLocaleDateString("en-IN")})));setChatTotal(typeof r.total==="number"?r.total:r.items.length);}})
+      .catch(()=>{}); // the list is a convenience; the chat works without it
+    return()=>{live=false;};
+  },[signedIn,activePanel,messages.length]); // a new chat appears in the list as soon as it has a reply
+
+  const openConversation=async(id:string)=>{
+    if(loading)return; // a reply on its way belongs to the chat that asked for it
+    setActiveTab("consultation");setSidebarOpen(false);
+    if(id===conversationIdRef.current)return;
+    setRestore("loading");
+    try{
+      const c:any=await authRequest<any>(`/me/conversations/${encodeURIComponent(id)}`);
+      if(c?.feature!=="ai-guru"||!Array.isArray(c.messages))throw new Error("Not an AI Guru conversation.");
+      conversationIdRef.current=c.id;ctxRef.current=null;
+      setResultName("");setTopic(null);setProgress(0);setReadyForDiagnosis(false);setReport(null);setSuggestionPulse(false);
+      setMessages(c.messages.map((m:any)=>m.role==="user"?{role:"user",content:m.content}:{role:"guru",content:{type:"gathering",message:m.content}}));
+      syncUrl(c.id);
+    }catch{/* the chat on screen stays as it was */}
+    setRestore("done");
+  };
 
   const saveMantra=(m)=>{
     const entry={id:Date.now(),sanskrit:m.sanskrit,transliteration:m.transliteration,purpose:m.purpose,date:new Date().toLocaleDateString("en-IN"),mantra:m};
@@ -1241,11 +1144,10 @@ export default function InnerVoiceChat(){
   };
 
   const autoResize=()=>{const ta=textareaRef.current;if(!ta)return;ta.style.height="auto";ta.style.height=Math.min(ta.scrollHeight,140)+"px";};
-  const lastGuruText=()=>{const g=[...messages].reverse().find(m=>m.role==="guru"&&!m.error&&!m.local);return typeof g?.content==="string"?g.content:g?.content?.message;};
   const buildHistory=()=>messages.filter(m=>!m.error&&!m.local).map(m=>({role:(m.role==="user"?"user":"assistant") as "user"|"assistant",content:typeof m.content==="string"?m.content:(m.content?.message||"[response]")}));
 
   const send=async(text,{retry=false}={})=>{
-    const msg=text.trim().slice(0,MAX_GURU_INPUT_CHARS);if(!msg||loading||searchRef.current||limitReached||restoring)return;
+    const msg=text.trim().slice(0,MAX_GURU_INPUT_CHARS);if(!msg||loading||limitReached||restoring)return;
     // An explicit request to change the language ("talk in Hindi", "हिंदी में जवाब दो") is a preference change, not a chat topic. It is handled
     // before sign-in, profile assignment, topic screening and the daily timer, it updates the one central language (so the selector follows),
     // and it is confirmed in the new language. Earlier messages are left exactly as they were.
@@ -1262,86 +1164,55 @@ export default function InnerVoiceChat(){
       }
     }
     if(!requireSignIn(()=>{void send(text,{retry});}))return; // signed out: ask first, the typed message stays in the box
-    // No chat opens without an available profile: find one first; if there is none the message stays in the box.
-    if(!personaRef.current&&!(await findGuru(msg))){setInput(msg);return;}
     setLoading(true);
-    // Screen first: personal-contact / "are you human?" messages go to the admin queue and off-topic
-    // ones are refused. Neither reaches the AI nor uses the daily timer. Retries were already screened.
-    if(!retry){
-      try{
-        const outcome=await screenChatMessage(msg,lastGuruText());
-        if(outcome.action!=="ALLOW"){
-          setInput("");if(textareaRef.current)textareaRef.current.style.height="24px";
-          setMessages(prev=>[...prev.filter(m=>!m.error),
-            {role:"user",content:msg,local:true},
-            {role:"guru",local:true,escalated:outcome.action==="ESCALATED",content:{type:"gathering",message:screenReply(outcome)}}]);
-          setLoading(false);
-          return;
-        }
-      }catch(e){
-        setLoading(false);
-        if(!(e instanceof SignInRequiredError))alert(e instanceof Error?e.message:t("guru.errors.screenFailed"));
-        return;
-      }
-    }
-    // Server-side gate: starts today's 5-minute window on the first message,
-    // rejects once it has run out. Nothing is added to the thread if rejected.
-    try{
-      const session=await consumeDailyChatSession();
-      useDailyChatLimitStore.getState().setSession(session);
-    }catch(e){
-      setLoading(false);
-      if(e instanceof DailyChatLimitError&&e.session)useDailyChatLimitStore.getState().setSession(e.session);
-      else alert(e instanceof Error?e.message:t("guru.limit.startFailed"));
-      return;
-    }
     setInput("");if(textareaRef.current)textareaRef.current.style.height="24px";
     // On retry the user's message is already shown; only drop the failed reply.
     if(!retry)setMessages(prev=>[...prev,{role:"user",content:msg}]);
     try{
-      const choice=personaRef.current;
       const ctx=ctxRef.current;
       // The typing indicator lasts at least as long as the length of the message suggests. It starts now, together with the
       // real request, so the answer is never held back beyond that and a slow answer adds nothing.
       const typingDone=new Promise<void>(r=>setTimeout(r,typingDelayMs(msg)));
-      // Scripture and calendar facts come only from verified sources: the curated verse list, a short list of Bhagavata
-      // stories, and (only when the user asks about the Hindu calendar) the calculated Panchang.
-      const asksCalendar=wantsCalendar(msg);
-      const calendar=asksCalendar?await fetchTodayCalendar().catch(()=>null):null;
-      const grounding=await withKnowledge(msg,buildGrounding(msg,calendar,asksCalendar));
-      let chartBlock="";
-      if(useChart){
-        const mine=chart??await fetchGuruChart();
-        const facts=chartFactsFor(mine,msg);
-        chartBlock=chartPrompt(mine,facts,await fetchChartRules(msg,facts));
-      }
-      const extraSystem=[
-        personaInstruction(choice),
-        authUser?.firstName?`The person's first name is ${authUser.firstName.trim().split(/\s+/)[0].slice(0,40)}.`:"",
-        groundingPrompt(grounding),
-        chartBlock,
-        topic?`Topic chosen by the user: ${topic.title}. ${topic.hint}`:"",
-        ctx&&ctx.context?`The user is asking about their own "${ctx.featureName}" result. Use these facts about it and do not invent others: ${ctx.context}`:"",
-      ].filter(Boolean).join("\n\n");
       // History excludes the failed-reply bubbles and the message being sent now.
       const history=buildHistory().filter(h=>h.content);
-      const baseHistory=retry?history.slice(0,-1):history;
-      // Typing language is detected automatically and is only a hint: the reply is always in the language chosen in the selector.
-      const detected=detectInputLanguage(msg);
-      const replyIn=replyLanguage();
-      const detectedName=detected==="hinglish"?"Hinglish (Hindi in Roman letters)":localeInfo(detected).english;
-      const inputHint=`The user's latest message appears to be written in ${detectedName}. Understand it in whatever language it is written, but write your reply only in ${localeInfo(replyIn).english}.`;
-      // The reply is shown only after the typing moment; a reply that arrives early waits for it, a late one is shown at once.
-      const [data]=await Promise.all([askGuru(baseHistory,msg,inputHint,conversationIdRef.current||undefined,extraSystem,allowedReferences(grounding),replyIn),typingDone]);
+      // Everything else (screening, the daily limit, verses, chart, prompt, model and checks) happens on the server.
+      const [result]=await Promise.all([askGuru({
+        message:msg,
+        history:retry?history.slice(0,-1):history,
+        language:replyLanguage(),
+        useChart,
+        topicId:topic?.id??null,
+        focus:[],
+        handoff:ctx&&ctx.context?{featureName:ctx.featureName,context:ctx.context}:null,
+        conversationId:conversationIdRef.current||undefined,
+      }),typingDone]);
+      if(result.action!=="REPLY"){
+        // Contact requests and off-topic messages get a fixed reply; neither is part of the AI conversation.
+        setMessages(prev=>{
+          const rest=prev.filter(m=>!m.error);
+          const last=rest[rest.length-1];
+          if(last?.role==="user")rest[rest.length-1]={...last,local:true};
+          return [...rest,{role:"guru",local:true,escalated:result.action==="ESCALATED",content:{type:"gathering",message:screenReply(result)}}];
+        });
+        return;
+      }
+      if(result.session)useDailyChatLimitStore.getState().setSession(result.session);
+      const data=result.turn;
       if(data.conversationId){conversationIdRef.current=data.conversationId;syncUrl(data.conversationId);}
       setMessages(prev=>[...prev.filter(m=>!m.error),{role:"guru",content:data}]);
       if(data.progress)setProgress(data.progress);
       if(data.readyForDiagnosis)setReadyForDiagnosis(true);
     }catch(e){
+      if(e instanceof DailyChatLimitError){
+        // Nothing is added to the thread when the daily time is used up: the message goes back into the box.
+        if(e.session)useDailyChatLimitStore.getState().setSession(e.session);
+        if(!retry){setMessages(prev=>prev.slice(0,-1));setInput(msg);}
+        return;
+      }
       console.error("[AI Guru] Consultation request failed:",e);
       const errMsg=e instanceof GuruChatError?e.message:t("common.genericError");
       setMessages(prev=>[...prev.filter(m=>!m.error),{role:"guru",error:true,retryText:msg,content:{type:"gathering",message:errMsg}}]);
-    }finally{setLoading(false);setSearching(false);setPersona(personaRef.current);}
+    }finally{setLoading(false);}
   };
 
   // Arriving from "Need More Guidance?" on a result page: take the question and result summary once and send it.
@@ -1352,10 +1223,8 @@ export default function InnerVoiceChat(){
     if(!h){
       // A stale/foreign handoff was discarded: nothing to send, so resume the saved conversation after all.
       if(skippedRestoreForHandoff.current){skippedRestoreForHandoff.current=false;setRestoreTick(t=>t+1);}
-      void findGuru("");
       return;
     }
-    setSearching(false);
     ctxRef.current={feature:h.feature,featureName:h.featureName,context:h.context};
     setResultName(h.featureName);
     void send(h.question);
@@ -1365,7 +1234,7 @@ export default function InnerVoiceChat(){
   const generateReport=async()=>{
     setGeneratingReport(true);setActiveTab("report");
     try{const data=await callDiagnosis(messages);setReport(data);}
-    catch(e){console.error("Diagnosis error:",e);}
+    catch(e){console.error("Diagnosis error:",e);const code=(e as {reportCode?:string})?.reportCode??"failed";alert(code==="billing"&&(e as Error).message?(e as Error).message:t(`innerVoice.chat.report.error.${code}`));setActiveTab("consultation");}
     finally{setGeneratingReport(false);}
   };
 
@@ -1424,10 +1293,9 @@ export default function InnerVoiceChat(){
   // triggers this from the sidebar while on Voice/Report, we don't yank
   // them into Consultation Mode.
   const newConversation=()=>{
-    // A new conversation gets a new guidance profile, no result context and a new saved-conversation id.
-    personaChosen.current=false;personaRef.current=null;searchRef.current=null;ctxRef.current=null;
-    setPersona(null);setResultName("");setTopic(null);
-    void findGuru("");
+    // A new conversation has no result context and a new saved-conversation id.
+    ctxRef.current=null;
+    setResultName("");setTopic(null);
     conversationIdRef.current=null;
     syncUrl(null); // ?new=1 so a refresh keeps this fresh chat instead of resuming the old one
     setRestore("done");
@@ -1476,7 +1344,7 @@ export default function InnerVoiceChat(){
         onKeyDown={onKeyDown}
         listening={listening}
         onToggleVoice={toggleVoice}
-        loading={loading||searching}
+        loading={loading}
         glowPulse={suggestionPulse}
       />
     </>
@@ -1495,17 +1363,18 @@ export default function InnerVoiceChat(){
         onTabChange={handleTabChange}
         onNewConsultation={newConversation}
         chatSessions={chatSessions}
+        chatTotal={chatTotal}
+        onOpenChat={openConversation}
         savedMantras={savedMantras}
         activePanel={activePanel}
         onTogglePanel={togglePanel}
         profile={profile}
-        persona={persona?.profile??null}
         open={sidebarOpen}
         onClose={()=>setSidebarOpen(false)}
       />
 
       <main className="relative z-10 flex min-w-0 flex-1 flex-col">
-        <GuruTopHeader onOpenSidebar={()=>setSidebarOpen(true)} persona={persona?.profile??null} />
+        <GuruTopHeader onOpenSidebar={()=>setSidebarOpen(true)} />
         {activeTab==="consultation"&&(
           <>
             {progress>0&&(
@@ -1517,7 +1386,7 @@ export default function InnerVoiceChat(){
             <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
               <div ref={mainScrollRef} className="flex-1 overflow-y-auto px-4 pb-10 pt-6 md:px-8">
                 <div className="mx-auto flex max-w-3xl flex-col gap-8">
-                  <AnimatePresence mode="wait">
+                  <AnimatePresence mode="popLayout">
                     {restoring&&messages.length===0 ? (
                       <motion.div key="restoring" className="flex flex-col items-center gap-4 py-24 text-center" data-testid="guru-restoring" role="status" aria-live="polite">
                         {restore==="error"?(
@@ -1529,10 +1398,6 @@ export default function InnerVoiceChat(){
                           <p className="text-sm text-[#54202e]/80">{t("guru.chat.restoring")}</p>
                         )}
                       </motion.div>
-                    ) : messages.length===0&&searching ? (
-                      <motion.div key="searching"><SearchingGuru/></motion.div>
-                    ) : messages.length===0&&noGuru ? (
-                      <motion.div key="noguru"><GuruUnavailable onRetry={()=>{void findGuru("");}}/></motion.div>
                     ) : messages.length===0 ? (
                       <motion.div key="welcome" className="flex flex-col gap-8">
                         <WelcomePanel name={displayName} topic={topic} onTopicChange={setTopic} onStarter={handleSuggestionSelect}>
@@ -1548,8 +1413,7 @@ export default function InnerVoiceChat(){
                         transition={{duration:0.3,ease:"easeInOut"}}
                       >
                         {resultName&&<p className="mb-3 text-center text-xs text-muted-foreground" data-testid="result-context-note">{t("guru.chat.resultNote",{name:resultName})}</p>}
-                        <GuruConversation ref={bottomRef} messages={messages} guruName={persona?.profile.name} loading={loading&&!searching} onRetry={(t)=>send(t,{retry:true})} />
-                        {searching&&<div className="mt-4"><SearchingGuru/></div>}
+                        <GuruConversation ref={bottomRef} messages={messages} guruName={t("features.ai-guru.name")} loading={loading} onRetry={(t)=>send(t,{retry:true})} />
                       </motion.div>
                     )}
                   </AnimatePresence>

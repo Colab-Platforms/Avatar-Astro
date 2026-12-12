@@ -53,7 +53,6 @@ Compatibility scores already computed: Overall ${scores.overall}%, Love ${scores
 Respond ONLY with valid JSON (no markdown, no explanation) in exactly this structure:
 {
   "loveInsight": "2 sentence personalized love insight mentioning their names",
-  "marriageWindow": "Most favorable marriage period (year range)",
   "greenFlags": ["flag1","flag2","flag3","flag4","flag5"],
   "redFlags": ["flag1","flag2","flag3"],
   "timeline": {

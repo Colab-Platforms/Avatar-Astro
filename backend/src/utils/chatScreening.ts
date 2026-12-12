@@ -129,17 +129,28 @@ async function classify(message: string, lastGuruReply?: string): Promise<{ labe
   }
 }
 
+const ALLOW_TTL_MS = 10 * 60_000;
+const MAX_ALLOWED = 500;
+const allowed = new Map<string, number>();
+
 /**
  * The AI classifier decides in any language. If it is unavailable we fall back to the English/Hinglish rules
  * for contact/identity messages (so the obvious ones are still caught) and let everything else through.
  */
 export async function screenMessage(message: string, lastGuruReply?: string): Promise<ScreenResult> {
   if (SMALL_TALK.test(message)) return { action: "ALLOW" };
+  // A message the classifier already allowed is not classified again for a while (retries, repeated questions).
+  const key = JSON.stringify([message, lastGuruReply ?? ""]);
+  const until = allowed.get(key);
+  if (until && until > Date.now()) return { action: "ALLOW" };
   const result = await classify(message, lastGuruReply);
   if (!result) return ruleScreen(message);
   const { label, reply } = result;
   if (label === "IDENTITY_PROBE" || label === "PERSONAL_CONTACT") return { action: "ESCALATE", reason: label, reply };
   if (label === "OFF_TOPIC") return isOwnStruggle(message) ? { action: "ALLOW" } : { action: "OFF_TOPIC", reply };
+  // Only the classifier's own ALLOW is remembered, never a fallback and never a refusal.
+  if (allowed.size >= MAX_ALLOWED) allowed.delete(allowed.keys().next().value!);
+  allowed.set(key, Date.now() + ALLOW_TTL_MS);
   return { action: "ALLOW" };
 }
 

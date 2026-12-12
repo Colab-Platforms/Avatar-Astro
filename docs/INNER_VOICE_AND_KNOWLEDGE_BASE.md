@@ -23,18 +23,31 @@ It describes the code on branch `accuracy-kb`.
 
 ## 3. AI Guru: how one reply is made
 
-Code: `frontend/src/pages/InnerVoiceChat.tsx` (function `send`).
+Everything happens on the server, in one request: `POST /api/inner-voice/guru/reply` (`backend/src/modules/guru/`).
+The browser (`frontend/src/lib/guruChat.ts`) sends only the message, the last 14 messages, the chosen language, the
+chart switch, the topic id, the profile's expertise areas and any result carried over from another feature. It never
+sees the prompt.
+
+| File | Does |
+|---|---|
+| `guru.route.ts` | Steps 1 to 3 and billing, then calls the service |
+| `guru.service.ts` | Steps 3 to 8: verses, chart, prompt, model call, checks |
+| `guru.prompt.ts` | The main instructions (`GURU_SYSTEM`), topic hints, profile emphasis |
+| `guru.scripture.ts`, `shlokaCatalog.ts` | Built-in verses and stories, reference checker |
+| `guru.chart.ts` | Chart facts and rules turned into instructions |
+| `guru.language.ts` | Typed-language hint and the reply-language check |
+| `guru.request.ts` | Checks what the browser sent; parses the model reply |
 
 ```mermaid
 flowchart TD
-  A[User sends a message] --> B[1. Screening<br/>POST /api/inner-voice/chat/screen]
+  A[User sends a message<br/>POST /api/inner-voice/guru/reply] --> B[1. Screening]
   B -->|off topic or contact request| X[Fixed reply, no guidance]
-  B -->|allowed| C[2. Daily time limit<br/>POST /api/inner-voice/chat/consume]
+  B -->|allowed| C[2. Daily time limit, then billing<br/>chat.guru, only if a price is switched on]
   C --> D[3. Today's calendar<br/>only if the message asks]
-  D --> E[4. Knowledge search<br/>POST /api/knowledge/search]
+  D --> E[4. Knowledge search]
   E --> F[5. Birth chart and astrology rules<br/>only if the user ticked the box]
   F --> G[6. Build the prompt]
-  G --> H[7. Model call<br/>POST /api/ai/chat to Groq]
+  G --> H[7. Model call to Groq]
   H --> I{8. Checks}
   I -->|pass| J[Reply shown]
   I -->|fail| K[Error shown, reason counted]
@@ -52,8 +65,7 @@ Code: `backend/src/utils/chatScreening.ts`.
 
 ### Step 2: daily time limit
 
-Five minutes a day (India time), set in `backend/src/config/dailyChatLimit.ts`. `DAILY_CHAT_SECONDS` can lengthen it
-for local testing; it is ignored when `NODE_ENV=production`.
+Five minutes a day (India time), set in `backend/src/config/dailyChatLimit.ts`. No environment setting changes it.
 
 ### Step 3: calendar
 
@@ -99,12 +111,13 @@ Code: `backend/src/modules/gemstone/chart.guru.ts`, `frontend/src/lib/guruChart.
 
 ### Step 6: what is sent to the model
 
-1. The base instructions (`GURU_CONSULTATION_SYSTEM` in `frontend/src/lib/guruChat.ts`).
-2. A language instruction (ten languages).
+1. The base instructions (`GURU_SYSTEM` in `backend/src/modules/guru/guru.prompt.ts`).
+2. A hint naming the language the message was typed in.
 3. One block with: the chosen persona, the verified verses and story, the calendar rule, the chart block, the topic,
    and any result the user carried over from another feature.
 4. The last 14 messages.
-5. The new message (up to 1,000 characters).
+5. The reply-language instruction (ten languages).
+6. The new message (up to 1,000 characters).
 
 Main behaviour rules: chat like a friend texting, in 2 to 4 short lines, each shown as its own bubble; use the first
 name now and then; end almost every reply with one question that keeps the conversation going; for a vague personal
@@ -115,7 +128,7 @@ needed.
 
 ### Step 7 and 8: model call and checks
 
-The backend (`backend/src/routes/aiProxyRoutes.ts`) forwards the request to Groq. The model returns JSON. Then:
+The server calls Groq (`backend/src/utils/groqChat.ts`). The model returns JSON. Then:
 
 | Check | If it fails |
 |---|---|
@@ -123,7 +136,8 @@ The backend (`backend/src/routes/aiProxyRoutes.ts`) forwards the request to Groq
 | Reply is in the chosen language | Asked once more, then refused |
 | Every chapter and verse number was supplied | Refused |
 
-Refused replies are counted by feature and reason only, with no message text.
+Refused replies are counted by feature and reason only, with no message text. A refused or failed reply is not billed.
+The shown reply is saved to the user's conversations (`readingSpecs.ts`).
 
 ### Worked example
 
@@ -139,15 +153,30 @@ Message: "I am worried about my exam results."
 
 ## 4. Other features
 
-- **Know Your Karma** (`frontend/src/lib/karmaReading.ts`): the model gets today's calendar as background. Its reply is
-  refused if it names calendar terms, quotes scripture or is in the wrong language; it is retried once. Under the newest
-  answer the app itself shows one related published verse.
-- **Shloka** (`frontend/src/lib/shlokaWisdom.ts`): the model chooses a verse **id** from a fixed list and writes the
-  reflection. It never writes the Sanskrit. If a published knowledge base entry has the same id, its text is shown.
-- **Future Life Path** (`backend/src/routes/innerVoiceRoutes.ts`, `/life-path`): Panchang and numbers are calculated in
-  code. The model writes only short guidance. Replies naming calendar terms, scripture or other numbers are refused. A
-  verse for the chosen area is shown separately.
-- **Guru report**: summarises the conversation. Model-invented planet scores and dates are removed.
+Every Inner Voice feature now builds its prompt and calls the model on the server. `/api/ai/chat` is retired (410 unless
+`LEGACY_AI_ROUTES=true`), and no page calls a model provider directly.
+
+- **Know Your Karma** (`POST /api/inner-voice/karma/reply`, `backend/src/modules/innerVoice/karma.*`): today's calendar
+  as background; a reply naming calendar terms, quoting scripture or in the wrong language is refused and retried once.
+- **Shloka** (`POST /api/inner-voice/shloka/reply`): the model picks a verse **id** from a fixed list and writes only the
+  reflection; the Sanskrit and meaning come from the list, or from the published knowledge base entry with the same id.
+- **Voice consultation** (`POST /api/inner-voice/voice/reply`): screened like the Guru; language checked.
+- **Future Life Path** (`POST /api/inner-voice/life-path`): Panchang and numbers calculated in code; the model writes only
+  short guidance. A verse for the chosen area is shown separately.
+- **Guru report** (`POST /api/inner-voice/guru/report`): summarises the conversation; no model-invented scores or dates.
+  The PDF library is bundled (no CDN).
+- **Daily reading** (`GET /api/inner-voice/daily`, `modules/innerVoice/daily.service.ts`): today's calculated calendar,
+  one verse (a published knowledge base verse when there is one, otherwise the built-in list; it changes daily) and a focus
+  from the Moon's phase. No model writes any of it. Made once per user, day and language and stored in `iv_daily_readings`.
+  Shown on the Inner Voice home page.
+- **Karma score and practices** (`/api/inner-voice/state...`, `modules/innerVoice/state.*`): the profile answers, the
+  practices ticked each day and saved scores are stored per account (`iv_profiles`, `iv_practice_days`). The server works
+  out the score from the ticked practices; only today (allowing for time zones) can be changed. Data older versions kept in
+  the browser is copied up once on first visit and then removed from the browser.
+- **Guru memory** (`modules/guru/guru.memory.ts`): when a new Guru chat starts, the user's own messages from chats not yet
+  remembered are summarised (one short model call, 6 s limit) into at most 6 note lines, with emails and phone numbers
+  masked. The notes are given to the Guru as background data in later chats. The sidebar has a switch ("Remember our
+  chats", off by default), shows what is remembered, and can forget it; switching off also clears it.
 - **Kundali guide**: published rules for ascendant, Moon sign and Mahadasha replace the built-in wording.
 
 ## 5. Knowledge base
@@ -213,7 +242,13 @@ flowchart LR
 
 - Birth years start at 1900 everywhere.
 - A note appears when a birth time is within 10 minutes of a change of tithi, nakshatra, Moon sign, yoga or karana.
-- The true lunar node and Purnimanta months are available in code. Defaults are unchanged (mean node, Amanta).
+- Available in code (`computePlanets`, `computeBirthChart` options); defaults unchanged:
+  - true lunar node (default mean node);
+  - Purnimanta months (default Amanta);
+  - Raman and Krishnamurti (KP) ayanamsas, as a fixed offset from Lahiri using the Swiss Ephemeris J1900 values (default
+    Lahiri);
+  - the Moon seen from the birthplace (topocentric, up to about 1° from the default geocentric Moon).
+- India's wartime clock (+6:30, 1942-45) is covered by tests.
 - `GET /api/ready` reports whether place search is configured.
 
 ## 8. Setup
@@ -240,24 +275,28 @@ npm run test:calculations
 
 Migrations for the knowledge base: `20261204120000`, `20261205120000`, `20261206120000`. Check that all three are
 applied to the database in use. Without the third, editing an entry, history and refused replies fail.
+`20261211120000_add_inner_voice_state` adds the Inner Voice tables; without it the Karma page, daily reading and Guru
+memory fail.
 
 Cost: embeddings were observed at about $0.01 per million tokens. Model calls cost far more than search.
 
 ## 9. Known limits
 
-- **Guru limits can be bypassed.** Screening and the time limit are separate calls made by the browser. `/api/ai/chat`
-  checks only sign-in and a rate limit.
-- **Guru is not billed.** Billing happens only when a billing key is sent, and Guru sends none.
-- Search uses only the latest message.
-- Checks confirm verse numbers and language. They do not confirm that an explanation is correct, or that planets named
-  in a reply match the chart.
-- Theme cue words cover English, Hinglish and Hindi only.
-- The Guru remembers only the last 14 messages of the current conversation.
-- Karma score and practice history are stored in the browser.
-- No scholar or astrologer has reviewed the content.
+- Guru billing uses the `chat.guru` price, which is off until an admin switches it on.
+- Checks confirm verse numbers, language and the planets named against the user's chart. They do not confirm that an
+  explanation is correct.
+- Guru memory is off until the user switches it on. A chat is summarised only when the next new chat starts, so the chat
+  in progress is never in the notes; its own last 14 messages are the only full context.
+- No scholar or astrologer has reviewed the content, and every entry is still a draft until a source licence and reviewer
+  are recorded.
 
-## 10. Not built
+## 10. Not built, on purpose
 
-Single server pipeline for Guru, billing for Guru, one AI gateway, merged Daily Reading, server-saved streaks, memory
-across conversations, streaming replies, Moon position from the birthplace, other ayanamsas, and most of the content
-(more verses, planet-in-house rules, mantras, remedies).
+- **Streaming replies.** Each reply is checked (verses, chart claims, language) before it is shown; streaming would show
+  text before those checks.
+- **New page addresses and splitting `InnerVoiceChat.tsx`.** Renaming the pages would break saved links and gives users
+  nothing; the split is a refactor for a later, separate change.
+- **Life Path moved into `modules/innerVoice`.** It already runs fully on the server; moving the file changes nothing for
+  users.
+- **Content.** More verses, planet-in-house rules, mantras and remedies must come from a licensed source and a named
+  reviewer; they are not written by the app's developers or by a model.

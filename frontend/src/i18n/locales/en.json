@@ -827,6 +827,7 @@
       "noneBody": "Please try again shortly."
     },
     "header": {
+      "aiGuide": "AI guide · Vedic guidance",
       "openMenu": "Open menu",
       "goBack": "Go back"
     },
@@ -894,6 +895,19 @@
       "escalated": "Thank you for reaching out 🙏 Your message has been passed to our team and someone will contact you personally and shortly. Until then, you are welcome to continue with any astrology or spiritual question here.",
       "offTopic": "I can only help with astrology, Vedic wisdom, karma and spiritual guidance. Please ask me something in that space, such as your kundli, a planet's influence, a mantra or a life concern you'd like a spiritual perspective on.",
       "thanks": "Thank you. We will contact you shortly."
+    },
+    "basis": {
+      "title": "What this reply used"
+    },
+    "memory": {
+      "label": "Remember our chats",
+      "onHelp": "The Guru keeps a few short notes of what you shared, to use in new chats.",
+      "offHelp": "Off: each chat starts fresh and nothing is remembered.",
+      "show": "What is remembered",
+      "hide": "Hide",
+      "forget": "Forget everything",
+      "empty": "Nothing remembered yet.",
+      "error": "Could not update memory. Please try again."
     }
   },
   "voice": {
@@ -5709,7 +5723,8 @@
         "silence": "5 minutes of silence, away from the phone",
         "birds": "Give water or grain to birds or animals",
         "nature": "Care for nature: plant a tree or clean a spot"
-      }
+      },
+      "syncError": "Could not save to your account. Check your connection and try again."
     },
     "wisdom": {
       "eyebrow": "Ancient Vedic Scripture",
@@ -5954,7 +5969,34 @@
         "emptyTitle": "Begin Your Consultation",
         "emptyBody": "Share your life challenge with Divya Margdarshak in the Consultation tab. After a few exchanges, your complete Vedic Diagnosis Report — with remedies, mantras, planetary analysis, and a PDF — will be generated automatically.",
         "startConsultation": "Start Consultation",
-        "generateNow": "Generate Report Now"
+        "generateNow": "Generate Report Now",
+        "error": {
+          "tooShort": "Talk with the Guru a little more before making a report.",
+          "limit": "You have made the most reports allowed today. Please try again tomorrow.",
+          "billing": "Could not charge for this report.",
+          "failed": "The report could not be made right now. Please try again."
+        }
+      }
+    },
+    "daily": {
+      "loading": "Preparing today's reading…",
+      "eyebrow": "Daily reading",
+      "title": "Today's reading",
+      "weekday": "Day",
+      "tithi": "Tithi",
+      "nakshatra": "Nakshatra",
+      "month": "Month",
+      "reviewed": "Reviewed text",
+      "builtIn": "From the app's verse list",
+      "focusTitle": "Focus for today",
+      "note": "A traditional idea for reflection, not a prediction.",
+      "focus": {
+        "begin": "The Moon is growing: a good time to begin something small and new.",
+        "build": "The Moon is growing: keep building on what you have started.",
+        "complete": "Full Moon: finish what is pending and give thanks.",
+        "reflect": "The Moon is waning: look back on recent days and what they taught you.",
+        "release": "The Moon is waning: let go of one habit or worry that no longer helps.",
+        "rest": "New Moon: rest, keep quiet time, and set a fresh intention."
       }
     }
   },

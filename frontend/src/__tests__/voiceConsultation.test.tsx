@@ -1,22 +1,18 @@
 /**
  * Voice Consultation: chat behaviour, the shared language selector, and all ten languages.
  *
- * MOCKED vs REAL: the AI provider (aiChat) and speech output (authedFetch to /tts) are MOCKED here so the tests are deterministic.
- * They prove what the screen shows and what it sends. How well a real model writes each language is checked separately by
- * backend/scripts/voiceLiveLanguageCheck.ts (real provider), and real speech output by the script noted in the report.
+ * MOCKED vs REAL: the server voice endpoint (/inner-voice/voice/reply) and speech output (/tts) are MOCKED via authedFetch
+ * so the tests are deterministic. Server-side prompt rules, screening and retry logic are tested in backend/src/modules/innerVoice/__tests__/innerVoice.test.ts.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-vi.mock("@/lib/knowledge", () => ({ withKnowledge: vi.fn(async (_question: string, base: unknown) => base) }));
-vi.mock("@/lib/aiClient", () => ({ aiChat: vi.fn() }));
 vi.mock("@/lib/authedFetch", () => ({ authedFetch: vi.fn() }));
 
 import VoiceConsultation from "@/components/VoiceConsultation";
 import LanguageSelector from "@/components/LanguageSelector";
-import { aiChat } from "@/lib/aiClient";
 import { authedFetch } from "@/lib/authedFetch";
 import i18n, { setLanguage } from "@/i18n";
 import { LOCALES, STORAGE_KEY, type LocaleCode } from "@/i18n/languages";
@@ -24,18 +20,21 @@ import { LOCALES, STORAGE_KEY, type LocaleCode } from "@/i18n/languages";
 vi.setConfig({ testTimeout: 30_000 });
 
 const SRC = join(process.cwd(), "src");
+const BACKEND_VOICE = join(process.cwd(), "..", "backend", "src", "modules", "innerVoice", "voice.service.ts");
 const dict = (code: string) => JSON.parse(readFileSync(join(SRC, "i18n", "locales", `${code}.json`), "utf8"));
 const ALL = LOCALES.map((l) => l.code);
-const NON_EN = LOCALES.filter((l) => l.code !== "en").map((l) => l.code);
 const EN_REPLY = "Namaste, I am glad you reached out. Tell me what is on your mind today.";
 /** A real sentence in each language (from its own dictionary), long enough to be judged by script. */
 const reply = (code: string) => (code === "en" ? EN_REPLY : (dict(code).guru.errors.network as string));
-const english = (code: string) => LOCALES.find((l) => l.code === code)!.english;
 const confirmation = (code: string) =>
   dict(code).voice.languageChanged.replace("{{language}}", LOCALES.find((l) => l.code === code)!.native);
 
-const ok = (content: string) => ({ ok: true, status: 200, json: async () => ({ choices: [{ message: { content } }] }) }) as Response;
-const mockAi = vi.mocked(aiChat);
+const ok = (content: string) => ({ ok: true, status: 200, json: async () => ({ success: true, data: { action: "REPLY", reply: content } }) }) as Response;
+const mockVoice = vi.fn<(...args: unknown[]) => Promise<Response>>();
+const voiceCalls = () =>
+  vi.mocked(authedFetch).mock.calls.filter(([url]) => String(url).includes("/inner-voice/voice/reply"));
+const ttsCalls = () =>
+  vi.mocked(authedFetch).mock.calls.filter(([url]) => String(url).includes("/tts"));
 
 class FakeSR {
   static instances: FakeSR[] = [];
@@ -50,7 +49,10 @@ const send = (text: string) => {
   fireEvent.change(input(), { target: { value: text } });
   fireEvent.submit(input().closest("form")!);
 };
-const lastCall = () => mockAi.mock.calls[mockAi.mock.calls.length - 1][0];
+const lastCall = () => {
+  const calls = voiceCalls();
+  return JSON.parse(String((calls[calls.length - 1][1] as RequestInit).body)) as { history: { role: string; content: string }[]; language: string };
+};
 const bubbles = (role: "user" | "pandit") => Array.from(document.querySelectorAll(`.vc-msg-${role} .vc-msg-text`)).map((n) => n.textContent);
 
 beforeEach(async () => {
@@ -59,10 +61,13 @@ beforeEach(async () => {
   delete (window as unknown as Record<string, unknown>).webkitSpeechRecognition;
   delete (window as unknown as Record<string, unknown>).SpeechRecognition;
   window.matchMedia = ((q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, onchange: null, dispatchEvent: () => false })) as never;
-  mockAi.mockReset();
-  mockAi.mockResolvedValue(ok(EN_REPLY));
+  mockVoice.mockReset();
+  mockVoice.mockResolvedValue(ok(EN_REPLY));
   vi.mocked(authedFetch).mockReset();
-  vi.mocked(authedFetch).mockResolvedValue({ ok: false, status: 500, json: async () => ({}) } as Response); // no real speech in tests
+  vi.mocked(authedFetch).mockImplementation(async (url, init) => {
+    if (String(url).includes("/inner-voice/voice/reply")) return mockVoice(url, init);
+    return { ok: false, status: 500, json: async () => ({}) } as Response; // no real speech in tests
+  });
   await act(async () => { await setLanguage("en"); });
   localStorage.removeItem(STORAGE_KEY);
 });
@@ -82,17 +87,17 @@ describe("chat behaviour", () => {
     await screen.findByText(EN_REPLY);
     expect(screen.queryByTestId("vc-welcome")).toBeNull();
     send("I need some guidance about my family");
-    await waitFor(() => expect(mockAi).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(mockVoice).toHaveBeenCalledTimes(2));
     expect(screen.queryByTestId("vc-welcome")).toBeNull();
     expect(document.body.textContent).not.toContain(dict("en").voice.welcome.slice(0, 40));
   });
 
-  it("'hi' reaches the AI (it used to be refused as 'too short') and gets a fresh reply, not the welcome", async () => {
+  it("'hi' reaches the server voice endpoint and gets a fresh reply, not the welcome", async () => {
     await mount();
     send("hi");
     await screen.findByText(EN_REPLY);
-    expect(mockAi).toHaveBeenCalledTimes(1);
-    const sent = lastCall().messages;
+    expect(mockVoice).toHaveBeenCalledTimes(1);
+    const sent = lastCall().history;
     expect(sent[sent.length - 1]).toEqual({ role: "user", content: "hi" });
     expect(bubbles("user")).toEqual(["hi"]);
     expect(document.body.textContent).not.toContain(dict("en").voice.offTopic);
@@ -100,16 +105,14 @@ describe("chat behaviour", () => {
 
   it("several messages give separate replies and the whole history is sent each time", async () => {
     await mount();
-    mockAi.mockResolvedValueOnce(ok("First reply from Pandit Ji about your worry.")).mockResolvedValueOnce(ok("Second reply, about the family question you asked."));
+    mockVoice.mockResolvedValueOnce(ok("First reply from Pandit Ji about your worry.")).mockResolvedValueOnce(ok("Second reply, about the family question you asked."));
     send("hi");
     await screen.findByText("First reply from Pandit Ji about your worry.");
     send("I have a question about my family");
     await screen.findByText("Second reply, about the family question you asked.");
     expect(bubbles("pandit")).toEqual(["First reply from Pandit Ji about your worry.", "Second reply, about the family question you asked."]);
     expect(bubbles("user")).toEqual(["hi", "I have a question about my family"]);
-    const msgs = lastCall().messages;
-    expect(msgs[0].role).toBe("system");
-    expect(msgs.slice(2)).toEqual([
+    expect(lastCall().history).toEqual([
       { role: "user", content: "hi" },
       { role: "assistant", content: "First reply from Pandit Ji about your worry." },
       { role: "user", content: "I have a question about my family" },
@@ -118,7 +121,7 @@ describe("chat behaviour", () => {
 
   it("a failed reply shows an error with Retry, never the welcome or a made-up reply", async () => {
     await mount();
-    mockAi.mockRejectedValueOnce(new Error("network"));
+    mockVoice.mockRejectedValueOnce(new Error("network"));
     send("hi");
     const failure = await screen.findByTestId("vc-failure");
     expect(failure).toHaveTextContent(dict("en").voice.replyFailed);
@@ -130,57 +133,46 @@ describe("chat behaviour", () => {
 
   it("an HTTP error is also a failure with Retry", async () => {
     await mount();
-    mockAi.mockResolvedValueOnce({ ok: false, status: 502, json: async () => ({ error: { message: "x" } }) } as Response);
+    mockVoice.mockResolvedValueOnce({ ok: false, status: 502, json: async () => ({ error: "x" }) } as Response);
     send("hi");
     expect(await screen.findByTestId("vc-failure")).toBeInTheDocument();
     expect(bubbles("pandit")).toEqual([]);
   });
 
-  it("retries a reply in the selected language when the first model response is in English", async () => {
-    await mount("ta");
-    mockAi.mockResolvedValueOnce(ok(EN_REPLY)).mockResolvedValueOnce(ok(reply("ta")));
-    send("I feel worried about my career.");
-    await screen.findByText(reply("ta"));
-    expect(mockAi).toHaveBeenCalledTimes(2);
-    expect(mockAi.mock.calls.every(([body]) => body.language === "ta")).toBe(true);
-    expect(lastCall().messages[1].content).toContain("Your previous reply was not written in Tamil");
-    expect(screen.queryByText(EN_REPLY)).toBeNull();
-  });
-
-  it("does not show an English fallback when both language attempts are wrong", async () => {
+  it("wrong-language refusal from server shows a translated error with Retry and never English text", async () => {
     await mount("gu");
-    mockAi.mockResolvedValueOnce(ok(EN_REPLY)).mockResolvedValueOnce(ok(EN_REPLY));
+    mockVoice.mockResolvedValueOnce({ ok: false, status: 502, json: async () => ({ success: false, code: "WRONG_LANGUAGE" }) } as Response);
     send("I feel worried about my career.");
     const failure = await screen.findByTestId("vc-failure");
     expect(failure).toHaveTextContent(dict("gu").guru.errors.wrongLanguage);
     expect(screen.getByRole("button", { name: dict("gu").common.retry })).toBeInTheDocument();
     expect(bubbles("pandit")).toEqual([]);
-    expect(mockAi.mock.calls.every(([body]) => body.language === "gu")).toBe(true);
+    expect(lastCall().language).toBe("gu");
   });
 
   it("Retry asks again with the same history, does not duplicate the user's message, and clears the error", async () => {
     await mount();
-    mockAi.mockRejectedValueOnce(new Error("network"));
+    mockVoice.mockRejectedValueOnce(new Error("network"));
     send("hi");
     await screen.findByTestId("vc-failure");
     fireEvent.click(screen.getByRole("button", { name: dict("en").common.retry }));
     await screen.findByText(EN_REPLY);
-    expect(mockAi).toHaveBeenCalledTimes(2);
+    expect(mockVoice).toHaveBeenCalledTimes(2);
     expect(bubbles("user")).toEqual(["hi"]); // still one
-    expect(lastCall().messages.filter((m) => m.role === "user")).toEqual([{ role: "user", content: "hi" }]);
+    expect(lastCall().history.filter((m) => m.role === "user")).toEqual([{ role: "user", content: "hi" }]);
     expect(screen.queryByTestId("vc-failure")).toBeNull();
   });
 
   it("a double submit makes one request and one message", async () => {
     await mount();
     let finish: (r: Response) => void = () => {};
-    mockAi.mockImplementation(() => new Promise<Response>((r) => { finish = r; }));
+    mockVoice.mockImplementation(() => new Promise<Response>((r) => { finish = r; }));
     const form = input().closest("form")!;
     fireEvent.change(input(), { target: { value: "hi" } });
     fireEvent.submit(form);
     fireEvent.submit(form);
     fireEvent.submit(form);
-    expect(mockAi).toHaveBeenCalledTimes(1);
+    expect(mockVoice).toHaveBeenCalledTimes(1);
     expect(bubbles("user")).toEqual(["hi"]);
     await act(async () => { finish(ok(EN_REPLY)); });
     await screen.findByText(EN_REPLY);
@@ -190,7 +182,7 @@ describe("chat behaviour", () => {
   it("shows a typing indicator while the reply is being written, and removes it when it arrives", async () => {
     await mount();
     let finish: (r: Response) => void = () => {};
-    mockAi.mockImplementation(() => new Promise<Response>((r) => { finish = r; }));
+    mockVoice.mockImplementation(() => new Promise<Response>((r) => { finish = r; }));
     send("hi");
     expect(await screen.findByTestId("vc-typing")).toHaveTextContent(dict("en").voice.typing);
     expect(input()).toBeDisabled();
@@ -204,13 +196,13 @@ describe("chat behaviour", () => {
     await mount();
     send("write python code for a website");
     expect(await screen.findByText(dict("en").voice.offTopic)).toBeInTheDocument();
-    expect(mockAi).not.toHaveBeenCalled();
+    expect(mockVoice).not.toHaveBeenCalled();
   });
 
   it("an empty message is never sent", async () => {
     await mount();
     send("   ");
-    expect(mockAi).not.toHaveBeenCalled();
+    expect(mockVoice).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: dict("en").voice.send })).toBeDisabled();
   });
 
@@ -234,7 +226,7 @@ describe("central language integration", () => {
     expect(currentNames()).toEqual(["தமிழ்"]);
     expect(screen.getByTestId("vc-welcome")).toHaveTextContent(dict("ta").voice.welcome.split("\n")[0]);
     expect(input().placeholder).toBe(dict("ta").voice.inputPlaceholder);
-    mockAi.mockResolvedValue(ok(reply("ta")));
+    mockVoice.mockResolvedValue(ok(reply("ta")));
     send("hello");
     await screen.findByText(reply("ta"));
     expect(lastCall().language).toBe("ta");
@@ -277,11 +269,15 @@ describe("central language integration", () => {
     expect(bubbles("user")).toEqual(["hi"]);
     expect(input().placeholder).toBe(dict("ta").voice.inputPlaceholder);
 
-    mockAi.mockResolvedValueOnce(ok(reply("ta")));
+    mockVoice.mockResolvedValueOnce(ok(reply("ta")));
     send("tell me about peace");
     await screen.findByText(reply("ta"));
     expect(lastCall().language).toBe("ta");
-    expect(lastCall().messages.slice(2).map((m) => m.content)).toEqual(["hi", EN_REPLY, "tell me about peace"]); // history kept
+    expect(lastCall().history).toEqual([
+      { role: "user", content: "hi" },
+      { role: "assistant", content: EN_REPLY },
+      { role: "user", content: "tell me about peace" },
+    ]); // history kept
     expect(bubbles("pandit")).toEqual([EN_REPLY, reply("ta")]);
   });
 
@@ -314,13 +310,13 @@ describe("central language integration", () => {
     expect(await screen.findByText(confirmation("ta"))).toBeInTheDocument();
     expect(i18n.language).toBe("ta");
     expect(screen.getByTestId("language-current")).toHaveTextContent("தமிழ்"); // the selector shows it at once
-    expect(mockAi).not.toHaveBeenCalled(); // language intent bypasses the topic guard and model
+    expect(mockVoice).not.toHaveBeenCalled(); // language intent bypasses the topic guard and model
 
     await act(async () => { await setLanguage("en"); });
-    mockAi.mockResolvedValue(ok(EN_REPLY));
+    mockVoice.mockResolvedValue(ok(EN_REPLY));
     send("எனக்கு என் வேலை பற்றி கவலை"); // typed in Tamil, but no request to change language
     await screen.findByText(EN_REPLY);
-    expect(mockAi).toHaveBeenCalledTimes(1);
+    expect(mockVoice).toHaveBeenCalledTimes(1);
     expect(i18n.language).toBe("en");
     expect(lastCall().language).toBe("en");
   });
@@ -338,7 +334,7 @@ describe("central language integration", () => {
     expect(await screen.findByText(confirmation(code))).toBeInTheDocument();
     expect(i18n.language).toBe(code);
     expect(screen.getByTestId("language-current")).toHaveTextContent(LOCALES.find((l) => l.code === code)!.native);
-    expect(mockAi).not.toHaveBeenCalled();
+    expect(mockVoice).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -378,7 +374,7 @@ describe("all ten languages", () => {
     await mount(code as LocaleCode);
     const v = dict(code).voice;
     let finish: (r: Response) => void = () => {};
-    mockAi.mockImplementationOnce(() => new Promise<Response>((r) => { finish = r; }));
+    mockVoice.mockImplementationOnce(() => new Promise<Response>((r) => { finish = r; }));
     send("hi");
     expect(await screen.findByTestId("vc-typing")).toHaveTextContent(v.typing);
     expect(screen.getByRole("button", { name: new RegExp(v.micProcessing) })).toBeInTheDocument();
@@ -389,59 +385,37 @@ describe("all ten languages", () => {
 
   it.each(ALL)("%s: the selected language is what is sent to the backend, and a reply in it is shown", async (code) => {
     await mount(code as LocaleCode);
-    mockAi.mockResolvedValue(ok(reply(code)));
+    mockVoice.mockResolvedValue(ok(reply(code)));
     send("How can I find peace of mind?"); // typed in English, whatever the selected language
     await screen.findByText(reply(code));
-    expect(mockAi).toHaveBeenCalledTimes(1);
+    expect(mockVoice).toHaveBeenCalledTimes(1);
     expect(lastCall().language).toBe(code);
-    expect(lastCall().messages[1].content).toContain(`Write your reply only in ${english(code)}`);
   });
 
-  it.each(NON_EN)("%s: an English reply is not shown; the model is asked once more, then a translated error is shown", async (code) => {
-    await mount(code as LocaleCode);
-    mockAi.mockResolvedValue(ok(EN_REPLY));
-    send("hi");
-    expect(await screen.findByTestId("vc-failure")).toHaveTextContent(dict(code).guru.errors.wrongLanguage);
-    expect(mockAi).toHaveBeenCalledTimes(2);
-    expect(lastCall().messages[1].content).toContain("not written in");
-    expect(screen.queryByText(EN_REPLY)).toBeNull();
-    expect(bubbles("pandit")).toEqual([]);
-  });
-
-  it.each(NON_EN)("%s: if the first reply is in English but the second is right, the right one is shown", async (code) => {
-    await mount(code as LocaleCode);
-    mockAi.mockResolvedValueOnce(ok(EN_REPLY)).mockResolvedValueOnce(ok(reply(code)));
-    send("hi");
-    await screen.findByText(reply(code));
-    expect(screen.queryByText(EN_REPLY)).toBeNull();
-  });
-
-  it("Hindi and Marathi are two languages: each is requested and named separately", async () => {
+  it("Hindi and Marathi are two languages: each is requested separately", async () => {
     await mount("hi");
-    mockAi.mockResolvedValue(ok(reply("hi")));
+    mockVoice.mockResolvedValue(ok(reply("hi")));
     send("hello");
     await screen.findByText(reply("hi"));
     expect(lastCall().language).toBe("hi");
-    expect(lastCall().messages[1].content).toContain("Hindi");
-    expect(lastCall().messages[1].content).not.toContain("Marathi");
     cleanup();
 
     await mount("mr");
-    mockAi.mockResolvedValue(ok(reply("mr")));
+    mockVoice.mockResolvedValue(ok(reply("mr")));
     send("hello");
     await screen.findByText(reply("mr"));
     expect(lastCall().language).toBe("mr");
-    expect(lastCall().messages[1].content).toContain("Marathi");
-    expect(lastCall().messages[1].content).not.toContain("Hindi");
     expect(dict("hi").voice.welcome).not.toBe(dict("mr").voice.welcome); // separate dictionaries, not one reused
     expect(dict("hi").voice.replyFailed).not.toBe(dict("mr").voice.replyFailed);
   });
 
-  it("the system prompt no longer pins replies to Hinglish or Roman letters", () => {
-    const source = readFileSync(join(SRC, "components", "VoiceConsultation.tsx"), "utf8");
-    expect(source).not.toMatch(/always write in Roman letters|respond in Hinglish|Never use Devanagari/);
-    expect(source).toMatch(/language instruction that follows/);
-    expect(source).not.toContain("transliterateToRoman"); // replies are shown in the script they were written in
+  it("the system prompt lives on the server and no longer pins replies to Hinglish or Roman letters", () => {
+    const clientSource = readFileSync(join(SRC, "components", "VoiceConsultation.tsx"), "utf8");
+    expect(clientSource).not.toContain("VOICE_SYSTEM_PROMPT");
+    const serverSource = readFileSync(BACKEND_VOICE, "utf8");
+    expect(serverSource).not.toMatch(/always write in Roman letters|respond in Hinglish|Never use Devanagari/);
+    expect(serverSource).toMatch(/language instruction that follows/);
+    expect(clientSource).not.toContain("transliterateToRoman"); // replies are shown in the script they were written in
   });
 });
 
@@ -462,13 +436,13 @@ describe("voice input", () => {
   it("a spoken message is sent in the written script, not converted to Roman letters", async () => {
     withSR();
     await mount("hi");
-    mockAi.mockResolvedValue(ok(reply("hi")));
+    mockVoice.mockResolvedValue(ok(reply("hi")));
     fireEvent.click(screen.getByRole("button", { name: new RegExp(dict("hi").voice.micIdle) }));
     const rec = FakeSR.instances.at(-1)!;
     act(() => rec.onresult?.({ results: [Object.assign([{ transcript: "मुझे शांति चाहिए" }], { isFinal: true })] }));
     act(() => rec.onend?.());
     await screen.findByText(reply("hi"));
-    expect(lastCall().messages.at(-1)).toEqual({ role: "user", content: "मुझे शांति चाहिए" });
+    expect(lastCall().history.at(-1)).toEqual({ role: "user", content: "मुझे शांति चाहिए" });
   });
 
   it("a browser that cannot recognise the language says so, in that language, and typing still works", async () => {
@@ -477,7 +451,7 @@ describe("voice input", () => {
     fireEvent.click(screen.getByRole("button", { name: new RegExp(dict("ta").voice.micIdle) }));
     act(() => FakeSR.instances.at(-1)!.onerror?.({ error: "language-not-supported" }));
     expect(await screen.findByTestId("vc-notice")).toHaveTextContent(dict("ta").voice.speechLanguage.replace("{{language}}", "தமிழ்"));
-    mockAi.mockResolvedValue(ok(reply("ta")));
+    mockVoice.mockResolvedValue(ok(reply("ta")));
     send("hello");
     await screen.findByText(reply("ta"));
   });
@@ -494,17 +468,17 @@ describe("voice input", () => {
 describe("voice output", () => {
   it.each(ALL)("%s: speech is requested in that language's own voice language", async (code) => {
     await mount(code as LocaleCode);
-    mockAi.mockResolvedValue(ok(reply(code)));
+    mockVoice.mockResolvedValue(ok(reply(code)));
     send("hello");
     await screen.findByText(reply(code));
-    await waitFor(() => expect(authedFetch).toHaveBeenCalled());
-    const body = JSON.parse((vi.mocked(authedFetch).mock.calls[0][1] as RequestInit).body as string);
+    await waitFor(() => expect(ttsCalls().length).toBeGreaterThan(0));
+    const body = JSON.parse((ttsCalls()[0][1] as RequestInit).body as string);
     expect(body.language).toBe(LOCALES.find((l) => l.code === code)!.tag);
   });
 
   it("when no voice can be played the text reply stays and a translated notice is shown (no invented voice)", async () => {
     await mount("ta");
-    mockAi.mockResolvedValue(ok(reply("ta")));
+    mockVoice.mockResolvedValue(ok(reply("ta")));
     send("hello");
     await screen.findByText(reply("ta"));
     const notice = await screen.findByTestId("vc-notice");
@@ -566,8 +540,8 @@ describe("the language selector in the header", () => {
 
 // ── the guide is honest about what it is ────────────────────────────────────────────────────────────────────────────
 describe("Pandit Ji's system prompt", () => {
-  const source = readFileSync(join(SRC, "components", "VoiceConsultation.tsx"), "utf8");
-  const prompt = /const VOICE_SYSTEM_PROMPT = `([\s\S]*?)`;/.exec(source)![1];
+  const source = readFileSync(BACKEND_VOICE, "utf8");
+  const prompt = /export const VOICE_SYSTEM_PROMPT = `([\s\S]*?)`;/.exec(source)![1];
 
   it("no longer claims to be a human, or to have years of experience, or forbids saying it is an AI", () => {
     expect(prompt).not.toMatch(/real, wise, compassionate human|40 years|real Pandit Ji|Never say you are artificial|Never mention AI/i);
@@ -575,19 +549,24 @@ describe("Pandit Ji's system prompt", () => {
 
   it("says it is an AI guide, answers honestly when asked, and cannot see a birth chart", () => {
     expect(prompt).toMatch(/AI guide, not a human pandit/);
-    expect(prompt).toMatch(/if the seeker asks whether you are a real person, a human, a bot or an AI, say plainly/);
+    expect(prompt).toMatch(/If asked whether you are a person or an AI, say plainly/);
     expect(prompt).toMatch(/cannot see the seeker's birth chart/);
   });
 
   it("keeps the warm, caring Pandit Ji voice and the existing rules", () => {
     expect(prompt).toMatch(/warm, compassionate spiritual guide in the Vedic tradition/);
     expect(prompt).not.toMatch(/I can only reply in English|numerology, face reading, or horoscope analysis/i);
-    expect(prompt).toMatch(/A request to change languages is handled by the interface/);
-    expect(prompt).toMatch(/caring elder of the family/);
-    expect(prompt).toMatch(/GREETING RULE/);
-    expect(prompt).toMatch(/Hanuman Chalisa/);
-    expect(prompt).toMatch(/Bhagavad Gita, Vedas/);
-    expect(prompt).toMatch(/MAXIMUM 5 sentences/);
+    expect(prompt).toMatch(/A request to change language is handled by the app/);
+    expect(prompt).toMatch(/kind, calm elder of the family/);
+    expect(prompt).toMatch(/Greetings: if the seeker only greets you/);
+    expect(prompt).toMatch(/at most 5 short sentences/);
+  });
+
+  it("blames no planet, prescribes no remedy or paid ritual, and quotes no verse number", () => {
+    expect(prompt).toMatch(/Blame a planet, dosha, Shani, Rahu/);
+    expect(prompt).toMatch(/suggest a paid puja, ritual, gemstone or donation/);
+    expect(prompt).toMatch(/Quote or name a chapter, verse or shloka number/);
+    expect(prompt).not.toMatch(/For career problems|Lal Kitab|Brihat Parashara/);
   });
 });
 

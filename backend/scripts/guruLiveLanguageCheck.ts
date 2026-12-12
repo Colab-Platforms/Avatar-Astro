@@ -17,6 +17,7 @@ import type { AddressInfo } from "node:net";
 import express from "express";
 import jwt from "jsonwebtoken";
 import aiProxyRoutes from "../src/routes/aiProxyRoutes.js";
+import { GURU_SYSTEM } from "../src/modules/guru/guru.prompt.js";
 import { setAccountStatusChecker } from "../src/middleware/authMiddleware.js";
 import { RESPONSE_LANGUAGES, languageInfo, matchesResponseLanguage, namesCalendarTermIn, type ResponseLanguage } from "../src/utils/responseLanguage.js";
 
@@ -24,10 +25,8 @@ process.env.JWT_SECRET ||= "live-check-only-secret";
 setAccountStatusChecker(async () => true);
 const token = jwt.sign({ id: "live-check", role: "USER" }, process.env.JWT_SECRET!);
 
-// The real system prompt, read from the frontend file so it cannot drift.
-const src = fs.readFileSync(new URL("../../frontend/src/lib/guruChat.ts", import.meta.url), "utf8");
-const SYSTEM = /GURU_CONSULTATION_SYSTEM = `([\s\S]*?)`;/.exec(src)?.[1].replace(/\\`/g, "`");
-if (!SYSTEM) throw new Error("could not read GURU_CONSULTATION_SYSTEM");
+// The real system prompt, from the server module that uses it.
+const SYSTEM = GURU_SYSTEM;
 
 // [what the user typed, the language it is written in] - the reply language is always the chosen one, whatever was typed.
 const QUESTIONS: [string, string][] = [
