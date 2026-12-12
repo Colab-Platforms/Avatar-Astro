@@ -1933,7 +1933,7 @@
   },
   "compat": {
     "form": {
-      "intro": "Enter the name, date, exact time and place of birth of both people. The match is calculated from each person's Moon sign and Nakshatra.",
+      "intro": "Enter each person's name and date of birth. Add the exact birth time and place, if you know them, for a precise result.",
       "person1": "Person 1",
       "person2": "Person 2",
       "name": "Name *",
@@ -1951,8 +1951,20 @@
       "birthTime": "Birth Time",
       "birthPlace": "Birth Place",
       "forGuna": "(required)",
-      "whyAsk": "Why we ask: Guna Milan uses the Moon's Nakshatra, which changes about every day, so the exact birth time and place of both people are required. Without them no score is calculated.",
-      "compare": "Calculate Guna Milan"
+      "whyAsk": "Your birth details are used to calculate traditional Vedic compatibility. Adding the exact birth time and place gives the most precise result.",
+      "compare": "Reveal Our Compatibility",
+      "heading": "Discover Your Connection",
+      "subheading": "Explore the harmony between two birth charts through Vedic astrology.",
+      "about": "About",
+      "birthDetails": "Birth details",
+      "checkDetails": "A few details are still needed. Please check the highlighted fields.",
+      "errName": "Please enter a name.",
+      "errDob": "Please choose the day, month and year of birth.",
+      "yours": "Your Details",
+      "partners": "Partner's Details",
+      "yourName": "Enter your name",
+      "theirName": "Enter their name",
+      "errPlacePick": "Pick the birthplace from the list, or clear the box to leave it out."
     },
     "gender": {
       "male": "Male",
@@ -2006,13 +2018,13 @@
         "heading": "What Is Vedic Compatibility Matching?",
         "p": {
           "0": "In Vedic astrology, compatibility is traditionally judged by Ashtakoota Guna Milan, also called Kundali Matching. It compares the Moon sign (Rashi) and Janma Nakshatra of the two people and scores eight factors, called Kootas, out of a total of 36 points.",
-          "1": "The Moon is used because it stands for the mind and moves into a new Nakshatra about every day, so the result depends on the exact birth time and place of both people. This Seva also checks Mangal Dosha from Mars in each chart."
+          "1": "The Moon is used because it stands for the mind and moves into a new Nakshatra about every day, so the exact birth time and place of both people give the most precise result. Mangal Dosha is checked only when both are known."
         }
       },
       "how": {
         "heading": "How Does Love Compatibility Work?",
         "list": {
-          "0": "Enter the name, date, exact time and place of birth of both people. Both birth times are required: without them no score is calculated.",
+          "0": "Enter the name and date of birth of both people. Birth time and place are optional: without them you may see a range of possible scores instead of one score.",
           "1": "The Seva calculates each person's sidereal (Lahiri) Moon position and finds their Rashi and Nakshatra.",
           "2": "The eight Kootas are scored from the traditional tables and added to a total out of 36. Mangal Dosha is shown separately."
         }
@@ -2071,7 +2083,7 @@
   "gunaMilan": {
     "ariaLabel": "Guna Milan",
     "title": "Vedic Guna Milan (<ashta>Ashtakoota</ashta>)",
-    "intro": "Traditional Indian matching, called <gm>Guna Milan</gm>, scores eight factors out of 36 from each person's <moon>Moon sign</moon> and <nak>Nakshatra</nak>. The Moon moves to a new Nakshatra about every day, so this uses each person's exact birth time and place from the form above.",
+    "intro": "Traditional Indian matching, called <gm>Guna Milan</gm>, scores eight factors out of 36 from each person's <moon>Moon sign</moon> and <nak>Nakshatra</nak>. The Moon moves to a new Nakshatra about every day, so the exact birth time and place give the most precise score.",
     "needsDetails": "No Guna score was calculated because the birth time and birth place of both people were not entered. They are required: the Moon moves to a new Nakshatra about every day, and the place sets the time zone and the <lagna>Lagna</lagna>.",
     "addDetails": "Add birth time and place",
     "calculating": "Calculating the Moon positions and Guna scores…",
@@ -3566,7 +3578,7 @@
         },
         "1": {
           "question": "Which details are needed for both partners?",
-          "answer": "A name, date of birth, exact birth time and birth place for each person. Gender is optional; if one partner is male and the other female it is used only to order the partners for the directional Kootas."
+          "answer": "A name and date of birth for each person. Birth time and birth place are optional and make the result precise; without them a range of possible scores is shown. Gender is optional; if one partner is male and the other female it is used only to order the partners for the directional Kootas."
         },
         "2": {
           "question": "What parts of a relationship does it explore?",

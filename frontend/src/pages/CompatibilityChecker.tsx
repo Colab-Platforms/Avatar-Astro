@@ -1048,7 +1048,7 @@ import AskDivyaSection from "@/features/guru/AskDivyaSection";
 import { Link } from "react-router-dom";
 import FullScreenLoader from "@/components/Loader/FullScreenLoader";
 import { useBackOverride } from "../context/NavigationContext";
-import { User, ArrowRight } from "lucide-react";
+import { User, CalendarDays, Clock, MapPin, Sparkles, ShieldCheck } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
 import i18n from "@/i18n";
 import { useGlossary } from "@/i18n/glossary";
@@ -1417,77 +1417,221 @@ function Starfield() {
   );
 }
 
-const ccInputStyle: CSSProperties = {
-  width:"100%", background:"#FBF5EC", border:"1px solid rgba(89,34,9,0.2)",
-  borderBottom:"2px solid rgba(89,34,9,0.5)", borderRadius:10, padding:"14px 16px",
-  color:"#301607", fontFamily:"'DM Sans', system-ui, sans-serif", fontSize:15, outline:"none",
-};
-const ccLabelStyle: CSSProperties = { display:"block", color:"#592209", fontWeight:700, fontSize:13, letterSpacing:"0.05em", textTransform:"uppercase", marginBottom:10 };
-
 const formCss = `
-.cc-forms{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:32px;}
-.cc-hero{display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,40px);margin-bottom:48px;}
-.cc-two{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:40px;}
-.cc-portrait{position:relative;width:clamp(120px,24vw,300px);height:clamp(120px,24vw,300px);flex-shrink:1;min-width:0;display:flex;align-items:center;justify-content:center;}
-@media(max-width:760px){.cc-forms,.cc-two{grid-template-columns:1fr}}
+.cc-stage{position:relative;background:radial-gradient(120% 70% at 85% 0%,rgba(244,200,190,.35),transparent 60%),radial-gradient(90% 60% at 0% 100%,rgba(244,196,184,.32),transparent 60%),linear-gradient(180deg,#FBEEDF 0%,#F7E7D8 55%,#F6E2D6 100%);}
+.cc-deco{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+.cc-deco svg{position:absolute;}
+.cc-wheel{top:-190px;left:-170px;width:480px;opacity:.5;}
+.cc-lotus{left:-14px;bottom:6px;width:210px;opacity:.75;}
+.cc-wave{left:0;right:0;bottom:0;width:100%;height:170px;opacity:.55;}
+.cc-hero{position:relative;text-align:center;padding:52px 20px 14px;}
+.cc-brand{display:flex;align-items:center;justify-content:center;gap:14px;color:#6E2C0E;font-size:19px;font-weight:700;font-family:Georgia,"Times New Roman",serif;}
+.cc-brand::before,.cc-brand::after{content:"";width:min(130px,18vw);height:1px;background:linear-gradient(90deg,transparent,#B9772B);}
+.cc-brand::after{transform:scaleX(-1);}
+.cc-title{position:relative;display:inline-block;color:#4A1B06;font-size:clamp(30px,4.6vw,48px);font-weight:700;line-height:1.15;margin:6px 0 4px;}
+.cc-flourish{position:absolute;right:-92px;top:-4px;width:84px;}
+.cc-sub{color:#5B3421;font-size:18px;font-style:italic;line-height:1.55;max-width:680px;margin:0 auto;}
+.cc-star{display:block;margin:6px auto 0;width:150px;}
+.cc-wrap{position:relative;max-width:1140px;margin:0 auto;padding:0 24px 56px;}
+.cc-forms{display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);gap:14px;align-items:stretch;}
+.cc-link{align-self:center;display:flex;align-items:center;justify-content:center;}
+.cc-card{--accent:#B9772B;--tint:#FBE6C4;display:flex;flex-direction:column;min-width:0;background:rgba(255,249,242,.94);border-radius:24px;border:1px solid rgba(185,119,43,.28);box-shadow:0 22px 48px -30px rgba(110,44,14,.45),0 2px 10px -6px rgba(110,44,14,.15);}
+.cc-card[data-side="2"]{--accent:#B4574A;--tint:#FBDAD5;border-color:rgba(180,87,74,.25);}
+.cc-head{display:flex;align-items:center;gap:18px;padding:13px 28px;border-radius:24px 24px 0 0;background:linear-gradient(110deg,var(--tint),#FFF6EE 90%);border-bottom:1px solid rgba(255,255,255,.9);}
+.cc-mono{width:64px;height:64px;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--tint);color:#4A1B06;border:3px solid #fff;box-shadow:0 0 0 1px rgba(185,119,43,.35);font-size:28px;font-weight:600;font-family:Georgia,"Times New Roman",serif;}
+.cc-head small{display:block;color:var(--accent);font-size:17px;font-family:Georgia,"Times New Roman",serif;}
+.cc-head h2{color:#4A1B06;font-size:25px;font-weight:700;margin-top:0;}
+.cc-body{flex:1;padding:4px 28px 18px;}
+.cc-group{display:flex;align-items:center;gap:12px;margin:16px 0 8px;color:#4A1B06;font-size:17px;font-weight:700;font-family:Georgia,"Times New Roman",serif;}
+.cc-group svg{color:var(--accent);}
+.cc-field{margin-bottom:12px;min-width:0;}
+.cc-label{display:block;color:#4A1B06;font-size:14px;font-weight:700;margin-bottom:6px;}
+.cc-label span{font-weight:400;color:#6B4A37;}
+.cc-ic{position:relative;}
+.cc-ic>svg{position:absolute;left:14px;top:25px;transform:translateY(-50%);color:var(--accent);pointer-events:none;z-index:1;}
+.cc-card .cc-input,.cc-card .ratna-input{width:100%;min-width:0;height:50px;background:#FFFDF9;border:1px solid rgba(110,44,14,.16);border-radius:13px;padding:0 14px;color:#301607;font-size:16px;outline:none;transition:border-color .18s,box-shadow .18s;}
+.cc-card .cc-ic .cc-input,.cc-card .cc-ic .ratna-input{padding-left:42px;}
+.cc-card .ratna-input.pr-11{padding-right:2.5rem;}
+.cc-card .cc-input:focus,.cc-card .ratna-input:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(201,135,58,.18);}
+.cc-card [aria-invalid="true"],.cc-card .cc-dob[data-invalid="true"] .cc-input{border-color:#B4532F;background:#FFF6F0;}
+.cc-dob{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1.25fr);gap:8px;}
+.cc-dob .cc-input{padding:0 10px;}
+.cc-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));column-gap:14px;row-gap:14px;align-items:start;}
+.cc-pair .cc-field{margin-bottom:0;}
+.cc-hint{margin-top:10px;color:#6B4A37;font-size:13px;line-height:1.5;}
+.cc-err{margin-top:6px;color:#9B3A1E;font-size:13.5px;line-height:1.45;font-weight:500;}
+.cc-actions{margin-top:18px;text-align:center;}
+.cc-go{display:flex;align-items:center;justify-content:center;gap:22px;}
+.cc-go i{flex:0 1 150px;height:1px;background:linear-gradient(90deg,transparent,#B9772B);}
+.cc-go i:last-child{transform:scaleX(-1);}
+.cc-submit{display:inline-flex;align-items:center;justify-content:center;gap:12px;width:100%;max-width:400px;min-height:58px;padding:0 30px;border:1px solid rgba(232,190,130,.6);border-radius:999px;background:linear-gradient(135deg,#7A3012,#4A1B06);color:#FBEEDB;font-size:19px;font-weight:700;font-family:Georgia,"Times New Roman",serif;cursor:pointer;box-shadow:0 18px 34px -16px rgba(110,44,14,.85);transition:transform .18s,box-shadow .18s;}
+.cc-submit:hover{transform:translateY(-1px);box-shadow:0 22px 38px -16px rgba(110,44,14,.9);}
+.cc-submit:focus-visible{outline:3px solid #C9873A;outline-offset:3px;}
+.cc-nudge{max-width:520px;margin:0 auto 14px;padding:12px 16px;border-radius:14px;background:#FFF4DF;border:1px solid rgba(201,135,58,.5);color:#592209;font-size:14.5px;}
+.cc-foot{display:flex;align-items:flex-start;justify-content:center;gap:8px;max-width:680px;margin:16px auto 0;color:#5B3421;font-size:14px;font-style:italic;line-height:1.6;}
+.cc-foot svg{flex-shrink:0;margin-top:3px;}
+@media(max-width:1240px){.cc-flourish{display:none;}}
+@media(max-width:860px){
+  .cc-wrap{padding:0 14px 48px;}
+  .cc-hero{padding:76px 16px 18px;}
+  .cc-wheel,.cc-lotus{display:none;}
+  .cc-forms{grid-template-columns:minmax(0,1fr);gap:10px;}
+  .cc-head{padding:16px 18px;gap:14px;}
+  .cc-mono{width:54px;height:54px;font-size:23px;}
+  .cc-body{padding:4px 18px 22px;}
+  .cc-go i{display:none;}
+}
+@media(prefers-reduced-motion:reduce){.cc-submit{transition:none}.cc-submit:hover{transform:none}}
 `;
 
-function PersonForm({ idp, title, accentColor, data, onChange }: { idp: string; title: string; accentColor: string; data: Person; onChange: (p: Person) => void }) {
+/** Two interlinked rings with a small heart: the mark between the two people. */
+const Rings = () => (
+  <svg width="62" height="52" viewBox="0 0 62 52" aria-hidden="true">
+    <path d="M31 14c-4-3-7-5-7-8a3.5 3.5 0 0 1 7-1 3.5 3.5 0 0 1 7 1c0 3-3 5-7 8z" fill="#D9766A" />
+    <circle cx="23" cy="33" r="15" fill="none" stroke="#B9772B" strokeWidth="2.4" />
+    <circle cx="39" cy="33" r="15" fill="none" stroke="#C98A55" strokeWidth="2.4" />
+  </svg>
+);
+
+const HeartFlourish = () => (
+  <svg className="cc-flourish" viewBox="0 0 90 48" aria-hidden="true" fill="none" stroke="#DB7F7F" strokeWidth="2" strokeLinecap="round">
+    <path d="M2 40c14 3 27-1 34-9C44 22 48 8 38 6c-7-1-10 6-10 9 0-4-6-11-13-8-9 4-2 20 17 30 12 6 30 2 54-14" />
+  </svg>
+);
+
+const StarRule = () => (
+  <svg className="cc-star" viewBox="0 0 150 18" aria-hidden="true">
+    <path d="M10 9h52M88 9h52" stroke="#B9772B" strokeOpacity=".6" />
+    <path d="M75 0l2.5 6.5L84 9l-6.500 2.500L75 18l-2.500-6.500L66 9l6.500-2.500z" fill="#A4503F" />
+  </svg>
+);
+
+/** Quiet background art, hidden from screen readers and never in the way of a tap. */
+const Decor = () => (
+  <div className="cc-deco" aria-hidden="true">
+    <svg className="cc-wheel" viewBox="0 0 400 400" fill="none" stroke="#C9873A" strokeWidth="1">
+      {[198, 160, 122].map((r) => <circle key={r} cx="200" cy="200" r={r} strokeOpacity=".55" />)}
+      {Array.from({ length: 12 }, (_, i) => <line key={i} x1="322" y1="200" x2="398" y2="200" strokeOpacity=".55" transform={`rotate(${i * 30} 200 200)`} />)}
+      {Array.from({ length: 12 }, (_, i) => <circle key={i} cx="379" cy="200" r="3" fill="#C9873A" stroke="none" transform={`rotate(${i * 30 + 15} 200 200)`} />)}
+    </svg>
+    <svg className="cc-wave" viewBox="0 0 1440 170" preserveAspectRatio="none">
+      <path d="M0 90c190-60 330 60 560 40s330-90 540-60 260 30 340-10v110H0z" fill="#F6CFC3" fillOpacity=".55" />
+      <path d="M0 130c240-30 380 30 640 20s420-70 800-40v60H0z" fill="#F9DEC6" fillOpacity=".8" />
+    </svg>
+    <svg className="cc-lotus" viewBox="0 0 200 130">
+      <g fill="#F0A9A6" fillOpacity=".75" stroke="#DB7F7F" strokeOpacity=".5">
+        <path d="M100 112C80 86 82 46 100 14c18 32 20 72 0 98z" />
+        <path d="M100 112C68 102 46 70 46 36c30 10 52 40 54 76z" />
+        <path d="M100 112c32-10 54-42 54-76-30 10-52 40-54 76z" />
+        <path d="M100 112C66 122 28 104 10 74c34-8 70 8 90 38z" />
+        <path d="M100 112c34 10 72-8 90-38-34-8-70 8-90 38z" />
+      </g>
+      <path d="M40 118c35 10 85 10 120 0" stroke="#C9873A" strokeOpacity=".6" fill="none" />
+    </svg>
+  </div>
+);
+
+type FieldErrors = { name?: string; dob?: string; time?: string; place?: string };
+
+/** Something typed into time or place that would otherwise be dropped silently. */
+type Unfinished = { time: boolean; place: boolean };
+const NOTHING_UNFINISHED: Unfinished = { time: false, place: false };
+
+const unfinishedIn = (idp: string, p: Person): Unfinished => ({
+  time: !p.time && !!(document.getElementById(`${idp}-time`) as HTMLInputElement | null)?.validity.badInput,
+  place: !p.place && !!(document.getElementById(`${idp}-place`) as HTMLInputElement | null)?.value.trim(),
+});
+
+/** Name and a real past date are required. Birth time and place are optional, but a half-entered one is never ignored. */
+function personErrors(p: Person, who: string, unfinished: Unfinished = NOTHING_UNFINISHED): FieldErrors {
+  const e: FieldErrors = {};
+  if (!p.name.trim()) e.name = i18n.t("compat.form.errName");
+  else if (!isValidName(p.name)) e.name = NAME_FORMAT_MESSAGE;
+  if (!p.day || !p.month || !p.year) e.dob = i18n.t("compat.form.errDob");
+  else {
+    const day = +p.day, month = +p.month, year = +p.year;
+    const dt = new Date(year, month - 1, day);
+    if (dt.getFullYear() !== year || dt.getMonth() !== month - 1 || dt.getDate() !== day) e.dob = i18n.t("compat.errors.noSuchDate", { who });
+    else if (dt > new Date()) e.dob = i18n.t("compat.errors.future", { who });
+  }
+  if ((p.time && !isValidTime(p.time)) || (!p.time && unfinished.time)) e.time = i18n.t("compat.errors.invalidTime", { who });
+  if (!p.place && unfinished.place) e.place = i18n.t("compat.form.errPlacePick");
+  return e;
+}
+
+const hasErrors = (e: FieldErrors) => Object.keys(e).length > 0;
+
+function PersonForm({ idp, side, title, kicker, namePlaceholder, data, errors, onChange }: { idp: string; side: 1 | 2; title: string; kicker: string; namePlaceholder: string; data: Person; errors: FieldErrors; onChange: (p: Person) => void }) {
   const { t } = useTranslation();
   const up = <K extends keyof Person>(k: K, v: Person[K]) => onChange({ ...data, [k]: v });
+  const initial = Array.from(data.name.trim())[0]?.toUpperCase();
+  const aria = (k: keyof FieldErrors) => ({ "aria-invalid": !!errors[k], "aria-describedby": errors[k] ? `${idp}-${k}-err` : undefined });
+  const err = (k: keyof FieldErrors) => errors[k] && <p id={`${idp}-${k}-err`} className="cc-err">{errors[k]}</p>;
   return (
-    <div style={{background:"#FBF5EC", border:`1px solid ${accentColor}33`, borderRadius:20, padding:"28px 24px"}}>
-      <div style={{display:"flex", alignItems:"center", gap:14, marginBottom:24}}>
-        <div aria-hidden="true" style={{width:44, height:44, borderRadius:"50%", background:`${accentColor}22`, display:"flex", alignItems:"center", justifyContent:"center", color:accentColor, fontSize:20, flexShrink:0}}>✦</div>
-        <h2 style={{fontFamily:"'DM Sans', system-ui, sans-serif", fontSize:20, fontWeight:700, color:"#301607", textTransform:"uppercase", letterSpacing:"0.05em"}}>{title}</h2>
-      </div>
-
-      <div style={{marginBottom:20}}>
-        <label htmlFor={`${idp}-name`} style={ccLabelStyle}>{t("compat.form.name")}</label>
-        <div style={{position:"relative"}}>
-          <User size={16} style={{position:"absolute", left:14, top:"50%", transform:"translateY(-50%)", color:"rgba(48,22,7,0.72)", pointerEvents:"none"}}/>
-          <input id={`${idp}-name`} maxLength={60} autoComplete="off" value={data.name} onChange={e => up("name", cleanNameInput(e.target.value))} placeholder={t("compat.form.namePlaceholder")} style={{...ccInputStyle, paddingLeft:38}} />
+    <section className="cc-card" data-side={side} data-testid={`cc-card-${side}`} aria-labelledby={`${idp}-title`}>
+      <header className="cc-head">
+        <div className="cc-mono" aria-hidden="true">{initial ?? <User size={22} />}</div>
+        <div>
+          <small>{kicker}</small>
+          <h2 id={`${idp}-title`}>{title}</h2>
         </div>
-      </div>
-
-      <div style={{marginBottom:20}}>
-        <label htmlFor={`${idp}-gender`} style={ccLabelStyle}>{t("compat.form.gender")} <span style={{opacity:0.7, fontWeight:400}}>{t("compat.form.optional")}</span></label>
-        <select id={`${idp}-gender`} value={data.gender} onChange={e => up("gender", e.target.value)} style={ccInputStyle}>
-          <option value="">{t("compat.form.selectGender")}</option>
-          {GENDER_OPTIONS.map(g => <option key={g} value={g}>{t(`compat.gender.${GENDER_KEY[g]}`, { defaultValue: g })}</option>)}
-        </select>
-      </div>
-
-      <div>
-        <label htmlFor={`${idp}-day`} style={ccLabelStyle}>{t("compat.form.dob")}</label>
-        <div style={{display:"grid", gridTemplateColumns:"1fr 1fr 1.3fr", gap:10}}>
-          <select id={`${idp}-day`} aria-label={t("compat.form.dayAria", { title })} value={data.day} onChange={e => up("day", e.target.value)} style={ccInputStyle}>
-            <option value="">{t("compat.form.dd")}</option>
-            {DAYS.map(d => <option key={d} value={d}>{String(d).padStart(2,"0")}</option>)}
-          </select>
-          <select id={`${idp}-month`} aria-label={t("compat.form.monthAria", { title })} value={data.month} onChange={e => up("month", e.target.value)} style={ccInputStyle}>
-            <option value="">{t("compat.form.mm")}</option>
-            {MONTHS.map((m, i) => <option key={m} value={i+1}>{t(`compat.months.${i}`, { defaultValue: m })}</option>)}
-          </select>
-          <select id={`${idp}-year`} aria-label={t("compat.form.yearAria", { title })} value={data.year} onChange={e => up("year", e.target.value)} style={ccInputStyle}>
-            <option value="">{t("compat.form.yyyy")}</option>
-            {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
+      </header>
+      <div className="cc-body">
+        <div className="cc-group"><User size={20} />{t("compat.form.about")}</div>
+        <div className="cc-field">
+          <label htmlFor={`${idp}-name`} className="cc-label">{t("compat.form.name")}</label>
+          <div className="cc-ic">
+            <User size={18} />
+            <input id={`${idp}-name`} className="cc-input" maxLength={60} autoComplete="off" required {...aria("name")} value={data.name} onChange={e => up("name", cleanNameInput(e.target.value))} placeholder={namePlaceholder} />
+          </div>
+          {err("name")}
+        </div>
+        <div className="cc-field">
+          <label htmlFor={`${idp}-gender`} className="cc-label">{t("compat.form.gender")} <span>{t("compat.form.optional")}</span></label>
+          <select id={`${idp}-gender`} className="cc-input" value={data.gender} onChange={e => up("gender", e.target.value)}>
+            <option value="">{t("compat.form.selectGender")}</option>
+            {GENDER_OPTIONS.map(g => <option key={g} value={g}>{t(`compat.gender.${GENDER_KEY[g]}`, { defaultValue: g })}</option>)}
           </select>
         </div>
-      </div>
 
-      <div style={{marginTop:20}}>
-        <label htmlFor={`${idp}-time`} style={ccLabelStyle}>{t("compat.form.birthTime")} <span style={{opacity:0.7, fontWeight:400}}>{t("compat.form.forGuna")}</span></label>
-        <input id={`${idp}-time`} type="time" value={data.time} onChange={e => up("time", e.target.value)} style={ccInputStyle} />
+        <div className="cc-group"><CalendarDays size={20} />{t("compat.form.birthDetails")}</div>
+        <div className="cc-field">
+          <label htmlFor={`${idp}-day`} className="cc-label">{t("compat.form.dob")}</label>
+          <div className="cc-dob" data-invalid={!!errors.dob}>
+            <select id={`${idp}-day`} className="cc-input" aria-label={t("compat.form.dayAria", { title })} {...aria("dob")} value={data.day} onChange={e => up("day", e.target.value)}>
+              <option value="">{t("compat.form.dd")}</option>
+              {DAYS.map(d => <option key={d} value={d}>{String(d).padStart(2,"0")}</option>)}
+            </select>
+            <select id={`${idp}-month`} className="cc-input" aria-label={t("compat.form.monthAria", { title })} value={data.month} onChange={e => up("month", e.target.value)}>
+              <option value="">{t("compat.form.mm")}</option>
+              {MONTHS.map((m, i) => <option key={m} value={i+1}>{t(`compat.months.${i}`, { defaultValue: m })}</option>)}
+            </select>
+            <select id={`${idp}-year`} className="cc-input" aria-label={t("compat.form.yearAria", { title })} value={data.year} onChange={e => up("year", e.target.value)}>
+              <option value="">{t("compat.form.yyyy")}</option>
+              {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
+            </select>
+          </div>
+          {err("dob")}
+        </div>
+        <div className="cc-pair">
+          <div className="cc-field">
+            <label htmlFor={`${idp}-time`} className="cc-label">{t("compat.form.birthTime")} <span>{t("compat.form.optional")}</span></label>
+            <div className="cc-ic">
+              <Clock size={18} />
+              <input id={`${idp}-time`} className="cc-input" type="time" {...aria("time")} value={data.time} onChange={e => up("time", e.target.value)} />
+            </div>
+            {err("time")}
+          </div>
+          <div className="cc-field">
+            <label htmlFor={`${idp}-place`} className="cc-label">{t("compat.form.birthPlace")} <span>{t("compat.form.optional")}</span></label>
+            <div className="cc-ic">
+              <MapPin size={18} />
+              <LocationPicker hideChevron inputId={`${idp}-place`} value={data.place} onSelect={v => up("place", v)} error={errors.place} />
+            </div>
+          </div>
+        </div>
       </div>
-      <div style={{marginTop:20}}>
-        <span style={ccLabelStyle}>{t("compat.form.birthPlace")} <span style={{opacity:0.7, fontWeight:400}}>{t("compat.form.forGuna")}</span></span>
-        <LocationPicker value={data.place} onSelect={v => up("place", v)} />
-      </div>
-      <p style={{marginTop:14, fontSize:13, lineHeight:1.5, color:"#6B4A37"}}>
-        {t("compat.form.whyAsk")}
-      </p>
-    </div>
+    </section>
   );
 }
 
@@ -1508,12 +1652,12 @@ function Results({ result, onReset, onAddDetails }: { result: Result; onReset: (
   return (
     <div data-testid="cc-results" style={{maxWidth:1100, margin:"0 auto", padding:"20px 20px 100px", color:"#301607", fontFamily:"'DM Sans', system-ui, sans-serif"}}>
       <style>{formCss}</style>
-      <div style={{textAlign:"center", marginBottom:20, paddingTop:20}}>
-        <h1 style={{fontFamily:"'DM Sans', system-ui, sans-serif", fontSize:"clamp(26px,5vw,48px)", color:"#301607", fontWeight:700, letterSpacing:"0.04em", wordBreak:"break-word"}}>
-          {p1.name} <span style={{color:"#592209"}}>✦</span> {p2.name}
+      <div style={{textAlign:"center", marginBottom:24, paddingTop:20}}>
+        <h1 style={{fontFamily:"'DM Sans', system-ui, sans-serif", fontSize:"clamp(24px,4.5vw,40px)", color:"#301607", fontWeight:700, letterSpacing:"0.04em", wordBreak:"break-word"}}>
+          {t("features.compatibility.name", { defaultValue: FEATURES.compatibility.name })}
         </h1>
-        <div style={{color:"#592209", fontWeight:600, fontSize:15, letterSpacing:"0.05em", textTransform:"uppercase", marginTop:10}}>
-          {t("features.compatibility.name", { defaultValue: FEATURES.compatibility.name })} · {t("compat.vedicTitle")}
+        <div style={{color:"#C9873A", fontWeight:600, fontSize:14, letterSpacing:"0.18em", textTransform:"uppercase", marginTop:8}}>
+          A reading for two
         </div>
       </div>
 
@@ -1538,18 +1682,6 @@ function Results({ result, onReset, onAddDetails }: { result: Result; onReset: (
   );
 }
 
-function checkPerson(p: Person, who: string): string | null {
-  if (!p.name.trim() || !p.day || !p.month || !p.year) return i18n.t("compat.errors.incomplete", { who });
-  if (!isValidName(p.name)) return `${who}: ${NAME_FORMAT_MESSAGE}`;
-  if (p.time && !isValidTime(p.time)) return i18n.t("compat.errors.invalidTime", { who });
-  const day = +p.day, month = +p.month, year = +p.year;
-  const dt = new Date(year, month - 1, day);
-  if (dt.getFullYear() !== year || dt.getMonth() !== month - 1 || dt.getDate() !== day) return i18n.t("compat.errors.noSuchDate", { who });
-  if (dt > new Date()) return i18n.t("compat.errors.future", { who });
-  if (!p.time || !p.place) return i18n.t("compat.errors.needTimePlace", { who });
-  return null;
-}
-
 export default function App() {
   const { t } = useTranslation();
   useFeatureTitle(FEATURES.compatibility);
@@ -1570,6 +1702,9 @@ export default function App() {
   const [phase,setPhase] = useState("form");
   const [result,setResult] = useState<Result | null>(null);
   const [error,setError] = useState("");
+  // Field messages appear only after a submit attempt, never on first load; they then follow what is typed.
+  const [submitted,setSubmitted] = useState(false);
+  const [unfinished,setUnfinished] = useState({ cc1: NOTHING_UNFINISHED, cc2: NOTHING_UNFINISHED });
   const runRef = useRef(0);
 
   // Scroll offset carries over across phase changes, so reset it when the view changes.
@@ -1581,11 +1716,22 @@ export default function App() {
     [phase],
   );
 
+  const errors1 = submitted ? personErrors(p1, t("compat.form.person1"), unfinished.cc1) : {};
+  const errors2 = submitted ? personErrors(p2, t("compat.form.person2"), unfinished.cc2) : {};
+
   const compute = useCallback(async () => {
     if (phase !== "form") return; // ignore double submits
     setError("");
-    const problem = checkPerson(p1, i18n.t("compat.form.person1")) || checkPerson(p2, i18n.t("compat.form.person2"));
-    if (problem) { setError(problem); return; }
+    setSubmitted(true);
+    const half = { cc1: unfinishedIn("cc1", p1), cc2: unfinishedIn("cc2", p2) };
+    setUnfinished(half);
+    const bad = [["cc1", personErrors(p1, i18n.t("compat.form.person1"), half.cc1)], ["cc2", personErrors(p2, i18n.t("compat.form.person2"), half.cc2)]] as const;
+    const first = bad.find(([, e]) => hasErrors(e));
+    if (first) {
+      const field = Object.keys(first[1])[0];
+      document.getElementById(`${first[0]}-${field === "dob" ? "day" : field}`)?.focus();
+      return;
+    }
     // Checked first, so a wrong name or date is reported before any sign-in prompt.
     if (!requireSignIn(() => { void compute(); })) return; // signed out: ask, keep the form, then run this once
     saveNew({ fullName: p1.name.trim(), gender: "", dateOfBirth: `${p1.year}-${String(p1.month).padStart(2, "0")}-${String(p1.day).padStart(2, "0")}`, birthTime: p1.time, birthTimeUnknown: false, birthPlace: p1.place });
@@ -1624,33 +1770,32 @@ export default function App() {
         {phase==="form" && (
           <>
             <style>{formCss}</style>
-            <div style={{textAlign:"center", padding:"60px 20px 40px"}}>
-              <div style={{color:"#301607", fontStyle:"italic", fontSize:15, letterSpacing:"0.1em", textTransform:"uppercase", marginBottom:24}}>
-                <span style={{color:"#592209"}}>✦</span> {t("features.compatibility.name", { defaultValue: FEATURES.compatibility.name })} <span style={{color:"#592209"}}>✦</span>
+            <div className="cc-stage">
+              <Decor />
+              <div className="cc-hero">
+                <div className="cc-brand">MyBhagya</div>
+                <h1 className="cc-title">{t("compat.form.heading")}<HeartFlourish /></h1>
+                <p className="cc-sub">{t("compat.form.subheading")}</p>
+                <StarRule />
               </div>
-              <h1 style={{fontFamily:"'DM Sans', system-ui, sans-serif", fontSize:"clamp(28px,5vw,48px)", fontWeight:700, color:"#301607", letterSpacing:"0.05em", textTransform:"uppercase", lineHeight:1.25, marginBottom:20}}>
-                {t("features.compatibility.name", { defaultValue: FEATURES.compatibility.name })}<br/><span style={{color:"#592209"}}>{t("compat.vedicTitle")}</span>
-              </h1>
-              <p style={{color:"#301607", fontStyle:"italic", fontSize:18, maxWidth:620, margin:"0 auto 8px"}}>{t("features.compatibility.subtitle", { defaultValue: FEATURES.compatibility.subtitle })}</p>
-              <p style={{color:"#301607", fontStyle:"italic", fontSize:16, maxWidth:560, margin:"0 auto"}}>{t("compat.form.intro")}</p>
-            </div>
-            <div style={{maxWidth:1000, margin:"0 auto", padding:"20px 24px 80px"}}>
-              {error && <div role="alert" style={{background:"rgba(248,113,113,0.08)", border:"1px solid rgba(248,113,113,0.3)", borderRadius:10, padding:"12px 16px", color:"#9B2C1D", fontSize:14, marginBottom:24, textAlign:"center"}}>⚠ {error}</div>}
-              <div className="cc-forms">
-                <PersonForm idp="cc1" title={t("compat.form.person1")} accentColor="#60a5fa" data={p1} onChange={setP1}/>
-                <PersonForm idp="cc2" title={t("compat.form.person2")} accentColor="#592209" data={p2} onChange={setP2}/>
-              </div>
-              <button
-                onClick={compute}
-                style={{display:"flex", alignItems:"center", justifyContent:"center", gap:8, width:"100%", maxWidth:420, margin:"0 auto", padding:"18px", background:"#592209", border:"none", borderRadius:40, color:"#F5E9D6", fontWeight:800, fontSize:17, letterSpacing:"0.05em", textTransform:"uppercase", cursor:"pointer"}}
-              >
-                {t("compat.form.compare")} <ArrowRight size={18}/>
-              </button>
+              <form className="cc-wrap" noValidate onSubmit={(e) => { e.preventDefault(); void compute(); }}>
+                <div className="cc-forms">
+                  <PersonForm idp="cc1" side={1} title={t("compat.form.person1")} kicker={t("compat.form.yours")} namePlaceholder={t("compat.form.yourName")} data={p1} errors={errors1} onChange={setP1}/>
+                  <div className="cc-link"><Rings /></div>
+                  <PersonForm idp="cc2" side={2} title={t("compat.form.person2")} kicker={t("compat.form.partners")} namePlaceholder={t("compat.form.theirName")} data={p2} errors={errors2} onChange={setP2}/>
+                </div>
+                <div className="cc-actions">
+                  {error && <div role="alert" className="cc-nudge">{error}</div>}
+                  {(hasErrors(errors1) || hasErrors(errors2)) && <div role="alert" className="cc-nudge" data-testid="cc-nudge">{t("compat.form.checkDetails")}</div>}
+                  <div className="cc-go"><i aria-hidden="true" /><button type="submit" className="cc-submit">{t("compat.form.compare")} <Sparkles size={18}/></button><i aria-hidden="true" /></div>
+                </div>
+                <p className="cc-foot"><ShieldCheck size={16} aria-hidden="true" /><span>{t("compat.form.whyAsk")}</span></p>
+              </form>
             </div>
           </>
         )}
         {phase==="results" && result && (
-          <Results result={result} onAddDetails={()=>{setPhase("form");setResult(null);}} onReset={()=>{setPhase("form");setResult(null);setP1(empty());setP2(empty());}}/>
+          <Results result={result} onAddDetails={()=>{setPhase("form");setResult(null);}} onReset={()=>{setPhase("form");setResult(null);setSubmitted(false);setUnfinished({ cc1: NOTHING_UNFINISHED, cc2: NOTHING_UNFINISHED });setP1(empty());setP2(empty());}}/>
         )}
         {(phase==="form" || phase==="results") && <CompatibilityEducation/>}
       </div>
