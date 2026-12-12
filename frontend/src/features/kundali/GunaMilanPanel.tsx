@@ -128,7 +128,7 @@ const GunaMilanPanel = ({ people, onAddDetails }: { people: [MatchPersonInput, M
   const insight = res ? interpret(t, res.ashtakoota.kootas, ordered[0].name, ordered[1].name) : null;
 
   const introBox = (
-      <div className={box + " border-[#C9873A]/50 bg-[#FFF7E6]"}>
+      <div className={box + " border-[#C9873A]/50 bg-[#FFF7E6] max-[359px]:px-3"}>
         <h2 className="text-xl font-semibold text-[#592209] sm:text-2xl">
           <Trans i18nKey="gunaMilan.title" components={{ ashta: <TermInfo term="Ashtakoota">x</TermInfo> }} />
         </h2>
@@ -161,8 +161,8 @@ const GunaMilanPanel = ({ people, onAddDetails }: { people: [MatchPersonInput, M
           <details className="group rounded-3xl bg-[#FBF5EC] p-5 ring-1 ring-[#C9873A]/40 sm:p-6" data-testid="vedic-details">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
               <span>
-                <span className="block text-xl font-semibold text-[#592209]">{"Explore your Vedic compatibility"}</span>
-                <span className="mt-0.5 block text-sm text-[#6B4A37]">{"Guna Milan, the eight Kootas, Doshas, both birth charts and how it was calculated. Optional, for those who like the detail."}</span>
+                <span className="block text-xl font-semibold text-[#592209]">{t("compatReading.vedic.title")}</span>
+                <span className="mt-0.5 block text-sm text-[#6B4A37]">{t("compatReading.vedic.desc")}</span>
               </span>
               <span aria-hidden="true" className="shrink-0 text-2xl leading-none text-[#C9873A] transition-transform group-open:rotate-45">+</span>
             </summary>

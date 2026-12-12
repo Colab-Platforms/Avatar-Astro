@@ -1657,7 +1657,7 @@ function Results({ result, onReset, onAddDetails }: { result: Result; onReset: (
           {t("features.compatibility.name", { defaultValue: FEATURES.compatibility.name })}
         </h1>
         <div style={{color:"#C9873A", fontWeight:600, fontSize:14, letterSpacing:"0.18em", textTransform:"uppercase", marginTop:8}}>
-          A reading for two
+          {t("compatReading.ui.readingForTwo")}
         </div>
       </div>
 

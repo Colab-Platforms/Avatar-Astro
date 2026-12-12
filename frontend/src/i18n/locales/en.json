@@ -6350,5 +6350,222 @@
       "advMethod": "Method used",
       "advReason": "Why this gemstone"
     }
+  },
+  "compatReading": {
+    "area": {
+      "emotional": {
+        "title": "Emotional connection",
+        "strong": "Your Moon signs fit together easily, so feeling understood and safe with each other tends to come naturally.",
+        "steady": "There is a solid emotional base. Some moments may need a little more openness, but the bond has room to deepen.",
+        "growing": "You may process feelings quite differently. The bond grows through patience and by saying what you feel, rather than hoping it is guessed."
+      },
+      "communication": {
+        "title": "Communication",
+        "strong": "The rulers of your Moon signs are friendly, which usually means talking things through feels easy and natural.",
+        "steady": "Conversation generally works, though you may sometimes need to explain yourselves more than you expect to.",
+        "growing": "You may express and hear things in different ways. Slowing down, asking questions and checking what was meant helps a great deal."
+      },
+      "attraction": {
+        "title": "Attraction",
+        "strong": "There is a strong natural pull and a comfortable ease in closeness between you.",
+        "steady": "The attraction is real and can grow with time, shared experiences and attention to each other.",
+        "growing": "Attraction may build gradually rather than instantly. Time spent together and affection shown in small ways keeps it alive."
+      },
+      "understanding": {
+        "title": "Mutual understanding",
+        "strong": "Your temperaments and birth stars sit well together, so you tend to read each other's moods and intentions accurately.",
+        "steady": "You understand each other in many ways, and curiosity about the rest will take you further.",
+        "growing": "Your temperaments differ, so assumptions can slip in. Asking rather than guessing makes the difference."
+      },
+      "harmony": {
+        "title": "Relationship harmony",
+        "strong": "Your charts point to an easy shared rhythm, supportive for everyday life together.",
+        "steady": "Day to day life together is workable, and small routines you build as a couple will strengthen it.",
+        "growing": "Your daily rhythms and energy may not match automatically. Agreeing on routines and giving each other space helps you stay in step."
+      }
+    },
+    "moon": {
+      "Aries": {
+        "feels": "feels things quickly and directly, then moves on",
+        "needs": "honesty, room to act, and a partner who matches their energy"
+      },
+      "Taurus": {
+        "feels": "feels steady, loyal and slow to change",
+        "needs": "calm, comfort and reliability they can trust"
+      },
+      "Gemini": {
+        "feels": "works through feelings by talking and staying curious",
+        "needs": "conversation, lightness and variety"
+      },
+      "Cancer": {
+        "feels": "feels deeply and cares protectively",
+        "needs": "emotional safety and gentle reassurance"
+      },
+      "Leo": {
+        "feels": "feels warmly and generously",
+        "needs": "to feel appreciated, chosen and celebrated"
+      },
+      "Virgo": {
+        "feels": "feels through care, attention and a wish to help",
+        "needs": "order, kindness and not being rushed"
+      },
+      "Libra": {
+        "feels": "feels most settled when there is harmony and partnership",
+        "needs": "fairness, peace and a sense of balance together"
+      },
+      "Scorpio": {
+        "feels": "feels intensely and privately",
+        "needs": "deep trust and honest emotional depth"
+      },
+      "Sagittarius": {
+        "feels": "feels optimistic and open-hearted",
+        "needs": "freedom, honesty and shared adventure or meaning"
+      },
+      "Capricorn": {
+        "feels": "feels seriously and opens up slowly",
+        "needs": "reliability, respect and a partner who follows through"
+      },
+      "Aquarius": {
+        "feels": "feels independently and values friendship first",
+        "needs": "space, mental connection and being accepted as they are"
+      },
+      "Pisces": {
+        "feels": "feels gently and absorbs the mood around them",
+        "needs": "tenderness, compassion and a calm emotional space"
+      }
+    },
+    "venus": {
+      "Aries": "directly and passionately, often by taking the first step",
+      "Taurus": "through steady presence, touch, comfort and small thoughtful treats",
+      "Gemini": "through words, humour, messages and playful curiosity",
+      "Cancer": "by nurturing, looking after the home and offering emotional support",
+      "Leo": "generously, with warm gestures and by making their partner feel special",
+      "Virgo": "through practical help, thoughtful details and quiet attentiveness",
+      "Libra": "with charm, consideration and romantic, balanced gestures",
+      "Scorpio": "with devotion and intensity, giving their whole heart once they trust",
+      "Sagittarius": "with enthusiasm, honesty and by sharing adventures",
+      "Capricorn": "through loyalty, effort and dependable, long-term commitment",
+      "Aquarius": "as a friend first, through ideas, shared interests and respect for independence",
+      "Pisces": "tenderly and romantically, with imaginative, selfless gestures"
+    },
+    "band": {
+      "veryStrong": "a very strong traditional match",
+      "good": "a good traditional match",
+      "workable": "a workable match with a solid base",
+      "patience": "a match that rewards patience and understanding"
+    },
+    "guide": {
+      "emotional": "Set aside regular time to share how you each really feel, without trying to fix it straight away.",
+      "communication": "When something matters, say it plainly and then ask your partner to say it back in their own words.",
+      "attraction": "Keep small gestures of affection and time together a priority, not just something for special days.",
+      "understanding": "Ask \"what do you need from me right now?\" more often than you assume the answer.",
+      "harmony": "Agree a few shared routines and also protect some time apart, so neither of you feels crowded or neglected."
+    },
+    "patienceArea": {
+      "emotional": "One of you may need more reassurance, or more quiet, than the other expects. Patience with each other's emotional pace goes a long way.",
+      "communication": "Misunderstandings are more likely to come from different styles of speaking than from different intentions.",
+      "attraction": "Closeness may need to be built gradually. Go at the pace that feels comfortable for both of you.",
+      "understanding": "You may read the same situation differently. Give each other the benefit of the doubt before reacting.",
+      "harmony": "Daily habits and energy levels may not line up at first. Small compromises help you settle into a shared rhythm."
+    },
+    "misunderstand": {
+      "emotional": "One of you may want to talk about a feeling while the other wants time first, and that can look like distance.",
+      "communication": "A short or blunt remark can be heard very differently from how it was meant.",
+      "attraction": "You may show and notice interest in different ways, so affection can go unnoticed.",
+      "understanding": "It is easy to assume the other person thinks as you do, and be surprised when they do not.",
+      "harmony": "Plans, rest and daily routines can become small points of friction."
+    },
+    "element": {
+      "different": "{{first}} and {{second}} tend to process feelings at a different pace. Neither is wrong, and it can feel like a misunderstanding until you notice it.",
+      "same": "{{first}} and {{second}} share a similar emotional rhythm, which usually makes it easier to feel understood.",
+      "supportive": "{{first}} and {{second}} have emotional styles that tend to complement each other."
+    },
+    "challenge": {
+      "nadi": "Traditional matching notes a difference in energy and wellbeing patterns here. It is not a verdict, and looking after your health and routines together helps.",
+      "bhakoot": "Traditional matching notes that your Moon signs sit in a position that can bring differing priorities around family and money. Talking openly about these early helps.",
+      "mangal": "Only one of the two charts has what tradition calls Mangal Dosha. It is one traditional factor, not a verdict. The Vedic details below explain it, and an astrologer can check the exceptions.",
+      "none": "Nothing stands out as a difficulty in what could be calculated. Every couple still has to keep listening to each other as life changes.",
+      "noneIncomplete": "Without the missing birth details we cannot say where difficulties may lie. Every couple still has to keep listening to each other as life changes."
+    },
+    "guidance": {
+      "talk": "Treat this reading as a conversation starter: share with each other what resonated and what did not.",
+      "appreciate": "Make time to appreciate one thing about each other every day. Appreciation keeps a strong match strong.",
+      "appreciateIncomplete": "Make time to appreciate one thing about each other every day."
+    },
+    "patience": {
+      "none": "Even with an easy match, stressful periods can strain communication. Be patient and kind with each other at those times.",
+      "noneIncomplete": "Stressful periods can strain any couple's communication. Be patient and kind with each other at those times."
+    },
+    "partial": {
+      "unknownArea": "This depends on the birth details that are missing, so we have not guessed it.",
+      "summaryExact": "{{first}} and {{second}} score {{total}} out of 36 in traditional Vedic matching. The score comes out the same for every birth time and place still possible from what you entered.",
+      "summaryRange": "{{first}} and {{second}} score somewhere between {{min}} and {{max}} out of 36. Some birth details are missing, so we show the range instead of picking one number.",
+      "moonUnknown": "{{name}}’s Moon could be in {{signs}} on this date, so their emotional style is not described. Adding their birth time and place settles it.",
+      "or": "{{a}} or {{b}}",
+      "notice": "This is not a full-precision reading. Guna Milan is based on the Moon, which moves through the day, and birth charts need both time and place. Nothing has been assumed for what you left out.",
+      "needsDetails": "Needs birth details",
+      "range": "{{low}} to {{high}}",
+      "noChart": "No birth chart: it needs both birth time and place."
+    },
+    "summary": {
+      "total": "{{first}} and {{second}} score {{total}} out of 36 in traditional Vedic matching, which is {{band}}.",
+      "strongestOne": "Your strongest area is {{areas}}.",
+      "strongestMany": "Your strongest areas are {{areas}}.",
+      "nurtureOne": "{{areas}} is where patience and care will help most.",
+      "nurtureMany": "{{areas}} are where patience and care will help most.",
+      "and": "{{a}} and {{b}}"
+    },
+    "level": {
+      "strong": "Strong",
+      "steady": "Steady",
+      "growing": "Growing"
+    },
+    "ui": {
+      "partner": "Partner {{n}}",
+      "bondAria": "{{first}} and {{second}}: {{total}} out of 36 in Vedic matching",
+      "outOf36": "out of 36",
+      "overline": "Your relationship reading",
+      "scoreMeaning": "This is the traditional Guna Milan score: eight factors drawn from each person's Moon sign and birth star, out of 36. It describes how your two Moons traditionally blend. It is not a measure of love, and it does not predict how your relationship will turn out.",
+      "affectionOverline": "How each of you loves",
+      "affectionTitle": "Affection and emotional style",
+      "affectionNote": "These are tendencies based on each person's Moon sign (emotional needs) and Venus sign (how affection is shown). They are not measurements of real feelings, and astrology cannot say who loves more.",
+      "affectionNotePartial": "These are tendencies from each person’s Moon and Venus signs. They are not measurements of real feelings, and astrology cannot say who loves more.",
+      "moonIn": "Moon in {{sign}}",
+      "venusIn": "Venus in {{sign}}",
+      "howTheyFeel": "How they feel",
+      "feelsLoved": "Feels loved when there is",
+      "showsAffection": "Tends to show affection",
+      "showsAffectionVenus": "Tends to show affection (Venus in {{sign}})",
+      "feelsLine": "{{name}} {{feels}}.",
+      "sentence": "{{text}}.",
+      "connectOverline": "Where you connect",
+      "strengthsTitle": "Relationship strengths",
+      "guidanceOverline": "Growing together",
+      "guidanceTitle": "Challenges and guidance",
+      "colMisunderstand": "Where misunderstandings can start",
+      "colPatience": "Where patience helps",
+      "colBond": "Ways to strengthen your bond",
+      "readingForTwo": "A reading for two"
+    },
+    "vedic": {
+      "title": "Explore your Vedic compatibility",
+      "desc": "Guna Milan, the eight Kootas, Doshas, both birth charts and how it was calculated. Optional, for those who like the detail.",
+      "descPartial": "The eight Kootas, Doshas, any charts that could be drawn and what could not be calculated.",
+      "kootaHeading": "Ashtakoota: possible points",
+      "doshas": "Doshas",
+      "mangal": "Mangal Dosha",
+      "mangalNeeds": "Needs birth time and place for both people.",
+      "absent": "Not present",
+      "present": "Present",
+      "cancelled": "Present, with a classical exception",
+      "uncertain": "Depends on the missing birth details"
+    },
+    "limit": {
+      "both": "{{name}}: birth time and birthplace were not given.",
+      "time": "{{name}}: birth time was not given.",
+      "place": "{{name}}: birthplace was not given.",
+      "covers": "The score covers every moment each birth could have happened. No time or place was assumed.",
+      "chartNeeds": "The Ascendant, houses, birth chart and Mangal Dosha are calculated only for a person with both a birth time and a birthplace."
+    }
   }
 }

@@ -1,9 +1,12 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import GunaMilanPanel from "../GunaMilanPanel";
 import CompatibilityReading, { fallbackName } from "../CompatibilityReading";
 import { AREAS, AREA_ORDER, areaShare, buildPartialReading, buildReading, elementMatch, summaryText } from "../compatReading";
+import PartialReading from "../PartialReading";
 import { kundaliApi } from "../api";
+import { setLanguage } from "@/i18n";
+import { RASHI_NAMES } from "@/lib/rashiNames";
 import type { MatchResult } from "../types";
 
 const NAMES = ["Varna", "Vashya", "Tara", "Yoni", "Graha Maitri", "Gana", "Bhakoot", "Nadi"];
@@ -176,4 +179,42 @@ describe("buildPartialReading: missing birth time or place", () => {
     const r = buildPartialReading(res(36, 36, (i) => [maxes[i], maxes[i]]), "Asha", "Ravi");
     expect(r.strengths.every((a) => a.level !== null)).toBe(true);
   });
+});
+
+describe("the results reading is fully translated in every locale", () => {
+  const person = (moonSigns: string[], venusSign: string, timeGiven: boolean) => ({ timeGiven, placeGiven: false, moonSigns, nakshatras: ["Magha"], venusSign, chart: null, mangal: null });
+  const partial = {
+    mode: "partial" as const,
+    a: person(["Leo", "Virgo"], "Taurus", false), b: person(["Scorpio"], "Pisces", true),
+    total: { min: 8, max: 28, of: 36 as const },
+    kootas: NAMES.map((koota, i) => ({ koota, max: MAX[i], low: i < 4 ? MAX[i] : 0, high: MAX[i] })),
+    doshas: [{ name: "Nadi Dosha" as const, status: "uncertain" as const }, { name: "Bhakoot Dosha" as const, status: "present" as const }],
+    mangalVerdict: null, limitations: [],
+  };
+  /** Visible text plus accessibility labels, without the Vedic rashi names that every language shows in Latin script on purpose. */
+  const spoken = () => {
+    const labels = Array.from(document.querySelectorAll("[aria-label]")).map((e) => e.getAttribute("aria-label"));
+    return RASHI_NAMES.reduce((s, r) => s.split(r.vedic).join(""), [document.body.textContent, ...labels].join(" "));
+  };
+  afterEach(async () => { cleanup(); await setLanguage("en"); });
+
+  it("English wording of the missing-detail notes matches what the engine reports", () => {
+    render(<PartialReading res={partial} names={["Asha", "Ravi"]} swapped={false} onAddDetails={() => {}} />);
+    const items = Array.from(screen.getByTestId("partial-limitations").querySelectorAll("li")).map((li) => li.textContent);
+    expect(items.slice(0, 2)).toEqual(["Asha: birth time and birthplace were not given.", "Ravi: birthplace was not given."]);
+    expect(items).toHaveLength(4);
+  });
+
+  for (const lang of ["hi", "mr", "ta", "te", "gu", "bn", "kn", "ml", "pa"] as const) {
+    it(`${lang}: complete and partial results show no English text`, async () => {
+      await setLanguage(lang);
+      for (const scores of [FULL, ZERO, [1, 0, 3, 2, 5, 3, 0, 8]]) {
+        const view = render(<CompatibilityReading res={make(scores, ["Aries", "Cancer"], undefined, {}, [true, false])} names={["अ", ""]} swapped={false} />);
+        expect(spoken()).not.toMatch(/[A-Za-z]{2,}|\{\{/);
+        view.unmount();
+      }
+      render(<PartialReading res={partial} names={["अ", ""]} swapped={true} onAddDetails={() => {}} />);
+      expect(spoken()).not.toMatch(/[A-Za-z]{2,}|\{\{/);
+    });
+  }
 });
