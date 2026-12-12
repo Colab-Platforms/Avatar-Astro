@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, Users, Activity, Sparkles, MessageCircleHeart, MessageCircleWarning, Flame, Store, FileText, CreditCard,
   Plug, BarChart3, ScrollText, ShieldCheck, Library, History, AudioLines, UserCog, ClipboardList, Settings, BookOpen,
-  Coins, AlertTriangle, Landmark, Package, Tags, Boxes, Newspaper,
+  Coins, AlertTriangle, Landmark, Package, Tags, Boxes, Newspaper, Inbox,
   type LucideIcon,
 } from "lucide-react";
 
@@ -43,6 +43,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { to: "/admin/activity", label: "Customer Activity", icon: Activity, mainOnly: true },
       { to: "/admin/customer-library", label: "Readings & Library", icon: Library, mainOnly: true },
       { to: "/admin/chat-escalations", label: "Chat Escalations", icon: MessageCircleWarning, badge: "chatEscalations", mainOnly: true },
+      { to: "/admin/contact-messages", label: "Contact Messages", icon: Inbox, mainOnly: true },
     ],
   },
   {

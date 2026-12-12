@@ -120,6 +120,9 @@ const AdminPaymentsPage = lazy(() =>
     default: m.PaymentsAdminPage,
   })),
 );
+const AdminContactMessagesPage = lazy(
+  () => import("./features/admin/panel/pages/ContactMessagesPage"),
+);
 const AdminBlogPage = lazy(
   () => import("./features/admin/panel/pages/BlogPage"),
 );
@@ -937,6 +940,16 @@ const App = () => {
                   }
                 />
                 */}
+                <Route
+                  path="contact-messages"
+                  element={
+                    <Suspense fallback={<AdminLazyFallback />}>
+                      <MainOnly>
+                        <AdminContactMessagesPage />
+                      </MainOnly>
+                    </Suspense>
+                  }
+                />
                 <Route
                   path="blog"
                   element={

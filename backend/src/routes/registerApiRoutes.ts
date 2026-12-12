@@ -9,7 +9,6 @@ import compatibilityRoutes from "./compatibilityRoutes.js";
 import birthChartRoutes from "./birthChartRoutes.js";
 import nameAnalysisRoutes from "./nameAnalysisRoutes.js";
 import innerVoiceRoutes from "./innerVoiceRoutes.js";
-import inquiryRoutes from "./inquiryRoutes.js";
 import { feature } from "../utils/usage.js";
 import { createMeRouter } from "../modules/me/me.route.js";
 import { createPublicContentRouter } from "./publicContentRoutes.js";
@@ -35,8 +34,6 @@ export function registerApiRoutes(app: Express) {
   app.use("/api/zodiac", ...feature("zodiac"));
   app.use(zodiacRoutes);
 
-  // Contact + partnership forms: validated, rate-limited, and delivered by email to SUPPORT_EMAIL.
-  app.use("/api", inquiryRoutes);
 
   // Auth routes
   app.use("/api/auth", authRoutes);

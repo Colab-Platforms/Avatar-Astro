@@ -1,3 +1,4 @@
+import { createListContactMessages } from "./contactMessages.js";
 import { Router } from "express";
 import { auth } from "@/middleware/authMiddleware.js";
 import * as adminController from "./admin.controller.js";
@@ -24,6 +25,7 @@ const router = Router();
 // (/api/temples, /api/chadhawa, /api/shop) and are unaffected.
 router.use(noStore, auth("ADMIN"), requireMainAdmin);
 
+router.get("/contact-messages", createListContactMessages());
 router.get("/dashboard", adminController.getDashboard);
 
 // Temple / Puja content management

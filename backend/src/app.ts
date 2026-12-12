@@ -1,3 +1,4 @@
+import inquiryRoutes from "./routes/inquiryRoutes.js";
 import express, { Request, Response, NextFunction } from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -50,6 +51,9 @@ export function createApp() {
     express.raw({ type: "*/*", limit: "100kb" }),
     razorpayWebhookHandler,
   );
+
+  // Apply the inquiry limiter and smaller JSON limit before global parsing.
+  app.use("/api", inquiryRoutes);
 
   // 200kb covers every JSON body this API legitimately receives (the largest are astrology form
   // payloads of a few kb; file uploads go through multer as multipart and are unaffected). The old

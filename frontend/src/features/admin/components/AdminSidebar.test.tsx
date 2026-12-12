@@ -15,15 +15,13 @@ vi.mock("@/store/authStore", () => ({
   useAuthStore: (sel: (s: unknown) => unknown) => sel({ user: { firstName: "Asha", lastName: "Rao", email: "asha@example.com" } }),
 }));
 
-/** Every destination the sidebar had before the redesign (the old NAV, CUSTOMER_MGMT, ADMINISTRATION, ASTROLOGER_MGMT and CATALOGUE lists). */
-const OLD_SIDEBAR_DESTINATIONS = [
+/** Enabled admin destinations. Shop routes are currently disabled. */
+const EXPECTED_DESTINATIONS = [
   "/admin", "/admin/customers", "/admin/activity", "/admin/customer-library", "/admin/admins", "/admin/settings?scope=admin",
   "/admin/reports", "/admin/tools", "/admin/tool-pricing", "/admin/billing-failures", "/admin/astrology-audio", "/admin/inner-voice",
-  "/admin/chat-escalations", "/admin/devotion", "/admin/shop-orders", "/admin/content", "/admin/payments", "/admin/integrations",
+  "/admin/chat-escalations", "/admin/devotion", "/admin/content", "/admin/payments", "/admin/integrations",
   "/admin/settings", "/admin/astrologers", "/admin/astrologers/applications", "/admin/astrologers/settings", "/admin/puja",
-  "/admin/chadhawa", "/admin/shop/categories", "/admin/shop/products", "/admin/devotion-library",
-  "/admin/blog", // added with the Blog management feature
-  "/admin/chadhawa", "/admin/shop/categories", "/admin/shop/products", "/admin/devotion-library", "/admin/knowledge",
+  "/admin/chadhawa", "/admin/devotion-library", "/admin/knowledge", "/admin/contact-messages", "/admin/blog",
 ];
 
 function Where() { const l = useLocation(); return <p data-testid="where">{l.pathname}</p>; }
@@ -53,18 +51,18 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 describe("navigation config", () => {
-  it("keeps every destination the old sidebar had, each exactly once", () => {
+  it("includes every enabled destination, each exactly once", () => {
     const now = ALL_NAV_ITEMS.map((i) => i.to);
-    for (const to of OLD_SIDEBAR_DESTINATIONS) expect(now, to).toContain(to);
+    for (const to of EXPECTED_DESTINATIONS) expect(now, to).toContain(to);
     expect(new Set(now).size).toBe(now.length);
-    expect(now.length).toBe(OLD_SIDEBAR_DESTINATIONS.length);
+    expect(now.length).toBe(EXPECTED_DESTINATIONS.length);
   });
 
   it("starts with the requested groups, in order", () => {
     const labels = NAV_GROUPS.map((g) => g.label);
     expect(labels.slice(0, 3)).toEqual(["Overview", "Customers", "Astrology & Tools"]);
     expect(labels).toContain("Administration");
-    expect(NAV_GROUPS.find((g) => g.id === "customers")!.items.map((i) => i.label)).toEqual(["Customers", "Customer Activity", "Readings & Library", "Chat Escalations"]);
+    expect(NAV_GROUPS.find((g) => g.id === "customers")!.items.map((i) => i.label)).toEqual(["Customers", "Customer Activity", "Readings & Library", "Chat Escalations", "Contact Messages"]);
     expect(NAV_GROUPS.find((g) => g.id === "astrology")!.items.map((i) => i.label)).toEqual(["Astrology Tools", "Tool Pricing", "Astrology Audio", "Inner Voice", "Knowledge Base"]);
     const admin = NAV_GROUPS.find((g) => g.id === "administration")!.items.map((i) => i.label);
     for (const l of ["Admin Management", "Activity & Audit", "Reports", "Billing Failures"]) expect(admin).toContain(l);
@@ -95,7 +93,7 @@ describe("AdminSidebar", () => {
   it("renders a link for every item and exactly one active page", () => {
     window.localStorage.setItem("admin_sidebar_closed_groups", "[]"); // nothing folded
     mount("/admin/customers/abc");
-    for (const to of OLD_SIDEBAR_DESTINATIONS) {
+    for (const to of EXPECTED_DESTINATIONS) {
       expect(document.querySelector(`a[href="${to}"]`), to).not.toBeNull();
     }
     const active = activeLinks();
@@ -122,10 +120,10 @@ describe("AdminSidebar", () => {
     expect(screen.getByRole("link", { name: "Customer Activity" })).toBeInTheDocument();
   });
 
-  it("folds the Astrologers and Devotion & Shop groups by default, and opens one when its page is shown", () => {
+  it("folds the Astrologers and Devotion groups by default, and opens one when its page is shown", () => {
     mount("/admin");
     expect(screen.getByRole("button", { name: "ASTROLOGERS" })).toHaveAttribute("aria-expanded", "false");
-    expect(screen.getByRole("button", { name: "DEVOTION & SHOP" })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("button", { name: "DEVOTION" })).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByRole("link", { name: "Applications" })).toBeNull();
     expect(screen.getByRole("link", { name: "Billing Failures" })).toBeInTheDocument(); // the core groups are open
     cleanup();

@@ -15,16 +15,23 @@ let sendImpl: SendInquiryMail = async (m) => {
   sent.push(m);
 };
 let ip = 0;
+let saved: unknown[] = [];
+let failSave = false;
 
 before(() => {
   const app = express();
   app.set("trust proxy", true);
-  app.use("/api", createInquiryRouter((m) => sendImpl(m)));
+  app.use("/api", createInquiryRouter((m) => sendImpl(m), async (message) => {
+    if (failSave) throw new Error("unavailable");
+    saved.push(message);
+  }));
   server = app.listen(0);
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
 after(() => server.close());
 beforeEach(() => {
+  saved = [];
+  failSave = false;
   sent = [];
   sendImpl = async (m) => {
     sent.push(m);
@@ -146,4 +153,31 @@ test("newsletter: provider failure -> 502, not a false success", async () => {
   const r = await post("/api/newsletter/subscribe", { email: "reader@example.com" });
   assert.equal(r.status, 502);
   assert.equal(r.data.success, false);
+});
+
+const contact = { name: "Ravi", email: "r@x.example", category: "General Enquiry", subject: "Booking", message: "How can I book?" };
+
+test("contact: saved even without mail configuration or during provider failure", async () => {
+  sendImpl = async () => { throw new Error("offline"); };
+  assert.equal((await post("/api/contact/send", contact)).status, 200);
+  delete process.env.SUPPORT_EMAIL;
+  assert.equal((await post("/api/contact/send", contact)).status, 200);
+  assert.equal(saved.length, 2);
+  assert.deepEqual(saved[0], { ...contact, phone: "", organisation: "", city: "" });
+});
+
+test("contact: invalid, oversized and honeypot submissions are never stored", async () => {
+  for (const body of [{ category: "unknown" }, { message: "a".repeat(2001) }]) {
+    assert.equal((await post("/api/contact/send", { ...contact, ...body })).status, 400);
+  }
+  assert.equal((await post("/api/contact/send", { ...contact, message: "a".repeat(22000) })).status, 413);
+  await post("/api/contact/send", { ...contact, website: "spam" });
+  assert.equal(saved.length, 0);
+  assert.equal(sent.length, 0);
+});
+
+test("contact: persistence failure returns 503 without notifying support", async () => {
+  failSave = true;
+  assert.equal((await post("/api/contact/send", contact)).status, 503);
+  assert.equal(sent.length, 0);
 });
