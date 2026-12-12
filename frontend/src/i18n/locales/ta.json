@@ -587,7 +587,8 @@
       "removeCompare": "{{number}} ஐ ஒப்பீட்டிலிருந்து நீக்கு",
       "compareNumber": "{{number}} ஐ ஒப்பிடு",
       "added": "சேர்க்கப்பட்டது",
-      "compare": "ஒப்பிடு"
+      "compare": "ஒப்பிடு",
+      "details": "விவரங்கள்"
     },
     "source": {
       "Your preferred number": "நீங்கள் விரும்பிய எண்",

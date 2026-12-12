@@ -2,7 +2,6 @@ import { ReactNode, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import Navbar from './Navbar';
 import Footer from './Footer';
-import BackButton from './BackButton';
 
 interface LayoutProps {
   children: ReactNode;
@@ -13,13 +12,9 @@ interface LayoutProps {
 // later restored, and the navbar can never be left hidden when the user returns to another page.
 const CHROMELESS_ROUTES = ['/inner-voice/chat'];
 
-// Pages that are laid out to fit one screen and show no Back button (the page then owns its own top spacing).
-const NO_BACK_ROUTES = ['/ratna-jyotish'];
-
 const Layout = ({ children }: LayoutProps) => {
   const { pathname } = useLocation();
   const chromeless = CHROMELESS_ROUTES.includes(pathname);
-  const noBack = NO_BACK_ROUTES.includes(pathname);
 
   // The Bhagya light theme (.home-light, see index.css) applies to every route.
   // Keep overscroll / short pages from flashing a different body colour.
@@ -34,11 +29,7 @@ const Layout = ({ children }: LayoutProps) => {
 
       <div className="relative z-20">
         {!chromeless && <Navbar />}
-        {!noBack && <BackButton />}
-
-        {/* On phones the page heading is centred across the full width, so it would run under the Back
-            button: reserve that band at the top of every page that shows the button. */}
-        <main className={noBack ? '' : pathname === '/' || chromeless ? 'pt-8' : 'pt-8 max-sm:pt-14'}>
+        <main className="pt-8">
           {children}
         </main>
 

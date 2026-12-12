@@ -377,7 +377,7 @@ const Navbar = () => {
             : "py-5"
       }`}
     >
-      <div className="mx-auto w-full max-w-[1536px] px-4 md:px-6">
+      <div className="mx-auto w-full max-w-[1536px] px-4 md:px-6 min-[1536px]:max-w-none min-[1536px]:px-[7vw]">
         <div className="flex items-center justify-between">
           {/* Logo */}
           <Link

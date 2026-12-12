@@ -12,12 +12,14 @@ import { digitsFor, parseRegistration, SCOPE_LABEL, type Scope } from "./registr
 import { FANCY_RULES, recommendWithInfo, SOURCE_LABEL } from "./recommend";
 import { compatibility, evaluateDigits, explain, relationBetween, type Compatibility, type Evaluation } from "./vehicleNumerology";
 import { useVehicleFavourites } from "./favourites";
+import "./vehicle.css";
 import { VEHICLE_TYPE_LABEL, type VehicleProfileResult, type VehicleQuery } from "./types";
 
-const heading = { fontFamily: "'Astra','Cinzel',Georgia,serif" } as const;
+const heading = { fontFamily: "Cinzel, Georgia, serif" } as const;
 const FIRST = 5;
 const MAX_COMPARE = 3;
-const GRID = "grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3";
+const GRID = "flex flex-wrap justify-center gap-4 lg:gap-5";
+const CARD_SIZE = "w-full sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-2.5rem)/3)] 2xl:w-[calc((100%-3.75rem)/4)]";
 
 const SectionTitle = ({ id, children, sub }: { id: string; children: React.ReactNode; sub?: string }) => (
   <div className="mb-5 text-center">
@@ -77,7 +79,7 @@ function ComparePanel({ entries, onRemove, onAdd }: { entries: Entry[]; onRemove
     if (!e) setText("");
   };
   return (
-    <section data-testid="compare-panel" aria-labelledby="veh-cmp-h" className="rounded-[2rem] border border-[#B96F58]/50 bg-gradient-to-b from-[#FFF4EC] to-[#FFF8F3] p-5 sm:p-8">
+    <section data-testid="compare-panel" aria-labelledby="veh-cmp-h" className="rounded-3xl border border-[#B96F58]/50 bg-gradient-to-b from-[#FFF4EC] to-[#FFF8F3] p-5 sm:p-8">
       <SectionTitle id="veh-cmp-h" sub={t("vehicle.compare.sub")}>{t("vehicle.compare.title")}</SectionTitle>
       {entries.length < MAX_COMPARE && (
         <div className="mx-auto mb-5 flex max-w-md items-start gap-2">
@@ -156,6 +158,7 @@ export default function VehicleResults({ profile, query }: { profile: VehiclePro
   const cardFor = (c: (typeof recs)[number]) => (
     <NumberCard
       key={c.number}
+      className={CARD_SIZE}
       number={c.number}
       evaluation={c.evaluation}
       compat={c.compat}
@@ -178,8 +181,9 @@ export default function VehicleResults({ profile, query }: { profile: VehiclePro
   const nodeNote = [birthRoot, lifeRoot].some((r) => r === 4 || r === 7);
 
   return (
-    <div data-testid="vehicle-results" className="space-y-12">
-      <section data-testid="vehicle-in-short" aria-label={t("vehicle.short.title")} className="rounded-[2rem] border border-[#B96F58]/45 bg-[#FFF8F3] p-5 sm:p-8">
+    <div data-testid="vehicle-results" className="space-y-8 lg:space-y-10">
+      <div className="grid gap-6 lg:grid-cols-2 lg:items-stretch">
+      <section data-testid="vehicle-in-short" aria-label={t("vehicle.short.title")} style={{ "--i": 0 } as React.CSSProperties} className="veh-rise rounded-3xl border border-[#B96F58]/45 bg-[#FFF4EC] p-5 sm:p-7">
         <h2 className="mb-3 text-xl font-bold text-[#54202e] sm:text-2xl" style={heading}>{t("vehicle.short.title")}</h2>
         <SimpleReading
           testId="vehicle-reading"
@@ -192,9 +196,9 @@ export default function VehicleResults({ profile, query }: { profile: VehiclePro
         />
       </section>
       {/* A. Your birth profile */}
-      <section aria-labelledby="veh-birth-h" className="rounded-[2rem] border border-[#B96F58]/45 bg-gradient-to-b from-[#FFF4EC] to-[#FFF8F3] p-5 shadow-[0_18px_44px_-30px_rgba(84,32,46,0.5)] sm:p-8">
+      <section aria-labelledby="veh-birth-h" style={{ "--i": 1 } as React.CSSProperties} className="veh-rise rounded-3xl border border-[#B96F58]/45 bg-gradient-to-b from-[#FFF4EC] to-[#FFF8F3] p-5 shadow-[0_18px_44px_-30px_rgba(84,32,46,0.5)] sm:p-7">
         <SectionTitle id="veh-birth-h" sub={first ? t("vehicle.results.bornNamed", { name: first, date: profile.birth.dateOfBirth, time: profile.birth.timeOfBirth, place: profile.birth.place }) : t("vehicle.results.born", { date: profile.birth.dateOfBirth, time: profile.birth.timeOfBirth, place: profile.birth.place })}>{t("vehicle.results.birthProfile")}</SectionTitle>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           <Fact label={g("term", "Janma Nakshatra")} value={g("nakshatra", nakshatra.name)} sub={t("babyName.results.lord", { planet: g("planet", nakshatra.lord) })} />
           <Fact label={g("term", "Nakshatra Pada")} value={t("babyName.results.pada", { n: nakshatra.pada })} />
           <Fact label={g("term", "Chandra Rashi")} value={rashiWithVedic(moonRashi)} />
@@ -219,16 +223,17 @@ export default function VehicleResults({ profile, query }: { profile: VehiclePro
         </p>
         {query.vehicleType && <p className="mt-1 text-center text-xs text-[#805B58]">{t("vehicle.results.vehicleType")}: {t(`vehicle.type.${query.vehicleType}`, { defaultValue: VEHICLE_TYPE_LABEL[query.vehicleType] })}</p>}
       </section>
+      </div>
 
       {/* B. Your vehicle number profile */}
-      <section aria-labelledby="veh-method-h" className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#6B2A0C] via-[#4A1B07] to-[#45232A] px-5 py-9 text-[#FCEAE1] shadow-[0_24px_50px_-28px_rgba(69,35,42,0.9)] sm:px-10">
+      <section aria-labelledby="veh-method-h" style={{ "--i": 2 } as React.CSSProperties} className="veh-rise relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#722E40] via-[#54202E] to-[#45232A] px-5 py-7 text-[#FFF4EC] shadow-[0_24px_50px_-28px_rgba(69,35,42,0.9)] sm:px-9 sm:py-8">
         <svg aria-hidden="true" viewBox="0 0 400 400" className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 text-[#B96F58]/25">
           <circle cx="200" cy="200" r="190" fill="none" stroke="currentColor" strokeWidth="1.5" />
           <circle cx="200" cy="200" r="150" fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray="3 7" />
           <circle cx="200" cy="200" r="110" fill="none" stroke="currentColor" strokeWidth="1" />
         </svg>
         <div className="relative">
-          <h2 id="veh-method-h" className="text-center text-2xl font-bold text-[#FFF4DA] sm:text-3xl" style={heading}>{t("vehicle.results.profileTitle")}</h2>
+          <h2 id="veh-method-h" className="text-center text-2xl font-bold text-[#FFF4EC] sm:text-3xl" style={heading}>{t("vehicle.results.profileTitle")}</h2>
           <p className="mx-auto mt-1 max-w-2xl text-center text-sm text-[#FCEAE1]/85">{t("vehicle.results.profileSub")}</p>
 
           <ol className="mx-auto mt-6 grid max-w-4xl grid-cols-2 gap-3 text-center sm:grid-cols-4">
@@ -262,7 +267,7 @@ export default function VehicleResults({ profile, query }: { profile: VehiclePro
 
       {/* D. Check an existing vehicle number */}
       {query.mode === "check" && existing && !("error" in existing) && (
-        <section data-testid="existing-check" aria-labelledby="veh-existing-h" className="rounded-[2rem] border border-[#B96F58]/60 bg-gradient-to-b from-[#FFF4EC] to-[#FFF8F3] p-5 shadow-[0_18px_44px_-30px_rgba(84,32,46,0.5)] sm:p-8">
+        <section data-testid="existing-check" aria-labelledby="veh-existing-h" className="rounded-3xl border border-[#B96F58]/60 bg-gradient-to-b from-[#FFF4EC] to-[#FFF8F3] p-5 shadow-[0_18px_44px_-30px_rgba(84,32,46,0.5)] sm:p-8">
           <SectionTitle id="veh-existing-h">{t("vehicle.results.existingTitle")}</SectionTitle>
           <NumberPlate number={existing.display} size="lg" />
           <div className="mx-auto mt-5 grid max-w-4xl grid-cols-2 gap-3 md:grid-cols-4">
@@ -295,7 +300,7 @@ export default function VehicleResults({ profile, query }: { profile: VehiclePro
       {query.mode === "compare" && <ComparePanel entries={compare} onRemove={removeCompare} onAdd={addByRaw} />}
 
       {/* C. Your recommended vehicle numbers */}
-      <section aria-labelledby="veh-rec-h">
+      <section aria-labelledby="veh-rec-h" style={{ "--i": 3 } as React.CSSProperties} className="veh-rise">
         <SectionTitle id="veh-rec-h" sub={query.mode === "find" ? t("vehicle.results.recSubFind") : t("vehicle.results.recSubOther")}>
           <span className="inline-flex items-center gap-2"><Star size={22} aria-hidden="true" className="text-[#B96F58]" fill="currentColor" /> {t("vehicle.results.recTitle")}</span>
         </SectionTitle>

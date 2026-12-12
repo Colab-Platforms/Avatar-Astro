@@ -587,7 +587,8 @@
       "removeCompare": "{{number}} ને સરખામણીમાંથી કાઢો",
       "compareNumber": "{{number}} ની સરખામણી કરો",
       "added": "ઉમેર્યું",
-      "compare": "સરખામણી કરો"
+      "compare": "સરખામણી કરો",
+      "details": "વિગતો"
     },
     "source": {
       "Your preferred number": "તમારો પસંદ કરેલો નંબર",

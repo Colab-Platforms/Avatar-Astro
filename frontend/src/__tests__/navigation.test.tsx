@@ -91,30 +91,12 @@ describe("navbar visibility", () => {
   });
 });
 
-// The Ratna Jyotish page is laid out to fit one screen and deliberately shows no Back button.
-const BACK_ROUTES = FEATURE_ROUTES.filter((r) => r !== "/inner-voice/chat" && r !== "/ratna-jyotish");
-
+// The floating Back button has been removed from every page (the browser's own back and the navbar remain).
 describe("Back button", () => {
-  it("is not shown on the Ratna Jyotish page", async () => {
+  it.each(FEATURE_ROUTES.filter((r) => r !== "/inner-voice/chat"))("is not shown on %s", async (route) => {
     mount(["/", "/blog"], 1);
-    await go("/ratna-jyotish");
-    expect(screen.queryByRole("button", { name: /go back to previous page/i })).toBeNull();
-  });
-
-  it.each(BACK_ROUTES)("returns to the actual previous page from %s", async (route) => {
-    mount(["/", "/blog"], 1); // arrived from /blog, not the homepage
     await go(route);
-    fireEvent.click(await screen.findByRole("button", { name: /go back to previous page/i }, { timeout: 5000 }));
-    await settle();
-    expect(path).toBe("/blog");
-  });
-
-  it.each(BACK_ROUTES)("uses the feature's parent when %s is opened directly", async (route) => {
-    mount([route]);
-    await settle();
-    fireEvent.click(await screen.findByRole("button", { name: /go back to previous page/i }, { timeout: 5000 }));
-    await settle();
-    expect(path).toBe(getFallback(route));
+    expect(screen.queryByRole("button", { name: /go back to previous page/i })).toBeNull();
   });
 
   it("falls back to the right parent for nested pages and never loops", () => {

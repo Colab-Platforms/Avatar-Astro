@@ -587,7 +587,8 @@
       "removeCompare": "{{number}} को तुलना से हटाएं",
       "compareNumber": "{{number}} की तुलना करें",
       "added": "जोड़ा गया",
-      "compare": "तुलना करें"
+      "compare": "तुलना करें",
+      "details": "विवरण"
     },
     "source": {
       "Your preferred number": "आपकी पसंदीदा संख्या",

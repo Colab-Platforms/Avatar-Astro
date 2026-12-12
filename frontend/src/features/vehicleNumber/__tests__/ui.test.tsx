@@ -39,6 +39,9 @@ const query = (over: Partial<VehicleQuery> = {}): VehicleQuery => ({
 
 beforeEach(() => { localStorage.clear(); profileApi.mockReset(); window.scrollTo = vi.fn(); HTMLCanvasElement.prototype.getContext = (() => null) as never; });
 
+/** The submit button: inside the calculator dialog on the page, or on its own when only the form is rendered. */
+const submitButton = () => within(screen.queryByRole("dialog", { hidden: true }) ?? document.body).getByRole("button", { name: /Calculate My Lucky Number/ });
+
 const filled = { name: "", dateOfBirth: "1990-07-14", timeOfBirth: "06:45", place: delhi, mode: "find" as const, existing: "", compare: ["", "", ""], preferred: "", rangeMin: "", rangeMax: "" };
 
 describe("form validation", () => {
@@ -76,7 +79,7 @@ describe("form validation", () => {
   it("an empty submit shows the three required errors and sends nothing", () => {
     const onSubmit = vi.fn();
     render(<VehicleForm onSubmit={onSubmit} busy={false} />);
-    fireEvent.click(screen.getByRole("button", { name: /Find My Lucky Numbers/ }));
+    fireEvent.click(submitButton());
     expect(screen.getAllByRole("alert")).toHaveLength(3);
     expect(onSubmit).not.toHaveBeenCalled();
   });
@@ -100,7 +103,7 @@ describe("form validation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Pick Delhi" }));
     fireEvent.click(screen.getByLabelText("Two-wheeler"));
     fireEvent.change(screen.getByLabelText(/Preferred number/), { target: { value: "7" } });
-    fireEvent.click(screen.getByRole("button", { name: /Find My Lucky Numbers/ }));
+    fireEvent.click(submitButton());
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ dateOfBirth: "1990-07-14", timeOfBirth: "06:45", place: delhi, vehicleType: "two-wheeler", mode: "find", scope: "number", preferred: "0007", range: null }));
   });
 
@@ -386,7 +389,7 @@ describe("page flow", () => {
     fireEvent.change(screen.getByLabelText(/Date of Birth/), { target: { value: "1990-07-14" } });
     fireEvent.change(screen.getByLabelText(/Exact Time of Birth/), { target: { value: "06:45" } });
     fireEvent.click(screen.getByRole("button", { name: "Pick Delhi" }));
-    fireEvent.click(screen.getByRole("button", { name: /Find My Lucky Numbers/ }));
+    fireEvent.click(submitButton());
     await waitFor(() => expect(screen.getByTestId("vehicle-results")).toBeInTheDocument());
     expect(profileApi).toHaveBeenCalledWith({
       dateOfBirth: "1990-07-14", timeOfBirth: "06:45",
@@ -403,7 +406,7 @@ describe("page flow", () => {
     fireEvent.change(screen.getByLabelText(/Date of Birth/), { target: { value: "1990-07-14" } });
     fireEvent.change(screen.getByLabelText(/Exact Time of Birth/), { target: { value: "06:45" } });
     fireEvent.click(screen.getByRole("button", { name: "Pick Delhi" }));
-    fireEvent.click(screen.getByRole("button", { name: /Find My Lucky Numbers/ }));
+    fireEvent.click(submitButton());
     expect(await screen.findByText(/exact time of birth/i)).toBeInTheDocument();
     expect(screen.queryByTestId("vehicle-results")).toBeNull();
     expect(screen.getByLabelText(/Date of Birth/)).toHaveValue("1990-07-14");

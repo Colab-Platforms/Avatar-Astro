@@ -587,7 +587,8 @@
       "removeCompare": "{{number}} ను పోలిక నుండి తొలగించు",
       "compareNumber": "{{number}} ను పోల్చు",
       "added": "జోడించబడింది",
-      "compare": "పోల్చు"
+      "compare": "పోల్చు",
+      "details": "వివరాలు"
     },
     "source": {
       "Your preferred number": "మీరు ఇష్టపడిన సంఖ్య",

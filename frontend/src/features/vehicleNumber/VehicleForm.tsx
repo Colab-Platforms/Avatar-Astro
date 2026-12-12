@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import i18n from "@/i18n";
-import { Car } from "lucide-react";
 import { usePrefill } from "@/features/profile/usePrefill";
 import { toPlaceResult, type ProfileNeed } from "@/features/profile/profile";
 import LocationPicker from "@/features/ratna/LocationPicker";
@@ -30,8 +29,8 @@ const MODES: { value: Mode; label: string }[] = [
   { value: "compare", label: "vehicle.form.modeCompare" },
 ];
 
-const input = "w-full rounded-xl border border-[#54202e]/25 bg-[#FFF8F3] px-4 py-3 text-base text-[#45232a] outline-none focus:border-[#54202e]";
-const label = "mb-2 block text-[15px] font-bold text-[#54202e]";
+const input = "w-full rounded-xl border border-[#54202e]/30 bg-[#FFF8F3] min-h-[40px] px-3 py-1.5 text-sm text-[#45232a] outline-none transition-colors placeholder:text-[#A17D75] focus:border-[#54202e] focus:ring-2 focus:ring-[#B96F58]/35 aria-[invalid=true]:border-[#9B2C1D]";
+const label = "mb-1 block text-[13px] font-semibold text-[#54202e]";
 const NAME_RE = /^[A-Za-z][A-Za-z .'’-]{1,59}$/;
 export const todayIso = () => localToday(); // local date: UTC would still be "yesterday" in India before 5:30 am
 
@@ -115,130 +114,132 @@ export default function VehicleForm({ onSubmit, busy, serverError }: { onSubmit:
   };
 
   const err = (k: string) => errors[k] && <p role="alert" className="mt-1.5 text-sm text-[#9B2C1D]">⚠ {errors[k]}</p>;
-  const chip = (active: boolean) => `flex cursor-pointer items-center gap-2.5 rounded-xl border px-4 py-2.5 text-[15px] ${active ? "border-[#54202e] bg-[#54202e]/10 font-semibold text-[#45232a]" : "border-[#54202e]/20 text-[#805B58]"}`;
+  const chip = (active: boolean) => `flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-1.5 text-[13px] leading-tight transition-colors focus-within:ring-2 focus-within:ring-[#B96F58]/40 ${active ? "border-[#54202e] bg-[#54202e]/10 font-semibold text-[#45232a]" : "border-[#54202e]/20 bg-[#FFF8F3]/60 text-[#805B58] hover:border-[#54202e]/45"}`;
 
   return (
-    <form id="vehicle-form" onSubmit={submit} noValidate className="mx-auto max-w-3xl rounded-3xl border border-[#54202e]/20 bg-[#54202e]/5 p-5 sm:p-8">
-      <div className="mb-6 text-center">
-        <span className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-[#54202e] text-[#D9A38F]"><Car size={24} aria-hidden="true" /></span>
-        <h2 className="text-2xl font-bold uppercase tracking-wide text-[#45232a]" style={{ fontFamily: "'DM Sans', system-ui, sans-serif" }}>{t("vehicle.form.title")}</h2>
-      </div>
-
+    <form id="vehicle-form" onSubmit={submit} noValidate className="w-full">
       {serverError && <div role="alert" className="mb-4 rounded-xl border border-[#9B2C1D]/30 bg-[#9B2C1D]/5 px-4 py-3 text-center text-sm text-[#9B2C1D]">⚠ {serverError}</div>}
 
-      <fieldset className="mb-6">
-        <legend className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#8E4F43]">{t("vehicle.form.aboutYou")}</legend>
-        <div className="mb-5">
-          <label htmlFor="veh-name" className={label}>{t("vehicle.form.fullName")} <span className="font-normal opacity-60">({t("common.optional")})</span></label>
-          <input id="veh-name" className={input} maxLength={60} value={name} onChange={(e) => setName(cleanNameInput(e.target.value, { latinOnly: true }))} placeholder={t("vehicle.form.namePlaceholder")} autoComplete="name" aria-invalid={!!errors.name} />
-          {err("name")}
-        </div>
-        <div className="mb-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
+      <div className="grid gap-5 lg:grid-cols-2 lg:gap-0">
+        <fieldset className="lg:pr-7">
+          <legend className="mb-3 text-base font-semibold leading-tight tracking-[0.01em] text-[#54202E]" style={{ fontFamily: "Cinzel, Georgia, serif" }}>Your Details</legend>
+          <div className="mb-3">
           <div>
-            <label htmlFor="veh-dob" className={label}>{t("common.dateOfBirth")} *</label>
-            <input id="veh-dob" type="date" min="1900-01-01" max={todayIso()} className={input} value={dateOfBirth} onChange={(e) => setDob(e.target.value)} aria-invalid={!!errors.dateOfBirth} />
-            {err("dateOfBirth")}
+            <label htmlFor="veh-name" className={label}>{t("vehicle.form.fullName")} <span className="font-normal opacity-60">({t("common.optional")})</span></label>
+            <input id="veh-name" className={input} maxLength={60} value={name} onChange={(e) => setName(cleanNameInput(e.target.value, { latinOnly: true }))} placeholder={t("vehicle.form.namePlaceholder")} autoComplete="name" aria-invalid={!!errors.name} />
+            {err("name")}
           </div>
-          <div>
-            <label htmlFor="veh-tob" className={label}>{t("babyName.form.exactTime")} *</label>
-            <input id="veh-tob" type="time" className={input} value={timeOfBirth} onChange={(e) => setTime(e.target.value)} aria-invalid={!!errors.timeOfBirth} />
-            {err("timeOfBirth")}
           </div>
-        </div>
-        <div>
-          <span className={label}>{t("common.placeOfBirth")} *</span>
-          <LocationPicker value={place} onSelect={setPlace} error={errors.place} />
-          {errors.place && !place && <p role="alert" className="mt-1.5 text-sm text-[#9B2C1D]">⚠ {errors.place}</p>}
-        </div>
-      </fieldset>
-
-      <fieldset className="mb-6">
-        <legend className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#8E4F43]">{t("vehicle.form.yourVehicle")}</legend>
-        <div className="mb-5">
-          <span className={label}>{t("vehicle.form.vehicleType")}</span>
-          <div role="radiogroup" aria-label={t("vehicle.form.vehicleType")} className="grid grid-cols-2 gap-2">
-            {(Object.keys(VEHICLE_TYPE_LABEL) as VehicleType[]).map((t) => (
-              <label key={t} className={chip(vehicleType === t)}>
-                <input type="radio" name="veh-type" value={t} checked={vehicleType === t} onChange={() => setVehicleType(t)} className="h-4 w-4 accent-[#54202e]" />
-                {VEHICLE_TYPE_LABEL[t]}
-              </label>
-            ))}
-          </div>
-          <p className="mt-1.5 text-xs text-[#805B58]">{t("vehicle.form.vehicleTypeNote")}</p>
-        </div>
-
-        <div className="mb-5">
-          <span className={label}>{t("vehicle.form.whatToDo")}</span>
-          <div role="radiogroup" aria-label={t("vehicle.form.whatToDo")} className="grid grid-cols-1 gap-2">
-            {MODES.map((m) => (
-              <label key={m.value} className={chip(mode === m.value)}>
-                <input type="radio" name="veh-mode" value={m.value} checked={mode === m.value} onChange={() => setMode(m.value)} className="h-4 w-4 accent-[#54202e]" />
-                {t(m.label)}
-              </label>
-            ))}
-          </div>
-        </div>
-
-        {mode === "check" && (
-          <div className="mb-5">
-            <label htmlFor="veh-existing" className={label}>{t("vehicle.form.existingNumber")} *</label>
-            <input id="veh-existing" className={input} maxLength={20} value={existing} onChange={(e) => setExisting(e.target.value)} placeholder={t("vehicle.form.existingPlaceholder")} autoCapitalize="characters" aria-invalid={!!errors.existing} />
-            {err("existing")}
-          </div>
-        )}
-
-        {mode === "compare" && (
-          <div className="mb-5">
-            <span className={label}>{t("vehicle.form.numbersToCompare")} * <span className="font-normal opacity-60">({t("vehicle.form.twoOrThree")})</span></span>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              {compare.map((c, i) => (
-                <div key={i}>
-                  <label htmlFor={`veh-cmp-${i}`} className="sr-only">{t("vehicle.form.numberN", { n: i + 1 })}</label>
-                  <input id={`veh-cmp-${i}`} className={input} maxLength={20} value={c} onChange={(e) => setCompare((cur) => cur.map((x, j) => (j === i ? e.target.value : x)))} placeholder={["0007", "0021", "0786"][i]} />
-                </div>
-              ))}
-            </div>
-            {err("compare")}
-          </div>
-        )}
-
-        {mode !== "compare" && (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <div className="mb-3 grid grid-cols-1 items-end gap-3 min-[380px]:grid-cols-2">
             <div>
-              <label htmlFor="veh-pref" className={label}>{t("vehicle.form.preferredNumber")} <span className="font-normal opacity-60">({t("common.optional")})</span></label>
-              <input id="veh-pref" inputMode="numeric" className={input} maxLength={4} value={preferred} onChange={(e) => setPreferred(e.target.value.replace(/\D/g, ""))} placeholder={t("vehicle.form.preferredPlaceholder")} aria-invalid={!!errors.preferred} />
-              {err("preferred")}
+              <label htmlFor="veh-dob" className={label}>{t("common.dateOfBirth")} *</label>
+              <input id="veh-dob" type="date" min="1900-01-01" max={todayIso()} className={input} value={dateOfBirth} onChange={(e) => setDob(e.target.value)} aria-invalid={!!errors.dateOfBirth} />
+              {err("dateOfBirth")}
             </div>
             <div>
-              <span className={label}>{t("vehicle.form.preferredRange")} <span className="font-normal opacity-60">({t("common.optional")})</span></span>
-              <div className="flex items-center gap-2">
-                <label htmlFor="veh-min" className="sr-only">{t("vehicle.form.rangeFrom")}</label>
-                <input id="veh-min" inputMode="numeric" className={input} maxLength={4} value={rangeMin} onChange={(e) => setRangeMin(e.target.value.replace(/\D/g, ""))} placeholder="0001" />
-                <span aria-hidden="true">{t("vehicle.form.rangeTo")}</span>
-                <label htmlFor="veh-max" className="sr-only">{t("vehicle.form.rangeToLabel")}</label>
-                <input id="veh-max" inputMode="numeric" className={input} maxLength={4} value={rangeMax} onChange={(e) => setRangeMax(e.target.value.replace(/\D/g, ""))} placeholder="9999" />
+              <label htmlFor="veh-tob" className={label}>{t("babyName.form.exactTime")} *</label>
+              <input id="veh-tob" type="time" className={input} value={timeOfBirth} onChange={(e) => setTime(e.target.value)} aria-invalid={!!errors.timeOfBirth} />
+              {err("timeOfBirth")}
+            </div>
+          </div>
+          <div>
+          <div>
+            <span className={label}>{t("common.placeOfBirth")} *</span>
+            <LocationPicker value={place} onSelect={setPlace} error={errors.place} />
+            {errors.place && !place && <p role="alert" className="mt-1.5 text-sm text-[#9B2C1D]">⚠ {errors.place}</p>}
+          </div>
+          </div>
+        </fieldset>
+
+        <div className="lg:border-l lg:border-[#EBCBBE] lg:pl-7">
+          <fieldset>
+            <legend className="mb-3 text-base font-semibold leading-tight tracking-[0.01em] text-[#54202E]" style={{ fontFamily: "Cinzel, Georgia, serif" }}>Your Vehicle Preferences</legend>
+            <div className="mb-3">
+              <span className={label}>{t("vehicle.form.vehicleType")}</span>
+              <div role="radiogroup" aria-label={t("vehicle.form.vehicleType")} className="grid grid-cols-2 gap-2">
+                {(Object.keys(VEHICLE_TYPE_LABEL) as VehicleType[]).map((t) => (
+                  <label key={t} className={chip(vehicleType === t)}>
+                    <input type="radio" name="veh-type" value={t} checked={vehicleType === t} onChange={() => setVehicleType(t)} className="h-4 w-4 accent-[#54202e]" />
+                    {VEHICLE_TYPE_LABEL[t]}
+                  </label>
+                ))}
               </div>
-              {err("range")}
+              <p className="mt-1 text-[11.5px] leading-snug text-[#805B58]">{t("vehicle.form.vehicleTypeNote")}</p>
             </div>
-          </div>
-        )}
-      </fieldset>
 
-      <details className="mb-6 rounded-xl border border-[#54202e]/20 bg-white/50 p-3">
-        <summary className="cursor-pointer text-sm font-semibold text-[#54202e]">{t("vehicle.form.whichDigits")}</summary>
-        <div role="radiogroup" aria-label={t("vehicle.form.digitsToEvaluate")} className="mt-3 grid gap-2">
-          {(Object.keys(SCOPE_LABEL) as Scope[]).map((s) => (
-            <label key={s} className={chip(scope === s)}>
-              <input type="radio" name="veh-scope" value={s} checked={scope === s} onChange={() => setScope(s)} className="h-4 w-4 accent-[#54202e]" />
-              {SCOPE_LABEL[s]}{s === "number" ? " (default)" : ""}
-            </label>
-          ))}
+            <div className="mb-3">
+              <span className={label}>{t("vehicle.form.whatToDo")}</span>
+              <div role="radiogroup" aria-label={t("vehicle.form.whatToDo")} className="grid grid-cols-1 gap-2">
+                {MODES.map((m) => (
+                  <label key={m.value} className={chip(mode === m.value)}>
+                    <input type="radio" name="veh-mode" value={m.value} checked={mode === m.value} onChange={() => setMode(m.value)} className="h-4 w-4 accent-[#54202e]" />
+                    {t(m.label)}
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            {mode === "check" && (
+              <div className="mb-3">
+                <label htmlFor="veh-existing" className={label}>{t("vehicle.form.existingNumber")} *</label>
+                <input id="veh-existing" className={input} maxLength={20} value={existing} onChange={(e) => setExisting(e.target.value)} placeholder={t("vehicle.form.existingPlaceholder")} autoCapitalize="characters" aria-invalid={!!errors.existing} />
+                {err("existing")}
+              </div>
+            )}
+
+            {mode === "compare" && (
+              <div className="mb-3">
+                <span className={label}>{t("vehicle.form.numbersToCompare")} * <span className="font-normal opacity-60">({t("vehicle.form.twoOrThree")})</span></span>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  {compare.map((c, i) => (
+                    <div key={i}>
+                      <label htmlFor={`veh-cmp-${i}`} className="sr-only">{t("vehicle.form.numberN", { n: i + 1 })}</label>
+                      <input id={`veh-cmp-${i}`} className={input} maxLength={20} value={c} onChange={(e) => setCompare((cur) => cur.map((x, j) => (j === i ? e.target.value : x)))} placeholder={["0007", "0021", "0786"][i]} />
+                    </div>
+                  ))}
+                </div>
+                {err("compare")}
+              </div>
+            )}
+
+            {mode !== "compare" && (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="veh-pref" className={label}>{t("vehicle.form.preferredNumber")} <span className="font-normal opacity-60">({t("common.optional")})</span></label>
+                  <input id="veh-pref" inputMode="numeric" className={input} maxLength={4} value={preferred} onChange={(e) => setPreferred(e.target.value.replace(/\D/g, ""))} placeholder={t("vehicle.form.preferredPlaceholder")} aria-invalid={!!errors.preferred} />
+                  {err("preferred")}
+                </div>
+                <div>
+                  <span className={label}>{t("vehicle.form.preferredRange")} <span className="font-normal opacity-60">({t("common.optional")})</span></span>
+                  <div className="flex items-center gap-2">
+                    <label htmlFor="veh-min" className="sr-only">{t("vehicle.form.rangeFrom")}</label>
+                    <input id="veh-min" inputMode="numeric" className={input} maxLength={4} value={rangeMin} onChange={(e) => setRangeMin(e.target.value.replace(/\D/g, ""))} placeholder="0001" />
+                    <span aria-hidden="true">{t("vehicle.form.rangeTo")}</span>
+                    <label htmlFor="veh-max" className="sr-only">{t("vehicle.form.rangeToLabel")}</label>
+                    <input id="veh-max" inputMode="numeric" className={input} maxLength={4} value={rangeMax} onChange={(e) => setRangeMax(e.target.value.replace(/\D/g, ""))} placeholder="9999" />
+                  </div>
+                  {err("range")}
+                </div>
+              </div>
+            )}
+          </fieldset>
+            <details className="mt-1 rounded-lg border border-[#54202e]/20 bg-white/50 px-3 py-2 text-sm">
+              <summary className="cursor-pointer text-[13px] font-semibold text-[#54202e]">{t("vehicle.form.whichDigits")}</summary>
+              <div role="radiogroup" aria-label={t("vehicle.form.digitsToEvaluate")} className="mt-3 grid gap-2">
+                {(Object.keys(SCOPE_LABEL) as Scope[]).map((s) => (
+                  <label key={s} className={chip(scope === s)}>
+                    <input type="radio" name="veh-scope" value={s} checked={scope === s} onChange={() => setScope(s)} className="h-4 w-4 accent-[#54202e]" />
+                    {SCOPE_LABEL[s]}{s === "number" ? " (default)" : ""}
+                  </label>
+                ))}
+              </div>
+              <p className="mt-2 text-xs text-[#805B58]">{t("vehicle.form.digitsNote")}</p>
+            </details>
         </div>
-        <p className="mt-2 text-xs text-[#805B58]">{t("vehicle.form.digitsNote")}</p>
-      </details>
+      </div>
 
-      <button type="submit" disabled={busy} className="w-full rounded-full bg-[#54202e] px-6 py-4 text-base font-extrabold uppercase tracking-wider text-[#FCEAE1] shadow-[0_0_30px_rgba(84,32,46,0.35)] disabled:opacity-60">
-        {busy ? t("common.calculating") : `✦ ${t("vehicle.form.submit")} ✦`}
+      <button type="submit" disabled={busy} className="mx-auto mt-5 flex w-full max-w-sm items-center justify-center rounded-full bg-[#54202e] px-6 py-2.5 text-sm font-semibold tracking-wide text-[#FCEAE1] shadow-[0_8px_22px_rgba(84,32,46,0.3)] transition hover:bg-[#722E40] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B96F58] focus-visible:ring-offset-2 disabled:opacity-60">
+        {busy ? t("common.calculating") : "Calculate My Lucky Number"}
       </button>
     </form>
   );

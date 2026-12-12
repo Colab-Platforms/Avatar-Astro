@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Check, Copy, GitCompareArrows, Heart, Share2 } from "lucide-react";
+import { Check, ChevronDown, Copy, GitCompareArrows, Heart, Share2 } from "lucide-react";
 import NumberPlate from "./NumberPlate";
 import { explain, type Compatibility, type Evaluation, type Label } from "./vehicleNumerology";
 import { copyText, shareNumber, shareText, type ShareInput } from "./sharing";
@@ -23,7 +23,7 @@ const action = "flex items-center justify-center gap-1.5 rounded-xl border borde
 const Stat = ({ label, value }: { label: string; value: string }) => (
   <div className="rounded-xl border border-[#54202e]/12 bg-white/70 px-3 py-2 text-center">
     <p className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#8E4F43]">{label}</p>
-    <p className="mt-0.5 text-xl font-bold text-[#45232a]" style={{ fontFamily: "'Astra','Cinzel',Georgia,serif" }}>{value}</p>
+    <p className="mt-0.5 text-xl font-bold text-[#45232a]" style={{ fontFamily: "Cinzel, Georgia, serif" }}>{value}</p>
   </div>
 );
 
@@ -41,9 +41,11 @@ export interface NumberCardProps {
   inCompare: boolean;
   compareFull: boolean;
   onToggleCompare: (n: string) => void;
+  /** Extra classes for the card (the results grid uses this to size it). */
+  className?: string;
 }
 
-export default function NumberCard({ number, evaluation: ev, compat, tag, everyday, saved, onToggleSave, inCompare, compareFull, onToggleCompare }: NumberCardProps) {
+export default function NumberCard({ number, evaluation: ev, compat, tag, everyday, saved, onToggleSave, inCompare, compareFull, onToggleCompare, className = "" }: NumberCardProps) {
   const { t } = useTranslation();
   const [note, setNote] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout>>();
@@ -56,8 +58,8 @@ export default function NumberCard({ number, evaluation: ev, compat, tag, everyd
   };
 
   return (
-    <li data-testid="number-card" className="flex h-full flex-col overflow-hidden rounded-3xl border border-[#54202e]/15 bg-[#FFF8F3] shadow-[0_14px_34px_-22px_rgba(84,32,46,0.55)]">
-      <div className="bg-gradient-to-br from-[#FFF6DD] to-[#F8E7C4] px-4 pb-3 pt-3">
+    <li data-testid="number-card" className={`veh-card flex flex-col overflow-hidden rounded-3xl border border-[#54202e]/15 bg-[#FFF8F3] shadow-[0_14px_34px_-22px_rgba(84,32,46,0.55)] ${className}`}>
+      <div className="bg-gradient-to-br from-[#FFF4EC] to-[#F5DCD0] px-4 pb-3 pt-3">
         <div className="mb-2.5 flex min-h-[1.75rem] flex-wrap items-center justify-between gap-2">
           <span className="flex flex-wrap items-center gap-1.5">
             {everyday && <span data-testid="everyday-label" className="rounded-full border border-[#8E4F43]/40 bg-white/60 px-2.5 py-0.5 text-[11px] font-bold text-[#54202e]">{t("vehicle.card.everyday")}</span>}
@@ -81,14 +83,20 @@ export default function NumberCard({ number, evaluation: ev, compat, tag, everyd
           <p className="mt-1 text-sm leading-snug text-[#45232a]">{ev.theme.text}</p>
         </div>
 
-        <div>
-          <p className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#8E4F43]">{t("vehicle.card.why")}</p>
-          <ul className="mt-1 space-y-1 text-[13.5px] leading-snug text-[#45232a]">
+        <details data-testid="card-why" className="group rounded-xl border border-[#54202e]/12 bg-white/50 px-3 py-2">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B96F58] [&::-webkit-details-marker]:hidden">
+            <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#8E4F43]">{t("vehicle.card.why")}</span>
+            <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-[#54202e]">
+              {t("vehicle.card.details")}
+              <ChevronDown size={14} aria-hidden="true" className="transition-transform duration-200 group-open:rotate-180" />
+            </span>
+          </summary>
+          <ul className="mt-2 space-y-1 text-[13.5px] leading-snug text-[#45232a]">
             {explain(ev, compat).map((l) => <li key={l}>{l}</li>)}
           </ul>
-        </div>
+        </details>
 
-        <div className="mt-auto grid grid-cols-2 gap-2 pt-1 sm:grid-cols-4">
+        <div className="mt-auto grid grid-cols-2 gap-2 pt-1">
           <button type="button" onClick={() => onToggleSave(number)} aria-pressed={saved} aria-label={saved ? t("vehicle.card.removeSaved", { number }) : t("vehicle.card.saveNumber", { number })} className={action}>
             <Heart size={14} aria-hidden="true" fill={saved ? "currentColor" : "none"} /> {saved ? t("common.saved") : t("common.save")}
           </button>

@@ -423,7 +423,8 @@
       "removeCompare": "Remove {{number}} from comparison",
       "compareNumber": "Compare {{number}}",
       "added": "Added",
-      "compare": "Compare"
+      "compare": "Compare",
+      "details": "Details"
     },
     "source": {
       "Your preferred number": "Your preferred number",

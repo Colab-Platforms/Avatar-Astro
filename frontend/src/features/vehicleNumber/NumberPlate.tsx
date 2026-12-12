@@ -6,9 +6,9 @@ export default function NumberPlate({ number, size = "lg", label }: { number: st
     <div
       role="img"
       aria-label={label ?? `Vehicle number ${number.split("").join(" ")}`}
-      className={`mx-auto w-fit max-w-full rounded-xl border-2 border-[#54202e]/70 bg-[#FFFDF6] shadow-sm ${pad}`}
+      className={`mx-auto w-fit max-w-full rounded-xl border-2 border-[#54202e]/70 bg-[#FFF8F3] shadow-sm ${pad}`}
     >
-      <p aria-hidden="true" data-testid="plate-number" className={`px-2 text-center font-bold leading-none tracking-[0.12em] text-[#45232a] ${text}`} style={{ fontFamily: "'Astra','Cinzel',Georgia,serif" }}>
+      <p aria-hidden="true" data-testid="plate-number" className={`px-2 text-center font-bold leading-none tracking-[0.12em] text-[#45232a] ${text}`} style={{ fontFamily: "Cinzel, Georgia, serif" }}>
         {number}
       </p>
     </div>
