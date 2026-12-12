@@ -73,19 +73,6 @@ class ApiService {
     }
   }
 
-  // Zodiac endpoints
-  async getZodiacSigns() {
-    return this.request<any[]>('/zodiac/signs');
-  }
-
-  async getZodiacDetail(sign: string) {
-    return this.request<any>(`/zodiac/signs/${sign}`);
-  }
-
-  async getCompatibility(sign1: string, sign2: string) {
-    return this.request<any>(`/zodiac/compatibility?sign1=${sign1}&sign2=${sign2}`);
-  }
-
   // Horoscope endpoints
   async getDailyHoroscope(sign: string) {
     return this.request<any>(`/horoscope/daily/${sign}`);

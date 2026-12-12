@@ -14,12 +14,12 @@ Added a ChatGPT-like chat interface to the Birth Chart page where users can ask 
 - Loading indicator with animated dots
 
 ### 2. Personalized Responses
-- ChatGPT has access to user's birth chart data:
-  - Sun Sign (Core Identity)
-  - Moon Sign (Emotions)
-  - Rising Sign (How Others See You)
-  - Birth Date, Time, and Place
-- Responses are personalized based on their specific astrological placements
+- The server calculates the user's Vedic birth chart (sidereal zodiac, Lahiri ayanamsa) from their birth details with the same engine as the Janma Kundali, and gives the model only those calculated facts:
+  - Janma Rashi (Chandra Rashi, the Moon sign) and Janma Nakshatra with pada
+  - Surya Rashi, Lagna and the nine grahas with their houses (Lagna and houses only when an exact birth time is given)
+  - the running Vimshottari Mahadasha, Antardasha and Pratyantar, and the Panchang at birth
+- Sign names sent by the client are never used. The model is told to answer only from these facts.
+- Responses are personalized based on their specific Vedic placements
 - Responses in Hinglish (Hindi-English mix) for better relatability
 
 ### 3. User Experience
@@ -44,8 +44,8 @@ Added a ChatGPT-like chat interface to the Birth Chart page where users can ask 
 1. Frontend sends POST request to `/api/interpretation/chart-chat`
 2. Request includes:
    - `question`: User's question
-   - `birthData`: User's birth chart data
-3. Backend creates context with birth chart info
+   - `birthData`: the birth details (`fullName`, `gender`, `dateOfBirth`, `timeOfBirth`, `timeUnknown`, `place` with `name`, `latitude`, `longitude`, `timezone`), the same shape as the Janma Kundali request
+3. Backend calculates the Vedic chart from the birth details (`services/chartChatContext.ts`) and builds the context from it (400 if the details are missing or invalid)
 4. Sends to OpenRouter API (ChatGPT)
 5. Returns response to frontend
 6. Frontend displays in chat
@@ -69,12 +69,12 @@ Added a ChatGPT-like chat interface to the Birth Chart page where users can ask 
 {
   "question": "What does my moon sign mean?",
   "birthData": {
-    "sign": "Leo",
-    "moon": "Pisces",
-    "rising": "Libra",
-    "birthDate": "1990-01-15",
-    "birthTime": "2:30 PM",
-    "birthPlace": "New York, USA"
+    "fullName": "Asha Verma",
+    "gender": "Female",
+    "dateOfBirth": "1990-05-05",
+    "timeOfBirth": "10:00",
+    "timeUnknown": false,
+    "place": { "name": "New Delhi", "latitude": 28.6139, "longitude": 77.209, "timezone": "Asia/Kolkata" }
   }
 }
 ```

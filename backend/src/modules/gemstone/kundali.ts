@@ -12,7 +12,7 @@
  * A sign that does not change that day is stated as certain; one that changes is returned as two
  * candidates and flagged uncertain. No Lagna, houses or house placements are produced.
  */
-import { computeBirthChart, computePlanets, wholeSignHouse } from "./chart.engine.js";
+import { computeBirthChart, computePlanets, lahiriAyanamsaTrue, wholeSignHouse, type AyanamsaMode } from "./chart.engine.js";
 import { nakshatraOf, vimshottari, type DashaResult } from "./analysis.js";
 import { resolveBirthInstant } from "./birth.time.js";
 import { buildHouseInfo, type HouseInfo } from "./houses.js";
@@ -37,7 +37,7 @@ export const RASHI_NAMES: Record<Sign, { name: string; hindi: string }> = {
 };
 
 export interface RashiRef {
-  /** Western name of the same sidereal sign, shown beside the Vedic name for clarity. */
+  /** Internal engine id of the sidereal sign (the English sign name used as a code, e.g. "Aries" = Mesha). It is an identifier only: it is NOT a tropical/Western sign and is never shown to users; `name` is the Rashi name. */
   sign: Sign;
   name: string;
   hindi: string;
@@ -69,7 +69,12 @@ export interface KundaliResult {
   method: {
     zodiac: string;
     ayanamsa: string;
+    /** The ayanamsa option the caller asked for, echoed for API compatibility. "icrc" and "sweph" are the SAME corrected Lahiri calculation (see chart.engine.ts), so it never changes a result. */
+    ayanamsaMode: AyanamsaMode;
+    /** MEAN Lahiri ayanamsa in degrees (no nutation). Kept under this name for API compatibility. */
     ayanamsaDegrees: number | null;
+    /** TRUE Lahiri ayanamsa in degrees (mean + nutation in longitude). This is the value actually subtracted from the planets and the Ascendant; the MEAN value is subtracted from the mean Rahu/Ketu. */
+    ayanamsaTrueDegrees: number | null;
     houses: string;
     nodes: string;
     engine: string;
@@ -118,7 +123,10 @@ const nearNakshatraEdge = (longitude: number): boolean => {
 
 const uniqueSigns = (signs: Sign[]): Sign[] => SIGNS.filter((s) => signs.includes(s));
 
-export const buildKundali = (input: CalculateInput, now: Date = new Date()): KundaliResult => {
+type KundaliInput = CalculateInput & { ayanamsa?: AyanamsaMode };
+
+export const buildKundali = (input: KundaliInput, now: Date = new Date()): KundaliResult => {
+  const { ayanamsa = "icrc" } = input;
   const [y, m, d] = input.dateOfBirth.split("-").map(Number);
   const { latitude, longitude, timezone } = input.place;
   const known = !(input.timeUnknown || !input.timeOfBirth);
@@ -128,14 +136,14 @@ export const buildKundali = (input: CalculateInput, now: Date = new Date()): Kun
   if (known) {
     const [hh, mm] = input.timeOfBirth!.split(":").map(Number);
     const inst = resolveBirthInstant({ ...date, hour: hh, minute: mm }, timezone);
-    const chart = computeBirthChart(inst.utc, latitude, longitude);
+    const chart = computeBirthChart(inst.utc, latitude, longitude, { ayanamsa });
     const nakOf = (lon: number) => {
       const n = nakshatraOf(lon);
       return { name: n.name, pada: n.pada, lord: n.lord };
     };
     const sun = chart.planets.Sun;
     const moon = chart.planets.Moon;
-    const panchang = computePanchang({ localDate: input.dateOfBirth, time: { hour: hh, minute: mm }, place: input.place });
+    const panchang = computePanchang({ localDate: input.dateOfBirth, time: { hour: hh, minute: mm }, place: input.place, ayanamsa });
     return {
       birth: {
         dateOfBirth: input.dateOfBirth,
@@ -147,7 +155,7 @@ export const buildKundali = (input: CalculateInput, now: Date = new Date()): Kun
         resolvedInstantUtc: inst.utc.toISOString(),
         utcOffsetMinutes: inst.offsetMinutes,
       },
-      method: methodInfo(chart.ayanamsa, "Whole sign (Lagna sign = 1st house)"),
+      method: methodInfo(ayanamsa, chart.ayanamsa, "Whole sign (Lagna sign = 1st house)", lahiriAyanamsaTrue(inst.utc)),
       sun: { rashi: rashi(sun.sign), candidates: [rashi(sun.sign)], certain: true, degreeInSign: round1(sun.degreeInSign), nakshatra: nakOf(sun.longitude) },
       moon: { rashi: rashi(moon.sign), candidates: [rashi(moon.sign)], certain: true, degreeInSign: round1(moon.degreeInSign), nakshatra: nakOf(moon.longitude) },
       lagna: {
@@ -205,13 +213,13 @@ export const buildKundali = (input: CalculateInput, now: Date = new Date()): Kun
   // ---- Unknown birth time: sample the whole local date ----
   const start = resolveBirthInstant({ ...date, hour: 0, minute: 0 }, timezone).utc;
   const end = resolveBirthInstant({ ...date, hour: 23, minute: 59 }, timezone).utc;
-  const a = computePlanets(start);
-  const b = computePlanets(end);
+  const a = computePlanets(start, { ayanamsa });
+  const b = computePlanets(end, { ayanamsa });
   const luminary = (planet: "Sun" | "Moon"): LuminaryResult => {
     const signs = uniqueSigns([a[planet].sign, b[planet].sign]);
     const certain = signs.length === 1;
     const noon = resolveBirthInstant({ ...date, hour: 12, minute: 0 }, timezone).utc;
-    const mid = computePlanets(noon)[planet];
+    const mid = computePlanets(noon, { ayanamsa })[planet];
     const n = nakshatraOf(mid.longitude);
     const nakStable = nakshatraOf(a[planet].longitude).name === nakshatraOf(b[planet].longitude).name;
     return {
@@ -241,16 +249,16 @@ export const buildKundali = (input: CalculateInput, now: Date = new Date()): Kun
       resolvedInstantUtc: null,
       utcOffsetMinutes: null,
     },
-    method: methodInfo(null, "Not calculated: houses need an exact birth time"),
+    method: methodInfo(ayanamsa, null, "Not calculated: houses need an exact birth time"),
     sun,
     moon,
     lagna: null,
     planets: null,
     navamsa: null,
     houses: null,
-    stableSigns: stableSignsForDate(date, timezone).map((s) => ({ planet: s.planet, rashi: rashi(s.sign) })),
+    stableSigns: stableSignsForDate(date, timezone, ayanamsa).map((s) => ({ planet: s.planet, rashi: rashi(s.sign) })),
     dasha: null,
-    panchang: computePanchang({ localDate: input.dateOfBirth, time: null, place: input.place }),
+    panchang: computePanchang({ localDate: input.dateOfBirth, time: null, place: input.place, ayanamsa }),
     timeKnown: false,
     limitations: [
       "Without an exact birth time the Lagna (ascendant), the twelve houses and planetary house placements are not calculated, and none is assumed.",
@@ -266,18 +274,30 @@ export const buildKundali = (input: CalculateInput, now: Date = new Date()): Kun
   };
 };
 
-const methodInfo = (ayanamsa: number | null, houses: string): KundaliResult["method"] => ({
+const methodInfo = (ayanamsaMode: AyanamsaMode, ayanamsa: number | null, houses: string, ayanamsaTrue: number | null = null): KundaliResult["method"] => ({
   zodiac: "Sidereal (Nirayana)",
+  // One calculation whichever option was asked for, so one label (the Swiss-aligned value is the same value, within 0.2 arcsecond).
   ayanamsa: "Lahiri (Chitrapaksha), mean",
+  ayanamsaMode,
   ayanamsaDegrees: ayanamsa == null ? null : Math.round(ayanamsa * 10000) / 10000,
+  ayanamsaTrueDegrees: ayanamsaTrue == null ? null : Math.round(ayanamsaTrue * 10000) / 10000,
   houses,
   nodes: "Mean lunar node",
   engine: "astronomy-engine ephemeris",
   dateOfBirthIsCivil: true,
 });
 
-export const parseKundaliInput = (body: unknown): CalculateInput => {
+export const parseKundaliBirthDetails = (body: unknown): CalculateInput => {
   const input = parseLegacyInput(body);
   if (!input.place) throw new ValidationError("Please select your birthplace.");
   return input;
+};
+
+export const parseKundaliInput = (body: unknown): KundaliInput => {
+  const input = parseKundaliBirthDetails(body);
+  const ayanamsa = (body as { ayanamsa?: unknown } | null)?.ayanamsa;
+  if (ayanamsa !== undefined && ayanamsa !== "icrc" && ayanamsa !== "sweph") {
+    throw new ValidationError("Ayanamsa must be icrc or sweph.");
+  }
+  return { ...input, ayanamsa };
 };

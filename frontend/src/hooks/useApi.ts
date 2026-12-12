@@ -38,16 +38,6 @@ export function useApi<T = any>() {
 }
 
 // Specific hooks for common operations
-export function useZodiacSigns() {
-  const api = useApi<any[]>();
-
-  const fetch = useCallback(async () => {
-    return api.execute(() => apiService.getZodiacSigns());
-  }, [api]);
-
-  return { ...api, fetch };
-}
-
 export function useDailyHoroscope(sign: string) {
   const api = useApi<any>();
 
@@ -55,17 +45,6 @@ export function useDailyHoroscope(sign: string) {
     if (!sign) return null;
     return api.execute(() => apiService.getDailyHoroscope(sign));
   }, [api, sign]);
-
-  return { ...api, fetch };
-}
-
-export function useCompatibility(sign1: string, sign2: string) {
-  const api = useApi<any>();
-
-  const fetch = useCallback(async () => {
-    if (!sign1 || !sign2) return null;
-    return api.execute(() => apiService.getCompatibility(sign1, sign2));
-  }, [api, sign1, sign2]);
 
   return { ...api, fetch };
 }

@@ -1,4 +1,5 @@
 import type { Request } from "express";
+import { createHash } from "node:crypto";
 import { isConversationFeature, type ConversationFeature, type ReadingFeature } from "@/config/readingFeatures.js";
 
 /**
@@ -90,13 +91,28 @@ export const SPECS: CaptureSpec[] = [
     build: (_req, body, m) => {
       const data = dataBody(body);
       if (!data || !data.horoscope) return null;
-      const sign = str(data.sign ?? decodeURIComponent(m[1]), 20) ?? "Daily";
+      const sign = str(data.rashi?.name ?? data.sign ?? decodeURIComponent(m[1]), 20) ?? "Daily";
       return { kind: "reading", feature: "horoscope", title: `${sign} daily horoscope`, output: data, inputMeta: { sign, date: str(data.date, 12) },
         // The day's reading is stored once and served to everyone, so a cached response has no provider call of its own; saving is keyed by sign and date so repeat views stay one entry.
         requiresProvider: false, clientRequestId: `horoscope-${String(data.sign).toLowerCase()}-${String(data.date)}` };
     },
   },
-  simple("POST", /^\/interpretation\/birth-chart$/, "birth-chart", "Birth chart interpretation", dataBody),
+  {
+    method: "POST", path: /^\/interpretation\/birth-chart$/,
+    build: (req, body) => {
+      const data = dataBody(body);
+      if (!data || (isObj(data) && Object.keys(data).every(key => key === "ayanamsaMode"))) return null;
+      const ayanamsaMode = data.ayanamsaMode;
+      const key = req.get("X-Client-Request-Id");
+      return {
+        kind: "reading", feature: "birth-chart", title: "Birth chart interpretation", output: wrapIfText(data),
+        inputMeta: ayanamsaMode ? { ayanamsaMode } : undefined,
+        clientRequestId: ayanamsaMode === "sweph" && key && /^[\w.-]{8,80}$/.test(key)
+          ? `sweph-${createHash("sha256").update(key).digest("hex")}`
+          : undefined,
+      };
+    },
+  },
   {
     method: "GET", path: /^\/interpretation\/compatibility$/,
     build: (_req, body) => {

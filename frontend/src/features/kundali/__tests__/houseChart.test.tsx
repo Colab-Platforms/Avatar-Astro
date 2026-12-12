@@ -39,7 +39,7 @@ describe("interactive house chart", () => {
     expect(card).toHaveAttribute("data-house", "7");
     expect(within(card).getByText(/house 7 – partnerships/i)).toBeInTheDocument();
     expect(within(card).getByText(/marriage, partnerships and business relationships/i)).toBeInTheDocument();
-    expect(card.textContent).toMatch(/Scorpio/);
+    expect(card.textContent).toMatch(/Scorpio \(Vrishchika Rashi\)/);
     expect(card.textContent).toMatch(/Mangal \(Mars\) – in house 9 \(Capricorn\)/);
     expect(card.textContent).toMatch(/Rahu/);
     expect(card.textContent).toMatch(/Surya \(Sun\), standing in house 1 \(house-7 aspect\)/);
@@ -110,7 +110,7 @@ describe("interactive house chart", () => {
     const { container } = render(<BirthChartDiagram title="Rashi chart (D1)" lagnaSign="Taurus" grahas={grahas} />);
     fireEvent.mouseEnter(house(container, 7));
     const card = screen.getByTestId("house-card");
-    expect(card.textContent).toMatch(/Scorpio/);
+    expect(card.textContent).toMatch(/Scorpio \(Vrishchika Rashi\)/);
     expect(card.textContent).toMatch(/Rahu/);
     expect(card.textContent).toMatch(/not available for this chart/i);
     expect(card.textContent).not.toMatch(/standing in house/);

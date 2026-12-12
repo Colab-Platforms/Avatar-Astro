@@ -137,7 +137,7 @@ export default function WeeklyHoroscopePanel({ sign }: { sign: string | null }) 
           </section>
 
           <p className="text-center text-xs leading-relaxed text-[#6B4A37]">{t("horoscope.weekly.basis")}</p>
-          <HoroscopeBasis testId="weekly-basis" />
+          <HoroscopeBasis testId="weekly-basis" facts={data.facts} />
         </div>
       )}
     </div>

@@ -27,7 +27,7 @@ describe("daily sign experience", () => {
     expect(screen.getAllByTestId(/^daily-card-/)).toHaveLength(5);
     expect(screen.getByTestId("deck-instruction")).toHaveTextContent("Shuffle the cards, then tap one");
     expect(screen.queryByTestId("daily-reading")).toBeNull();
-    expect(fetchMock.mock.calls[0][0]).toMatch(/interpretation\/horoscope\/aries$/);
+    expect(fetchMock.mock.calls[0][0]).toMatch(/interpretation\/horoscope\/mesha$/);
   });
 
   it("tapping a card flips it, shows that tarot card with the deck's own meaning, then the structured reading once and in order", async () => {
@@ -47,7 +47,7 @@ describe("daily sign experience", () => {
     els.forEach((e, i) => { if (i) expect(els[i - 1].compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy(); });
     for (const t of ["Overview Leo", "Career Leo", "Love Leo", "Health Leo", "Mood Leo", "Opps Leo", "Mindful Leo", "Guidance Leo"]) expect(screen.getAllByText(t)).toHaveLength(1); // shown once
     expect(within(reading).queryByText("Lucky Details")).toBeNull(); // nothing invented
-    expect(screen.getByTestId("system-note")).toHaveTextContent("Western (tropical) Sun sign Leo");
+    expect(screen.getByTestId("system-note")).toHaveTextContent("Janma Rashi (Moon sign) is Leo (Simha Rashi)");
     expect(screen.getByRole("heading", { name: /Daily Horoscope – Leo/ })).toBeInTheDocument();
   });
 

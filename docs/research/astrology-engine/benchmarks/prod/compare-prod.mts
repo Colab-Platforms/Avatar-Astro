@@ -18,7 +18,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
-import { computeBirthChart, lahiriAyanamsa } from "../../../../../backend/src/modules/gemstone/chart.engine.js";
+import { computeBirthChart, lahiriAyanamsa, lahiriAyanamsaTrue } from "../../../../../backend/src/modules/gemstone/chart.engine.js";
 import { resolveLocalInstant } from "../../../../../backend/src/modules/gemstone/birth.time.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -39,6 +39,10 @@ const SE_MEAN_NODE = 10;
 
 // Component-specific tolerances (arcmin) — acceptable spread, not a regression gate.
 const TOL = { planet: 2.0, moon: 2.0, ascendant: 5.0, node: 2.0, ayanamsaArcsec: 60 };
+// ADDITIONAL agreement guard (added after the Lahiri anchor correction; does NOT replace or loosen TOL above).
+// The corrected engine agrees with Swiss to ~0.2" (mean ayanamsa, ascendant); the retired ICRC anchor was ~14.5" off
+// (ascendant/Moon ~30"). These bounds are tight enough to catch that regression yet sit well above observed agreement.
+const GUARD = { ayanamsaMeanArcsec: 0.5, ayanamsaTrueArcsec: 1.0, ascendantArcsec: 10 };
 
 const jdUT = (d: Date) => swe.julday(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(), d.getUTCHours() + d.getUTCMinutes() / 60 + d.getUTCSeconds() / 3600);
 const sep = (a: number, b: number) => { const x = Math.abs(a - b) % 360; return x > 180 ? 360 - x : x; };
@@ -71,6 +75,11 @@ for (const p of profiles) {
   if (ascDelta != null) { maxAsc = Math.max(maxAsc, ascDelta); if (ascDelta > TOL.ascendant) breaches.push(`${p.id} ascendant ${ascDelta}' > ${TOL.ascendant}'`); }
   const ayanArcsec = Math.abs(lahiriAyanamsa(utc) - swe.get_ayanamsa_ut(jd)) * 3600;
   if (ayanArcsec > TOL.ayanamsaArcsec) breaches.push(`${p.id} ayanamsa ${ayanArcsec.toFixed(1)}" > ${TOL.ayanamsaArcsec}"`);
+  const meanErr = Math.abs(lahiriAyanamsa(utc) - swe.get_ayanamsa_ex_ut(jd, MOS | 64 /* SEFLG_NONUT */)) * 3600;
+  const trueErr = Math.abs(lahiriAyanamsaTrue(utc) - swe.get_ayanamsa_ex_ut(jd, MOS)) * 3600;
+  if (meanErr > GUARD.ayanamsaMeanArcsec) breaches.push(`${p.id} GUARD mean ayanamsa ${meanErr.toFixed(2)}" > ${GUARD.ayanamsaMeanArcsec}"`);
+  if (trueErr > GUARD.ayanamsaTrueArcsec) breaches.push(`${p.id} GUARD true ayanamsa ${trueErr.toFixed(2)}" > ${GUARD.ayanamsaTrueArcsec}"`);
+  if (ascDelta != null && ascDelta * 60 > GUARD.ascendantArcsec) breaches.push(`${p.id} GUARD ascendant ${(ascDelta * 60).toFixed(1)}" > ${GUARD.ascendantArcsec}"`);
   rows.push({ id: p.id, utc: utc.toISOString(), planets: per, node: { prod: +mbRahu.toFixed(4), swe: +seRahu.toFixed(4), deltaArcmin: nodeDelta }, ascendant: { prod: +chart.ascendant.longitude.toFixed(4), swe: seAsc, deltaArcmin: ascDelta }, ayanamsaDeltaArcsec: +ayanArcsec.toFixed(2) });
 }
 

@@ -1,4 +1,4 @@
-import { test, before, after } from "node:test";
+import { test, before, after, mock } from "node:test";
 import assert from "node:assert/strict";
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
@@ -11,10 +11,19 @@ import jwt from "jsonwebtoken";
 // covered by the existing admin test suite (test:admin) against a real throwaway database
 // once this domain's migration has been applied — see the implementation report for what's
 // blocked and why.
-process.env.DATABASE_URL ||= "postgresql://test:test@localhost:5432/test";
+// NO database access at all (this used to rely on a dead address and attempted a real connection): dotenv is pointed at a missing file so the
+// developer's .env is never loaded, DATABASE_URL is an unreachable loopback address, and Prisma is replaced by a stub. `requireMainAdmin` asks
+// Prisma for the user's role; the stub answers "no such super admin", which must make the route refuse (fail closed). Anything else on the stub
+// throws. Needs `--experimental-test-module-mocks` (see the npm scripts).
+process.env.DOTENV_CONFIG_PATH = "__admin_route_auth_test_no_such_env_file__";
+process.env.DATABASE_URL = "postgresql://forbidden:forbidden@127.0.0.1:1/forbidden";
 process.env.JWT_SECRET = "test-only-jwt-secret";
+mock.module("@root/prisma.js", {
+  defaultExport: new Proxy({}, { get: (_t, prop) => { if (prop === "user") return { findFirst: async () => null, findUnique: async () => null }; if (prop === "then") return undefined; throw new Error(`DATABASE ACCESS in a test that must not use one: prisma.${String(prop)}`); } }),
+});
 
-const { auth } = await import("../../../../middleware/authMiddleware.js");
+const { auth, setAccountStatusChecker } = await import("../../../../middleware/authMiddleware.js");
+setAccountStatusChecker(async () => true); // the account-status lookup is not under test here (and must not touch a database)
 const { createAstrologerAdminRouter } = await import("../astrologerAdmin.route.js");
 const { requireMainAdmin } = await import("../../../../middleware/mainAdmin.js");
 
@@ -67,7 +76,7 @@ test("PATCH /settings/scanning: a plain USER cannot toggle malware scanning", as
 test("GET /overview: an ADMIN-role token without being the DB-verified SUPERADMIN gets refused once requireMainAdmin runs", async () => {
   // auth("ADMIN") lets this token past the JWT-claim check (ADMIN is allowed, and SUPERADMIN
   // is auto-added to the effective role list) — the real decision is requireMainAdmin's DB
-  // re-check, which fails here because there's no reachable database in this unit test. It
+  // re-check, which here is answered by a stubbed Prisma that finds no super admin. It
   // must still refuse, not silently allow through: 503 (DB unreachable, fails closed) or 403
   // (not main admin) are both acceptable refusals; 200 would be the actual bug this guards.
   const res = await call("GET", "/overview", adminToken);

@@ -116,7 +116,7 @@ describe("results: birth profile and method", () => {
   it("shows the calculated Panchang and the Birth Number and Life Path from the existing routines, with workings", () => {
     render(<VehicleResults profile={profile} query={query()} />);
     const birth = screen.getByRole("region", { name: /Your Birth Profile/ });
-    for (const t of ["Rohini", "Pada 2", "Vrishabha", "Dwitiya", "Krishna Paksha", "Ashadha", "Saturday"]) expect(within(birth).getByText(t)).toBeInTheDocument();
+    for (const t of ["Rohini", "Pada 2", "Taurus (Vrishabha Rashi)", "Dwitiya", "Krishna Paksha", "Ashadha", "Saturday"]) expect(within(birth).getByText(t)).toBeInTheDocument();
     expect(birthNumberWorking("1990-07-14").result).toBe(5);
     expect(within(screen.getByTestId("birth-number")).getByText("5")).toBeInTheDocument();
     expect(within(screen.getByTestId("life-path")).getByText("4")).toBeInTheDocument();

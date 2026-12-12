@@ -101,3 +101,101 @@ test("two simultaneous reservations for the SAME execution id: one wins, the oth
     assert.equal((await walletRow(ctx, userId)).reservedBalancePaise, 0);
   }
 });
+
+test("result persistence failure rolls back settlement on UTF-8 PostgreSQL and allows a clean retry", { skip }, async t => {
+  const [server] = await ctx.prisma.$queryRaw`SHOW server_encoding`;
+  assert.equal(server.server_encoding, "UTF8");
+  const userId = await makeUser(ctx, "failed-result");
+  const initial = await fund(ctx, userId, { promo: 150, purchased: 450 });
+  const id = ctx.toolBilling.getExecutionId(reqFor(userId, "failed-result"));
+  const reserved = await ctx.toolBilling.reserveToolExecution(userId, TOOL, id);
+  const reservationId = reserved.execution!.reservationId!;
+  // Force PostgreSQL itself to reject only the marked result write, after wallet settlement has run.
+  await ctx.prisma.$executeRaw`ALTER TABLE tool_executions ADD CONSTRAINT test_reject_tool_result
+    CHECK (result_payload IS DISTINCT FROM '{"testRejectResult":true}'::jsonb) NOT VALID`;
+  t.after(async () => {
+    await ctx.prisma.$executeRaw`ALTER TABLE tool_executions DROP CONSTRAINT test_reject_tool_result`;
+  });
+  await assert.rejects(ctx.toolBilling.settleToolExecution(id, { testRejectResult: true }), /test_reject_tool_result/);
+  const rolledBack = await walletRow(ctx, userId);
+  const debits = await ctx.prisma.walletTransaction.count({ where: { walletId: initial.id, type: "DEBIT" } });
+  const hold = await ctx.prisma.walletReservation.findUniqueOrThrow({ where: { id: reservationId } });
+  const execution = await ctx.prisma.toolExecution.findUniqueOrThrow({ where: { executionId: id } });
+  assert.deepEqual({
+    balance: rolledBack.balancePaise, promo: rolledBack.promotionalBalancePaise,
+    purchased: rolledBack.purchasedBalancePaise, reserved: rolledBack.reservedBalancePaise,
+    debits, hold: hold.status, execution: execution.status, result: execution.resultPayload,
+  }, { balance: 600, promo: 150, purchased: 450, reserved: PRICE, debits: 0, hold: "HELD", execution: "COINS_RESERVED", result: null });
+
+  // Match route error handling, then retry the same request.
+  await ctx.toolBilling.releaseToolExecution(id, "FAILED");
+  assert.equal((await assertWalletSound(ctx, userId)).reservedBalancePaise, 0);
+  await ctx.toolBilling.reserveToolExecution(userId, TOOL, id);
+  const result = { reading: "रिपोर्ट" };
+  await ctx.toolBilling.settleToolExecution(id, result);
+  const replay = await ctx.toolBilling.reserveToolExecution(userId, TOOL, id);
+  assert.equal(replay.alreadySettled, true);
+  assert.deepEqual(replay.execution?.resultPayload, result);
+  assert.equal(await ctx.prisma.walletTransaction.count({ where: { walletId: initial.id, type: "DEBIT" } }), 1);
+  const final = await assertWalletSound(ctx, userId);
+  assert.deepEqual([final.balancePaise, final.promotionalBalancePaise, final.purchasedBalancePaise, final.reservedBalancePaise], [200, 0, 200, 0]);
+});
+
+test("concurrent settlement and release leave one final outcome and retries preserve it", { skip }, async () => {
+  for (const releaseFirst of [true, false]) {
+    const userId = await makeUser(ctx, `settlement-race-${releaseFirst}`);
+    const initial = await fund(ctx, userId, { purchased: 800 });
+    const id = ctx.toolBilling.getExecutionId(reqFor(userId, "settlement-race"));
+    const reserved = await ctx.toolBilling.reserveToolExecution(userId, TOOL, id);
+    const settle = () => ctx.toolBilling.settleToolExecution(id, { reading: "First settlement" });
+    const release = () => ctx.toolBilling.releaseToolExecution(id, "FAILED");
+    await Promise.all(releaseFirst ? [release(), settle()] : [settle(), release()]);
+    const execution = await ctx.prisma.toolExecution.findUniqueOrThrow({ where: { executionId: id } });
+    const reservation = await ctx.prisma.walletReservation.findUniqueOrThrow({ where: { id: reserved.execution!.reservationId! } });
+    const wallet = await assertWalletSound(ctx, userId);
+    const debits = await ctx.prisma.walletTransaction.count({ where: { walletId: initial.id, type: "DEBIT" } });
+    assert.equal(wallet.reservedBalancePaise, 0);
+    assert.ok(execution.status === "SETTLED" || execution.status === "FAILED");
+    const settled = execution.status === "SETTLED";
+    assert.deepEqual([wallet.balancePaise, debits, reservation.status, execution.resultPayload],
+      settled ? [800 - PRICE, 1, "SETTLED", { reading: "First settlement" }] : [800, 0, "RELEASED", null]);
+    await ctx.toolBilling.settleToolExecution(id, { reading: "Late duplicate" });
+    assert.deepEqual(await ctx.prisma.toolExecution.findUniqueOrThrow({ where: { executionId: id } }), execution);
+  }
+});
+
+test("simultaneous settlements persist one result and create one debit", { skip }, async () => {
+  const userId = await makeUser(ctx, "duplicate-settlement");
+  const wallet = await fund(ctx, userId, { purchased: 800 });
+  const id = ctx.toolBilling.getExecutionId(reqFor(userId, "duplicate-settlement"));
+  await ctx.toolBilling.reserveToolExecution(userId, TOOL, id);
+  await Promise.all([
+    ctx.toolBilling.settleToolExecution(id, { reading: "One" }),
+    ctx.toolBilling.settleToolExecution(id, { reading: "Two" }),
+  ]);
+  const replay = await ctx.toolBilling.reserveToolExecution(userId, TOOL, id);
+  assert.equal(replay.alreadySettled, true);
+  assert.ok(["One", "Two"].includes((replay.execution?.resultPayload as { reading: string }).reading));
+  assert.equal(await ctx.prisma.walletTransaction.count({ where: { walletId: wallet.id, type: "DEBIT" } }), 1);
+  const final = await assertWalletSound(ctx, userId);
+  assert.deepEqual([final.balancePaise, final.reservedBalancePaise], [400, 0]);
+});
+
+test("retrying a legacy debit with a missing result releases the new hold without a second charge", { skip }, async () => {
+  const userId = await makeUser(ctx, "legacy-debit");
+  const wallet = await fund(ctx, userId, { purchased: 1000 });
+  const id = ctx.toolBilling.getExecutionId(reqFor(userId, "legacy-debit"));
+  const original = await ctx.toolBilling.reserveToolExecution(userId, TOOL, id);
+  await ctx.wallet.settleFromReservation(original.execution!.reservationId!, PRICE, "TOOL_EXECUTION", {
+    referenceId: id, idempotencyKey: `tool-exec:${id}`, finalize: true,
+  });
+  await ctx.toolBilling.releaseToolExecution(id, "FAILED");
+  const retry = await ctx.toolBilling.reserveToolExecution(userId, TOOL, id);
+  assert.notEqual(retry.execution?.reservationId, original.execution?.reservationId);
+  await ctx.toolBilling.settleToolExecution(id, { reading: "Recovered result" });
+  const replay = await ctx.toolBilling.reserveToolExecution(userId, TOOL, id);
+  assert.deepEqual(replay.execution?.resultPayload, { reading: "Recovered result" });
+  assert.equal(await ctx.prisma.walletTransaction.count({ where: { walletId: wallet.id, type: "DEBIT" } }), 1);
+  const final = await assertWalletSound(ctx, userId);
+  assert.deepEqual([final.balancePaise, final.reservedBalancePaise], [600, 0]);
+});

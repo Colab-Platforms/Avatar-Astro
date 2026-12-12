@@ -33,10 +33,10 @@ describe("Kundali guide", () => {
     const g = buildKundaliGuide(chart());
     expect(g.houses).toBe(true);
     expect(g.career[0].fact).toMatch(/Falls in Aries; Mercury sits there/);
-    expect(g.career[1].fact).toMatch(/Mars rules it and is placed in Kumbha in your 8th house/);
+    expect(g.career[1].fact).toMatch(/Mars rules it and is placed in Aquarius in your 8th house/);
     expect(g.relationships[0].fact).toMatch(/Falls in Capricorn/);
     expect(g.relationships[1].fact).toMatch(/Saturn rules it/);
-    expect(g.personality[1].fact).toMatch(/Moon rules your Lagna and sits in Dhanu in your 6th house/);
+    expect(g.personality[1].fact).toMatch(/Moon rules your Lagna and sits in Sagittarius in your 6th house/);
   });
 
   it("flags dignity only where the classical rule applies: Venus exalted in Pisces, Saturn and Jupiter in own/weak signs", () => {
@@ -64,7 +64,7 @@ describe("Kundali guide", () => {
   it("an uncertain Moon sign is stated as uncertain, not guessed", () => {
     const g = buildKundaliGuide(chart({ lagna: null, planets: null, moon: { rashi: null, candidates: [rashi("Sagittarius", "Dhanu"), rashi("Capricorn", "Makara")], certain: false, degreeInSign: null, nakshatra: null } }));
     expect(g.personality).toEqual([]);
-    expect(g.notes.join(" ")).toMatch(/Dhanu or Makara/);
+    expect(g.notes.join(" ")).toMatch(/Sagittarius \(Dhanu Rashi\) or Capricorn \(Makara Rashi\)/);
   });
 
   it("shows personality then important insights, each point with a calculated part and a traditional part; the rest moves to the growth guide", () => {

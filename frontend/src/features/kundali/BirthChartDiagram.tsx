@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { Eye, EyeOff, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useGlossary } from "@/i18n/glossary";
+import { rashiWithVedic } from "@/lib/rashiNames";
 import type { HouseInfo, KundaliResult } from "./types";
 import { GRAHA_DEVANAGARI, GRAHA_ORDER, GRAHA_SYMBOL, drishtiOf, signDignity, type Drishti } from "./grahaInfo";
 
@@ -111,7 +112,7 @@ export const BirthChartDiagram = ({ title, lagnaSign, grahas, houses, testId }: 
   return (
     <figure ref={figureRef} className="m-0 min-w-0" data-testid={testId}>
       <div ref={boxRef} className="relative w-full max-w-[420px]" onMouseLeave={() => setHover(null)}>
-        <svg viewBox="0 0 400 400" role="group" aria-label={t("birthChart.diagram.aria", { title, lagna: g("rashi", lagnaSign), label })} className="block h-auto w-full">
+        <svg viewBox="0 0 400 400" role="group" aria-label={t("birthChart.diagram.aria", { title, lagna: rashiWithVedic(lagnaSign), label })} className="block h-auto w-full">
           <defs>
             <marker id={`${uid}-arrow`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
               <polygon points="0,0 10,5 0,10" fill="#803003" />
@@ -410,7 +411,7 @@ const HouseCardBody = ({ house, info, sign, occupants, pinned, onClose, grahaFul
     <>
       <CardHeader title={t("birthChart.houseTip.title", { n: house, name: t(`birthChart.houses.${house}.name`) })} pinned={pinned} onClose={onClose} closeLabel={t("birthChart.houseTip.close")} />
       <Row label={t("birthChart.houseTip.lifeAreas")}>{t(`birthChart.houses.${house}.areas`)}</Row>
-      {shownSign && <Row label={t("birthChart.houseTip.sign")}>{rashi(shownSign)}</Row>}
+      {shownSign && <Row label={t("birthChart.houseTip.sign")}>{rashiWithVedic(shownSign)}</Row>}
 
       {info ? (
         <>
@@ -474,7 +475,7 @@ const PlanetCardBody = ({ planet, name, english, house, sign, rashi, pinned, can
       />
       <Row label={t("birthChart.planetTip.meaning")}>{t(`birthChart.planetInfo.${planet}.themes`)}</Row>
       <Row label={t("birthChart.planetTip.everyday")}>{t(`birthChart.planetInfo.${planet}.everyday`)}</Row>
-      <Row label={t("birthChart.planetTip.placement")}>{t("birthChart.planetTip.placementLine", { house, houseName, sign: rashi(sign) })}</Row>
+      <Row label={t("birthChart.planetTip.placement")}>{t("birthChart.planetTip.placementLine", { house, houseName, sign: rashiWithVedic(sign) })}</Row>
       <Row label={t("birthChart.planetTip.significance")}>
         {t("birthChart.planetTip.significanceText", { name, themes: t(`birthChart.planetInfo.${planet}.themes`), house, areas: t(`birthChart.houses.${house}.areas`) })}
         {dignity && <span className="mt-1 block">{t(`birthChart.planetTip.dignity_${dignity}`, { name, sign: rashi(sign) })}</span>}

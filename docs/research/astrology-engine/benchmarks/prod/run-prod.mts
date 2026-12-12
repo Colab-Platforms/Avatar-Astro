@@ -112,6 +112,15 @@ for (const p of profiles) {
   });
 }
 
+// ---- 2b. Lahiri anchor guard (independent of golden.json, so a golden refresh can never launder an anchor change) ----
+// Mean Lahiri ayanamsa at J2000 must agree with the Swiss Ephemeris SE_SIDM_LAHIRI value (23.857092 deg) within 0.5".
+// The corrected engine sits -0.17" from it; the retired ICRC anchor (23.85306 deg) is -14.5" off and fails here.
+const LAHIRI_J2000_REF = 23.857092, LAHIRI_J2000_TOL_ARCSEC = 0.5;
+const ayanJ2000 = lahiriAyanamsa(new Date("2000-01-01T12:00:00Z"));
+const ayanJ2000Err = (ayanJ2000 - LAHIRI_J2000_REF) * 3600;
+if (Math.abs(ayanJ2000Err) > LAHIRI_J2000_TOL_ARCSEC) fail(`Lahiri anchor guard: mean ayanamsa at J2000 = ${ayanJ2000.toFixed(6)} deg, ${ayanJ2000Err.toFixed(2)}" from ${LAHIRI_J2000_REF} (tolerance ${LAHIRI_J2000_TOL_ARCSEC}")`);
+else console.log(`Lahiri anchor guard: J2000 mean ayanamsa ${ayanJ2000.toFixed(6)} deg (${ayanJ2000Err.toFixed(2)}" vs Swiss reference) OK`);
+
 // ---- 3. golden regression (require golden unless explicit update) ----
 const regression: string[] = [];
 if (process.env.GOLDEN_UPDATE === "1") {
