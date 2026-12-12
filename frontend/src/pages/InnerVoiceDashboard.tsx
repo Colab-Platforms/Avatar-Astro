@@ -9,6 +9,7 @@ import { useFeatureTitle } from "@/hooks/useFeatureTitle";
 import { Link } from "react-router-dom";
 import { useAuthStore } from "@/store/authStore";
 import { requireSignIn } from "@/lib/authedFetch";
+import { fetchInnerVoiceState, importLocalInnerVoice, saveDayScore, saveInnerVoiceProfile, savePracticeTicks } from "@/lib/innerVoiceState";
 import { cleanNameInput, isValidBirthDate, isValidName, localToday } from "@/lib/inputRules";
 import LocationPicker from "@/features/ratna/LocationPicker";
 import type { PlaceResult } from "@/features/ratna/types";
@@ -386,12 +387,16 @@ export default function InnerVoiceDashboard() {
   };
   const scoreMsg = (score: number, completed: number): string => { const en = scoreMessage(score, completed); return t(`innerVoice.dashboard.message.${MSG_KEYS[en] ?? "unknown"}`, { defaultValue: en }); };
   const signedIn = useAuthStore((s) => s.isAuthenticated);
-  const [profile, setProfile] = useState(()=>{ try{return JSON.parse(localStorage.getItem("iv_profile")||"null")}catch{return null} });
+  // Inner Voice answers, ticks and saved scores are kept on the server (see lib/innerVoiceState.ts).
+  const [profile, setProfile] = useState<{reason:string;sign:string;nakshatra:string;dasha:string}|null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const accountName = useAuthStore((s) => (s.user as {firstName?:string}|null)?.firstName ?? "");
+  const [syncError, setSyncError] = useState(false);
   // `place` is the real place chosen from the searchable list; `pob` keeps its name (and any older typed text).
   const [form, setForm] = useState<{name:string;dob:string;pob:string;place:PlaceResult|null;reason:string;sign:string;nakshatra:string;dasha:string}>({name:"",dob:"",pob:"",place:null,reason:"",sign:"",nakshatra:"",dasha:""});
   // Name, date of birth and birthplace come from the saved central profile when this form is empty. Moon sign, nakshatra,
   // dasha and the reason are Inner Voice's own answers and are never taken from, or saved to, the central profile.
-  // These details stay on this device (see "iv_profile"); nothing on this page is sent to the AI.
+  // The answers are saved to the user's account; nothing on this page is sent to the AI.
   const [prefilled, setPrefilled] = useState(false);
   const { saveNew } = usePrefill(["name", "dateOfBirth", "birthPlace"], (p) => {
     let used = false;
@@ -405,16 +410,33 @@ export default function InnerVoiceDashboard() {
     if (used) setPrefilled(true);
   });
   const [editing, setEditing] = useState(false); // reopen the profile form after it has been saved once
-  const [history, setHistory] = useState<ScoreEntry[]>(()=>{ try{return JSON.parse(localStorage.getItem("iv_karma_v2")||"[]")}catch{return[]} });
+  const [history, setHistory] = useState<ScoreEntry[]>([]);
   const [today,setToday]=useState(()=>localDateKey());
-  const [done, setDone] = useState<string[]>(()=>{ try{return JSON.parse(localStorage.getItem(`iv_done_${localDateKey()}`)||"[]")}catch{return[]} });
+  const [done, setDone] = useState<string[]>([]);
   const [saved, setSaved] = useState(false);
-  const [showMore, setShowMore] = useState(()=>{ try{ const d=JSON.parse(localStorage.getItem(`iv_done_${localDateKey()}`)||"[]") as string[]; return EXTRA_ACTIONS.some(a=>d.includes(a.id)); }catch{ return false; } });
+  const [showMore, setShowMore] = useState(false);
+
+  // Load from the server once signed in; data an older version kept in this browser is copied up first.
+  useEffect(()=>{
+    if(!signedIn) return;
+    let live=true;
+    (async()=>{
+      await importLocalInnerVoice();
+      try{
+        const s=await fetchInnerVoiceState(localDateKey());
+        if(!live) return;
+        setProfile(s.profile.exists?{reason:s.profile.reason,sign:s.profile.sign,nakshatra:s.profile.nakshatra,dasha:s.profile.dasha}:null);
+        setHistory(s.history); setDone(s.done); setShowMore(EXTRA_ACTIONS.some(a=>s.done.includes(a.id))); setSyncError(false);
+      }catch{ if(live) setSyncError(true); }
+      if(live) setLoaded(true);
+    })();
+    return()=>{ live=false; };
+  },[signedIn]);
 
   // The page can stay open past midnight: when the date changes, start the new day with that day's own ticks
   // instead of carrying yesterday's over.
   useEffect(()=>{
-    const id=setInterval(()=>{ const k=localDateKey(); setToday(prev=>{ if(prev===k) return prev; try{ setDone(JSON.parse(localStorage.getItem(`iv_done_${k}`)||"[]")); }catch{ setDone([]); } setSaved(false); return k; }); },30_000);
+    const id=setInterval(()=>{ const k=localDateKey(); setToday(prev=>{ if(prev===k) return prev; setDone([]); fetchInnerVoiceState(k).then(s=>{ setDone(s.done); setHistory(s.history); }).catch(()=>{}); setSaved(false); return k; }); },30_000);
     return()=>clearInterval(id);
   },[]);
 
@@ -423,10 +445,13 @@ export default function InnerVoiceDashboard() {
   // A name of letters only, and (when given) a real date of birth that is not in the future.
   const setupDobBad=!!form.dob&&!isValidBirthDate(form.dob);
   const setupOk=isValidName(form.name)&&!setupDobBad;
-  const saveProfile=()=>{ if(!setupOk) return; saveNew({fullName:form.name,gender:"",dateOfBirth:form.dob,birthTime:"",birthTimeUnknown:false,birthPlace:form.place}); const p={...form,name:form.name.trim(),pob:(form.place?form.place.label:form.pob).trim(),reason:form.reason.trim()}; try{localStorage.setItem("iv_profile",JSON.stringify(p));}catch{/* storage unavailable */} setProfile(p); setEditing(false); };
-  const openEditor=()=>{ setForm({name:"",dob:"",pob:"",place:null,reason:"",sign:"",nakshatra:"",dasha:"",...(profile||{})}); setEditing(true); };
+  // The name shown is the one entered here, or the account name; it is kept in the central profile, not here.
+  const displayName=(form.name||accountName||t("guru.sidebar.seeker")).trim();
+  const saveProfile=()=>{ if(!setupOk) return; saveNew({fullName:form.name,gender:"",dateOfBirth:form.dob,birthTime:"",birthTimeUnknown:false,birthPlace:form.place}); const p={reason:form.reason.trim(),sign:form.sign,nakshatra:form.nakshatra,dasha:form.dasha}; setProfile(p); setEditing(false); saveInnerVoiceProfile(p).then(()=>setSyncError(false)).catch(()=>setSyncError(true)); };
+  // Name, birth date and place stay as filled from the central profile; the Inner Voice answers come from the server.
+  const openEditor=()=>{ setForm(f=>({...f,reason:profile?.reason??"",sign:profile?.sign??"",nakshatra:profile?.nakshatra??"",dasha:profile?.dasha??""})); setEditing(true); };
 
-  const toggleAction=(id:string)=>{ if(!requireSignIn()) return; const key=localDateKey(); const next=done.includes(id)?done.filter(d=>d!==id):[...done,id]; setDone(next); setSaved(false); try{localStorage.setItem(`iv_done_${key}`,JSON.stringify(next));}catch{/* storage unavailable */} };
+  const toggleAction=(id:string)=>{ if(!requireSignIn()) return; const key=localDateKey(); const next=done.includes(id)?done.filter(d=>d!==id):[...done,id]; setDone(next); setSaved(false); savePracticeTicks(key,next).then(()=>setSyncError(false)).catch(()=>setSyncError(true)); };
 
   const behaviorPts=pointsFor(done);
   const composite=computeDailyScore(done);
@@ -446,7 +471,8 @@ export default function InnerVoiceDashboard() {
   const extrasDone=EXTRA_ACTIONS.filter(a=>done.includes(a.id)).length;
   const tierProgress=tier.next?Math.round(((composite-tier.min)/(tier.next.min-tier.min))*100):100;
 
-  const saveToday=()=>{ if(!requireSignIn()) return; const entry={date:localDateKey(),composite,behaviorPts,actionsCompleted:done.length}; const updated=[entry,...history.filter(e=>e.date!==entry.date)].slice(0,60); setHistory(updated); try{localStorage.setItem("iv_karma_v2",JSON.stringify(updated));}catch{/* storage unavailable */} setSaved(true); };
+  // The server works out the score from the ticks and returns it; that is what is shown and kept.
+  const saveToday=()=>{ if(!requireSignIn()) return; saveDayScore(localDateKey(),done).then(entry=>{ setHistory(h=>[entry,...h.filter(e=>e.date!==entry.date)].slice(0,60)); setSaved(true); setSyncError(false); }).catch(()=>setSyncError(true)); };
 
   const renderRow=(a:(typeof ACTIONS)[number])=>{ const Icon=ACTION_ICON[a.id]??Sparkles; const on=done.includes(a.id); const sug=!on&&suggestedIds.has(a.id); return (
               <div key={a.id} className={`ivd-action-row${on?" done":""}${sug?" suggested":""}`} onClick={()=>toggleAction(a.id)}>
@@ -475,6 +501,12 @@ export default function InnerVoiceDashboard() {
           <button className="ivd-setup-btn" onClick={()=>requireSignIn()}>{t("innerVoice.dashboard.signIn.button")}</button>
         </div>
       </div>
+    </div>
+  );
+
+  if(!loaded) return (
+    <div className="ivd-app"><style>{CSS}</style><StarCanvas />
+      <div className="ivd-wrap"><div className="ivd-setup" role="status"><div className="ivd-setup-sub">{t("common.loading", { defaultValue: "Loading…" })}</div></div></div>
     </div>
   );
 
@@ -507,8 +539,9 @@ export default function InnerVoiceDashboard() {
   return (
     <div className="ivd-app"><style>{CSS}</style><StarCanvas />
       <div className="ivd-wrap">
-        <div className="ivd-hdr"><div className="ivd-eyebrow">{t("innerVoice.dashboard.eyebrow")}</div><h1 className="ivd-title">{featName}</h1><div className="ivd-orn" aria-hidden="true"><span/><i/><span/></div><p className="ivd-sub"><span className="ivd-avatar" aria-hidden="true">{profile.name.trim().charAt(0).toUpperCase()}</span>{profile.name}{profile.sign ? ` · ${g("rashi", profile.sign)}`:""}</p>
+        <div className="ivd-hdr"><div className="ivd-eyebrow">{t("innerVoice.dashboard.eyebrow")}</div><h1 className="ivd-title">{featName}</h1><div className="ivd-orn" aria-hidden="true"><span/><i/><span/></div><p className="ivd-sub"><span className="ivd-avatar" aria-hidden="true">{displayName.charAt(0).toUpperCase()}</span>{displayName}{profile.sign ? ` · ${g("rashi", profile.sign)}`:""}</p>
           {profile.reason&&<p className="ivd-sub" style={{fontSize:15,marginTop:4}}>{t("innerVoice.dashboard.intention", { text: profile.reason })}</p>}
+          {syncError&&<p className="ivd-sub" role="alert" style={{fontSize:13,marginTop:6,color:"#9a3412"}}>{t("innerVoice.dashboard.syncError")}</p>}
           <button type="button" className="ivd-chip" style={{marginTop:12,cursor:"pointer"}} onClick={openEditor}>{t("innerVoice.dashboard.editProfile")}</button></div>
 
         <div className="ivd-hero">
