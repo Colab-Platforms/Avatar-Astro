@@ -8,6 +8,7 @@ import { KB_STATUSES, KB_TYPES, KbValidationError, checkStatusChange, checksumOf
 import { checkImport, holdReason } from "./knowledge.bulk.js";
 import { createVectors, forgetPublished } from "./knowledge.service.js";
 import { THEME_IDS } from "./themes.js";
+import { createBookAdminRouter } from "./book.admin.route.js";
 
 const bad = (m: string) => new ApiError(m, STATUS_CODES.BAD_REQUEST);
 const checked = <T>(fn: () => T): T => {
@@ -24,6 +25,8 @@ async function toData(body: unknown) {
 /** Main-admin authoring and review. Mounted at /api/admin/knowledge (guarded by admin.route.ts). */
 export function createKnowledgeAdminRouter(): Router {
   const router = Router();
+
+  router.use("/books", createBookAdminRouter());
 
   router.get("/themes", (_req, res) => sendResponse(res, true, THEME_IDS));
 
@@ -146,6 +149,11 @@ export function createKnowledgeAdminRouter(): Router {
   router.get("/rejections", wrap(async (_req, res) => {
     const rows = await prisma.kbRejection.groupBy({ by: ["feature", "reason"], where: { createdAt: { gte: new Date(Date.now() - 30 * 86_400_000) } }, _count: { _all: true } });
     sendResponse(res, true, rows.map((r) => ({ feature: r.feature, reason: r.reason, count: r._count._all })));
+  }));
+
+  // Disliked replies, newest first, without who sent them.
+  router.get("/feedback", wrap(async (_req, res) => {
+    sendResponse(res, true, await prisma.guruFeedback.findMany({ where: { rating: -1 }, orderBy: { createdAt: "desc" }, take: 50, select: { id: true, reason: true, keys: true, question: true, reply: true, createdAt: true } }));
   }));
 
   router.patch("/entries/:id/status", wrap(async (req, res) => {

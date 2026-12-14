@@ -59,6 +59,8 @@ export function createApp() {
   // payloads of a few kb; file uploads go through multer as multipart and are unaffected). The old
   // global 20mb limit was a request-flooding surface. Routes needing more set their own parser
   // BEFORE this line, like /api/ai's 250kb above.
+  // Whole books are larger than any other request; this route is admin only.
+  app.use("/api/admin/knowledge/books", express.json({ limit: "8mb" }));
   app.use(express.json({ limit: "200kb" }));
   app.use(express.urlencoded({ extended: true, limit: "200kb" }));
 
