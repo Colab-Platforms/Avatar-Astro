@@ -38,7 +38,7 @@ export async function guruReply(req: Request, res: Response) {
   }
   if (screened.action !== "ALLOW") return res.json({ success: true, data: screened });
 
-  // 2. Daily limit, counted here so it cannot be skipped.
+  // 2. Free daily timer, only for users without credits. Counted here so it cannot be skipped.
   let session;
   try {
     session = await consumeDailyChatSession(userId, new Date());
@@ -50,12 +50,13 @@ export async function guruReply(req: Request, res: Response) {
     return res.status(429).json({ success: false, code: "DAILY_CHAT_LIMIT_REACHED", message: "Your daily AI astrology chat limit has been reached.", data: session });
   }
 
-  // 3. Billing: charged only when a price for chat.guru is switched on; released if no reply is shown.
+  // 3. Billing: users with credits are charged when a price for chat.guru is switched on; released if no reply is shown.
+  //    A message covered by the free timer is not charged.
   const executionId = getExecutionId(req);
   let billed: Awaited<ReturnType<typeof reserveToolExecution>> | null = null;
   try {
-    billed = await reserveToolExecution(userId, TOOL_KEYS.CHAT_GURU, executionId);
-    if (billed.alreadySettled) return res.json(billed.execution!.resultPayload);
+    if (session.charge) billed = await reserveToolExecution(userId, TOOL_KEYS.CHAT_GURU, executionId);
+    if (billed?.alreadySettled) return res.json(billed.execution!.resultPayload);
   } catch (err) {
     if (err instanceof ApiError) return res.status(err.statusCode).json({ success: false, code: "BILLING", error: err.message });
     throw err;
