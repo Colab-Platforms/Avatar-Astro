@@ -13,7 +13,7 @@ import { parseCalendar } from "./guru.calendar.js";
 import { memoryFor } from "./guru.memory.js";
 import { parseGuruRequest } from "./guru.request.js";
 import { screenAndQueue } from "./guru.screen.js";
-import { answerGuru, type GuruDeps } from "./guru.service.js";
+import { answerGuru, type ChatMessage, type GuruDeps } from "./guru.service.js";
 
 const STATUS: Record<string, number> = { UNAVAILABLE: 502, UNREADABLE: 502, UNVERIFIED: 502, WRONG_LANGUAGE: 502 };
 
@@ -63,7 +63,10 @@ export async function guruReply(req: Request, res: Response) {
 
   const user = await prisma.user.findFirst({ where: { id: userId, isActive: true, isDeleted: false }, select: CENTRAL_PROFILE_SELECT }).catch(() => null);
   const deps: GuruDeps = {
-    search: (q) => searchKnowledge({ query: q.query, lang: q.lang, types: q.types as any, factKeys: q.factKeys, limit: q.limit }),
+    search: (q) => searchKnowledge({ query: q.query, lang: q.lang, types: q.types as any, factKeys: q.factKeys, limit: q.limit, perBook: q.perBook }),
+    // gpt-oss thinks before it answers, so the budget is well above the short JSON it returns.
+    // Optional second model call that re-checks the search results; search alone is used unless KB_RERANK=on.
+    ...(process.env.KB_RERANK !== "on" ? {} : { judge: (messages: ChatMessage[]) => groqChat({ messages, maxTokens: 1500, temperature: 0, json: true }) }),
     chart: async () => (user ? guruChartFromProfile(toCentralProfile(user)) : null),
     calendar: async () => parseCalendar(buildTodayPanchang(new Date())),
     complete: (messages, maxTokens) => groqChat({ messages, maxTokens, temperature: 0.5, json: true }),
