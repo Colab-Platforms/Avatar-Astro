@@ -5130,15 +5130,13 @@
       "linesTitle": "Major palm lines",
       "traditionalTitle": "Traditional interpretations",
       "noRules": "The confirmed details do not match a source rule available in this preview.",
+      "yourReadingTitle": "Your reading",
+      "readingLoading": "Writing your reading…",
+      "topUpToUnlock": "Top up your wallet to unlock your full written reading ({{coins}} coins).",
+      "topUp": "Top up coins",
+      "retry": "Try again",
       "ai": {
-        "title": "AI reading",
-        "intro": "An AI-written reading based only on the lines and rules above. This consumes coins from your wallet.",
-        "generateCoins": "Generate AI reading · {{coins}} coins",
-        "generateFree": "Generate AI reading · free",
-        "generating": "Writing your reading…",
-        "costNote": "This will consume {{coins}} coins (balance: {{balance}}).",
-        "error": "The AI reading is unavailable right now. Please try again.",
-        "footer": "AI-generated for reflection only — it adds no claim beyond the traditional interpretations above."
+        "error": "Your reading could not be generated right now."
       },
       "guidanceTitle": "Reflect on your reading",
       "guidance": "Pick one theme that feels relevant and consider a specific experience that supports it or challenges it.",
