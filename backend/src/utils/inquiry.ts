@@ -10,6 +10,7 @@ export interface InquiryInput {
   phone?: string;
   organisation?: string;
   city?: string;
+  category?: string;
   subject?: string;
   message: string;
 }
@@ -50,6 +51,19 @@ export function validateInquiry(kind: InquiryKind, body: unknown): { ok: true; v
     if (!value.city || value.city.length < 2) errors.city = "Please enter the city.";
     if (!/^\+?\d{10,14}$/.test(normalisePhone(value.phone ?? ""))) errors.phone = "Please enter a valid phone number (10 to 14 digits).";
   } else {
+    // Older clients include the category in the subject.
+    if (b.category !== undefined) {
+      const categories = ["Astrologer Consultation", "Janma Kundli", "Tarot Reading", "Namank Jyotish", "Inner Voice", "Books & Mantras", "General Enquiry"];
+      if (typeof b.category !== "string" || !categories.includes(b.category)) errors.category = "Please choose a valid category.";
+      else value.category = b.category;
+    }
+    const limits = { name: 100, email: 254, phone: 20, subject: value.category ? 120 : 150, message: 2000 };
+    for (const field of Object.keys(limits) as (keyof typeof limits)[]) {
+      const raw = b[field];
+      if (raw !== undefined && (typeof raw !== "string" || raw.trim().length > limits[field])) {
+        errors[field] = "Please enter up to " + limits[field] + " characters.";
+      }
+    }
     if (!value.subject || value.subject.length < 2) errors.subject = "Please enter a subject.";
     if (value.phone && !/^\+?\d{10,14}$/.test(normalisePhone(value.phone))) errors.phone = "Please enter a valid phone number.";
   }
@@ -79,6 +93,7 @@ Email: ${v.email}`,
   const rows: [string, string][] = [
     ["Name", v.name],
     ["Email", v.email],
+    ...(v.category ? ([["Category", v.category]] as [string, string][]) : []),
     ["Phone", v.phone || "-"],
     ...(kind === "partnership"
       ? ([["Temple / organisation", v.organisation || "-"], ["City", v.city || "-"]] as [string, string][])

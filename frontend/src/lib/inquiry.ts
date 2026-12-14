@@ -68,7 +68,7 @@ async function postSimple(path: string, payload: unknown, fallback: string): Pro
   return { ok: false, message: typeof data?.error === "string" ? data.error : fallback };
 }
 
-export const submitContact = (f: { name: string; email: string; phone?: string; subject: string; message: string }) =>
+export const submitContact = (f: { name: string; email: string; phone?: string; category: string; website: string; subject: string; message: string }) =>
   postSimple("/contact/send", f, "We couldn't send your message right now. Please try again in a moment.");
 
 /**
