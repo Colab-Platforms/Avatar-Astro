@@ -39,3 +39,6 @@ docs/research/*.zip
 
 # CV experiment outputs are DERIVED from private palm photos — local-only, never tracked.
 /docs/research/astrology-engine/palmistry/cv-experiments/out/
+
+# Superpowers scratch (plans/mockups/ledgers)
+.superpowers/
