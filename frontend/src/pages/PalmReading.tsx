@@ -8,6 +8,7 @@ import { useBackOverride } from "@/context/NavigationContext";
 import { defaultPalmAnalysisEngine, loadImageFromDataUrl } from "@/lib/palmAnalysis";
 import { buildPalmFrame } from "@/lib/palmAnalysis/geometry";
 import { autoDetectLines } from "@/lib/palmAnalysis/creaseDetector";
+import { promoteDetectedLines } from "@/lib/palmAnalysis/promoteDetected";
 import type { HandLandmarks } from "@/lib/palmAnalysis/types";
 import { PalmPhoto, type PalmPhotoData } from "@/components/palm/PalmPhoto";
 import { PalmTraceEditor } from "@/components/palm/PalmTraceEditor";
@@ -261,13 +262,16 @@ function PalmReadingWorkflow() {
       if (current === run.current) void generateReport();
     })) return;
     const { handType, thumbAngleDeg, palmWidthToLengthRatio, fingerLengthRatios } = processed.photo.frame.geometry;
+    // Clicking Generate is the user's explicit confirmation of the detected lines: promote accepted
+    // auto-detections to definitive evidence so the (unchanged) rule engine can interpret them.
+    const confirmedLines = promoteDetectedLines(lines, palmWidthToLengthRatio);
     const observation = validateObservation({
       schemaVersion: OBSERVATION_SCHEMA_VERSION,
       handedness: actualHand,
       handDominance: dominance === "Left" || dominance === "Right" ? dominance : undefined,
       handType,
       geometry: { thumbAngleDeg, palmWidthToLengthRatio, fingerLengthRatios },
-      lines,
+      lines: confirmedLines,
       mountsSupported: false,
       imageQuality: { ok: true },
     });
@@ -527,6 +531,7 @@ function PalmReadingWorkflow() {
               </div>
               <div className="space-y-4 rounded-2xl border border-[#54202e]/15 bg-[#FFF8F3] p-5 shadow-sm sm:p-6">
                 <p className="text-sm leading-relaxed text-[#805B58]">{anyLine ? t("palm.standard.detectedIntro") : t("palm.standard.noAutoLines")}</p>
+                {/* Previous behavior: listed all four lines regardless of detection — kept for future use.
                 <ul className="divide-y divide-[#54202e]/10 text-sm">
                   {ids.map((id) => (
                     <li key={id} className="flex items-center justify-between gap-3 py-2.5">
@@ -535,6 +540,15 @@ function PalmReadingWorkflow() {
                     </li>
                   ))}
                 </ul>
+                */}
+                {anyLine && <ul className="divide-y divide-[#54202e]/10 text-sm">
+                  {ids.filter((id) => lines[id]?.status === "DETECTED" || lines[id]?.status === "UNCERTAIN").map((id) => (
+                    <li key={id} className="flex items-center justify-between gap-3 py-2.5">
+                      <span className="font-medium text-[#45232a]">{t(`palm.standard.lines.${id}`)}</span>
+                      <span className="text-[#805B58]">{t(`palm.standard.status.${lines[id]?.status ?? "NOT_OBSERVED"}`)}</span>
+                    </li>
+                  ))}
+                </ul>}
                 <p className="text-xs leading-relaxed text-[#805B58]">{t("palm.standard.detectedNote")}</p>
                 {reportError && <p className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive" role="alert">{reportError}</p>}
                 <div className="flex flex-wrap gap-3 pt-1">
