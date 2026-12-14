@@ -33,15 +33,15 @@ const Panel = ({
     data-testid={testId}
     aria-label={title}
   >
-    <h2 className="font-home-serif text-lg font-semibold text-[#592209] sm:text-xl">{title}</h2>
-    <div className="mt-3 text-base text-[#4A2E1F]">{children}</div>
+    <h2 className="font-home-serif text-lg font-semibold text-[#54202e] sm:text-xl">{title}</h2>
+    <div className="mt-3 text-base text-[#805B58]">{children}</div>
   </section>
 );
 
 const Fact = ({ label, children }: { label: string; children: React.ReactNode }) => (
-  <li className="min-w-0 rounded-xl border border-[#592209]/20 bg-[#FBF5EC] p-3">
-    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#6B4A37]">{label}</p>
-    <div className="mt-1 break-words text-lg leading-snug text-[#301607]">{children}</div>
+  <li className="min-w-0 rounded-xl border border-[#54202e]/20 bg-[#FFF8F3] p-3">
+    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#805B58]">{label}</p>
+    <div className="mt-1 break-words text-lg leading-snug text-[#45232a]">{children}</div>
   </li>
 );
 
@@ -57,7 +57,7 @@ const WhyPanel = ({ result }: { result: RatnaResult }) => {
       {analysis ? (
         <ul className="space-y-2">
           {analysis.primary.reasons.map((r) => (
-            <li key={r} className="rounded-lg border border-[#592209]/20 bg-[#FBF5EC] px-3 py-2 text-[0.95rem]">
+            <li key={r} className="rounded-lg border border-[#54202e]/20 bg-[#FFF8F3] px-3 py-2 text-[0.95rem]">
               {r}
             </li>
           ))}
@@ -65,8 +65,8 @@ const WhyPanel = ({ result }: { result: RatnaResult }) => {
       ) : (
         <ul className="grid gap-2 sm:grid-cols-2">
           {primary.factors.map((f) => (
-            <li key={f.label} className="min-w-0 rounded-lg border border-[#592209]/20 px-3 py-1.5 text-sm">
-              <span className="text-[#6B4A37]">{f.label}: </span>
+            <li key={f.label} className="min-w-0 rounded-lg border border-[#54202e]/20 px-3 py-1.5 text-sm">
+              <span className="text-[#805B58]">{f.label}: </span>
               <span className="break-words">{f.value}</span>
             </li>
           ))}
@@ -76,7 +76,7 @@ const WhyPanel = ({ result }: { result: RatnaResult }) => {
         <Accordion title="Full explanation">
           {dateBased && <p>{dateBased.rule}</p>}
           <p className="whitespace-pre-line">{result.explanation.text}</p>
-          <p className="text-xs text-[#6B4A37]">
+          <p className="text-xs text-[#805B58]">
             {result.explanation.source === "ai"
               ? "Wording generated from your calculated details and checked against them. The Ratna itself comes from the calculation rules, not the generated text."
               : "Explanation generated from your calculated details using fixed rules."}
@@ -92,7 +92,7 @@ const Alternatives = ({ result }: { result: RatnaResult }) => {
   if (!an) return null;
   return (
     <section className="ratna-reveal space-y-3" style={step(5)} aria-labelledby="ratna-alt-h" data-testid="ratna-alternatives">
-      <h2 id="ratna-alt-h" className="font-home-serif text-xl font-semibold text-[#592209] sm:text-2xl">
+      <h2 id="ratna-alt-h" className="font-home-serif text-xl font-semibold text-[#54202e] sm:text-2xl">
         Alternative Ratnas
       </h2>
       {an.alternatives.length > 0 ? (
@@ -102,7 +102,7 @@ const Alternatives = ({ result }: { result: RatnaResult }) => {
           ))}
         </ul>
       ) : (
-        <p className="rounded-xl border border-[#592209]/20 bg-[#FBF5EC] px-4 py-3 text-[#4A2E1F]">
+        <p className="rounded-xl border border-[#54202e]/20 bg-[#FFF8F3] px-4 py-3 text-[#805B58]">
           No alternative Ratna is supported by this chart. The 5th and 9th house lords are either the Lagna lord already or also rule a 6th, 8th or 12th house.
         </p>
       )}
@@ -115,10 +115,10 @@ const Cautioned = ({ result }: { result: RatnaResult }) => {
   if (!an || an.cautionedStones.length === 0) return null;
   return (
     <section className="ratna-reveal space-y-3" style={step(5)} aria-labelledby="ratna-caution-h" data-testid="ratna-cautioned">
-      <h2 id="ratna-caution-h" className="font-home-serif text-xl font-semibold text-[#592209] sm:text-2xl">
+      <h2 id="ratna-caution-h" className="font-home-serif text-xl font-semibold text-[#54202e] sm:text-2xl">
         Ratnas that require caution
       </h2>
-      <p className="text-sm text-[#4A2E1F]">
+      <p className="text-sm text-[#805B58]">
         These are not recommended for this chart under this method. Strengthening a planet is not always helpful, so each
         reason below comes from your calculated chart.
       </p>
@@ -128,7 +128,7 @@ const Cautioned = ({ result }: { result: RatnaResult }) => {
         ))}
       </ul>
       {an.notIndicated.length > 0 && (
-        <p className="text-sm text-[#6B4A37]">
+        <p className="text-sm text-[#805B58]">
           No chart-specific basis for or against: {an.notIndicated.join(", ")}.
         </p>
       )}
@@ -162,8 +162,8 @@ export const MethodDisclosure = ({ result }: { result: RatnaResult }) => {
           <p>{dateBased.rule}</p>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[320px] text-left text-base">
-              <caption className="pb-1 text-left text-[#6B4A37]">Traditional weekday rulers and Ratnas</caption>
-              <thead className="text-[#6B4A37]">
+              <caption className="pb-1 text-left text-[#805B58]">Traditional weekday rulers and Ratnas</caption>
+              <thead className="text-[#805B58]">
                 <tr>
                   <th className="py-1 pr-3">Weekday</th>
                   <th className="py-1 pr-3">Planet</th>
@@ -177,7 +177,7 @@ export const MethodDisclosure = ({ result }: { result: RatnaResult }) => {
                     <tr
                       key={r.weekday}
                       aria-current={mine ? "true" : undefined}
-                      className={`border-t border-[#592209]/15 ${mine ? "bg-[#592209]/10 text-[#301607]" : ""}`}
+                      className={`border-t border-[#54202e]/15 ${mine ? "bg-[#54202e]/10 text-[#45232a]" : ""}`}
                     >
                       <td className="py-1 pr-3">{r.weekday}</td>
                       <td className="py-1 pr-3">{r.planet}</td>
@@ -190,18 +190,18 @@ export const MethodDisclosure = ({ result }: { result: RatnaResult }) => {
           </div>
           <p>{dateBased.classicalNote}</p>
           {dateBased.sunrise && (
-            <p className="text-[#6B4A37]">
+            <p className="text-[#805B58]">
               Local sunrise on your birth date: {dateBased.sunrise.local} ({dateBased.sunrise.timeZone}).
             </p>
           )}
           {result.stableSigns.length > 0 && (
             <div>
-              <p className="text-[#6B4A37]">
+              <p className="text-[#805B58]">
                 Background only: planets that stayed in one sidereal sign for your whole birth date.
               </p>
               <ul className="mt-2 flex flex-wrap gap-2 text-sm" aria-label="Planetary signs steady across the date">
                 {result.stableSigns.map((s) => (
-                  <li key={s.planet} className="rounded-full border border-[#592209]/25 px-3 py-1 text-[#4A2E1F]">
+                  <li key={s.planet} className="rounded-full border border-[#54202e]/25 px-3 py-1 text-[#805B58]">
                     {s.planet} in {s.sign}
                   </li>
                 ))}
@@ -248,7 +248,7 @@ export const MethodDisclosure = ({ result }: { result: RatnaResult }) => {
       {result.chart && (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[480px] text-left text-base">
-            <thead className="text-[#6B4A37]">
+            <thead className="text-[#805B58]">
               <tr>
                 <th className="py-1 pr-3">Planet</th>
                 <th className="py-1 pr-3">Sign</th>
@@ -260,7 +260,7 @@ export const MethodDisclosure = ({ result }: { result: RatnaResult }) => {
             </thead>
             <tbody>
               {result.chart.planets.map((p) => (
-                <tr key={p.planet} className="border-t border-[#592209]/15">
+                <tr key={p.planet} className="border-t border-[#54202e]/15">
                   <td className="py-1 pr-3">
                     {p.planet}
                     {p.retrograde && p.planet !== "Rahu" && p.planet !== "Ketu" ? " (R)" : ""}
@@ -277,12 +277,12 @@ export const MethodDisclosure = ({ result }: { result: RatnaResult }) => {
               ))}
             </tbody>
           </table>
-          <p className="mt-1 text-xs text-[#6B4A37]">(R) retrograde, (C) combust. Whole-sign houses.</p>
+          <p className="mt-1 text-xs text-[#805B58]">(R) retrograde, (C) combust. Whole-sign houses.</p>
         </div>
       )}
       {rec && (
         <div>
-          <h4 className="pt-1 font-semibold text-[#592209]">Not calculated</h4>
+          <h4 className="pt-1 font-semibold text-[#54202e]">Not calculated</h4>
           <ul className="list-disc space-y-1 pl-5">
             {rec.analysis.notCalculated.map((n) => (
               <li key={n}>{n}</li>
@@ -292,11 +292,11 @@ export const MethodDisclosure = ({ result }: { result: RatnaResult }) => {
       )}
       {wearing && (
         <>
-          <p className="text-[#6B4A37]">{wearing.sunriseNote}</p>
-          <p className="text-[#6B4A37]">{wearing.customNote}</p>
+          <p className="text-[#805B58]">{wearing.sunriseNote}</p>
+          <p className="text-[#805B58]">{wearing.customNote}</p>
         </>
       )}
-      <h4 className="pt-1 font-semibold text-[#592209]">Limitations and alternate interpretations</h4>
+      <h4 className="pt-1 font-semibold text-[#54202e]">Limitations and alternate interpretations</h4>
       <ul className="list-disc space-y-1 pl-5">
         {method.limitations.map((l) => (
           <li key={l}>{l}</li>
@@ -316,18 +316,18 @@ const GUIDE_TERMS: [string, string][] = [
 
 /** Separates calculated facts from traditional guidance, and explains the terms, before the details. */
 const ReadingGuide = () => (
-  <section className="rounded-2xl border border-[#C9873A]/50 bg-[#FFF7E6] p-4 sm:p-5" aria-label="How to read this result" data-testid="ratna-guide">
-    <h2 className="font-home-serif text-lg font-semibold text-[#592209] sm:text-xl">How to read this result</h2>
-    <ul className="mt-2 space-y-1.5 text-base leading-[1.6] text-[#301607]">
+  <section className="rounded-2xl border border-[#B96F58]/50 bg-[#FFF4EC] p-4 sm:p-5" aria-label="How to read this result" data-testid="ratna-guide">
+    <h2 className="font-home-serif text-lg font-semibold text-[#54202e] sm:text-xl">How to read this result</h2>
+    <ul className="mt-2 space-y-1.5 text-base leading-[1.6] text-[#45232a]">
       <li><strong>Calculated:</strong> your chart details (Lagna, graha positions, Dasha) come from your birth date, time and place.</li>
       <li><strong>Traditional:</strong> what each Ratna stands for, and the rules used to choose one, come from Jyotish tradition.</li>
       <li><strong>Guidance:</strong> wearing advice and cautions are general. No gemstone is promised to change health, money or luck, and a qualified astrologer can advise you in person.</li>
     </ul>
     <details className="mt-3">
-      <summary className="cursor-pointer font-semibold text-[#592209]">Terms explained simply</summary>
+      <summary className="cursor-pointer font-semibold text-[#54202e]">Terms explained simply</summary>
       <dl className="mt-2 grid gap-2 sm:grid-cols-2">
         {GUIDE_TERMS.map(([t, d]) => (
-          <div key={t}><dt className="font-semibold text-[#301607]">{t}</dt><dd className="text-[15px] leading-relaxed text-[#4A2E1F]">{d}</dd></div>
+          <div key={t}><dt className="font-semibold text-[#45232a]">{t}</dt><dd className="text-[15px] leading-relaxed text-[#805B58]">{d}</dd></div>
         ))}
       </dl>
     </details>
@@ -348,7 +348,7 @@ export const ResultView = ({ result }: { result: RatnaResult }) => (
     />
     */}
     <details className="ratna-card p-4 sm:p-5" data-testid="ratna-details">
-      <summary className="cursor-pointer font-home-serif text-lg font-semibold text-[#592209] sm:text-xl">View Calculation Details</summary>
+      <summary className="cursor-pointer font-home-serif text-lg font-semibold text-[#54202e] sm:text-xl">View Calculation Details</summary>
       <div className="mt-4 space-y-4">
         <ReadingGuide />
         <ProfilePanels result={result} />
@@ -359,7 +359,7 @@ export const ResultView = ({ result }: { result: RatnaResult }) => (
       </div>
     </details>
     <AskDivyaSection feature="ratna" context={ratnaContext(result)} />
-    <p role="note" data-testid="ratna-notice" className="rounded-xl border border-[#592209]/25 bg-[#FBF5EC] px-4 py-3 text-sm text-[#4A2E1F]">
+    <p role="note" data-testid="ratna-notice" className="rounded-xl border border-[#54202e]/25 bg-[#FFF8F3] px-4 py-3 text-sm text-[#805B58]">
       {SCIENCE_NOTICE}
     </p>
   </div>

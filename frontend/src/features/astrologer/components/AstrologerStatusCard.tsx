@@ -15,7 +15,7 @@ export function AstrologerStatusCard() {
       <div className={`${card} flex flex-col gap-3 p-5 sm:p-6`}>
         <IconChip icon={Sparkles} tone="gold" size="sm" />
         <div>
-          <h3 className="font-home-serif text-base font-semibold text-[#2A1A10]">Become an Astrologer</h3>
+          <h3 className="font-home-serif text-base font-semibold text-[#45232A]">Become an Astrologer</h3>
           <p className="mt-1 text-sm text-[#6E5D4E]">Share your astrology expertise with seekers on Bhagya. Applications are reviewed manually.</p>
         </div>
         <Link to="/become-astrologer" className={ghost}>Learn more</Link>
@@ -31,9 +31,9 @@ export function AstrologerStatusCard() {
     <div className={`${card} flex flex-col gap-3 p-5 sm:p-6`}>
       <IconChip icon={UserCog} tone="brown" size="sm" />
       <div>
-        <h3 className="font-home-serif text-base font-semibold text-[#2A1A10]">Astrologer Application</h3>
+        <h3 className="font-home-serif text-base font-semibold text-[#45232A]">Astrologer Application</h3>
         <p className="mt-1 text-sm text-[#6E5D4E]">
-          Status: <span className="font-medium text-[#2A1A10]">{STATUS_LABELS[application.status]}</span>
+          Status: <span className="font-medium text-[#45232A]">{STATUS_LABELS[application.status]}</span>
         </p>
         {pendingDocs.length > 0 && (
           <p className="mt-1 text-sm text-amber-700">{pendingDocs.length} document(s) need your attention.</p>

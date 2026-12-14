@@ -28,7 +28,7 @@ export default function RatnaSaved({ result }: { result: RatnaResult }) {
       <Technical hint="audit, ayanamsa, engine, factors, source, stable signs">
         {present.map(([label, value]) => (
           <div key={label}>
-            <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-[#A8803A]">{label}</p>
+            <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-[#B96F58]">{label}</p>
             <Nested value={value} />
           </div>
         ))}

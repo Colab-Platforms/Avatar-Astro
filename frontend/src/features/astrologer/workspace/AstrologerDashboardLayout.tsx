@@ -71,7 +71,7 @@ function Initials({ name, photo, size = "md" }: { name: string; photo?: string |
     return <img src={photo} alt="" aria-hidden="true" className={cn("shrink-0 rounded-lg object-cover", sizeCls)} />;
   }
   return (
-    <span aria-hidden="true" className={cn("flex shrink-0 items-center justify-center rounded-lg bg-[#3A1C0C] font-semibold text-[#F3E8D4]", sizeCls)}>
+    <span aria-hidden="true" className={cn("flex shrink-0 items-center justify-center rounded-lg bg-[#3A1C0C] font-semibold text-[#FCEAE1]", sizeCls)}>
       {t}
     </span>
   );
@@ -95,7 +95,7 @@ function OnlineToggle({
         title={isOnline ? "Online for chats — tap to go offline" : "Offline — tap to go online"}
         onClick={onToggle}
         disabled={pending}
-        className="flex h-9 w-9 items-center justify-center rounded-lg text-[#5A493C] transition-colors hover:bg-[#F6EEDF] disabled:opacity-50"
+        className="flex h-9 w-9 items-center justify-center rounded-lg text-[#5A493C] transition-colors hover:bg-[#FCEAE1] disabled:opacity-50"
       >
         <span className={cn("h-2.5 w-2.5 rounded-full", isOnline ? "bg-[#2F7D4B]" : "bg-[#9A8575]")} aria-hidden="true" />
       </button>
@@ -240,12 +240,12 @@ export default function AstrologerDashboardLayout() {
   if (access.denied) {
     return (
       <section className="mx-auto flex min-h-screen max-w-lg flex-col items-center justify-center gap-3 bg-[#FAF8F5] px-4 text-center">
-        <ShieldAlert className="h-8 w-8 text-[#A8803A]" aria-hidden="true" />
-        <h1 className="font-home-serif text-xl font-semibold text-[#2A1A10]">Astrologer access required</h1>
+        <ShieldAlert className="h-8 w-8 text-[#B96F58]" aria-hidden="true" />
+        <h1 className="font-home-serif text-xl font-semibold text-[#45232A]">Astrologer access required</h1>
         <p className="text-sm text-[#6E5D4E]">
           This workspace is only available once your astrologer application has been approved. Check your application status from your dashboard.
         </p>
-        <Link to="/dashboard" className="rounded-xl border border-[#E0D2BA] bg-white px-3.5 py-2 text-sm font-medium text-[#2A1A10] hover:bg-[#F6EEDF]">
+        <Link to="/dashboard" className="rounded-xl border border-[#E0D2BA] bg-white px-3.5 py-2 text-sm font-medium text-[#45232A] hover:bg-[#FCEAE1]">
           Back to dashboard
         </Link>
       </section>
@@ -264,15 +264,15 @@ export default function AstrologerDashboardLayout() {
   const name = profile.displayName || "Astrologer";
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#FAF8F5] text-[#2A1A10]">
+    <div className="flex h-screen overflow-hidden bg-[#FAF8F5] text-[#45232A]">
       {/* Desktop sidebar */}
       <aside
         className={cn(
-          "hidden h-screen shrink-0 flex-col border-r border-[#E9DDC9] bg-[#FFFDF8] transition-[width] duration-200 ease-in-out lg:flex",
+          "hidden h-screen shrink-0 flex-col border-r border-[#EBCBBE] bg-[#FFF8F3] transition-[width] duration-200 ease-in-out lg:flex",
           collapsed ? "w-20" : "w-64"
         )}
       >
-        <div className={cn("flex h-14 items-center border-b border-[#E9DDC9] px-4", collapsed ? "justify-center px-0" : "justify-start")}>
+        <div className={cn("flex h-14 items-center border-b border-[#EBCBBE] px-4", collapsed ? "justify-center px-0" : "justify-start")}>
           {collapsed ? (
             <Link to="/" className="flex items-center justify-center" title="Bhagya - Go to website homepage">
               <BrandMark size={34} />
@@ -281,7 +281,7 @@ export default function AstrologerDashboardLayout() {
             <Link to="/" className="flex min-w-0 items-center gap-2.5" title="Go to website homepage">
               <BrandMark size={34} />
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold tracking-tight text-[#2A1A10]">Bhagya</p>
+                <p className="truncate text-sm font-semibold tracking-tight text-[#45232A]">Bhagya</p>
                 <p className="truncate text-[0.68rem] text-[#8C7A6B]">Astrologer workspace</p>
               </div>
             </Link>
@@ -298,16 +298,16 @@ export default function AstrologerDashboardLayout() {
                   title={collapsed ? label : undefined}
                   className={({ isActive }) =>
                     cn(
-                      "group relative flex items-center rounded-xl text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#803003]",
+                      "group relative flex items-center rounded-xl text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#722e40]",
                       collapsed ? "h-10 w-full justify-center px-0" : "gap-3 px-3 py-2",
-                      isActive ? "bg-[#F3E8D4] font-semibold text-[#803003]" : "text-[#5A493C] hover:bg-[#F6EEDF] hover:text-[#2A1A10]"
+                      isActive ? "bg-[#FCEAE1] font-semibold text-[#722e40]" : "text-[#5A493C] hover:bg-[#FCEAE1] hover:text-[#45232A]"
                     )
                   }
                 >
                   {({ isActive }) => (
                     <>
                       <Icon
-                        className={cn("h-4 w-4 shrink-0 transition-colors", isActive ? "text-[#803003]" : "text-[#8C7A6B] group-hover:text-[#2A1A10]")}
+                        className={cn("h-4 w-4 shrink-0 transition-colors", isActive ? "text-[#722e40]" : "text-[#8C7A6B] group-hover:text-[#45232A]")}
                         aria-hidden="true"
                       />
                       {!collapsed && <span className="truncate">{label}</span>}
@@ -320,7 +320,7 @@ export default function AstrologerDashboardLayout() {
           </ul>
         </nav>
 
-        <div className="border-t border-[#E9DDC9] p-3">
+        <div className="border-t border-[#EBCBBE] p-3">
           {!collapsed ? (
             <div className="space-y-3">
               <OnlineToggle isOnline={profile.isOnline} pending={setOnline.isPending} onToggle={() => handleToggleOnline(!profile.isOnline)} />
@@ -328,7 +328,7 @@ export default function AstrologerDashboardLayout() {
               <div className="flex items-center gap-3 px-1">
                 <Initials name={name} photo={profile.profilePhotoUrl} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-[#2A1A10]">{name}</p>
+                  <p className="truncate text-sm font-medium text-[#45232A]">{name}</p>
                   <p className="truncate text-xs text-[#8C7A6B]">{profile.isPublished ? "Published" : "Not published"}</p>
                 </div>
               </div>
@@ -339,13 +339,13 @@ export default function AstrologerDashboardLayout() {
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className="w-full justify-start gap-2.5 rounded-lg px-2.5 text-xs font-medium text-[#5A493C] hover:bg-[#F6EEDF] hover:text-[#2A1A10]"
+                    className="w-full justify-start gap-2.5 rounded-lg px-2.5 text-xs font-medium text-[#5A493C] hover:bg-[#FCEAE1] hover:text-[#45232A]"
                   >
                     <LogOut className="h-3.5 w-3.5" />
                     <span>Log out</span>
                   </Button>
                 </AlertDialogTrigger>
-                <AlertDialogContent className="border-[#E9DDC9] bg-white text-[#2A1A10]">
+                <AlertDialogContent className="border-[#EBCBBE] bg-white text-[#45232A]">
                   <AlertDialogHeader>
                     <AlertDialogTitle className="text-lg font-semibold">Confirm logout</AlertDialogTitle>
                     <AlertDialogDescription className="text-[#6E5D4E]">
@@ -353,8 +353,8 @@ export default function AstrologerDashboardLayout() {
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel className="border-[#E0D2BA] bg-white text-[#2A1A10] hover:bg-[#F6EEDF]">Cancel</AlertDialogCancel>
-                    <AlertDialogAction onClick={handleLogout} className="bg-[#803003] text-white hover:bg-[#6B2802]">
+                    <AlertDialogCancel className="border-[#E0D2BA] bg-white text-[#45232A] hover:bg-[#FCEAE1]">Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleLogout} className="bg-[#722e40] text-white hover:bg-[#54202E]">
                       Log out
                     </AlertDialogAction>
                   </AlertDialogFooter>
@@ -373,12 +373,12 @@ export default function AstrologerDashboardLayout() {
                     type="button"
                     title="Log out"
                     aria-label="Log out"
-                    className="flex h-9 w-9 items-center justify-center rounded-lg text-[#5A493C] transition-colors hover:bg-[#F6EEDF] hover:text-[#2A1A10]"
+                    className="flex h-9 w-9 items-center justify-center rounded-lg text-[#5A493C] transition-colors hover:bg-[#FCEAE1] hover:text-[#45232A]"
                   >
                     <LogOut className="h-4 w-4" />
                   </button>
                 </AlertDialogTrigger>
-                <AlertDialogContent className="border-[#E9DDC9] bg-white text-[#2A1A10]">
+                <AlertDialogContent className="border-[#EBCBBE] bg-white text-[#45232A]">
                   <AlertDialogHeader>
                     <AlertDialogTitle className="text-lg font-semibold">Confirm logout</AlertDialogTitle>
                     <AlertDialogDescription className="text-[#6E5D4E]">
@@ -386,8 +386,8 @@ export default function AstrologerDashboardLayout() {
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel className="border-[#E0D2BA] bg-white text-[#2A1A10] hover:bg-[#F6EEDF]">Cancel</AlertDialogCancel>
-                    <AlertDialogAction onClick={handleLogout} className="bg-[#803003] text-white hover:bg-[#6B2802]">
+                    <AlertDialogCancel className="border-[#E0D2BA] bg-white text-[#45232A] hover:bg-[#FCEAE1]">Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleLogout} className="bg-[#722e40] text-white hover:bg-[#54202E]">
                       Log out
                     </AlertDialogAction>
                   </AlertDialogFooter>
@@ -407,22 +407,22 @@ export default function AstrologerDashboardLayout() {
         />
         <aside
           className={cn(
-            "absolute left-0 top-0 flex h-full w-72 max-w-[85vw] flex-col border-r border-[#E9DDC9] bg-[#FFFDF8] shadow-2xl transition-transform duration-200 ease-out",
+            "absolute left-0 top-0 flex h-full w-72 max-w-[85vw] flex-col border-r border-[#EBCBBE] bg-[#FFF8F3] shadow-2xl transition-transform duration-200 ease-out",
             mobileOpen ? "translate-x-0" : "-translate-x-full"
           )}
         >
-          <div className="flex h-14 items-center justify-between border-b border-[#E9DDC9] px-4">
+          <div className="flex h-14 items-center justify-between border-b border-[#EBCBBE] px-4">
             <Link to="/" onClick={() => setMobileOpen(false)} className="flex items-center gap-2.5">
               <BrandMark size={34} />
               <div>
-                <p className="text-sm font-semibold tracking-tight text-[#2A1A10]">Bhagya</p>
+                <p className="text-sm font-semibold tracking-tight text-[#45232A]">Bhagya</p>
                 <p className="text-[0.68rem] text-[#8C7A6B]">Astrologer workspace</p>
               </div>
             </Link>
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-[#5A493C] hover:bg-[#F6EEDF]"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-[#5A493C] hover:bg-[#FCEAE1]"
               aria-label="Close menu"
             >
               <X className="h-5 w-5" />
@@ -440,7 +440,7 @@ export default function AstrologerDashboardLayout() {
                     className={({ isActive }) =>
                       cn(
                         "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
-                        isActive ? "bg-[#F3E8D4] font-semibold text-[#803003]" : "text-[#5A493C] hover:bg-[#F6EEDF] hover:text-[#2A1A10]"
+                        isActive ? "bg-[#FCEAE1] font-semibold text-[#722e40]" : "text-[#5A493C] hover:bg-[#FCEAE1] hover:text-[#45232A]"
                       )
                     }
                   >
@@ -452,14 +452,14 @@ export default function AstrologerDashboardLayout() {
             </ul>
           </nav>
 
-          <div className="border-t border-[#E9DDC9] p-4">
+          <div className="border-t border-[#EBCBBE] p-4">
             <div className="mb-3">
               <OnlineToggle isOnline={profile.isOnline} pending={setOnline.isPending} onToggle={() => handleToggleOnline(!profile.isOnline)} />
             </div>
             <div className="mb-3 flex items-center gap-3">
               <Initials name={name} photo={profile.profilePhotoUrl} />
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-[#2A1A10]">{name}</p>
+                <p className="truncate text-sm font-semibold text-[#45232A]">{name}</p>
                 <p className="truncate text-xs text-[#8C7A6B]">{profile.isPublished ? "Published" : "Not published"}</p>
               </div>
             </div>
@@ -467,7 +467,7 @@ export default function AstrologerDashboardLayout() {
               type="button"
               variant="ghost"
               onClick={handleLogout}
-              className="w-full justify-start gap-3 rounded-xl px-3 text-[#5A493C] hover:bg-[#F6EEDF] hover:text-[#2A1A10]"
+              className="w-full justify-start gap-3 rounded-xl px-3 text-[#5A493C] hover:bg-[#FCEAE1] hover:text-[#45232A]"
             >
               <LogOut className="h-4 w-4" /> Log out
             </Button>
@@ -477,13 +477,13 @@ export default function AstrologerDashboardLayout() {
 
       {/* Main content column */}
       <div className="flex h-full min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between border-b border-[#E9DDC9] bg-[#FFFDF8]/90 px-4 backdrop-blur-sm sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between border-b border-[#EBCBBE] bg-[#FFF8F3]/90 px-4 backdrop-blur-sm sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open sidebar menu"
-              className="flex h-9 w-9 items-center justify-center rounded-lg text-[#2A1A10] hover:bg-[#F6EEDF] lg:hidden"
+              className="flex h-9 w-9 items-center justify-center rounded-lg text-[#45232A] hover:bg-[#FCEAE1] lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -493,15 +493,15 @@ export default function AstrologerDashboardLayout() {
               onClick={toggle}
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
               title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-              className="hidden h-9 w-9 items-center justify-center rounded-lg text-[#5A493C] transition-colors hover:bg-[#F6EEDF] hover:text-[#2A1A10] lg:flex"
+              className="hidden h-9 w-9 items-center justify-center rounded-lg text-[#5A493C] transition-colors hover:bg-[#FCEAE1] hover:text-[#45232A] lg:flex"
             >
               {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
             </button>
 
-            <div className="hidden h-4 w-px bg-[#E9DDC9] sm:block" />
+            <div className="hidden h-4 w-px bg-[#EBCBBE] sm:block" />
 
             <div className="min-w-0">
-              <h1 className="truncate text-sm font-semibold tracking-tight text-[#2A1A10] sm:text-base">{title}</h1>
+              <h1 className="truncate text-sm font-semibold tracking-tight text-[#45232A] sm:text-base">{title}</h1>
             </div>
           </div>
 
@@ -510,18 +510,18 @@ export default function AstrologerDashboardLayout() {
               to={`/astrologers/${profile.slug}`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 font-medium text-[#6E5D4E] transition-colors hover:text-[#803003]"
+              className="inline-flex items-center gap-1.5 font-medium text-[#6E5D4E] transition-colors hover:text-[#722e40]"
               title="View your public profile"
             >
               <span>Public profile</span>
               <ExternalLink className="h-3.5 w-3.5" />
             </Link>
 
-            <div className="hidden h-4 w-px bg-[#E9DDC9] sm:block" />
+            <div className="hidden h-4 w-px bg-[#EBCBBE] sm:block" />
 
-            <Link to="/astrologer-dashboard" className="flex items-center gap-2 rounded-lg p-1 transition-colors hover:bg-[#F6EEDF]" title="Profile settings">
+            <Link to="/astrologer-dashboard" className="flex items-center gap-2 rounded-lg p-1 transition-colors hover:bg-[#FCEAE1]" title="Profile settings">
               <Initials name={name} photo={profile.profilePhotoUrl} size="sm" />
-              <span className="hidden max-w-[10rem] truncate font-medium text-[#2A1A10] sm:inline-block">{name}</span>
+              <span className="hidden max-w-[10rem] truncate font-medium text-[#45232A] sm:inline-block">{name}</span>
             </Link>
           </div>
         </header>

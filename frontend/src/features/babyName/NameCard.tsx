@@ -16,17 +16,17 @@ const VERIFY: Record<BabyName["verification"]["status"], string> = {
 const POPULARITY: Record<BabyName["popularity"], string> = { Modern: "babyName.kind.modern", Traditional: "babyName.kind.traditional" };
 
 const Chip = ({ children, tone = "plain" }: { children: string; tone?: "plain" | "gold" }) => (
-  <span className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${tone === "gold" ? "bg-[#C9873A]/30 text-[#592209]" : "bg-[#592209]/10 text-[#592209]"}`}>{children}</span>
+  <span className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${tone === "gold" ? "bg-[#B96F58]/30 text-[#54202e]" : "bg-[#54202e]/10 text-[#54202e]"}`}>{children}</span>
 );
 
 const Row = ({ label, children, wide = false }: { label: string; children: React.ReactNode; wide?: boolean }) => (
   <div className={wide ? "col-span-2" : ""}>
-    <dt className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#8A5A1E]">{label}</dt>
-    <dd className="mt-0.5 text-[14.5px] leading-snug text-[#301607]">{children}</dd>
+    <dt className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#8E4F43]">{label}</dt>
+    <dd className="mt-0.5 text-[14.5px] leading-snug text-[#45232a]">{children}</dd>
   </div>
 );
 
-const action = "flex items-center justify-center gap-1.5 rounded-xl border border-[#592209]/25 bg-white/60 px-2 py-2 text-xs font-semibold text-[#592209] transition-colors hover:bg-[#592209] hover:text-[#F5E9D6] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9873A]";
+const action = "flex items-center justify-center gap-1.5 rounded-xl border border-[#54202e]/25 bg-white/60 px-2 py-2 text-xs font-semibold text-[#54202e] transition-colors hover:bg-[#54202e] hover:text-[#FCEAE1] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B96F58]";
 
 /** The text copied or shared for a name. */
 export const shareText = (n: BabyName): string => `${n.name} (${n.deva}): ${n.meaning}. Found with Baby Name Jyotish on Bhagya.`;
@@ -51,7 +51,7 @@ async function copyToClipboard(text: string): Promise<boolean> {
   }
 }
 
-export default function NameCard({ n, syllable, saved, onToggle }: { n: BabyName; syllable: Syllable; saved: boolean; onToggle: (name: string) => void }) {
+export default function NameCard({ n, syllable, saved, onToggle, index = 0 }: { n: BabyName; syllable: Syllable; saved: boolean; onToggle: (name: string) => void; index?: number }) {
   const { t } = useTranslation();
   const tts = useTextToSpeech();
   const [note, setNote] = useState("");
@@ -78,11 +78,11 @@ export default function NameCard({ n, syllable, saved, onToggle }: { n: BabyName
   const extra = n.styles.map((s) => EXTRA[s]).find(Boolean) ?? (n.name.length <= 5 ? "babyName.kind.short" : undefined);
 
   return (
-    <li data-testid="name-card" className="flex h-full flex-col overflow-hidden rounded-3xl border border-[#592209]/15 bg-[#FFFCF5] shadow-[0_14px_34px_-22px_rgba(89,34,9,0.55)] transition-shadow hover:shadow-[0_18px_40px_-20px_rgba(89,34,9,0.6)]">
+    <li data-testid="name-card" style={{ animationDelay: `${Math.min(index, 9) * 45}ms` }} className="hl-rise flex h-full flex-col overflow-hidden rounded-3xl border border-[#54202e]/15 bg-[#FFF8F3] shadow-[0_14px_34px_-22px_rgba(84,32,46,0.55)] transition-shadow hover:shadow-[0_18px_40px_-20px_rgba(84,32,46,0.6)]">
       <div className="bg-gradient-to-br from-[#FFF1CF] via-[#FBE6BE] to-[#F4D9A8] px-5 pb-4 pt-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h4 className="break-words text-[1.65rem] font-bold leading-tight text-[#301607]" style={{ fontFamily: "'Astra','Cinzel',serif" }}>{n.name}</h4>
+            <h4 className="break-words text-[1.65rem] font-bold leading-tight text-[#45232a]" style={{ fontFamily: "'Astra','Cinzel',serif" }}>{n.name}</h4>
             <p lang="hi" className="mt-1 text-[1.35rem] leading-snug text-[#8A3A12]">{n.deva}</p>
           </div>
           <button
@@ -90,7 +90,7 @@ export default function NameCard({ n, syllable, saved, onToggle }: { n: BabyName
             onClick={() => onToggle(n.name)}
             aria-pressed={saved}
             aria-label={saved ? t("babyName.card.removeFav", { name: n.name }) : t("babyName.card.saveFav", { name: n.name })}
-            className="shrink-0 rounded-full border border-[#592209]/25 bg-white/70 p-2 text-[#592209] transition-colors hover:bg-[#592209]/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9873A] aria-pressed:border-[#592209] aria-pressed:bg-[#592209] aria-pressed:text-[#F7DC8A]"
+            className="shrink-0 rounded-full border border-[#54202e]/25 bg-white/70 p-2 text-[#54202e] transition-colors hover:bg-[#54202e]/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B96F58] aria-pressed:border-[#54202e] aria-pressed:bg-[#54202e] aria-pressed:text-[#D9A38F]"
           >
             <Heart size={18} aria-hidden="true" fill={saved ? "currentColor" : "none"} />
           </button>
@@ -110,8 +110,8 @@ export default function NameCard({ n, syllable, saved, onToggle }: { n: BabyName
           <Row label={t("babyName.card.origin")} wide>{n.origin}</Row>
         </dl>
 
-        <p data-testid="name-verification" className="mt-4 flex items-center gap-1.5 text-xs text-[#6B4A37]" title={n.verification.source}>
-          <BadgeCheck size={14} aria-hidden="true" className={n.verification.status === "editorial" ? "text-[#8A5A1E]/60" : "text-[#2F7D4F]"} />
+        <p data-testid="name-verification" className="mt-4 flex items-center gap-1.5 text-xs text-[#805B58]" title={n.verification.source}>
+          <BadgeCheck size={14} aria-hidden="true" className={n.verification.status === "editorial" ? "text-[#8E4F43]/60" : "text-[#2F7D4F]"} />
           {t(VERIFY[n.verification.status])}
         </p>
 
@@ -128,7 +128,7 @@ export default function NameCard({ n, syllable, saved, onToggle }: { n: BabyName
             <Share2 size={14} aria-hidden="true" /> {t("common.share")}
           </button>
         </div>
-        <p role="status" aria-live="polite" className="mt-1.5 h-4 text-center text-xs font-semibold text-[#592209]">{note && <><Check size={12} className="mr-1 inline" aria-hidden="true" />{note}</>}</p>
+        <p role="status" aria-live="polite" className="mt-1.5 h-4 text-center text-xs font-semibold text-[#54202e]">{note && <><Check size={12} className="mr-1 inline" aria-hidden="true" />{note}</>}</p>
       </div>
     </li>
   );

@@ -49,35 +49,35 @@ export default function ConversationListItem({
       onClick={onClick}
       aria-current={active ? "true" : undefined}
       className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition ${
-        active ? "bg-[#592209]/10" : "hover:bg-[#592209]/5"
+        active ? "bg-[#54202e]/10" : "hover:bg-[#54202e]/5"
       }`}
     >
       <span className="relative shrink-0">
         {photoUrl ? (
           <img src={photoUrl} alt={name} className="h-12 w-12 rounded-full object-cover" />
         ) : (
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#592209]/10 font-home-serif font-semibold text-[#592209]">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#54202e]/10 font-home-serif font-semibold text-[#54202e]">
             {name.charAt(0).toUpperCase()}
           </span>
         )}
         {status && (
           <span
-            className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[#FBF5EC] ${STATUS_DOT[status]}`}
+            className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[#FFF8F3] ${STATUS_DOT[status]}`}
             aria-hidden="true"
           />
         )}
       </span>
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
-          <p className={`truncate font-home-serif text-sm ${unreadCount > 0 ? "font-bold" : "font-semibold"} text-[#301607]`}>{name}</p>
-          {timestamp && <span className="shrink-0 text-[11px] text-[#6B4A37]">{formatTimestamp(timestamp)}</span>}
+          <p className={`truncate font-home-serif text-sm ${unreadCount > 0 ? "font-bold" : "font-semibold"} text-[#45232a]`}>{name}</p>
+          {timestamp && <span className="shrink-0 text-[11px] text-[#805B58]">{formatTimestamp(timestamp)}</span>}
         </div>
         <div className="mt-0.5 flex items-center justify-between gap-2">
-          <p className={`truncate text-xs ${unreadCount > 0 ? "font-medium text-[#301607]" : "text-[#6B4A37]"}`}>
+          <p className={`truncate text-xs ${unreadCount > 0 ? "font-medium text-[#45232a]" : "text-[#805B58]"}`}>
             {lastMessagePreview ?? statusLabel ?? "No messages yet"}
           </p>
           {unreadCount > 0 && (
-            <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[#592209] px-1.5 text-[11px] font-semibold text-[#F5E9D6]">
+            <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[#54202e] px-1.5 text-[11px] font-semibold text-[#FCEAE1]">
               {unreadCount}
             </span>
           )}

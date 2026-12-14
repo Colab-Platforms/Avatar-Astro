@@ -10,8 +10,8 @@ function Cover({ src, alt }: { src: string | null; alt: string }) {
   const [failed, setFailed] = useState(false);
   if (!src || failed) {
     return (
-      <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#F5E9D6] to-[#E9B887]" role="img" aria-label={alt}>
-        <span className="text-4xl text-[#592209]" aria-hidden="true">✦</span>
+      <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#FCEAE1] to-[#E9B887]" role="img" aria-label={alt}>
+        <span className="text-4xl text-[#54202e]" aria-hidden="true">✦</span>
       </div>
     );
   }
@@ -49,7 +49,7 @@ const HomeBlogSection = () => {
               id="home-blog-h"
               className="hl-serif t-h2 normal-case text-home-ink"
             >
-              <Tx k="home.blog.lead" /> <span className="text-home-gerua"><Tx k="home.blog.accent" /></span>
+              <Tx k="home.blog.lead" /> <span className="text-home-rose"><Tx k="home.blog.accent" /></span>
             </h2>
           </div>
           <Link to="/blog" className="hl-btn group h-11 shrink-0 self-center px-6 text-sm sm:self-auto">

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import WaveDivider, { BLUSH_TINT } from "@/components/WaveDivider";
 import Tx from "@/i18n/Tx";
 import { ChevronDown } from "lucide-react";
 
@@ -17,13 +18,15 @@ const WhyAstrologySection = () => {
   const [open, setOpen] = useState(false);
   const shown = open ? paragraphs : paragraphs.slice(0, VISIBLE);
   return (
-  <section className="hl-section relative z-10 w-full border-t border-home-line" aria-labelledby="home-why-h">
+  <section className="hl-section relative z-10 w-full" style={{ background: BLUSH_TINT }} aria-labelledby="home-why-h">
+    <WaveDivider variant="b" />
+    <WaveDivider variant="c" flip />
     <div className="container relative mx-auto px-4 md:px-6">
       <div className="grid gap-8 lg:grid-cols-[0.8fr_1.4fr] lg:gap-16">
         <div className="text-center lg:text-left">
           <p className="hl-eyebrow mb-3"><Tx k="home.why.eyebrow" /></p>
           <h2 id="home-why-h" className="hl-serif t-h2 text-home-ink">
-            <Tx k="home.why.lead" /> <span className="text-home-gerua"><Tx k="home.why.accent" /></span> <Tx k="home.why.tail" />
+            <Tx k="home.why.lead" /> <span className="text-home-rose"><Tx k="home.why.accent" /></span> <Tx k="home.why.tail" />
           </h2>
           <div
             aria-hidden="true"

@@ -30,7 +30,7 @@ const Variant = ({ style, skin }: { style: AvatarStyle; skin: string }) => {
   if (style === "baba")
     return (
       <>
-        <path d="M14 100c2-20 16-30 36-30s34 10 36 30z" fill="#E58A45" />
+        <path d="M14 100c2-20 16-30 36-30s34 10 36 30z" fill="#B96F58" />
         <path d="M36 72c4 8 9 12 14 12s10-4 14-12" stroke="#B8561A" strokeWidth="2" fill="none" />
         <Face skin={skin} />
         <path d="M30 40c-2-18 8-27 20-27s22 9 20 27c-4-9-10-13-20-13s-16 4-20 13z" fill="#EDE6DA" />
@@ -51,21 +51,21 @@ const Variant = ({ style, skin }: { style: AvatarStyle; skin: string }) => {
       <>
         <path d="M26 46c-6 22-2 40 8 50h32c10-10 14-28 8-50-2-20-14-30-24-30S28 26 26 46z" fill="#2A1408" />
         <path d="M14 100c2-20 16-30 36-30s34 10 36 30z" fill="#8E2A1B" />
-        <path d="M36 70l14 30 14-30c-6 3-9 4-14 4s-8-1-14-4z" fill="#E58A45" />
+        <path d="M36 70l14 30 14-30c-6 3-9 4-14 4s-8-1-14-4z" fill="#B96F58" />
         <Face skin={skin} />
         <path d="M33 42c2-14 10-19 17-19s15 5 17 19c-5-6-10-9-17-9s-12 3-17 9z" fill="#2A1408" />
         <Eyes />
         <circle cx="50" cy="35.5" r="1.6" fill="#B01E1E" />
         <path d="M46 52q4 3 8 0" stroke="#9A3B2A" strokeWidth="1.6" fill="none" strokeLinecap="round" />
-        <circle cx="34" cy="51" r="1.8" fill="#E58A45" />
-        <circle cx="66" cy="51" r="1.8" fill="#E58A45" />
+        <circle cx="34" cy="51" r="1.8" fill="#B96F58" />
+        <circle cx="66" cy="51" r="1.8" fill="#B96F58" />
       </>
     );
   return (
     <>
       <path d="M14 100c2-20 16-30 36-30s34 10 36 30z" fill="#F1E3C8" />
-      <path d="M38 71l12 14 12-14" stroke="#592209" strokeWidth="4" fill="none" strokeLinejoin="round" />
-      <path d="M50 85v15" stroke="#592209" strokeWidth="2" />
+      <path d="M38 71l12 14 12-14" stroke="#54202e" strokeWidth="4" fill="none" strokeLinejoin="round" />
+      <path d="M50 85v15" stroke="#54202e" strokeWidth="2" />
       <Face skin={skin} />
       <path d="M33 41c0-13 8-19 17-19s17 6 17 19c-3-6-8-9-17-9s-14 3-17 9z" fill="#1E1008" />
       <Eyes />
@@ -95,12 +95,12 @@ export const AstrologerIllustration = ({
     height={size}
     role="img"
     aria-label={label}
-    className={`shrink-0 rounded-full ring-2 ring-[#E58A45]/70 ${className}`}
+    className={`shrink-0 rounded-full ring-2 ring-[#B96F58]/70 ${className}`}
     style={{ width: size, height: size }}
   >
     <defs>
       <linearGradient id={`ill-bg-${seed}`} x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#F5E9D6" />
+        <stop offset="0" stopColor="#FCEAE1" />
         <stop offset="1" stopColor="#E8CFA9" />
       </linearGradient>
       <clipPath id={`ill-clip-${seed}`}>

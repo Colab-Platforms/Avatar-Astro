@@ -75,10 +75,10 @@ export default function MantrasChantsPage() {
           <p className="font-home-sans text-home-muted">{t("mantras.subtitle")}</p>
           {/* Library Switcher */}
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-            <Link to="/devotion/books" className="inline-flex items-center gap-1.5 rounded-full border border-[#592209]/20 bg-[#592209]/5 px-4 py-1.5 text-xs font-medium text-[#592209] transition-colors hover:bg-[#592209]/10">
+            <Link to="/devotion/books" className="inline-flex items-center gap-1.5 rounded-full border border-[#54202e]/20 bg-[#54202e]/5 px-4 py-1.5 text-xs font-medium text-[#54202e] transition-colors hover:bg-[#54202e]/10">
               <BookOpen size={13} aria-hidden="true" /> {t("nav.spiritualBooks", { defaultValue: "Spiritual Books" })}
             </Link>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#BC6A4D] px-4 py-1.5 text-xs font-semibold text-[#FFF8F2] shadow-sm">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#B96F58] px-4 py-1.5 text-xs font-semibold text-[#FFF8F2] shadow-sm">
               <Music size={13} aria-hidden="true" /> {t("nav.mantrasChants", { defaultValue: "Mantras & Chants" })}
             </span>
           </div>
@@ -98,7 +98,7 @@ export default function MantrasChantsPage() {
                 type="button"
                 aria-pressed={on}
                 onClick={(e) => { setActive(k); e.currentTarget.scrollIntoView?.({ block: "nearest", inline: "nearest" }); }}
-                className={`shrink-0 grow whitespace-nowrap rounded-full border px-4 py-2 font-home-sans text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BC6A4D] focus-visible:ring-offset-2 ${on ? "border-[#7A1F14] bg-[#7A1F14] text-[#FFF6E6]" : "border-[#C9A24A]/60 bg-[#FFF8E8]/70 text-[#592209] hover:bg-[#FFEFD2]"}`}
+                className={`shrink-0 grow whitespace-nowrap rounded-full border px-4 py-2 font-home-sans text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B96F58] focus-visible:ring-offset-2 ${on ? "border-[#722E40] bg-[#722E40] text-[#FFF6E6]" : "border-[#B96F58]/60 bg-[#FFF8E8]/70 text-[#54202e] hover:bg-[#FFEFD2]"}`}
               >
                 {k === null ? t("mantras.all") : catLabel(k)}
               </button>
@@ -129,11 +129,11 @@ export default function MantrasChantsPage() {
                   data-testid="mantra-card"
                   data-mantra={c.id}
                   data-playing={isPlaying || undefined}
-                  className={`rounded-2xl border p-2.5 transition-[border-color,box-shadow,background-color] duration-200 sm:p-4 lg:px-5 ${isPlaying ? "border-[#C9A24A] bg-[#FFF3D6] shadow-[inset_0_0_0_1px_#C9A24A,0_10px_28px_rgba(89,34,9,0.14)]" : "border-[#592209]/15 bg-[#FBF5EC] shadow-[0_1px_2px_rgba(39,35,31,0.05),0_6px_18px_rgba(89,34,9,0.07)] hover:border-[#C9A24A]/80 hover:bg-[#FFF9EE] hover:shadow-[0_2px_4px_rgba(39,35,31,0.06),0_10px_26px_rgba(89,34,9,0.13)]"}`}
+                  className={`rounded-2xl border p-2.5 transition-[border-color,box-shadow,background-color] duration-200 sm:p-4 lg:px-5 ${isPlaying ? "border-[#B96F58] bg-[#FFF4EC] shadow-[inset_0_0_0_1px_#B96F58,0_10px_28px_rgba(84,32,46,0.14)]" : "border-[#54202e]/15 bg-[#FFF8F3] shadow-[0_1px_2px_rgba(39,35,31,0.05),0_6px_18px_rgba(84,32,46,0.07)] hover:border-[#B96F58]/80 hover:bg-[#FFF9EE] hover:shadow-[0_2px_4px_rgba(39,35,31,0.06),0_10px_26px_rgba(84,32,46,0.13)]"}`}
                 >
                   {/* Phones: artwork and text on top, controls on their own line. From md: one row, controls on the right. */}
                   <div className="grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2.5 sm:grid-cols-[5rem_minmax(0,1fr)] sm:gap-x-4 lg:gap-x-5 md:grid-cols-[5rem_minmax(0,1fr)_auto]">
-                    <div className="grid h-14 w-14 place-items-center overflow-hidden rounded-xl border border-[#C9A24A]/60 bg-[#F5E9D6] text-home-gerua sm:h-20 sm:w-20">
+                    <div className="grid h-14 w-14 place-items-center overflow-hidden rounded-xl border border-[#B96F58]/60 bg-[#FCEAE1] text-home-gerua sm:h-20 sm:w-20">
                       {c.record?.coverImageUrl ? <img src={c.record.coverImageUrl} alt="" className="h-full w-full object-cover" loading="lazy" /> : <Icon className="h-7 w-7" aria-hidden="true" />}
                     </div>
 
@@ -143,7 +143,7 @@ export default function MantrasChantsPage() {
                       {(isPlaying || duration) && (
                         <p className="mt-1.5 flex items-center gap-2 font-home-sans text-xs text-home-muted">
                           {isPlaying && (
-                            <span data-testid="mantra-now-playing" className="inline-flex items-center gap-1.5 font-semibold text-[#7A1F14]">
+                            <span data-testid="mantra-now-playing" className="inline-flex items-center gap-1.5 font-semibold text-[#722E40]">
                               <span className="flex h-3 items-end gap-[2px]" aria-hidden="true">
                                 <span className="h-2 w-[3px] rounded-sm bg-current" /><span className="h-3 w-[3px] rounded-sm bg-current" /><span className="h-1.5 w-[3px] rounded-sm bg-current" />
                               </span>
@@ -155,7 +155,7 @@ export default function MantrasChantsPage() {
                       )}
                     </div>
 
-                    <div className="col-span-2 flex flex-wrap items-center gap-2 border-t border-[#592209]/10 pt-2.5 md:col-span-1 md:justify-end md:border-0 md:pt-0">
+                    <div className="col-span-2 flex flex-wrap items-center gap-2 border-t border-[#54202e]/10 pt-2.5 md:col-span-1 md:justify-end md:border-0 md:pt-0">
                       <button
                         type="button"
                         onClick={() => toggle(c)}
@@ -163,17 +163,17 @@ export default function MantrasChantsPage() {
                         aria-label={t(isPlaying ? "mantras.pauseAria" : "mantras.playAria", { name })}
                         title={t(isPlaying ? "mantras.pause" : "mantras.play")}
                         data-testid="mantra-play"
-                        className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#7A1F14] text-[#FFF6E6] shadow-sm transition-colors hover:bg-[#8E2A1B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BC6A4D] focus-visible:ring-offset-2"
+                        className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#722E40] text-[#FFF6E6] shadow-sm transition-colors hover:bg-[#8E2A1B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B96F58] focus-visible:ring-offset-2"
                       >
                         {isPlaying ? <Pause className="h-5 w-5 fill-current" aria-hidden="true" /> : <Play className="ml-0.5 h-5 w-5 fill-current" aria-hidden="true" />}
                       </button>
                       {c.record && (
-                        <a href={devotionLibraryApi.mantraDownloadUrl(c.record.id)} target="_blank" rel="noreferrer" aria-label={t("mantras.downloadAria", { name })} title={t("mantras.download")} className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#C9A24A]/60 text-[#592209] transition-colors hover:border-[#C9A24A] hover:bg-[#FFEFD2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BC6A4D]">
+                        <a href={devotionLibraryApi.mantraDownloadUrl(c.record.id)} target="_blank" rel="noreferrer" aria-label={t("mantras.downloadAria", { name })} title={t("mantras.download")} className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#B96F58]/60 text-[#54202e] transition-colors hover:border-[#B96F58] hover:bg-[#FFEFD2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B96F58]">
                           <Download className="h-4 w-4" aria-hidden="true" />
                         </a>
                       )}
                       {hasLyrics && (
-                        <button type="button" onClick={() => setExpanded(open ? null : c.id)} aria-expanded={open} aria-controls={open ? panelId : undefined} className={`ml-auto inline-flex min-h-[44px] items-center gap-1 rounded-full border border-[#C9A24A]/60 px-4 font-home-sans text-sm font-semibold text-[#592209] transition-colors hover:border-[#C9A24A] hover:bg-[#FFEFD2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BC6A4D] md:ml-0 ${open ? "bg-[#FFEFD2]" : ""}`}>
+                        <button type="button" onClick={() => setExpanded(open ? null : c.id)} aria-expanded={open} aria-controls={open ? panelId : undefined} className={`ml-auto inline-flex min-h-[44px] items-center gap-1 rounded-full border border-[#B96F58]/60 px-4 font-home-sans text-sm font-semibold text-[#54202e] transition-colors hover:border-[#B96F58] hover:bg-[#FFEFD2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B96F58] md:ml-0 ${open ? "bg-[#FFEFD2]" : ""}`}>
                           {t(open ? "mantras.hideLyrics" : "mantras.lyrics")} <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
                         </button>
                       )}
@@ -182,7 +182,7 @@ export default function MantrasChantsPage() {
                   {failed === c.id && <p role="alert" className="mt-2 font-home-sans text-xs text-[#9C2A1B]">{t("mantras.audioError")}</p>}
 
                   {open && c.record && (
-                    <div id={panelId} className="mt-3 space-y-2 rounded-xl border border-[#C9A24A]/35 bg-[#F5E9D6]/70 px-4 py-4 text-center">
+                    <div id={panelId} className="mt-3 space-y-2 rounded-xl border border-[#B96F58]/35 bg-[#FCEAE1]/70 px-4 py-4 text-center">
                       {c.record.lyricsText && <p className="whitespace-pre-line text-base leading-relaxed text-home-ink sm:text-lg">{c.record.lyricsText}</p>}
                       {c.record.meaning && <p className="whitespace-pre-line text-sm text-home-muted">{c.record.meaning}</p>}
                     </div>

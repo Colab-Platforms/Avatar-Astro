@@ -8,10 +8,10 @@ import { AREA_ORDER, affectionProfile, areaTitle, buildReading, summaryText, typ
 // `res` by the documented rules in compatReading.ts. The traditional detail (Kootas, doshas, charts) lives in the expandable panel.
 
 // All wording comes from the `compatReading` block of the locale files.
-export const INK = "#301607";
-export const BROWN = "#592209";
-export const GOLD = "#C9873A";
-export const SOFT = "#6B4A37";
+export const INK = "#45232a";
+export const BROWN = "#54202e";
+export const GOLD = "#B96F58";
+export const SOFT = "#805B58";
 
 const LEVEL_DOTS: Record<Level, number> = { strong: 3, steady: 2, growing: 1 };
 
@@ -34,7 +34,7 @@ export const Overline = ({ children }: { children: string }) => (
 );
 
 export const Card = ({ children, className = "", testId }: { children: React.ReactNode; className?: string; testId?: string }) => (
-  <section data-testid={testId} className={`break-words rounded-3xl bg-[#FBF5EC] p-5 shadow-[0_10px_30px_-18px_rgba(89,34,9,0.35)] ring-1 ring-[#592209]/10 sm:p-8 ${className}`}>{children}</section>
+  <section data-testid={testId} className={`break-words rounded-3xl bg-[#FFF8F3] p-5 shadow-[0_10px_30px_-18px_rgba(84,32,46,0.35)] ring-1 ring-[#54202e]/10 sm:p-8 ${className}`}>{children}</section>
 );
 
 /** Two overlapping circles, one per person, with the unchanged Guna total where they meet. */
@@ -45,10 +45,10 @@ export const Bond = ({ total, first, second }: { total: number | string; first: 
     <svg viewBox="0 0 280 150" className="mx-auto h-auto w-full max-w-[320px]" role="img" aria-label={t("compatReading.ui.bondAria", { first, second, total })} data-testid="cr-bond">
       <defs>
         <clipPath id="cr-lens"><circle cx="112" cy="75" r="62" /></clipPath>
-        <linearGradient id="cr-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#C9873A" stopOpacity="0.35" /><stop offset="1" stopColor="#E9C58B" stopOpacity="0.25" /></linearGradient>
+        <linearGradient id="cr-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#B96F58" stopOpacity="0.35" /><stop offset="1" stopColor="#D9A38F" stopOpacity="0.25" /></linearGradient>
       </defs>
-      <circle cx="112" cy="75" r="62" fill="#F5E9D6" stroke={BROWN} strokeOpacity="0.35" strokeWidth="1.5" />
-      <circle cx="168" cy="75" r="62" fill="#F5E9D6" stroke={BROWN} strokeOpacity="0.35" strokeWidth="1.5" />
+      <circle cx="112" cy="75" r="62" fill="#FCEAE1" stroke={BROWN} strokeOpacity="0.35" strokeWidth="1.5" />
+      <circle cx="168" cy="75" r="62" fill="#FCEAE1" stroke={BROWN} strokeOpacity="0.35" strokeWidth="1.5" />
       <circle cx="168" cy="75" r="62" fill="url(#cr-gold)" clipPath="url(#cr-lens)" />
       <text x="72" y="82" textAnchor="middle" fontSize="26" fontWeight="600" fill={BROWN} fillOpacity="0.7">{ini(first)}</text>
       <text x="208" y="82" textAnchor="middle" fontSize="26" fontWeight="600" fill={BROWN} fillOpacity="0.7">{ini(second)}</text>
@@ -61,7 +61,7 @@ export const Bond = ({ total, first, second }: { total: number | string; first: 
 export const ProfileCard = ({ p, n }: { p: AffectionProfile; n: 1 | 2 }) => {
   const { t } = useTranslation();
   return (
-    <article className="min-w-0 rounded-2xl bg-[#F5E9D6]/60 p-5 ring-1 ring-[#592209]/10" data-testid={`cr-profile-${n}`}>
+    <article className="min-w-0 rounded-2xl bg-[#FCEAE1]/60 p-5 ring-1 ring-[#54202e]/10" data-testid={`cr-profile-${n}`}>
       <h3 className="text-xl font-semibold" style={{ color: BROWN }}>{p.name}</h3>
       <p className="mt-1 text-sm" style={{ color: SOFT }}>
         {t("compatReading.ui.moonIn", { sign: rashiWithVedic(p.moonSign) })}
@@ -89,7 +89,7 @@ export const ProfileCard = ({ p, n }: { p: AffectionProfile; n: 1 | 2 }) => {
 
 export const Dots = ({ level }: { level: Level }) => (
   <span className="inline-flex shrink-0 items-center gap-1" aria-hidden="true">
-    {[1, 2, 3].map((i) => <span key={i} className="h-2 w-2 rounded-full" style={{ background: i <= LEVEL_DOTS[level] ? GOLD : "rgba(89,34,9,0.15)" }} />)}
+    {[1, 2, 3].map((i) => <span key={i} className="h-2 w-2 rounded-full" style={{ background: i <= LEVEL_DOTS[level] ? GOLD : "rgba(84,32,46,0.15)" }} />)}
   </span>
 );
 

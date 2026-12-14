@@ -52,7 +52,7 @@ describe("tarot deck design", () => {
     expect(screen.getByTestId("daily-card-3")).toHaveAttribute("aria-pressed", "true");
     for (const i of [0, 1, 2, 4]) expect(screen.getByTestId(`daily-card-${i}`)).toHaveAttribute("aria-pressed", "false");
     // the chosen card flips with the page's existing animation and gains a golden glow; its back is still the card's front-facing layer until the flip
-    expect(screen.getByTestId("daily-card-3").className).toMatch(/shadow-\[0_0_0_2px_#E9B872/);
+    expect(screen.getByTestId("daily-card-3").className).toMatch(/shadow-\[0_0_0_2px_#D9A38F/);
     for (const i of [0, 1, 2, 4]) expect(within(screen.getByTestId(`daily-card-${i}`)).getByTestId("card-back-art")).toBeInTheDocument();
   });
 

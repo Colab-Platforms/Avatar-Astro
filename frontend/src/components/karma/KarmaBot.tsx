@@ -36,9 +36,9 @@ const CalendarChips = ({ calendar }: { calendar: TodayCalendar }) => {
   return (
   <ul className="flex flex-wrap gap-2" aria-label={t("karma.aria.calendar")}>
     {localizedFacts(calendar).map((f) => (
-      <li key={f.label} className="rounded-full border border-[#E58A45]/45 bg-[#F5E9D6] px-3 py-1 text-[13px] text-[#4A2E1F]">
-        <span className="text-[#6B4A37]">{f.label}: </span>
-        <span className="font-semibold text-[#592209]">{f.value}</span>
+      <li key={f.label} className="rounded-full border border-[#B96F58]/45 bg-[#FCEAE1] px-3 py-1 text-[13px] text-[#805B58]">
+        <span className="text-[#805B58]">{f.label}: </span>
+        <span className="font-semibold text-[#54202e]">{f.value}</span>
       </li>
     ))}
   </ul>
@@ -46,7 +46,7 @@ const CalendarChips = ({ calendar }: { calendar: TodayCalendar }) => {
 };
 
 const BotAvatar = () => (
-  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FFFBF3] ring-1 ring-[#E58A45]/50">
+  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FFF8F3] ring-1 ring-[#B96F58]/50">
     <LotusOm size={26} />
   </span>
 );
@@ -54,9 +54,9 @@ const BotAvatar = () => (
 function BotAnswer({ answer, hasCalendar }: { answer: KarmaAnswer; hasCalendar: boolean }) {
   const { t } = useTranslation();
   return (
-    <div className="space-y-4 text-[15px] leading-relaxed text-[#301607]" data-testid="karma-answer">
+    <div className="space-y-4 text-[15px] leading-relaxed text-[#45232a]" data-testid="karma-answer">
       {!hasCalendar && (
-        <p className="rounded-xl bg-[#F5E9D6] px-3 py-2 text-[13px] text-[#6B4A37]">{t("karma.noCalNote")}</p>
+        <p className="rounded-xl bg-[#FCEAE1] px-3 py-2 text-[13px] text-[#805B58]">{t("karma.noCalNote")}</p>
       )}
       <section>
         <SectionHeading icon={Lightbulb}>{t("karma.thought")}</SectionHeading>
@@ -72,7 +72,7 @@ function BotAnswer({ answer, hasCalendar }: { answer: KarmaAnswer; hasCalendar: 
           <p className="italic">{answer.remember}</p>
         </section>
       )}
-      <p className="border-t border-[#592209]/10 pt-2 text-[11px] text-[#6B4A37]">{t("karma.footer")}</p>
+      <p className="border-t border-[#54202e]/10 pt-2 text-[11px] text-[#805B58]">{t("karma.footer")}</p>
     </div>
   );
 }
@@ -169,23 +169,23 @@ export default function KarmaBot({ onAnswered }: { onAnswered?: (summary: string
   const first = user?.firstName?.trim();
 
   return (
-    <section aria-label={t("karma.aria.guide")} className="mx-auto w-full max-w-4xl overflow-hidden rounded-[28px] border border-[#E58A45]/50 bg-gradient-to-b from-[#FFFBF3] to-[#FBF5EC] shadow-[0_24px_60px_-34px_rgba(89,34,9,0.55)]">
+    <section aria-label={t("karma.aria.guide")} className="mx-auto w-full max-w-4xl overflow-hidden rounded-[28px] border border-[#B96F58]/50 bg-gradient-to-b from-[#FFF8F3] to-[#FFF8F3] shadow-[0_24px_60px_-34px_rgba(84,32,46,0.55)]">
       {/* Today's calendar, shown once for the whole conversation */}
-      <div className="border-b border-[#E58A45]/25 px-5 py-4" data-testid="karma-calendar" title={calendar.status === "ready" ? t("karma.calendar.calculatedFor", { place: calendar.data.place }) : undefined}>
-        {calendar.status === "loading" && <p className="text-xs text-[#6B4A37]">{t("karma.calLoading")}</p>}
+      <div className="border-b border-[#B96F58]/25 px-5 py-4" data-testid="karma-calendar" title={calendar.status === "ready" ? t("karma.calendar.calculatedFor", { place: calendar.data.place }) : undefined}>
+        {calendar.status === "loading" && <p className="text-xs text-[#805B58]">{t("karma.calLoading")}</p>}
         {calendar.status === "signin" && (
-          <p className="text-xs text-[#6B4A37]">
+          <p className="text-xs text-[#805B58]">
             <button type="button" className="underline underline-offset-2" onClick={() => requireSignIn()}>{t("karma.signIn")}</button>{" "}{t("karma.signInRest")}
           </p>
         )}
-        {calendar.status === "unavailable" && <p className="text-xs text-[#6B4A37]">{t("karma.calUnavailable")}</p>}
+        {calendar.status === "unavailable" && <p className="text-xs text-[#805B58]">{t("karma.calUnavailable")}</p>}
         {calendar.status === "ready" && (
           <>
             <SectionHeading icon={CalendarDays}>{t("karma.calendarTitle")}</SectionHeading>
             <CalendarChips calendar={calendar.data} />
             <div className="mt-3 rounded-xl bg-white/70 px-3 py-2.5" data-testid="karma-calendar-meaning">
               <SectionHeading icon={Sparkles}>{t("karma.meaning")}</SectionHeading>
-              <p className="text-[13px] leading-relaxed text-[#4A2E1F]">{calendarMeaning(calendar.data)}</p>
+              <p className="text-[13px] leading-relaxed text-[#805B58]">{calendarMeaning(calendar.data)}</p>
             </div>
           </>
         )}
@@ -195,8 +195,8 @@ export default function KarmaBot({ onAnswered }: { onAnswered?: (summary: string
         {/* Welcome */}
         <motion.div className="flex items-start gap-3" {...fade}>
           <BotAvatar />
-          <div className="max-w-[88%] rounded-2xl rounded-tl-sm border border-[#592209]/12 bg-white/80 px-4 py-3.5 text-[15px] leading-relaxed text-[#301607] shadow-sm">
-            <p className="font-medium text-[#592209]">{t("karma.hello")}{first ? `, ${first}` : ""}.</p>
+          <div className="max-w-[88%] rounded-2xl rounded-tl-sm border border-[#54202e]/12 bg-white/80 px-4 py-3.5 text-[15px] leading-relaxed text-[#45232a] shadow-sm">
+            <p className="font-medium text-[#54202e]">{t("karma.hello")}{first ? `, ${first}` : ""}.</p>
             <p className="mt-1">{t("karma.intro")}</p>
           </div>
         </motion.div>
@@ -205,13 +205,13 @@ export default function KarmaBot({ onAnswered }: { onAnswered?: (summary: string
           {messages.map((m) =>
             m.role === "user" ? (
               <motion.div key={m.id} className="flex items-start justify-end gap-3" {...fade}>
-                <div className="max-w-[82%] rounded-2xl rounded-tr-sm bg-[#592209] px-4 py-3 text-[15px] leading-relaxed text-[#FBF5EC] shadow-sm">{m.text}</div>
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F5E9D6] text-[#592209] ring-1 ring-[#592209]/20"><User className="h-4 w-4" aria-hidden="true" /></span>
+                <div className="max-w-[82%] rounded-2xl rounded-tr-sm bg-[#54202e] px-4 py-3 text-[15px] leading-relaxed text-[#FFF8F3] shadow-sm">{m.text}</div>
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FCEAE1] text-[#54202e] ring-1 ring-[#54202e]/20"><User className="h-4 w-4" aria-hidden="true" /></span>
               </motion.div>
             ) : m.role === "bot" ? (
               <motion.div key={m.id} className="flex items-start gap-3" {...fade}>
                 <BotAvatar />
-                <div className="max-w-[92%] rounded-2xl rounded-tl-sm border border-[#592209]/12 bg-white/85 px-4 py-4 shadow-sm">
+                <div className="max-w-[92%] rounded-2xl rounded-tl-sm border border-[#54202e]/12 bg-white/85 px-4 py-4 shadow-sm">
                   <BotAnswer answer={m.answer} hasCalendar={m.hasCalendar} />
                   {m.id === latestAnswerId && latestQuestion && <div className="mt-3"><RelatedVerse question={latestQuestion} /></div>}
                 </div>
@@ -236,11 +236,11 @@ export default function KarmaBot({ onAnswered }: { onAnswered?: (summary: string
         {loading && (
           <div className="flex items-start gap-3" role="status" aria-label={t("karma.aria.thinking")} data-testid="karma-typing">
             <BotAvatar />
-            <div className="flex items-center gap-1.5 rounded-2xl rounded-tl-sm border border-[#592209]/12 bg-white/85 px-4 py-4">
+            <div className="flex items-center gap-1.5 rounded-2xl rounded-tl-sm border border-[#54202e]/12 bg-white/85 px-4 py-4">
               {[0, 1, 2].map((d) => (
                 <motion.span
                   key={d}
-                  className="h-2 w-2 rounded-full bg-[#E58A45]"
+                  className="h-2 w-2 rounded-full bg-[#B96F58]"
                   animate={reduce ? { opacity: 0.7 } : { opacity: [0.3, 1, 0.3], y: [0, -3, 0] }}
                   transition={reduce ? undefined : { duration: 0.9, repeat: Infinity, delay: d * 0.15 }}
                 />
@@ -253,8 +253,8 @@ export default function KarmaBot({ onAnswered }: { onAnswered?: (summary: string
 
       {/* Suggested questions */}
       {suggestions.length > 0 && (
-        <div className="border-t border-[#E58A45]/20 px-4 pb-1 pt-4 sm:px-6">
-          <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6B4A37]">{messages.length > 1 ? t("karma.askAnother") : t("karma.tryAsking")}</p>
+        <div className="border-t border-[#B96F58]/20 px-4 pb-1 pt-4 sm:px-6">
+          <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#805B58]">{messages.length > 1 ? t("karma.askAnother") : t("karma.tryAsking")}</p>
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2" data-testid="karma-suggestions">
             {suggestions.map((q) => (
               <motion.button
@@ -264,7 +264,7 @@ export default function KarmaBot({ onAnswered }: { onAnswered?: (summary: string
                 disabled={loading}
                 whileHover={reduce ? undefined : { y: -2 }}
                 whileTap={reduce ? undefined : { scale: 0.98 }}
-                className="flex min-h-[52px] items-center rounded-2xl border border-[#E58A45]/45 bg-[#FFFBF3] px-4 py-3 text-left text-[14px] leading-snug text-[#4A2E1F] transition-colors hover:border-[#E58A45] hover:bg-[#F5E9D6] disabled:opacity-60"
+                className="flex min-h-[52px] items-center rounded-2xl border border-[#B96F58]/45 bg-[#FFF8F3] px-4 py-3 text-left text-[14px] leading-snug text-[#805B58] transition-colors hover:border-[#B96F58] hover:bg-[#FCEAE1] disabled:opacity-60"
               >
                 {q}
               </motion.button>
@@ -287,12 +287,12 @@ export default function KarmaBot({ onAnswered }: { onAnswered?: (summary: string
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(input); } }}
           placeholder={t("karma.placeholder")}
-          className="min-h-[48px] flex-1 resize-none rounded-2xl border border-[#592209]/25 bg-white px-4 py-3 text-[15px] text-[#301607] placeholder:text-[#6B4A37]/80 focus:border-[#E58A45] focus:outline-none focus:ring-2 focus:ring-[#E58A45]/30"
+          className="min-h-[48px] flex-1 resize-none rounded-2xl border border-[#54202e]/25 bg-white px-4 py-3 text-[15px] text-[#45232a] placeholder:text-[#805B58]/80 focus:border-[#B96F58] focus:outline-none focus:ring-2 focus:ring-[#B96F58]/30"
         />
-        <button type="button" onClick={toggleVoice} aria-label={listening ? t("karma.aria.stopListening") : t("karma.aria.speak")} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#592209]/25 bg-white text-[#592209] transition-colors hover:bg-[#F5E9D6]">
+        <button type="button" onClick={toggleVoice} aria-label={listening ? t("karma.aria.stopListening") : t("karma.aria.speak")} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#54202e]/25 bg-white text-[#54202e] transition-colors hover:bg-[#FCEAE1]">
           {listening ? <MicOff className="h-4 w-4" aria-hidden="true" /> : <Mic className="h-4 w-4" aria-hidden="true" />}
         </button>
-        <button type="submit" aria-label={t("karma.aria.send")} disabled={loading || input.trim().length < MIN_SITUATION_CHARS} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#592209] text-[#F5E9D6] transition-opacity disabled:opacity-45">
+        <button type="submit" aria-label={t("karma.aria.send")} disabled={loading || input.trim().length < MIN_SITUATION_CHARS} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#54202e] text-[#FCEAE1] transition-opacity disabled:opacity-45">
           <Send className="h-4 w-4" aria-hidden="true" />
         </button>
       </form>

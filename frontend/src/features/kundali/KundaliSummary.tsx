@@ -9,8 +9,8 @@ export const KundaliSummary = ({ k }: { k: KundaliResult }) => {
   const reading = buildKundaliReading(k);
   if (!hasReading(reading)) return null;
   return (
-    <section className="rounded-2xl border border-[#C9873A]/50 bg-[#FFFBF3] p-4 sm:p-5" data-testid="kundali-summary" aria-label={t("kundali.summary.title")}>
-      <h2 className="mb-3 text-xl font-semibold text-[#592209] sm:text-2xl">{t("kundali.summary.title")}</h2>
+    <section className="rounded-2xl border border-[#B96F58]/50 bg-[#FFF8F3] p-4 sm:p-5" data-testid="kundali-summary" aria-label={t("kundali.summary.title")}>
+      <h2 className="mb-3 text-xl font-semibold text-[#54202e] sm:text-2xl">{t("kundali.summary.title")}</h2>
       <SimpleReading reading={reading} testId="kundali-reading" />
     </section>
   );

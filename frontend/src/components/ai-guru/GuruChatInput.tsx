@@ -39,18 +39,18 @@ const GuruChatInput = forwardRef<HTMLTextAreaElement, GuruChatInputProps>(
         animate={
           glowPulse
             ? {
-                boxShadow: "0 0 0 3px rgba(89,34,9,0.35)",
-                borderColor: "rgba(89,34,9,0.5)",
+                boxShadow: "0 0 0 3px rgba(84, 32, 46,0.35)",
+                borderColor: "rgba(84, 32, 46,0.5)",
               }
             : {
-                boxShadow: "0 0 0 0px rgba(89,34,9,0)",
-                borderColor: "rgba(89,34,9,0.2)",
+                boxShadow: "0 0 0 0px rgba(84, 32, 46,0)",
+                borderColor: "rgba(84, 32, 46,0.2)",
               }
         }
         transition={{ duration: 0.28, ease: "easeInOut" }}
-        className={`flex w-full items-center gap-3 rounded-2xl border bg-[#FBF5EC] px-4 py-2.5 focus-within:border-[#592209]/40 focus-within:shadow-[0_0_0_3px_rgba(255,157,77,0.12)] ${disabled ? "opacity-60" : ""}`}
+        className={`flex w-full items-center gap-3 rounded-2xl border bg-[#FFF8F3] px-4 py-2.5 focus-within:border-[#54202e]/40 focus-within:shadow-[0_0_0_3px_rgba(255,157,77,0.12)] ${disabled ? "opacity-60" : ""}`}
       >
-        <Sparkles className="h-4 w-4 shrink-0 text-[#592209]" />
+        <Sparkles className="h-4 w-4 shrink-0 text-[#54202e]" />
         <textarea
           maxLength={1000}
           ref={ref}
@@ -76,7 +76,7 @@ const GuruChatInput = forwardRef<HTMLTextAreaElement, GuruChatInputProps>(
             aria-label={listening ? t("guru.composer.voiceStop") : t("guru.composer.voiceStart")}
             className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
               listening
-                ? "bg-[#592209]/20 text-[#FF9D4D]"
+                ? "bg-[#54202e]/20 text-[#FF9D4D]"
                 : "text-muted-foreground hover:bg-primary/10 hover:text-foreground"
             }`}
           >
@@ -106,7 +106,7 @@ const GuruChatInput = forwardRef<HTMLTextAreaElement, GuruChatInputProps>(
                 : undefined
             }
             aria-label={t("guru.composer.send")}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#592209] to-[#592209] text-[#F5E9D6] shadow-[0_0_16px_rgba(255,157,77,0.4)] transition-opacity disabled:opacity-30 disabled:shadow-none"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#54202e] to-[#54202e] text-[#FCEAE1] shadow-[0_0_16px_rgba(255,157,77,0.4)] transition-opacity disabled:opacity-30 disabled:shadow-none"
           >
             <Send className="h-4 w-4" />
           </motion.button>

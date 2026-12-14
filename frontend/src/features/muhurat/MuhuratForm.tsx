@@ -17,9 +17,9 @@ export interface MuhuratFormValues {
   preferences: NonNullable<MuhuratSearchRequest["preferences"]>;
 }
 
-const input = "w-full rounded-xl border border-[#592209]/25 bg-[#FBF5EC] px-4 py-3 text-base text-[#301607] outline-none focus:border-[#592209]";
-const label = "mb-2 block text-[15px] font-bold text-[#592209]";
-const chip = (active: boolean) => `flex cursor-pointer items-center gap-2.5 rounded-xl border px-4 py-2.5 text-[15px] ${active ? "border-[#592209] bg-[#592209]/10 font-semibold text-[#301607]" : "border-[#592209]/20 text-[#4A2E1F]"}`;
+const input = "w-full rounded-xl border border-[#54202e]/25 bg-[#FFF8F3] px-4 py-3 text-base text-[#45232a] outline-none focus:border-[#54202e]";
+const label = "mb-2 block text-[15px] font-bold text-[#54202e]";
+const chip = (active: boolean) => `flex cursor-pointer items-center gap-2.5 rounded-xl border px-4 py-2.5 text-[15px] ${active ? "border-[#54202e] bg-[#54202e]/10 font-semibold text-[#45232a]" : "border-[#54202e]/20 text-[#805B58]"}`;
 
 const PRESETS: { id: RangePreset; label: string }[] = [
   { id: "30d", label: "muhurat.form.next30" },
@@ -75,43 +75,43 @@ export default function MuhuratForm({ event, onBack, onSubmit, busy, serverError
   const err = (k: string) => errors[k] && <p role="alert" className="mt-1.5 text-sm text-[#9B2C1D]">⚠ {errors[k]}</p>;
 
   return (
-    <form id="muhurat-form" onSubmit={submit} noValidate className="mx-auto max-w-3xl rounded-3xl border border-[#592209]/20 bg-[#592209]/5 p-5 sm:p-8">
-      <button type="button" onClick={onBack} className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#592209] hover:underline">
+    <form id="muhurat-form" onSubmit={submit} noValidate className="mx-auto max-w-3xl rounded-3xl border border-[#54202e]/20 bg-[#54202e]/5 p-5 sm:p-8">
+      <button type="button" onClick={onBack} className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#54202e] hover:underline">
         <ArrowLeft size={16} aria-hidden="true" /> {t("muhurat.form.changeEvent")}
       </button>
       <div className="mb-6 text-center">
-        <span className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-[#592209] text-[#F7DC8A]"><event.Icon size={24} aria-hidden="true" /></span>
-        <h2 data-testid="form-event" className="text-2xl font-bold uppercase tracking-wide text-[#301607]">{t(`muhurat.events.${event.id}.label`, { defaultValue: event.label })}</h2>
-        <p className="mx-auto mt-2 max-w-md text-sm italic text-[#6B4A37]">{t("muhurat.form.intro")}</p>
+        <span className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-[#54202e] text-[#D9A38F]"><event.Icon size={24} aria-hidden="true" /></span>
+        <h2 data-testid="form-event" className="text-2xl font-bold uppercase tracking-wide text-[#45232a]">{t(`muhurat.events.${event.id}.label`, { defaultValue: event.label })}</h2>
+        <p className="mx-auto mt-2 max-w-md text-sm italic text-[#805B58]">{t("muhurat.form.intro")}</p>
       </div>
 
       {serverError && <div role="alert" className="mb-4 rounded-xl border border-[#9B2C1D]/30 bg-[#9B2C1D]/5 px-4 py-3 text-center text-sm text-[#9B2C1D]">⚠ {serverError}</div>}
 
       <fieldset className="mb-6">
-        <legend className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#8A5A1E]">{t("muhurat.form.whereLegend")}</legend>
+        <legend className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#8E4F43]">{t("muhurat.form.whereLegend")}</legend>
         <span className={label}>{t("muhurat.form.eventLocation")} *</span>
         <LocationPicker value={place} onSelect={setPlace} error={errors.place} />
         {err("place")}
         {place ? (
-          <dl data-testid="place-details" className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 rounded-xl border border-[#592209]/15 bg-white/50 p-3 text-sm text-[#4A2E1F] sm:grid-cols-3">
-            <div><dt className="text-xs uppercase tracking-wider text-[#8A5A1E]">{t("muhurat.form.city")}</dt><dd>{place.name}</dd></div>
-            <div><dt className="text-xs uppercase tracking-wider text-[#8A5A1E]">{t("muhurat.form.state")}</dt><dd>{place.admin1 ?? "—"}</dd></div>
-            <div><dt className="text-xs uppercase tracking-wider text-[#8A5A1E]">{t("muhurat.form.country")}</dt><dd>{place.country ?? "—"}</dd></div>
-            <div><dt className="text-xs uppercase tracking-wider text-[#8A5A1E]">{t("muhurat.form.latitude")}</dt><dd>{place.latitude.toFixed(4)}</dd></div>
-            <div><dt className="text-xs uppercase tracking-wider text-[#8A5A1E]">{t("muhurat.form.longitude")}</dt><dd>{place.longitude.toFixed(4)}</dd></div>
-            <div><dt className="text-xs uppercase tracking-wider text-[#8A5A1E]">{t("muhurat.form.timeZone")}</dt><dd>{place.timezone}</dd></div>
+          <dl data-testid="place-details" className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 rounded-xl border border-[#54202e]/15 bg-white/50 p-3 text-sm text-[#805B58] sm:grid-cols-3">
+            <div><dt className="text-xs uppercase tracking-wider text-[#8E4F43]">{t("muhurat.form.city")}</dt><dd>{place.name}</dd></div>
+            <div><dt className="text-xs uppercase tracking-wider text-[#8E4F43]">{t("muhurat.form.state")}</dt><dd>{place.admin1 ?? "—"}</dd></div>
+            <div><dt className="text-xs uppercase tracking-wider text-[#8E4F43]">{t("muhurat.form.country")}</dt><dd>{place.country ?? "—"}</dd></div>
+            <div><dt className="text-xs uppercase tracking-wider text-[#8E4F43]">{t("muhurat.form.latitude")}</dt><dd>{place.latitude.toFixed(4)}</dd></div>
+            <div><dt className="text-xs uppercase tracking-wider text-[#8E4F43]">{t("muhurat.form.longitude")}</dt><dd>{place.longitude.toFixed(4)}</dd></div>
+            <div><dt className="text-xs uppercase tracking-wider text-[#8E4F43]">{t("muhurat.form.timeZone")}</dt><dd>{place.timezone}</dd></div>
           </dl>
         ) : (
-          <p className="mt-1.5 text-xs text-[#6B4A37]">{t("muhurat.form.placeHelp")}</p>
+          <p className="mt-1.5 text-xs text-[#805B58]">{t("muhurat.form.placeHelp")}</p>
         )}
       </fieldset>
 
       <fieldset className="mb-6">
-        <legend className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#8A5A1E]">{t("muhurat.form.whenLegend")}</legend>
+        <legend className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#8E4F43]">{t("muhurat.form.whenLegend")}</legend>
         <div role="radiogroup" aria-label={t("muhurat.form.dateRange")} className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {PRESETS.map((p) => (
             <label key={p.id} className={chip(preset === p.id)}>
-              <input type="radio" name="muhurat-range" value={p.id} checked={preset === p.id} onChange={() => setPreset(p.id)} className="h-4 w-4 accent-[#592209]" />
+              <input type="radio" name="muhurat-range" value={p.id} checked={preset === p.id} onChange={() => setPreset(p.id)} className="h-4 w-4 accent-[#54202e]" />
               {t(p.label)}
             </label>
           ))}
@@ -129,23 +129,23 @@ export default function MuhuratForm({ event, onBack, onSubmit, busy, serverError
           </div>
         )}
         {err("range")}
-        <p className="mt-2 text-xs text-[#6B4A37]">{t("muhurat.form.datesNote")}</p>
+        <p className="mt-2 text-xs text-[#805B58]">{t("muhurat.form.datesNote")}</p>
       </fieldset>
 
-      <details className="mb-6 rounded-xl border border-[#592209]/20 bg-white/50 p-3">
-        <summary className="cursor-pointer text-sm font-semibold text-[#592209]">{t("muhurat.form.preferences")} <span className="font-normal opacity-60">({t("common.optional")})</span></summary>
+      <details className="mb-6 rounded-xl border border-[#54202e]/20 bg-white/50 p-3">
+        <summary className="cursor-pointer text-sm font-semibold text-[#54202e]">{t("muhurat.form.preferences")} <span className="font-normal opacity-60">({t("common.optional")})</span></summary>
         <div className="mt-4 space-y-5">
           <div>
             <span className={label}>{t("muhurat.form.preferredWeekdays")}</span>
             <div className="flex flex-wrap gap-2" role="group" aria-label={t("muhurat.form.preferredWeekdays")}>
               {WEEKDAY_KEYS.map((d, i) => (
-                <label key={d} className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-sm ${weekdays.includes(i) ? "border-[#592209] bg-[#592209] text-[#F7DC8A]" : "border-[#592209]/25 text-[#592209]"}`}>
+                <label key={d} className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-sm ${weekdays.includes(i) ? "border-[#54202e] bg-[#54202e] text-[#D9A38F]" : "border-[#54202e]/25 text-[#54202e]"}`}>
                   <input type="checkbox" className="sr-only" checked={weekdays.includes(i)} onChange={() => setWeekdays((c) => (c.includes(i) ? c.filter((x) => x !== i) : [...c, i]))} />
                   {t(`muhurat.weekdayShort.${d}`)}
                 </label>
               ))}
             </div>
-            <p className="mt-1.5 text-xs text-[#6B4A37]">{t("muhurat.form.weekdaysNote")}</p>
+            <p className="mt-1.5 text-xs text-[#805B58]">{t("muhurat.form.weekdaysNote")}</p>
           </div>
           <div>
             <label htmlFor="muhurat-tod" className={label}>{t("muhurat.form.timeOfDay")}</label>
@@ -162,13 +162,13 @@ export default function MuhuratForm({ event, onBack, onSubmit, busy, serverError
                 <option value="">{t("muhurat.form.notSpecified")}</option>
                 {DIRECTIONS.map((d) => <option key={d} value={d}>{t(`muhurat.direction.${d}`)}</option>)}
               </select>
-              <p className="mt-1.5 text-xs text-[#6B4A37]">{t("muhurat.form.directionNote")}</p>
+              <p className="mt-1.5 text-xs text-[#805B58]">{t("muhurat.form.directionNote")}</p>
             </div>
           )}
         </div>
       </details>
 
-      <button type="submit" disabled={busy} className="w-full rounded-full bg-[#592209] px-8 py-4 text-sm font-bold uppercase tracking-[0.2em] text-[#F7DC8A] transition-opacity hover:opacity-90 disabled:opacity-60">
+      <button type="submit" disabled={busy} className="w-full rounded-full bg-[#54202e] px-8 py-4 text-sm font-bold uppercase tracking-[0.2em] text-[#D9A38F] transition-opacity hover:opacity-90 disabled:opacity-60">
         {busy ? t("common.calculating") : `✦ ${t("muhurat.form.submit")}`}
       </button>
     </form>

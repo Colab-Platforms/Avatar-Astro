@@ -8,7 +8,7 @@ type Availability = "all" | "online" | "offline";
 type SortKey = "default" | "rating" | "experience";
 
 const selectCls =
-  "w-full rounded-lg border border-[#592209]/30 bg-[#FBF5EC] px-3 py-2 text-[15px] text-[#301607] focus:border-[#E58A45] focus:outline-none focus:ring-2 focus:ring-[#E58A45]/40";
+  "w-full rounded-lg border border-[#54202e]/30 bg-[#FFF8F3] px-3 py-2 text-[15px] text-[#45232a] focus:border-[#B96F58] focus:outline-none focus:ring-2 focus:ring-[#B96F58]/40";
 
 /** "Consult Astrologers": searchable, filterable directory, backed by the real published-profile API. */
 const Astrologers = () => {
@@ -49,9 +49,9 @@ const Astrologers = () => {
   return (
     <section className="mx-auto w-full max-w-6xl px-4 pb-16 pt-24 sm:px-6 lg:pt-16" data-testid="astrologers-page">
       <header className="text-center">
-        <h1 className="t-h1 text-[#592209]">Consult Astrologers</h1>
-        <span aria-hidden="true" className="mx-auto mt-3 block h-[3px] w-14 rounded-full bg-[#E58A45]" />
-        <p className="t-lead mx-auto mt-3 max-w-2xl text-[#4A2E1F]">
+        <h1 className="t-h1 text-[#54202e]">Consult Astrologers</h1>
+        <span aria-hidden="true" className="mx-auto mt-3 block h-[3px] w-14 rounded-full bg-[#B96F58]" />
+        <p className="t-lead mx-auto mt-3 max-w-2xl text-[#805B58]">
           Browse astrologers by expertise and language, and read each profile before you decide.
         </p>
       </header>
@@ -60,13 +60,13 @@ const Astrologers = () => {
         role="search"
         aria-label="Find an astrologer"
         onSubmit={(e) => e.preventDefault()}
-        className="mt-5 grid gap-2.5 rounded-2xl border border-[#592209]/20 bg-[#F5E9D6]/60 p-3 sm:grid-cols-2 lg:grid-cols-5"
+        className="mt-5 grid gap-2.5 rounded-2xl border border-[#54202e]/20 bg-[#FCEAE1]/60 p-3 sm:grid-cols-2 lg:grid-cols-5"
       >
         <div className="relative sm:col-span-2 lg:col-span-1">
           <label htmlFor="ast-search" className="sr-only">
             Search by name
           </label>
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B4A37]" aria-hidden="true" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#805B58]" aria-hidden="true" />
           <input
             id="ast-search"
             type="search"
@@ -126,11 +126,11 @@ const Astrologers = () => {
 
       {query.isLoading ? (
         <div className="mt-10 flex justify-center">
-          <Loader2 className="h-6 w-6 animate-spin text-[#592209]" />
+          <Loader2 className="h-6 w-6 animate-spin text-[#54202e]" />
         </div>
       ) : (
         <>
-          <p className="mt-4 text-[14px] font-medium text-[#6B4A37]" role="status" aria-live="polite" data-testid="astrologer-count">
+          <p className="mt-4 text-[14px] font-medium text-[#805B58]" role="status" aria-live="polite" data-testid="astrologer-count">
             {shown.length} {shown.length === 1 ? "astrologer" : "astrologers"} found
           </p>
 
@@ -141,9 +141,9 @@ const Astrologers = () => {
               ))}
             </div>
           ) : (
-            <div className="mt-6 rounded-2xl border border-[#592209]/20 bg-[#FBF5EC] p-8 text-center" data-testid="astrologers-empty">
-              <p className="text-lg text-[#301607]">No astrologers match these filters.</p>
-              <button type="button" onClick={clear} className="mt-3 text-sm font-semibold text-[#592209] underline underline-offset-2">
+            <div className="mt-6 rounded-2xl border border-[#54202e]/20 bg-[#FFF8F3] p-8 text-center" data-testid="astrologers-empty">
+              <p className="text-lg text-[#45232a]">No astrologers match these filters.</p>
+              <button type="button" onClick={clear} className="mt-3 text-sm font-semibold text-[#54202e] underline underline-offset-2">
                 Clear filters
               </button>
             </div>

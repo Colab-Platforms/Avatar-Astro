@@ -25,7 +25,7 @@ const AstrologyToolsSection = () => {
           className="hl-serif inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 t-h2 normal-case text-home-ink"
         >
           <Sparkles className="h-5 w-5 text-home-gold md:h-6 md:w-6" strokeWidth={1.75} aria-hidden="true" />
-          <Tx k="home.seva.lead" /> <span className="text-home-gerua"><Tx k="home.seva.accent" /></span>
+          <Tx k="home.seva.lead" /> <span className="text-home-rose"><Tx k="home.seva.accent" /></span>
         </h2>
       </motion.div>
 

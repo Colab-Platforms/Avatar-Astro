@@ -151,7 +151,7 @@ export default function ChatWindow({ sessionId, role, onBack, basePath = "/chat"
 
   if (isLoading) {
     return (
-      <div className="flex h-full items-center justify-center text-[#6B4A37]">
+      <div className="flex h-full items-center justify-center text-[#805B58]">
         <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
       </div>
     );
@@ -199,11 +199,11 @@ export default function ChatWindow({ sessionId, role, onBack, basePath = "/chat"
   const peerPhotoUrl = role === "USER" ? session?.astrologerProfile?.profilePhotoUrl : session?.user?.profileImage;
 
   return (
-    <div className="relative flex h-full flex-col bg-[#FBF5EC]">
-      <header className="flex items-center justify-between gap-3 border-b border-[#592209]/15 bg-[#F5E9D6] px-4 py-3">
+    <div className="relative flex h-full flex-col bg-[#FFF8F3]">
+      <header className="flex items-center justify-between gap-3 border-b border-[#54202e]/15 bg-[#FCEAE1] px-4 py-3">
         <div className="flex min-w-0 items-center gap-3">
           {onBack && (
-            <button type="button" onClick={onBack} className="rounded-full p-1.5 text-[#592209] hover:bg-[#592209]/10 md:hidden" aria-label="Back">
+            <button type="button" onClick={onBack} className="rounded-full p-1.5 text-[#54202e] hover:bg-[#54202e]/10 md:hidden" aria-label="Back">
               <ArrowLeft className="h-5 w-5" aria-hidden="true" />
             </button>
           )}
@@ -211,20 +211,20 @@ export default function ChatWindow({ sessionId, role, onBack, basePath = "/chat"
             {peerPhotoUrl ? (
               <img src={peerPhotoUrl} alt={peerName} className="h-10 w-10 rounded-full object-cover" />
             ) : (
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#592209]/10 font-home-serif font-semibold text-[#592209]">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#54202e]/10 font-home-serif font-semibold text-[#54202e]">
                 {peerName.charAt(0).toUpperCase()}
               </span>
             )}
             {status === "ACTIVE" && (
               <span
-                className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[#F5E9D6] bg-emerald-500"
+                className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[#FCEAE1] bg-emerald-500"
                 aria-hidden="true"
               />
             )}
           </div>
           <div className="min-w-0">
-            <p className="truncate font-home-serif font-semibold text-[#301607]">{peerName}</p>
-            <p className="h-4 text-xs text-[#6B4A37]">
+            <p className="truncate font-home-serif font-semibold text-[#45232a]">{peerName}</p>
+            <p className="h-4 text-xs text-[#805B58]">
               {peerTyping && status === "ACTIVE" ? "typing…" : status === "ACTIVE" ? "Active now" : ""}
             </p>
           </div>
@@ -237,11 +237,11 @@ export default function ChatWindow({ sessionId, role, onBack, basePath = "/chat"
             </span>
           )}
           {status === "ACTIVE" && (
-            <span className="rounded-full bg-[#592209]/10 px-3 py-1 text-sm font-semibold text-[#592209]" aria-live="polite">
+            <span className="rounded-full bg-[#54202e]/10 px-3 py-1 text-sm font-semibold text-[#54202e]" aria-live="polite">
               {formatTime(remainingSeconds)}
               {/* Privacy Guard: User wallet balance is NEVER shown to astrologers */}
               {isPaid && role === "USER" && balancePaise != null && (
-                <span className="ml-1.5 font-normal text-[#6B4A37]">· {formatRupees(balancePaise)}</span>
+                <span className="ml-1.5 font-normal text-[#805B58]">· {formatRupees(balancePaise)}</span>
               )}
               {freeSecondsRemaining != null && freeSecondsRemaining > 0 && (
                 <span className="ml-1.5 font-normal text-emerald-800">· {freeSecondsRemaining}s free left</span>
@@ -252,7 +252,7 @@ export default function ChatWindow({ sessionId, role, onBack, basePath = "/chat"
             <button
               type="button"
               onClick={() => setEndConfirmOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#592209]/30 px-3 py-1.5 text-sm font-medium text-[#592209] hover:bg-[#592209]/10"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#54202e]/30 px-3 py-1.5 text-sm font-medium text-[#54202e] hover:bg-[#54202e]/10"
             >
               <PhoneOff className="h-4 w-4" aria-hidden="true" /> End
             </button>
@@ -290,9 +290,9 @@ export default function ChatWindow({ sessionId, role, onBack, basePath = "/chat"
 
       {/* Low balance banner with 1-click in-chat recharge */}
       {lowBalanceAlert && role === "USER" && status === "ACTIVE" && (
-        <div className="flex items-center justify-between border-b border-[#592209]/20 bg-[#F5E9D6] px-4 py-2 text-xs text-[#301607]">
+        <div className="flex items-center justify-between border-b border-[#54202e]/20 bg-[#FCEAE1] px-4 py-2 text-xs text-[#45232a]">
           <div className="flex items-center gap-1.5">
-            <Wallet className="h-4 w-4 text-[#592209] shrink-0" />
+            <Wallet className="h-4 w-4 text-[#54202e] shrink-0" />
             <span>
               Low balance ({formatTime(remainingSeconds)} remaining). Top up coins to keep chatting without interruption.
             </span>
@@ -300,7 +300,7 @@ export default function ChatWindow({ sessionId, role, onBack, basePath = "/chat"
           <button
             type="button"
             onClick={() => setRechargeOpen(true)}
-            className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#592209] px-2.5 py-1 text-xs font-semibold text-[#F5E9D6] transition hover:bg-[#431906]"
+            className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#54202e] px-2.5 py-1 text-xs font-semibold text-[#FCEAE1] transition hover:bg-[#431906]"
           >
             Recharge
           </button>
@@ -310,7 +310,7 @@ export default function ChatWindow({ sessionId, role, onBack, basePath = "/chat"
       {/* Messages History */}
       <div className="flex-1 overflow-y-auto px-4 py-4">
         {messages.length === 0 && status !== "REQUESTED" && (
-          <p className="pt-10 text-center text-sm text-[#6B4A37]">No messages yet.</p>
+          <p className="pt-10 text-center text-sm text-[#805B58]">No messages yet.</p>
         )}
         {messages.map((m, i) => {
           const prev = messages[i - 1];
@@ -326,7 +326,7 @@ export default function ChatWindow({ sessionId, role, onBack, basePath = "/chat"
             <div key={m.id}>
               {showDateSeparator && (
                 <div className="my-4 flex items-center justify-center">
-                  <span className="rounded-full bg-[#592209]/8 px-3 py-1 text-[11px] font-medium text-[#6B4A37]">
+                  <span className="rounded-full bg-[#54202e]/8 px-3 py-1 text-[11px] font-medium text-[#805B58]">
                     {dateSeparatorLabel(m.createdAt)}
                   </span>
                 </div>
@@ -338,7 +338,7 @@ export default function ChatWindow({ sessionId, role, onBack, basePath = "/chat"
                       (peerPhotoUrl ? (
                         <img src={peerPhotoUrl} alt="" className="h-6 w-6 rounded-full object-cover" />
                       ) : (
-                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#592209]/10 text-[10px] font-semibold text-[#592209]">
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#54202e]/10 text-[10px] font-semibold text-[#54202e]">
                           {peerName.charAt(0).toUpperCase()}
                         </span>
                       ))}
@@ -346,11 +346,11 @@ export default function ChatWindow({ sessionId, role, onBack, basePath = "/chat"
                 )}
                 <div
                   className={`max-w-[75%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed shadow-sm ${
-                    isMine ? "bg-[#592209] text-[#F5E9D6]" : "border border-[#592209]/15 bg-white text-[#2C1810]"
+                    isMine ? "bg-[#54202e] text-[#FCEAE1]" : "border border-[#54202e]/15 bg-white text-[#45232A]"
                   }`}
                 >
                   {m.content}
-                  <span className={`mt-1 block text-[10px] ${isMine ? "text-[#F5E9D6]/70" : "text-[#6B4A37]"}`}>
+                  <span className={`mt-1 block text-[10px] ${isMine ? "text-[#FCEAE1]/70" : "text-[#805B58]"}`}>
                     {new Date(m.createdAt).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}
                   </span>
                 </div>
@@ -369,29 +369,29 @@ export default function ChatWindow({ sessionId, role, onBack, basePath = "/chat"
 
       {status === "REQUESTED" ? (
         role === "USER" ? (
-          <div className="flex items-center justify-between gap-3 border-t border-[#592209]/15 bg-[#F5E9D6] p-3">
-            <span className="flex items-center gap-2 text-sm text-[#301607]">
-              <Loader2 className="h-4 w-4 animate-spin text-[#592209]" aria-hidden="true" />
+          <div className="flex items-center justify-between gap-3 border-t border-[#54202e]/15 bg-[#FCEAE1] p-3">
+            <span className="flex items-center gap-2 text-sm text-[#45232a]">
+              <Loader2 className="h-4 w-4 animate-spin text-[#54202e]" aria-hidden="true" />
               Waiting for {peerName} to accept…
               {requestCountdown != null && (
-                <span className="font-semibold text-[#592209]">({formatTime(requestCountdown)} remaining)</span>
+                <span className="font-semibold text-[#54202e]">({formatTime(requestCountdown)} remaining)</span>
               )}
             </span>
             <button
               type="button"
               onClick={handleCancelRequest}
               disabled={requestActionPending}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#592209]/30 px-3 py-1.5 text-sm font-medium text-[#592209] transition hover:bg-[#592209]/10 disabled:opacity-50"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#54202e]/30 px-3 py-1.5 text-sm font-medium text-[#54202e] transition hover:bg-[#54202e]/10 disabled:opacity-50"
             >
               Cancel Request
             </button>
           </div>
         ) : (
-          <div className="flex items-center justify-between gap-3 border-t border-[#592209]/15 bg-[#F5E9D6] p-3">
-            <span className="text-sm font-medium text-[#301607]">
+          <div className="flex items-center justify-between gap-3 border-t border-[#54202e]/15 bg-[#FCEAE1] p-3">
+            <span className="text-sm font-medium text-[#45232a]">
               {peerName} wants to chat
               {requestCountdown != null && (
-                <span className="font-bold text-[#592209]"> ({formatTime(requestCountdown)} left)</span>
+                <span className="font-bold text-[#54202e]"> ({formatTime(requestCountdown)} left)</span>
               )}
               {" "}— nothing is charged until you accept.
             </span>
@@ -400,7 +400,7 @@ export default function ChatWindow({ sessionId, role, onBack, basePath = "/chat"
                 type="button"
                 onClick={handleReject}
                 disabled={requestActionPending}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#592209]/30 px-3 py-2 text-sm font-medium text-[#592209] transition hover:bg-[#592209]/10 disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#54202e]/30 px-3 py-2 text-sm font-medium text-[#54202e] transition hover:bg-[#54202e]/10 disabled:opacity-50"
               >
                 <X className="h-4 w-4" aria-hidden="true" /> Decline
               </button>
@@ -408,7 +408,7 @@ export default function ChatWindow({ sessionId, role, onBack, basePath = "/chat"
                 type="button"
                 onClick={handleAccept}
                 disabled={requestActionPending}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#592209] px-3 py-2 text-sm font-semibold text-[#F5E9D6] transition hover:bg-[#431906] disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#54202e] px-3 py-2 text-sm font-semibold text-[#FCEAE1] transition hover:bg-[#431906] disabled:opacity-50"
               >
                 <Check className="h-4 w-4" aria-hidden="true" /> Accept
               </button>
@@ -416,14 +416,14 @@ export default function ChatWindow({ sessionId, role, onBack, basePath = "/chat"
           </div>
         )
       ) : status === "ENDED" ? (
-        <div className="border-t border-[#592209]/15 bg-[#F5E9D6] p-5 text-center">
-          <div className="mx-auto max-w-sm rounded-2xl border border-[#592209]/15 bg-white p-4 text-left shadow-sm">
-            <div className="flex items-center justify-between border-b border-[#592209]/10 pb-3">
+        <div className="border-t border-[#54202e]/15 bg-[#FCEAE1] p-5 text-center">
+          <div className="mx-auto max-w-sm rounded-2xl border border-[#54202e]/15 bg-white p-4 text-left shadow-sm">
+            <div className="flex items-center justify-between border-b border-[#54202e]/10 pb-3">
               <div>
                 <p className="text-xs font-medium text-[#7A6658]">Consultation Summary</p>
-                <p className="font-home-serif text-sm font-bold text-[#301607]">{peerName}</p>
+                <p className="font-home-serif text-sm font-bold text-[#45232a]">{peerName}</p>
               </div>
-              <span className="rounded-full bg-[#592209]/10 px-2.5 py-1 text-[11px] font-semibold text-[#592209]">
+              <span className="rounded-full bg-[#54202e]/10 px-2.5 py-1 text-[11px] font-semibold text-[#54202e]">
                 {endedReason ? END_REASON_LABEL[endedReason] : "Session Ended"}
               </span>
             </div>
@@ -431,18 +431,18 @@ export default function ChatWindow({ sessionId, role, onBack, basePath = "/chat"
             <div className="mt-3 space-y-2 text-xs">
               <div className="flex items-center justify-between text-[#7A6658]">
                 <span>Duration Billed</span>
-                <span className="font-semibold text-[#301607]">{formatTime(session?.billedSeconds ?? 0)}</span>
+                <span className="font-semibold text-[#45232a]">{formatTime(session?.billedSeconds ?? 0)}</span>
               </div>
               <div className="flex items-center justify-between text-[#7A6658]">
                 <span>Coins Deducted</span>
-                <span className="font-semibold text-[#301607]">
+                <span className="font-semibold text-[#45232a]">
                   {session?.amountPaise ? `₹${(session.amountPaise / 100).toFixed(2)}` : "Free"}
                 </span>
               </div>
               {role === "USER" && balancePaise != null && (
-                <div className="flex items-center justify-between border-t border-[#592209]/10 pt-2 text-[#7A6658]">
+                <div className="flex items-center justify-between border-t border-[#54202e]/10 pt-2 text-[#7A6658]">
                   <span>Remaining Wallet Balance</span>
-                  <span className="font-semibold text-[#592209]">₹{(balancePaise / 100).toFixed(2)}</span>
+                  <span className="font-semibold text-[#54202e]">₹{(balancePaise / 100).toFixed(2)}</span>
                 </div>
               )}
             </div>
@@ -453,7 +453,7 @@ export default function ChatWindow({ sessionId, role, onBack, basePath = "/chat"
                   <button
                     type="button"
                     onClick={() => setRechargeOpen(true)}
-                    className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#592209] px-4 py-2.5 text-sm font-semibold text-[#F5E9D6] transition hover:bg-[#431906]"
+                    className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#54202e] px-4 py-2.5 text-sm font-semibold text-[#FCEAE1] transition hover:bg-[#431906]"
                   >
                     <Wallet className="h-4 w-4" /> Recharge & Continue
                   </button>
@@ -462,7 +462,7 @@ export default function ChatWindow({ sessionId, role, onBack, basePath = "/chat"
                     type="button"
                     onClick={chatAgain}
                     disabled={startingNew}
-                    className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#592209] px-4 py-2.5 text-sm font-semibold text-[#F5E9D6] transition hover:bg-[#431906] disabled:opacity-60"
+                    className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#54202e] px-4 py-2.5 text-sm font-semibold text-[#FCEAE1] transition hover:bg-[#431906] disabled:opacity-60"
                   >
                     {startingNew ? <Loader2 className="h-4 w-4 animate-spin" /> : <MessageCircle className="h-4 w-4" />}
                     Consult Again
@@ -473,7 +473,7 @@ export default function ChatWindow({ sessionId, role, onBack, basePath = "/chat"
           </div>
         </div>
       ) : (
-        <div className="flex items-center gap-2 border-t border-[#592209]/15 bg-[#F5E9D6] p-3">
+        <div className="flex items-center gap-2 border-t border-[#54202e]/15 bg-[#FCEAE1] p-3">
           <input
             value={draft}
             onChange={(e) => {
@@ -488,13 +488,13 @@ export default function ChatWindow({ sessionId, role, onBack, basePath = "/chat"
               }
             }}
             placeholder="Type your message…"
-            className="flex-1 rounded-xl border border-[#592209]/25 bg-white px-3.5 py-2.5 text-sm text-[#2C1810] placeholder:text-[#2C1810]/40 focus:border-[#592209] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#592209]/30"
+            className="flex-1 rounded-xl border border-[#54202e]/25 bg-white px-3.5 py-2.5 text-sm text-[#45232A] placeholder:text-[#45232A]/40 focus:border-[#54202e] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#54202e]/30"
           />
           <button
             type="button"
             onClick={handleSend}
             disabled={!draft.trim()}
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#592209] text-[#F5E9D6] transition hover:bg-[#431906] disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#54202e] text-[#FCEAE1] transition hover:bg-[#431906] disabled:cursor-not-allowed disabled:opacity-40"
             aria-label="Send message"
           >
             <Send className="h-4 w-4" aria-hidden="true" />
@@ -504,9 +504,9 @@ export default function ChatWindow({ sessionId, role, onBack, basePath = "/chat"
 
       {/* End Chat Confirmation Alert Dialog */}
       <AlertDialog open={endConfirmOpen} onOpenChange={setEndConfirmOpen}>
-        <AlertDialogContent className="border-[#592209]/20 bg-[#FBF5EC] text-[#301607] sm:rounded-2xl">
+        <AlertDialogContent className="border-[#54202e]/20 bg-[#FFF8F3] text-[#45232a] sm:rounded-2xl">
           <AlertDialogHeader>
-            <AlertDialogTitle className="font-home-serif text-lg font-bold text-[#301607]">
+            <AlertDialogTitle className="font-home-serif text-lg font-bold text-[#45232a]">
               End this consultation?
             </AlertDialogTitle>
             <AlertDialogDescription className="text-sm text-[#7A6658]">
@@ -514,7 +514,7 @@ export default function ChatWindow({ sessionId, role, onBack, basePath = "/chat"
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="mt-4 flex gap-2">
-            <AlertDialogCancel className="border-[#592209]/30 text-[#592209] hover:bg-[#592209]/10">
+            <AlertDialogCancel className="border-[#54202e]/30 text-[#54202e] hover:bg-[#54202e]/10">
               Continue Chatting
             </AlertDialogCancel>
             <AlertDialogAction
@@ -522,7 +522,7 @@ export default function ChatWindow({ sessionId, role, onBack, basePath = "/chat"
                 setEndConfirmOpen(false);
                 endChat();
               }}
-              className="bg-[#592209] text-[#F5E9D6] hover:bg-[#431906]"
+              className="bg-[#54202e] text-[#FCEAE1] hover:bg-[#431906]"
             >
               End Consultation
             </AlertDialogAction>
@@ -541,7 +541,7 @@ export default function ChatWindow({ sessionId, role, onBack, basePath = "/chat"
       />
       {startingNew && (
         <div className="absolute inset-0 flex items-center justify-center bg-white/60">
-          <Loader2 className="h-6 w-6 animate-spin text-[#592209]" aria-hidden="true" />
+          <Loader2 className="h-6 w-6 animate-spin text-[#54202e]" aria-hidden="true" />
         </div>
       )}
     </div>

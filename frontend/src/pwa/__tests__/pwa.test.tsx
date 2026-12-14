@@ -151,7 +151,7 @@ describe("manifest and page wiring", () => {
   it("index.html links the manifest, theme colour and Apple icon", () => {
     const html = read("index.html");
     expect(html).toMatch(/rel="manifest" href="\/manifest\.webmanifest"/);
-    expect(html).toMatch(/name="theme-color" content="#803003"/);
+    expect(html).toMatch(/name="theme-color" content="#722e40"/);
     expect(html).toMatch(/rel="apple-touch-icon"/);
   });
 

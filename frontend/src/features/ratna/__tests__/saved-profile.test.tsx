@@ -33,7 +33,7 @@ const renderApp = () =>
       </MemoryRouter>
     </QueryClientProvider>,
   );
-const calculate = () => fireEvent.click(screen.getByRole("button", { name: "CALCULATE MY RATNA" }));
+const calculate = () => fireEvent.click(screen.getByRole("button", { name: "FIND MY GEMSTONE" }));
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -162,6 +162,6 @@ describe("loading", () => {
     hook.isLoading = true;
     renderApp();
     expect(screen.getByRole("status")).toHaveTextContent(/loading your saved details/i);
-    expect(screen.getByRole("button", { name: "CALCULATE MY RATNA" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "FIND MY GEMSTONE" })).toBeDisabled();
   });
 });

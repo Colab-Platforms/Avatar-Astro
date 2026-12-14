@@ -39,7 +39,7 @@ export default function AnnouncementBar() {
   );
 
   return (
-    <div role="region" aria-label="Announcement" className="fixed inset-x-0 bottom-0 z-[60] flex items-center justify-center gap-3 bg-[#803003] px-10 py-2.5 text-center text-sm text-[#F5E9D6] shadow-[0_-2px_12px_rgba(0,0,0,0.2)]">
+    <div role="region" aria-label="Announcement" className="fixed inset-x-0 bottom-0 z-[60] flex items-center justify-center gap-3 bg-[#722e40] px-10 py-2.5 text-center text-sm text-[#FCEAE1] shadow-[0_-2px_12px_rgba(0,0,0,0.2)]">
       {href ? (
         href.startsWith("/") ? <Link to={href} className="underline-offset-2 hover:underline">{text}</Link> : <a href={href} target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline">{text}</a>
       ) : <span>{text}</span>}

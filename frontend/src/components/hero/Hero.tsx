@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import Tx from "@/i18n/Tx";
 import { ArrowRight } from "lucide-react";
@@ -16,6 +17,25 @@ const NEXT_SECTION_ID = "astrology-tools";
 const Hero = () => {
   const { isPathDisabled } = useFeatureFlags();
   const reduceMotion = useReducedMotion();
+  const artRef = useRef<HTMLDivElement>(null);
+
+  // As the page scrolls, the artwork fades and drifts a little (never the text). One rAF per frame, passive listener.
+  useEffect(() => {
+    const el = artRef.current;
+    if (!el || reduceMotion) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const h = el.offsetHeight || window.innerHeight;
+      const p = Math.min(1, Math.max(0, window.scrollY / (h * 0.9)));
+      el.style.opacity = String(1 - p * 0.75);
+      el.style.transform = `translate3d(0, ${(p * 36).toFixed(1)}px, 0) scale(${(1 + p * 0.03).toFixed(3)})`;
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { window.removeEventListener("scroll", onScroll); if (frame) cancelAnimationFrame(frame); el.style.opacity = ""; el.style.transform = ""; };
+  }, [reduceMotion]);
 
   const scrollToNext = (e: React.MouseEvent<HTMLElement>) => {
     const el = document.getElementById(NEXT_SECTION_ID);
@@ -27,11 +47,12 @@ const Hero = () => {
 
   return (
     <section
-      className="relative isolate flex w-full flex-col overflow-hidden bg-home-parchment lg:min-h-[max(620px,calc(100svh-2rem))]"
+      className="relative isolate flex w-full flex-col overflow-hidden bg-transparent lg:min-h-[max(620px,calc(100svh-2rem))]"
       aria-label="Introduction"
     >
       {/* ── Artwork ─────────────────────────────────────────────── */}
-      <div className="relative order-first h-[min(62vw,360px)] w-full shrink-0 overflow-hidden lg:absolute lg:inset-0 lg:-z-10 lg:h-auto">
+      {/* hero-wave: the artwork ends in a soft wave that flows into the page instead of a straight edge */}
+      <div ref={artRef} className="hero-wave relative order-first h-[min(62vw,360px)] w-full shrink-0 overflow-hidden lg:absolute lg:inset-0 lg:-z-10 lg:h-auto">
         <div className="hero-art" aria-hidden="true">
           <div className="hero-art-inner">
             <img
@@ -51,13 +72,13 @@ const Hero = () => {
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 hidden lg:block"
-          style={{ background: "linear-gradient(90deg, #F5E9D6 0%, rgba(245,233,214,0.95) 34%, rgba(245,233,214,0.68) 52%, rgba(245,233,214,0) 72%)" }}
+          style={{ background: "linear-gradient(90deg, #FCEAE1 0%, rgba(252, 234, 225,0.95) 34%, rgba(252, 234, 225,0.68) 52%, rgba(252, 234, 225,0) 72%)" }}
         />
         {/* mobile / tablet: fade the band into the page */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 lg:hidden"
-          style={{ background: "linear-gradient(to bottom, rgba(245,233,214,0), #F5E9D6)" }}
+          style={{ background: "linear-gradient(to bottom, rgba(252, 234, 225,0), #FCEAE1)" }}
         />
       </div>
 
@@ -67,7 +88,7 @@ const Hero = () => {
           <h1 className="hl-serif t-hero mb-5 text-home-ink lg:mb-7 lg:whitespace-nowrap">
             <span className="block"><Tx k="home.hero.line1" /></span>
             <span className="block"><Tx k="home.hero.line2" /></span>
-            <span className="block text-home-gerua"><Tx k="home.hero.line3" /></span>
+            <span className="block text-home-rose"><Tx k="home.hero.line3" /></span>
           </h1>
 
           <p className="mb-6 max-w-[34rem] font-home-sans t-lead text-home-muted lg:mb-7">

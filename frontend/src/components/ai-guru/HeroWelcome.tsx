@@ -18,7 +18,7 @@ const HeroWelcome = ({ name }: HeroWelcomeProps) => {
       <motion.div
         className="absolute inset-0 rounded-full"
         style={{
-          background: "radial-gradient(circle, rgba(89,34,9,0.35) 0%, transparent 70%)",
+          background: "radial-gradient(circle, rgba(84, 32, 46,0.35) 0%, transparent 70%)",
         }}
         animate={{ opacity: [0.5, 0.9, 0.5] }}
         transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
@@ -39,7 +39,7 @@ const HeroWelcome = ({ name }: HeroWelcomeProps) => {
           return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#F5C76E" strokeOpacity="0.4" strokeWidth="1" />;
         })}
       </motion.svg>
-      <div className="relative flex h-20 w-20 items-center justify-center rounded-full border border-[#592209]/40 bg-[#FBF5EC] text-4xl text-[#301607] shadow-[0_0_40px_rgba(255,157,77,0.4)]">
+      <div className="relative flex h-20 w-20 items-center justify-center rounded-full border border-[#54202e]/40 bg-[#FFF8F3] text-4xl text-[#45232a] shadow-[0_0_40px_rgba(255,157,77,0.4)]">
         ॐ
       </div>
     </motion.div>

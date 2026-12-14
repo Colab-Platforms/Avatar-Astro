@@ -1,7 +1,7 @@
 @keyframes ratna-spin { to { transform: rotate(360deg); } }
 @keyframes ratna-pulse {
-  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 10px rgba(229,138,69,0.35)); }
-  50% { transform: scale(1.06); filter: drop-shadow(0 0 22px rgba(229,138,69,0.7)); }
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 10px rgba(185, 111, 88,0.35)); }
+  50% { transform: scale(1.06); filter: drop-shadow(0 0 22px rgba(185, 111, 88,0.7)); }
 }
 @keyframes ratna-twinkle { 0%, 100% { opacity: 0.2; } 50% { opacity: 0.95; } }
 
@@ -22,26 +22,26 @@
   width: 100%;
   min-height: 48px;
   border-radius: 12px;
-  border: 1.5px solid rgba(89, 34, 9, 0.55);
-  background-color: #FBF5EC;
+  border: 1.5px solid rgba(84, 32, 46, 0.55);
+  background-color: #FFF8F3;
   padding: 0 14px;
-  color: #301607;
+  color: #45232a;
   font-size: 1.05rem;
   /* light scheme: the browser's own date/time/select chrome must not render white-on-cream */
   color-scheme: light;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
-.ratna-input::placeholder { color: #6B4A37; opacity: 0.85; }
+.ratna-input::placeholder { color: #805B58; opacity: 0.85; }
 .ratna-input:hover:not(:disabled):not(:focus),
-.ratna-select:hover:not(:disabled):not(:focus) { border-color: #592209; background-color: #FFFAF2; }
+.ratna-select:hover:not(:disabled):not(:focus) { border-color: #54202e; background-color: #FFFAF2; }
 .ratna-input:focus,
-.ratna-select:focus { outline: none; border-color: #592209; box-shadow: 0 0 0 3px rgba(229, 138, 69, 0.45); background-color: #FFFAF2; }
+.ratna-select:focus { outline: none; border-color: #54202e; box-shadow: 0 0 0 3px rgba(185, 111, 88, 0.45); background-color: #FFFAF2; }
 .ratna-input:focus-visible,
 .ratna-select:focus-visible { outline: 2px solid transparent; }
 .ratna-input:disabled,
 .ratna-select:disabled {
-  background-color: #EBDDC6; color: #6B4A37; border-color: rgba(89, 34, 9, 0.3); cursor: not-allowed;
-  -webkit-text-fill-color: #6B4A37;
+  background-color: #EBDDC6; color: #805B58; border-color: rgba(84, 32, 46, 0.3); cursor: not-allowed;
+  -webkit-text-fill-color: #805B58;
 }
 .ratna-input[aria-invalid="true"],
 .ratna-select[aria-invalid="true"] { border-color: #9B2C1D; background-color: #FFF6F1; }
@@ -52,53 +52,53 @@
 .ratna-input[type="date"],
 .ratna-input[type="time"] { padding-right: 8px; }
 .ratna-input[type="date"]::-webkit-datetime-edit,
-.ratna-input[type="time"]::-webkit-datetime-edit { color: #301607; padding: 0; }
+.ratna-input[type="time"]::-webkit-datetime-edit { color: #45232a; padding: 0; }
 .ratna-input[type="date"]::-webkit-datetime-edit-fields-wrapper,
-.ratna-input[type="time"]::-webkit-datetime-edit-fields-wrapper { color: #301607; }
+.ratna-input[type="time"]::-webkit-datetime-edit-fields-wrapper { color: #45232a; }
 .ratna-input[type="date"]::-webkit-datetime-edit-text,
-.ratna-input[type="time"]::-webkit-datetime-edit-text { color: #6B4A37; padding: 0 2px; }
+.ratna-input[type="time"]::-webkit-datetime-edit-text { color: #805B58; padding: 0 2px; }
 .ratna-input[type="date"]::-webkit-datetime-edit-month-field:focus,
 .ratna-input[type="date"]::-webkit-datetime-edit-day-field:focus,
 .ratna-input[type="date"]::-webkit-datetime-edit-year-field:focus,
 .ratna-input[type="time"]::-webkit-datetime-edit-hour-field:focus,
 .ratna-input[type="time"]::-webkit-datetime-edit-minute-field:focus,
-.ratna-input[type="time"]::-webkit-datetime-edit-ampm-field:focus { background: #E58A45; color: #301607; border-radius: 4px; outline: none; }
+.ratna-input[type="time"]::-webkit-datetime-edit-ampm-field:focus { background: #B96F58; color: #45232a; border-radius: 4px; outline: none; }
 .ratna-input[type="date"]::-webkit-calendar-picker-indicator,
 .ratna-input[type="time"]::-webkit-calendar-picker-indicator {
   width: 26px; height: 26px; padding: 4px; margin-left: 4px; border-radius: 8px; cursor: pointer; opacity: 1;
   background-color: transparent; background-repeat: no-repeat; background-position: center; background-size: 20px 20px;
 }
-.ratna-input[type="date"]::-webkit-calendar-picker-indicator { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23592209' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16.5' rx='2.5'/%3E%3Cpath d='M3 10h18M8 2.5v4M16 2.5v4'/%3E%3C/svg%3E"); }
-.ratna-input[type="time"]::-webkit-calendar-picker-indicator { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23592209' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M12 6.5V12l3.5 2'/%3E%3C/svg%3E"); }
+.ratna-input[type="date"]::-webkit-calendar-picker-indicator { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2354202E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16.5' rx='2.5'/%3E%3Cpath d='M3 10h18M8 2.5v4M16 2.5v4'/%3E%3C/svg%3E"); }
+.ratna-input[type="time"]::-webkit-calendar-picker-indicator { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2354202E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M12 6.5V12l3.5 2'/%3E%3C/svg%3E"); }
 .ratna-input[type="date"]::-webkit-calendar-picker-indicator:hover,
-.ratna-input[type="time"]::-webkit-calendar-picker-indicator:hover { background-color: rgba(229, 138, 69, 0.25); }
+.ratna-input[type="time"]::-webkit-calendar-picker-indicator:hover { background-color: rgba(185, 111, 88, 0.25); }
 .ratna-input:disabled::-webkit-calendar-picker-indicator { opacity: 0.45; cursor: not-allowed; }
 
 /* Native selects (for any Ratna Jyotish form that uses one): cream field, brown arrow, orange selected option */
 .ratna-select {
   appearance: none; -webkit-appearance: none; -moz-appearance: none; cursor: pointer;
   padding-right: 44px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23592209' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2354202E' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 14px center; background-size: 16px 16px;
 }
-.ratna-select option { background: #FBF5EC; color: #301607; padding: 8px 12px; }
+.ratna-select option { background: #FFF8F3; color: #45232a; padding: 8px 12px; }
 .ratna-select option:hover,
 .ratna-select option:focus,
-.ratna-select option:checked { background: #E58A45 linear-gradient(#E58A45, #E58A45); color: #301607; }
+.ratna-select option:checked { background: #B96F58 linear-gradient(#B96F58, #B96F58); color: #45232a; }
 .ratna-select option:disabled { color: #8A6E5B; }
 
 /* Birthplace listbox */
-.ratna-listbox { background: #FBF5EC; border: 1.5px solid rgba(89, 34, 9, 0.55); border-radius: 12px; box-shadow: 0 12px 28px rgba(89, 34, 9, 0.18); }
-.ratna-option { color: #301607; }
-.ratna-option:hover { background: rgba(229, 138, 69, 0.2); }
-.ratna-option[aria-selected="true"] { background: #E58A45; color: #301607; font-weight: 600; }
-.ratna-combo-chevron { position: absolute; right: 14px; top: 24px; width: 16px; height: 16px; transform: translateY(-50%); pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23592209' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E") center / 16px 16px no-repeat; }
+.ratna-listbox { background: #FFF8F3; border: 1.5px solid rgba(84, 32, 46, 0.55); border-radius: 12px; box-shadow: 0 12px 28px rgba(84, 32, 46, 0.18); }
+.ratna-option { color: #45232a; }
+.ratna-option:hover { background: rgba(185, 111, 88, 0.2); }
+.ratna-option[aria-selected="true"] { background: #B96F58; color: #45232a; font-weight: 600; }
+.ratna-combo-chevron { position: absolute; right: 14px; top: 24px; width: 16px; height: 16px; transform: translateY(-50%); pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2354202E' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E") center / 16px 16px no-repeat; }
 
 .ratna-card {
-  border: 1px solid rgba(89, 34, 9, 0.22);
-  background: #FBF5EC;
+  border: 1px solid rgba(84, 32, 46, 0.22);
+  background: #FFF8F3;
   border-radius: 16px;
-  box-shadow: 0 2px 14px rgba(89, 34, 9, 0.06);
+  box-shadow: 0 2px 14px rgba(84, 32, 46, 0.06);
 }
 .ratna-btn {
   min-height: 52px;
@@ -106,23 +106,23 @@
   padding: 0 28px;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: #F5E9D6;
-  background: #592209;
+  color: #FCEAE1;
+  background: #54202e;
   transition: background-color 0.15s ease, box-shadow 0.15s ease;
 }
-.ratna-btn:hover:not(:disabled) { background: #461B07; }
+.ratna-btn:hover:not(:disabled) { background: #722E40; }
 .ratna-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-.ratna-btn:focus-visible, .ratna-link:focus-visible { outline: 2px solid #E58A45; outline-offset: 2px; }
+.ratna-btn:focus-visible, .ratna-link:focus-visible { outline: 2px solid #B96F58; outline-offset: 2px; }
 .ratna-btn-ghost {
   min-height: 48px;
   border-radius: 12px;
   padding: 0 22px;
-  border: 1.5px solid rgba(89, 34, 9, 0.55);
-  color: #592209;
+  border: 1.5px solid rgba(84, 32, 46, 0.55);
+  color: #54202e;
   background: transparent;
 }
-.ratna-btn-ghost:hover { background: rgba(229, 138, 69, 0.18); border-color: #592209; }
-.ratna-btn-ghost:focus-visible { outline: 2px solid #E58A45; outline-offset: 2px; }
+.ratna-btn-ghost:hover { background: rgba(185, 111, 88, 0.18); border-color: #54202e; }
+.ratna-btn-ghost:focus-visible { outline: 2px solid #B96F58; outline-offset: 2px; }
 
 /* ---- Results page ---------------------------------------------------- */
 /* Everything below is transform/opacity only, so it stays on the compositor. */
@@ -139,29 +139,29 @@
 
 .ratna-hero-glow {
   position: absolute; inset: -20% 10% auto; height: 120%; z-index: -1;
-  background: radial-gradient(ellipse at 50% 30%, rgba(229,138,69,0.16), transparent 62%);
+  background: radial-gradient(ellipse at 50% 30%, rgba(185, 111, 88,0.16), transparent 62%);
 }
 
-.ratna-gem-card { position: relative; overflow: hidden; border-color: rgba(229,138,69,0.45); }
+.ratna-gem-card { position: relative; overflow: hidden; border-color: rgba(185, 111, 88,0.45); }
 .ratna-gem-card::after {
   content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 38%; pointer-events: none;
-  background: linear-gradient(100deg, transparent, rgba(229,138,69,0.09), transparent);
+  background: linear-gradient(100deg, transparent, rgba(185, 111, 88,0.09), transparent);
   animation: ratna-shimmer 11s ease-in-out infinite;
 }
 
 .ratna-lift { transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease; }
-.ratna-lift:hover { transform: translateY(-4px); border-color: rgba(229,138,69,0.6); box-shadow: 0 10px 28px rgba(89,34,9,0.2); }
+.ratna-lift:hover { transform: translateY(-4px); border-color: rgba(185, 111, 88,0.6); box-shadow: 0 10px 28px rgba(84, 32, 46,0.2); }
 .ratna-lift img { transition: transform 0.5s ease; }
 .ratna-lift:hover img { transform: scale(1.05); }
 
-.ratna-acc { border: 1px solid rgba(229,138,69,0.3); border-radius: 12px; background: #FBF5EC; }
+.ratna-acc { border: 1px solid rgba(185, 111, 88,0.3); border-radius: 12px; background: #FFF8F3; }
 .ratna-acc-btn {
   display: flex; width: 100%; min-height: 52px; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 10px 16px; text-align: left; font-size: 1.1rem; font-weight: 600; color: #6B4A37; border-radius: 12px;
+  padding: 10px 16px; text-align: left; font-size: 1.1rem; font-weight: 600; color: #805B58; border-radius: 12px;
 }
-.ratna-acc-btn:focus-visible { outline: 2px solid #E58A45; outline-offset: 2px; }
+.ratna-acc-btn:focus-visible { outline: 2px solid #B96F58; outline-offset: 2px; }
 .ratna-acc-chev {
-  width: 10px; height: 10px; flex: none; border-right: 2px solid #E58A45; border-bottom: 2px solid #E58A45;
+  width: 10px; height: 10px; flex: none; border-right: 2px solid #B96F58; border-bottom: 2px solid #B96F58;
   transform: rotate(45deg); transition: transform 0.3s ease;
 }
 .ratna-acc[data-open="true"] .ratna-acc-chev { transform: rotate(-135deg); }
@@ -178,4 +178,79 @@
   .ratna-reveal, .ratna-glow, .ratna-float, .ratna-ring, .ratna-gem-card::after { animation: none; }
   .ratna-lift, .ratna-lift img, .ratna-acc-chev, .ratna-acc-panel { transition: none; }
   .ratna-lift:hover, .ratna-lift:hover img { transform: none; }
+}
+
+/* Birth-details form card on the two-column page: cream/peach surface, thin rose-gold border, soft shadow */
+.ratna-form-card {
+  border-color: #EBCBBE;
+  border-radius: 20px;
+  background: #FFF4EC;
+  box-shadow: 0 14px 40px rgba(84, 32, 46, 0.1), 0 2px 6px rgba(84, 32, 46, 0.05);
+}
+.ratna-form-card .ratna-input,
+.ratna-form-card .ratna-select { min-height: 46px; font-size: 0.95rem; border-width: 1.5px; border-radius: 12px; }
+@media (min-width: 640px) { .ratna-form-card { padding: 24px; } }
+@media (min-width: 1280px) { .ratna-form-card { padding: 28px; } }
+
+/* ── Navratna visual: light-only overlays on the supplied artwork ───────────────────────────── */
+.nv-wheel {
+  border-radius: 9999px; overflow: hidden;
+  -webkit-mask-image: radial-gradient(circle closest-side, transparent 38%, #000 44%, #000 86%, transparent 100%);
+  mask-image: radial-gradient(circle closest-side, transparent 38%, #000 44%, #000 86%, transparent 100%);
+  animation: nv-spin 260s linear infinite; will-change: transform;
+}
+.nv-sun {
+  background: radial-gradient(circle, rgba(255, 205, 100, 0.5) 0%, rgba(255, 190, 90, 0.2) 45%, rgba(255, 190, 90, 0) 70%); animation: nv-pulse 6s ease-in-out infinite;
+}
+.nv-rays {
+  background: repeating-conic-gradient(from 0deg, rgba(214, 160, 70, 0.55) 0deg 2.5deg, rgba(214, 160, 70, 0) 2.5deg 15deg);
+  -webkit-mask-image: radial-gradient(circle closest-side, transparent 30%, #000 42%, transparent 100%);
+  mask-image: radial-gradient(circle closest-side, transparent 30%, #000 42%, transparent 100%);
+  opacity: 0.3; animation: nv-spin-rev 180s linear infinite; will-change: transform;
+}
+.nv-glow { opacity: 0.25; animation: nv-gem 8s ease-in-out infinite; }
+.nv-glint {
+  left: -60%; opacity: 0; mix-blend-mode: screen;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0) 100%);
+  transform: skewX(-18deg); will-change: transform; animation: nv-glint 9s ease-in-out infinite;
+}
+.nv-star { opacity: 0.15; box-shadow: 0 0 6px 1px rgba(214, 160, 70, 0.6); animation: nv-twinkle 5s ease-in-out infinite; }
+.nv-drift {
+  background: radial-gradient(circle at 50% 50%, rgba(255, 190, 140, 0.55) 0%, rgba(255, 190, 140, 0) 38%);
+  opacity: 0.4; animation: nv-drift 40s ease-in-out infinite alternate; will-change: transform;
+}
+.nv-border {
+  padding: 1.6%;
+  background: linear-gradient(115deg, rgba(201, 150, 63, 0) 38%, rgba(201, 150, 63, 0.8) 50%, rgba(201, 150, 63, 0) 62%) 0 0 / 300% 100%;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0.8; animation: nv-shimmer 14s linear infinite;
+}
+@keyframes nv-spin { to { transform: rotate(360deg); } }
+@keyframes nv-spin-rev { to { transform: rotate(-360deg); } }
+@keyframes nv-pulse { 0%, 100% { opacity: 0.45; transform: scale(0.94); } 50% { opacity: 0.95; transform: scale(1.06); } }
+@keyframes nv-gem { 0%, 100% { opacity: 0.2; } 50% { opacity: 0.85; } }
+@keyframes nv-glint { 0%, 55% { transform: translateX(0) skewX(-18deg); opacity: 0; } 65% { opacity: 0.7; } 85%, 100% { transform: translateX(380%) skewX(-18deg); opacity: 0; } }
+@keyframes nv-twinkle { 0%, 100% { opacity: 0.12; transform: scale(0.8); } 50% { opacity: 0.95; transform: scale(1.25); } }
+@keyframes nv-drift { from { transform: translate3d(-12%, -8%, 0); } to { transform: translate3d(12%, 8%, 0); } }
+@keyframes nv-shimmer { from { background-position: 100% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .nv-wheel, .nv-sun, .nv-rays, .nv-glow, .nv-glint, .nv-star, .nv-drift, .nv-border { animation: none; }
+  .nv-glow { opacity: 0.35; } .nv-star { opacity: 0.5; } .nv-glint { display: none; }
+}
+
+/* Immersive version: no card. The glow and disc sit behind transparent artwork, so the page background flows through. */
+.nv-halo { background: radial-gradient(circle at 50% 50%, rgba(255, 214, 160, 0.55) 0%, rgba(252, 200, 160, 0.28) 38%, rgba(252, 200, 160, 0) 68%); pointer-events: none; animation: nv-breathe 12s ease-in-out infinite; }
+.nv-disc { border-radius: 9999px; background: radial-gradient(circle, rgba(255, 248, 238, 0.85) 0%, rgba(255, 244, 232, 0.6) 62%, rgba(255, 244, 232, 0) 100%); pointer-events: none; }
+.nv-orbit { animation: nv-spin 140s linear infinite; will-change: transform; }
+.nv-mote { background: #D9A441; box-shadow: 0 0 6px 1px rgba(217, 164, 65, 0.65); opacity: 0.2; transform: translate(-50%, -50%); animation: nv-twinkle 6s ease-in-out infinite; }
+@keyframes nv-breathe { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .nv-halo, .nv-orbit, .nv-mote { animation: none; } .nv-orbit { display: none; } }
+
+/* Form card (desktop): rounded pearl-cream card, comfortable labels and controls */
+@media (min-width: 1024px) {
+  .ratna-form-compact { padding: 26px 28px !important; border-radius: 22px; box-shadow: 0 16px 44px rgba(84, 32, 46, 0.11), 0 2px 6px rgba(84, 32, 46, 0.05); }
+  .ratna-form-compact .ratna-input, .ratna-form-compact .ratna-select { min-height: 46px; font-size: 0.95rem; padding-left: 14px; border-radius: 12px; }
+  .ratna-form-compact .ratna-btn { min-height: 50px; font-size: 0.95rem; border-radius: 999px; }
+  .ratna-form-compact label { font-size: 0.95rem; }
 }

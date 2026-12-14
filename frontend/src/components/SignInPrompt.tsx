@@ -75,12 +75,12 @@ const SignInPrompt = () => {
   return (
     <Dialog open={open} onOpenChange={(o) => !o && hide()}>
       <DialogContent
-        className="max-h-[92vh] w-[calc(100%-2rem)] max-w-md overflow-y-auto border-[#592209]/30 bg-[#FBF5EC] text-[#301607]"
+        className="max-h-[92vh] w-[calc(100%-2rem)] max-w-md overflow-y-auto border-[#54202e]/30 bg-[#FFF8F3] text-[#45232a]"
         data-testid="signin-gate"
       >
         <DialogHeader>
-          <DialogTitle className="text-xl text-[#592209]">Your cosmic insights are ready to be unlocked.</DialogTitle>
-          <DialogDescription className="text-[#4A2E1F]">
+          <DialogTitle className="text-xl text-[#54202e]">Your cosmic insights are ready to be unlocked.</DialogTitle>
+          <DialogDescription className="text-[#805B58]">
             Please log in or create an account to view your personalized results. What you entered is kept, and your result
             will be prepared as soon as you sign in.
           </DialogDescription>
@@ -90,7 +90,7 @@ const SignInPrompt = () => {
           <AuthTextField label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register("email")} />
           <PasswordField label="Password" autoComplete="current-password" error={errors.password?.message} {...register("password")} />
           <div className="flex justify-end">
-            <Link to="/forgot-password" state={{ from }} onClick={hide} className="text-xs text-[#592209] underline underline-offset-2">
+            <Link to="/forgot-password" state={{ from }} onClick={hide} className="text-xs text-[#54202e] underline underline-offset-2">
               Forgot password?
             </Link>
           </div>
@@ -106,11 +106,11 @@ const SignInPrompt = () => {
           to="/register"
           state={{ from }}
           onClick={hide}
-          className="block rounded-lg border border-[#592209]/50 px-5 py-3 text-center text-sm font-bold uppercase tracking-wider text-[#592209] hover:bg-[#592209]/10"
+          className="block rounded-lg border border-[#54202e]/50 px-5 py-3 text-center text-sm font-bold uppercase tracking-wider text-[#54202e] hover:bg-[#54202e]/10"
         >
           Create Account
         </Link>
-        <button type="button" onClick={hide} className="text-center text-sm text-[#6B4A37] underline underline-offset-2 hover:text-[#301607]">
+        <button type="button" onClick={hide} className="text-center text-sm text-[#805B58] underline underline-offset-2 hover:text-[#45232a]">
           Not now
         </button>
       </DialogContent>

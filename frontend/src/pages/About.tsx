@@ -47,7 +47,7 @@ const About = () => {
   });
 
   return (
-    <div className="relative z-10 pt-24 font-home-sans text-[#301607] md:pt-28">
+    <div className="relative z-10 pt-24 font-home-sans text-[#45232a] md:pt-28">
       {/* Hero */}
       <header>
         <Wrap className="grid items-center gap-10 pb-14 pt-6 md:pb-20 md:pt-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
@@ -56,7 +56,7 @@ const About = () => {
             <h1 className="t-hero">
               Vedic astrology, explained with clarity and care
             </h1>
-            <p className="mt-6 max-w-[36rem] text-lg leading-[1.75] text-[#4A2E1F]">
+            <p className="mt-6 max-w-[36rem] text-lg leading-[1.75] text-[#805B58]">
               MyBhagya is an Indian astrology and spiritual guidance platform. We follow traditional Vedic principles
               and explain the results in simple language, for beginners and experienced readers alike.
             </p>
@@ -73,14 +73,14 @@ const About = () => {
               height={600}
               loading="eager"
               decoding="async"
-              className="relative aspect-[4/3] w-full object-cover shadow-[0_18px_40px_rgba(89,34,9,0.18)]"
+              className="relative aspect-[4/3] w-full object-cover shadow-[0_18px_40px_rgba(84,32,46,0.18)]"
             />
           </figure>
         </Wrap>
       </header>
 
       {/* Story + Purpose */}
-      <section aria-labelledby="story-h" className="border-y border-[#E0C8B0] bg-[#FBF5EC]">
+      <section aria-labelledby="story-h" className="border-y border-[#EBCBBE] bg-[#FFF8F3]">
         <Wrap className="py-14 md:py-20">
           <div className="grid gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
             <div>
@@ -89,21 +89,21 @@ const About = () => {
                 Why MyBhagya exists
               </h2>
             </div>
-            <p className="text-lg leading-[1.8] text-[#4A2E1F]">
+            <p className="text-lg leading-[1.8] text-[#805B58]">
               For many Indian families, the Kundli is part of life, yet the chart itself often stays hard to read.
               MyBhagya keeps the substance of Vedic astrology and uses technology to make it clear, so your chart is
               something you can explore and understand yourself.
             </p>
           </div>
 
-          <ol className="mt-12 grid gap-px overflow-hidden border border-[#E0C8B0] bg-[#E0C8B0] md:grid-cols-3" aria-label="Our purpose">
+          <ol className="mt-12 grid gap-px overflow-hidden border border-[#EBCBBE] bg-[#EBCBBE] md:grid-cols-3" aria-label="Our purpose">
             {PURPOSE.map((p, i) => (
-              <li key={p.t} className="bg-[#F5E9D6] p-6 sm:p-7">
+              <li key={p.t} className="bg-[#FCEAE1] p-6 sm:p-7">
                 <span className="font-home-serif text-sm font-semibold text-[#A0471B]" aria-hidden="true">
                   0{i + 1}
                 </span>
                 <h3 className="mt-1 font-home-serif text-xl font-semibold">{p.t}</h3>
-                <p className="mt-2 leading-[1.7] text-[#4A2E1F]">{p.b}</p>
+                <p className="mt-2 leading-[1.7] text-[#805B58]">{p.b}</p>
               </li>
             ))}
           </ol>
@@ -119,7 +119,7 @@ const About = () => {
               What guides every reading
             </h2>
           </div>
-          <ol className="divide-y divide-[#E0C8B0] border-y border-[#E0C8B0]">
+          <ol className="divide-y divide-[#EBCBBE] border-y border-[#EBCBBE]">
             {PHILOSOPHY.map((p, i) => (
               <li key={p.title} className="grid grid-cols-[3rem_minmax(0,1fr)] gap-4 py-5">
                 <span className="font-home-serif text-2xl font-semibold leading-none text-[#C9925A]" aria-hidden="true">
@@ -127,7 +127,7 @@ const About = () => {
                 </span>
                 <div>
                   <h3 className="font-home-serif text-lg font-semibold sm:text-xl">{p.title}</h3>
-                  <p className="mt-1 text-[#4A2E1F]">{p.body}</p>
+                  <p className="mt-1 text-[#805B58]">{p.body}</p>
                 </div>
               </li>
             ))}
@@ -136,7 +136,7 @@ const About = () => {
       </section>
 
       {/* Commitment */}
-      <section aria-labelledby="commitment-h" className="border-t border-[#E0C8B0] bg-[#FBF5EC]">
+      <section aria-labelledby="commitment-h" className="border-t border-[#EBCBBE] bg-[#FFF8F3]">
         <Wrap className="py-14 md:py-20">
           <Eyebrow>Our commitment</Eyebrow>
           <h2 id="commitment-h" className="t-h2">
@@ -146,11 +146,11 @@ const About = () => {
             {COMMITMENTS.map((c) => (
               <div key={c.title} className="border-l-2 border-[#C9925A] pl-5">
                 <h3 className="text-lg font-bold">{c.title}</h3>
-                <p className="mt-1 leading-[1.7] text-[#4A2E1F]">{c.body}</p>
+                <p className="mt-1 leading-[1.7] text-[#805B58]">{c.body}</p>
               </div>
             ))}
           </div>
-          <p className="mt-10 border-t border-[#E0C8B0] pt-5 text-sm text-[#6B4A37]">
+          <p className="mt-10 border-t border-[#EBCBBE] pt-5 text-sm text-[#805B58]">
             Readings are for reflection and are not a substitute for medical, legal or financial advice.
           </p>
         </Wrap>
@@ -159,23 +159,23 @@ const About = () => {
       {/* Closing CTA */}
       <section aria-labelledby="cta-h">
         <Wrap className="py-14 md:py-20">
-          <div className="relative overflow-hidden bg-[#592209] px-6 py-12 text-center text-[#F5E9D6] sm:px-12 md:py-14">
+          <div className="relative overflow-hidden bg-[#54202e] px-6 py-12 text-center text-[#FCEAE1] sm:px-12 md:py-14">
             <div className="pointer-events-none absolute inset-3 border border-[#E9B887]/30" aria-hidden="true" />
             <div className="relative mx-auto max-w-[36rem]">
-              <h2 id="cta-h" className="t-h2 text-[#FBF5EC]">
+              <h2 id="cta-h" className="t-h2 text-[#FFF8F3]">
                 Begin with your own chart
               </h2>
               <p className="mt-3 text-lg text-[#EADBC6]">Create your Janma Kundali and explore what it shows.</p>
               <div className="mt-7 flex flex-wrap justify-center gap-3">
                 <Link
                   to="/birth-chart"
-                  className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#FBF5EC] px-6 font-bold text-[#592209] transition-colors hover:bg-[#F0DFC7]"
+                  className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#FFF8F3] px-6 font-bold text-[#54202e] transition-colors hover:bg-[#F5DCD0]"
                 >
                   Create your Kundli <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <Link
                   to="/contact"
-                  className="inline-flex min-h-[46px] items-center rounded-full border border-[#E9B887]/70 px-6 font-bold text-[#FBF5EC] transition-colors hover:bg-white/10"
+                  className="inline-flex min-h-[46px] items-center rounded-full border border-[#E9B887]/70 px-6 font-bold text-[#FFF8F3] transition-colors hover:bg-white/10"
                 >
                   Contact us
                 </Link>

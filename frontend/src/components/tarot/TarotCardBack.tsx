@@ -20,14 +20,14 @@ export default function TarotCardBack() {
       )}
       {/* Depth: darker edges, a fine inner gold frame, and a soft sheen that crosses the card on hover. */}
       <span aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,transparent_55%,rgba(20,6,2,0.55)_100%)]" />
-      <span aria-hidden className="pointer-events-none absolute inset-[3.5%] rounded-[10px] border border-[#E9B872]/35" />
+      <span aria-hidden className="pointer-events-none absolute inset-[3.5%] rounded-[10px] border border-[#D9A38F]/35" />
       <span aria-hidden className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-[#FFE9BF]/25 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full motion-reduce:hidden" />
     </>
   );
 }
 
-const GOLD = "#C18A3D";
-const LIGHT = "#E9B872";
+const GOLD = "#B96F58";
+const LIGHT = "#D9A38F";
 
 /** The same design, drawn in code: layered gold frames, a mandala with a sun at its heart, stars, moons and corner ornaments. */
 function DrawnCardBack() {

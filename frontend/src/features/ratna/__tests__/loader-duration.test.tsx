@@ -36,7 +36,7 @@ const fillThenFreezeTime = async () => {
 };
 
 // hidden: the form is aria-hidden while the loader is up, but the button is still clickable in the DOM.
-const submit = () => fireEvent.click(screen.getByRole("button", { name: "CALCULATE MY RATNA", hidden: true }));
+const submit = () => fireEvent.click(screen.getByRole("button", { name: "FIND MY GEMSTONE", hidden: true }));
 const advance = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
 const loaderUp = () => screen.queryByTestId("ratna-loader") !== null;
 const resultUp = () => screen.queryByTestId("recommended-stone") !== null;

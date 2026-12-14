@@ -32,7 +32,7 @@ describe("TarotCardBack", () => {
     expect(svg.querySelectorAll("rect").length).toBeGreaterThanOrEqual(5); // background + four frame layers
     expect(svg.querySelectorAll("circle").length).toBeGreaterThan(8);      // mandala rings, sun, corner studs
     expect(svg.querySelectorAll("path").length).toBeGreaterThan(40);       // petals, sun rays, moons, stars, corner flourishes
-    expect(svg.innerHTML).toMatch(/#C18A3D/i);                              // brand gold
+    expect(svg.innerHTML).toMatch(/#B96F58/i);                              // brand gold
     expect(svg.innerHTML).toMatch(/#4A160D|#2A0F04|#6A2412/i);              // chocolate / burgundy field
     expect(container.querySelectorAll("img")).toHaveLength(0);
   });

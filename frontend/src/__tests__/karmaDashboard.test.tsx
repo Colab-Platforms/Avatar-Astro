@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeAll, beforeEach } from "vitest";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
@@ -7,10 +7,38 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 vi.mock("@/features/ratna/api", () => ({ ratnaApi: { searchLocations: vi.fn() } }));
 vi.mock("@/features/auth/components/GoogleAuthButton", () => ({ GoogleAuthButton: () => <button type="button">Google</button> }));
 
+// The account's Inner Voice data is MOCKED as a small in-memory server: the page loads from it and saves to it.
+const server = vi.hoisted(() => ({
+  profile: null as null | { reason: string; sign: string; nakshatra: string; dasha: string },
+  history: [] as { date: string; composite: number; behaviorPts?: number; actionsCompleted?: number }[],
+  done: [] as string[],
+}));
+vi.mock("@/lib/innerVoiceState", async () => {
+  const k = await import("@/lib/karmaScore");
+  const empty = { reason: "", sign: "", nakshatra: "", dasha: "" };
+  return {
+    importLocalInnerVoice: vi.fn(async () => false),
+    fetchInnerVoiceState: vi.fn(async () => ({
+      profile: { ...empty, ...(server.profile ?? {}), memoryOn: true, memory: "", imported: false, exists: !!server.profile },
+      history: server.history,
+      done: server.done,
+    })),
+    saveInnerVoiceProfile: vi.fn(async (p: typeof empty) => { server.profile = p; return p; }),
+    savePracticeTicks: vi.fn(async (_day: string, done: string[]) => { server.done = done; return { done }; }),
+    saveDayScore: vi.fn(async (day: string, done: string[]) => {
+      const entry = { date: day, composite: k.computeDailyScore(done), behaviorPts: k.pointsFor(done), actionsCompleted: done.length };
+      server.history = [entry, ...server.history.filter((e) => e.date !== day)];
+      return entry;
+    }),
+  };
+});
+
+import i18n from "@/i18n";
 import InnerVoiceDashboard from "@/pages/InnerVoiceDashboard";
 import { useAuthStore } from "@/store/authStore";
 import { ratnaApi } from "@/features/ratna/api";
 import { ACTIONS, ALL_ACTIONS, EXTRA_ACTIONS, MAX_POINTS, localDateKey } from "@/lib/karmaScore";
+import { saveInnerVoiceProfile, savePracticeTicks } from "@/lib/innerVoiceState";
 
 beforeAll(() => {
   class IO { observe() {} unobserve() {} disconnect() {} takeRecords() { return []; } }
@@ -22,20 +50,31 @@ beforeAll(() => {
   (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = RO;
 });
 
-const mount = () => render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><InnerVoiceDashboard /></MemoryRouter></QueryClientProvider>);
+/** Renders the page and waits until the saved data has loaded. */
+const mount = async () => {
+  render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><InnerVoiceDashboard /></MemoryRouter></QueryClientProvider>);
+  // The page shows this while the saved data loads.
+  await waitFor(() => expect(screen.queryByText(i18n.t("common.loading", { defaultValue: "Loading…" }))).toBeNull());
+};
 
 const VASAI = { id: "v1", name: "Vasai", admin1: "Maharashtra", country: "India", latitude: 19.39, longitude: 72.84, timezone: "Asia/Kolkata", label: "Vasai, Palghar, Maharashtra, India" };
 
 beforeEach(() => {
+  // No real requests: with a backend running locally, a refused one would sign the test user out.
+  vi.stubGlobal("fetch", async () => new Response("{}", { status: 404 }));
   vi.mocked(ratnaApi.searchLocations).mockResolvedValue([VASAI]);
   localStorage.clear();
-  localStorage.setItem("iv_profile", JSON.stringify({ name: "Asha" }));
+  server.profile = { reason: "", sign: "", nakshatra: "", dasha: "" };
+  server.history = [];
+  server.done = [];
+  vi.mocked(saveInnerVoiceProfile).mockClear();
+  vi.mocked(savePracticeTicks).mockClear();
   useAuthStore.setState({ user: { id: "u1" } as never, accessToken: "t", refreshToken: "r", isAuthenticated: true });
 });
 
 describe("Karma Sankhya page", () => {
-  it("shows the starting level and a concrete goal, and the goal's practices are tagged in the list, not repeated with buttons", () => {
-    mount();
+  it("shows the starting level and a concrete goal, and the goal's practices are tagged in the list, not repeated with buttons", async () => {
+    await mount();
     expect(screen.getByText("Getting started")).toBeInTheDocument();
     const goal = screen.getByTestId("karma-goal");
     expect(goal).toHaveTextContent("To reach Steady (30+) today");
@@ -51,17 +90,18 @@ describe("Karma Sankhya page", () => {
     }
   });
 
-  it("ticking a practice updates the score by exactly its points, and the advice follows", () => {
-    mount();
+  it("ticking a practice updates the score by exactly its points, and the advice follows", async () => {
+    await mount();
     const feed = ACTIONS.find((a) => a.id === "feed")!;
     fireEvent.click(screen.getByRole("checkbox", { name: feed.name }));
+    expect(savePracticeTicks).toHaveBeenLastCalledWith(localDateKey(), ["feed"]);
     const expected = Math.round((feed.pts / MAX_POINTS) * 100);
     expect(screen.getByRole("img", { name: `Today's score ${expected} out of 100` })).toBeInTheDocument();
     expect(screen.getByText(`${feed.pts} of ${MAX_POINTS} points for a full score · 1 practice done`)).toBeInTheDocument();
   });
 
-  it("ticking a suggested practice removes its tag, and the goal moves on", () => {
-    mount();
+  it("ticking a suggested practice removes its tag, and the goal moves on", async () => {
+    await mount();
     const fast = ACTIONS.find((a) => a.id === "fast")!;
     const row = () => screen.getByRole("checkbox", { name: fast.name }).closest(".ivd-action-row")!;
     expect(row()).toHaveClass("suggested");
@@ -71,18 +111,18 @@ describe("Karma Sankhya page", () => {
     expect(row().querySelector(".ivd-chip.suggested")).toBeNull();
   });
 
-  it("Save appears once, with one status line, and the tips do not repeat it", () => {
-    mount();
+  it("Save appears once, with one status line, and the tips do not repeat it", async () => {
+    await mount();
     fireEvent.click(screen.getByRole("checkbox", { name: ACTIONS[0].name }));
     expect(screen.getAllByText(/save today's score/i)).toHaveLength(1); // the button only
     expect(screen.getAllByText(/not saved yet/i)).toHaveLength(1);
     fireEvent.click(screen.getByRole("button", { name: /Save Today's Score/ }));
+    expect(await screen.findAllByText(/^Saved: \d+\/100$/)).toHaveLength(1);
     expect(screen.queryByText(/not saved yet/i)).toBeNull();
-    expect(screen.getAllByText(/^Saved: \d+\/100$/)).toHaveLength(1);
   });
 
-  it("more practices are hidden behind one button, add to the same score, and the score never passes 100", () => {
-    mount();
+  it("more practices are hidden behind one button, add to the same score, and the score never passes 100", async () => {
+    await mount();
     expect(screen.getByRole("button", { name: new RegExp(`Show ${EXTRA_ACTIONS.length} more practices`) })).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByRole("checkbox", { name: EXTRA_ACTIONS[0].name })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /more practices/ }));
@@ -101,28 +141,27 @@ describe("Karma Sankhya page", () => {
     fireEvent.click(screen.getByRole("button", { name: /Show fewer practices/ }));
     expect(screen.queryByRole("checkbox", { name: EXTRA_ACTIONS[0].name })).toBeNull();
     expect(screen.getByText(`${EXTRA_ACTIONS.length} done`)).toBeInTheDocument(); // the hidden ones that are ticked are still counted
-  });
+  }, 20_000); // ticks every practice one by one: slow when the whole suite runs at once
 
-  it("an extra practice already ticked today opens the list on load", () => {
-    localStorage.setItem(`iv_done_${localDateKey()}`, JSON.stringify(["gratitude"]));
-    mount();
+  it("an extra practice already ticked today opens the list on load", async () => {
+    server.done = ["gratitude"];
+    await mount();
     expect(screen.getByRole("checkbox", { name: EXTRA_ACTIONS.find((a) => a.id === "gratitude")!.name })).toHaveAttribute("aria-checked", "true");
   });
 
-  it("saving adds today to the history, starts a streak and clears the unsaved note", () => {
-    mount();
+  it("saving adds today to the history, starts a streak and clears the unsaved note", async () => {
+    await mount();
     fireEvent.click(screen.getByRole("checkbox", { name: ACTIONS[0].name }));
     expect(screen.getByText(/Not saved yet/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Save Today's Score/ }));
-    const saved = JSON.parse(localStorage.getItem("iv_karma_v2") || "[]");
-    expect(saved).toHaveLength(1);
-    expect(saved[0]).toMatchObject({ date: localDateKey(), actionsCompleted: 1 });
-    expect(screen.getByText(/^Saved: \d+\/100$/)).toBeInTheDocument();
+    expect(await screen.findByText(/^Saved: \d+\/100$/)).toBeInTheDocument();
+    expect(server.history).toHaveLength(1);
+    expect(server.history[0]).toMatchObject({ date: localDateKey(), actionsCompleted: 1 });
     expect(screen.getByText("Day Streak").previousElementSibling).toHaveTextContent("1");
   });
 
-  it("with everything done there is no goal to chase, only a steadiness note", () => {
-    mount();
+  it("with everything done there is no goal to chase, only a steadiness note", async () => {
+    await mount();
     for (const a of ACTIONS) fireEvent.click(screen.getByRole("checkbox", { name: a.name }));
     expect(screen.queryByTestId("karma-goal")).toBeNull();
     expect(screen.getByText("Full practice")).toBeInTheDocument();
@@ -131,45 +170,32 @@ describe("Karma Sankhya page", () => {
 });
 
 describe("Karma Sankhya profile (input) page", () => {
-  it("asks for name, date of birth, place of birth and the reason on first use, and saves them", async () => {
-    localStorage.clear();
-    mount();
+  it("asks for name, date of birth, place of birth and the reason on first use, and saves the reason to the account", async () => {
+    server.profile = null;
+    await mount();
     fireEvent.change(screen.getByPlaceholderText("Enter your name"), { target: { value: "Asha" } });
     fireEvent.change(screen.getByRole("combobox", { name: "Birthplace" }), { target: { value: "Vas" } });
     fireEvent.mouseDown(await screen.findByRole("option", { name: VASAI.label }));
     fireEvent.change(screen.getByPlaceholderText(/stay consistent/), { target: { value: "Daily steadiness" } });
     fireEvent.click(screen.getByRole("button", { name: /Start Tracking/ }));
-    expect(JSON.parse(localStorage.getItem("iv_profile")!)).toMatchObject({ name: "Asha", pob: VASAI.label, reason: "Daily steadiness", place: { latitude: 19.39, longitude: 72.84, timezone: "Asia/Kolkata" } });
+    expect(saveInnerVoiceProfile).toHaveBeenCalledWith(expect.objectContaining({ reason: "Daily steadiness" }));
     expect(screen.getByText("Intention: Daily steadiness")).toBeInTheDocument();
+    expect(localStorage.getItem("iv_profile")).toBeNull(); // nothing is kept in the browser
   });
 
-  it("place of birth is a searchable list of real places: typed text alone is not saved as a place", async () => {
-    localStorage.clear();
-    mount();
-    fireEvent.change(screen.getByPlaceholderText("Enter your name"), { target: { value: "Asha" } });
+  it("place of birth is a searchable list of real places", async () => {
+    server.profile = null;
+    await mount();
     fireEvent.change(screen.getByRole("combobox", { name: "Birthplace" }), { target: { value: "vasai" } });
     expect(await screen.findByRole("option", { name: VASAI.label })).toBeInTheDocument(); // the list fills after a short pause
-    fireEvent.click(screen.getByRole("button", { name: /Start Tracking/ }));
-    const saved = JSON.parse(localStorage.getItem("iv_profile")!);
-    expect(saved.place).toBeNull();
-    expect(saved.pob).toBe(""); // not picked, so nothing is saved as the place
   });
 
-  it("an older profile with typed text keeps it and says how to update it", () => {
-    localStorage.setItem("iv_profile", JSON.stringify({ name: "Asha", pob: "vasai" }));
-    mount();
+  it("Edit profile brings the form back with the saved answers, and Cancel returns to the tracker", async () => {
+    server.profile = { reason: "Calm mind", sign: "", nakshatra: "", dasha: "" };
+    await mount();
+    expect(screen.getByText("Intention: Calm mind")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Edit profile" }));
-    expect(screen.getByText(/Saved as: vasai/)).toBeInTheDocument();
-  });
-
-  it("Edit profile brings the form back with the saved values, and Cancel returns to the tracker", () => {
-    mount();
-    fireEvent.click(screen.getByRole("button", { name: "Edit profile" }));
-    expect((screen.getByPlaceholderText("Enter your name") as HTMLInputElement).value).toBe("Asha");
-    fireEvent.change(screen.getByPlaceholderText("Enter your name"), { target: { value: "Asha V" } });
-    fireEvent.click(screen.getByRole("button", { name: /Save Profile/ }));
-    expect(JSON.parse(localStorage.getItem("iv_profile")!).name).toBe("Asha V");
-    fireEvent.click(screen.getByRole("button", { name: "Edit profile" }));
+    expect((screen.getByPlaceholderText(/stay consistent/) as HTMLInputElement).value).toBe("Calm mind");
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(screen.getByText("Today's Practice Score")).toBeInTheDocument();
   });

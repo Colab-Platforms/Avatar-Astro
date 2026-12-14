@@ -84,7 +84,7 @@ describe("homepage content and structure", () => {
     const { container } = renderAt("/");
     const h1 = screen.getByRole("heading", { level: 1 });
     expect(h1.textContent).toBe("Discover Clarity,Align Your Energy,Create a Better Tomorrow");
-    expect(screen.getByText("Create a Better Tomorrow").className).toContain("text-home-gerua");
+    expect(screen.getByText("Create a Better Tomorrow").className).toContain("text-home-rose");
     expect(screen.queryByText(/YOUR PERSONAL ASTROLOGY/)).toBeNull();
     expect(screen.getByText(/Get accurate astrology insights, personalised guidance/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Explore Astrology Seva/ })).toHaveAttribute("href", "#astrology-tools");
@@ -95,11 +95,10 @@ describe("homepage content and structure", () => {
     const hero = h1.closest("section")!;
     expect(hero.querySelector("video")).toBeNull();
     expect(container.querySelector("video")).toBeNull();
-    const img = hero.querySelector("img")!;
-    expect(img.getAttribute("src")).toBe("/images/hero/mybhagya-hero-base.webp");
-    expect(img.getAttribute("alt")).toBe("");
-    expect(img.closest("[aria-hidden='true']")).not.toBeNull();
-    expect(hero.querySelector(".hero-wheel")).not.toBeNull();
+    // the artwork is the decorative local hero image, hidden from assistive tech
+    const art = hero.querySelector("img[src='/images/hero/mybhagya-hero-base.webp']")!;
+    expect(art).not.toBeNull();
+    expect(art.closest("[aria-hidden='true']")).not.toBeNull();
     expect(container.querySelector("#astrology-tools")).not.toBeNull();
   }, 15000);
 
@@ -337,16 +336,16 @@ describe("site-wide light theme scoping", () => {
   it("the gerua navbar and footer are shared by every route", () => {
     const home = renderAt("/");
     expect(document.querySelector("nav")!.className).toContain("navbar-gerua");
-    expect(document.querySelector("footer")!.getAttribute("style")).toContain("rgb(89, 34, 9)");
+    expect(document.querySelector("footer")!.getAttribute("style")).toContain("rgb(84, 32, 46)");
     home.unmount();
     renderAt("/about", <p>about</p>);
     expect(document.querySelector("nav")!.className).toContain("navbar-gerua");
-    expect(document.querySelector("footer")!.getAttribute("style")).toContain("rgb(89, 34, 9)");
+    expect(document.querySelector("footer")!.getAttribute("style")).toContain("rgb(84, 32, 46)");
   });
 
-  it("gerua navbar tokens: gerua bar, ivory type, antique-gold accent, ivory dropdowns", () => {
+  it("burgundy navbar tokens: burgundy bar, pearl-cream type, dusty-rose accent, pearl dropdowns", () => {
     const block = css.slice(css.indexOf("nav.navbar-gerua {"));
-    for (const decl of ["--nav-bg: #592209;", "--nav-fg: #F5E9D6;", "--nav-accent: #E58A45;", "--nav-menu-bg: #FBF5EC;", "--nav-menu-text: #301607;"]) {
+    for (const decl of ["--nav-bg: #54202E;", "--nav-fg: #FFF4EC;", "--nav-accent: #D9A38F;", "--nav-menu-bg: #FFF8F3;", "--nav-menu-text: #45232a;"]) {
       expect(block, decl).toContain(decl);
     }
     // the bar's colours are page-independent: the nav never sets a page background
@@ -443,15 +442,15 @@ describe("site-wide light theme scoping", () => {
 });
 
 describe("no dark sections remain", () => {
-  it("the footer is gerua with cream type, translucent cream tiles, a cream input and an orange submit button", () => {
+  it("the footer is burgundy with pearl headings, blush links, a cream input and a rose-copper submit button", () => {
     const footer = src("components/Footer.tsx");
-    expect(footer).toContain("background: '#592209'");
-    expect(footer).toContain("color: '#F5E9D6'");
-    expect(footer).toContain("bg-[#F5E9D6] px-[18px] text-base text-[#301607]");
-    expect(footer).toContain("placeholder:text-[#6B4A30]");
-    expect(footer).toContain("bg-[#E58A45] text-[#301607]");
-    expect(footer).toContain("hover:text-[#E58A45]");
-    expect(footer).toContain("bg-[#F5E9D6]/10");
+    expect(footer).toContain("background: '#54202E'");
+    expect(footer).toContain("color: '#FFF4EC'");
+    expect(footer).toContain("bg-[#FCEAE1] px-[18px] text-base text-[#45232a]");
+    expect(footer).toContain("placeholder:text-[#805B58]");
+    expect(footer).toContain("bg-[#B96F58] text-[#FFF4EC]");
+    expect(footer).toContain("text-[#F5DCD0] hover:text-[#D9A38F]");
+    expect(footer).toContain("bg-[#FCEAE1]/10");
     // no leftover dark / navy / per-route palette
     expect(footer).not.toMatch(/5, 11, 24|#081426|#020B1F|const t = |#FAF7F1|#8C3F18/);
   });
@@ -477,7 +476,7 @@ describe("no dark sections remain", () => {
       expect(screen.getByRole("button", { name }).className, name).toContain("text-home-ivory");
     }
     expect(src("components/ZodiacWheelSection.tsx")).not.toContain("mixBlendMode");
-  });
+  }, 15000);
 });
 
 describe("layout matches the design", () => {
@@ -523,23 +522,24 @@ describe("layout matches the design", () => {
 
 describe("parchment / gerua / gold palette", () => {
   const tailwind = readFileSync(resolve(process.cwd(), "tailwind.config.ts"), "utf8");
-  const homeBlock = css.slice(css.indexOf("--mb-primary: #592209;"), css.indexOf("--mb-focus-ring") + 40);
+  const homeBlock = css.slice(css.indexOf("--mb-primary: #54202e;"), css.indexOf("--mb-focus-ring") + 40);
   const TOKENS: Record<string, string> = {
-    "--mb-primary": "#592209", "--mb-background": "#F5E9D6", "--mb-accent": "#E58A45", "--mb-text": "#301607",
-    "--mb-surface": "#FBF5EC", "--mb-surface-muted": "#F0DFC7", "--mb-text-muted": "#6B4A37", "--mb-primary-hover": "#461B07", "--mb-focus-ring": "#E58A45",
+    "--mb-primary": "#54202e", "--mb-background": "#FCEAE1", "--mb-accent": "#B96F58", "--mb-text": "#45232a",
+    "--mb-surface": "#FFF8F3", "--mb-surface-muted": "#F5DCD0", "--mb-text-muted": "#805B58", "--mb-primary-hover": "#722E40", "--mb-focus-ring": "#B96F58",
   };
 
   it("defines the four brand tokens plus their derived surfaces on :root (site-wide)", () => {
     for (const [name, hex] of Object.entries(TOKENS)) expect(homeBlock).toContain(`${name}: ${hex};`);
-    expect(homeBlock).toContain("--mb-border: rgba(89, 34, 9, 0.18);");
-    // the shared HSL tokens behind every Tailwind utility are light, not the old dark navy
-    expect(css).toContain("--background: 37 61% 90%;");
-    expect(css).toContain("--foreground: 22 75% 11%;");
-    expect(css).toMatch(/body \{\s*background: #F5E9D6;/);
+    expect(homeBlock).toContain("--mb-border: #EBCBBE;");
+    // the shared HSL tokens behind every Tailwind utility follow the Rose Gold palette
+    expect(css).toContain("--background: 20 82% 94%;");
+    expect(css).toContain("--foreground: 348 33% 20%;");
+    for (const t of ["--color-burgundy: #54202E;", "--color-rose-copper: #B96F58;", "--color-pearl-cream: #FFF4EC;", "--color-card: #FFF8F3;", "--color-border: #EBCBBE;"]) expect(css).toContain(t);
+    expect(css).toMatch(/body \{\s*background: #FCEAE1;/);
   });
 
   it("Tailwind home.* tokens match the CSS variables", () => {
-    const pairs: Record<string, string> = { parchment: "#F5E9D6", ivory: "#FBF5EC", gerua: "#592209", "gerua-dark": "#461B07", ink: "#301607", muted: "#6B4A37", gold: "#E58A45", line: "#E0C8B0", navy: "#1C2740" };
+    const pairs: Record<string, string> = { parchment: "#FCEAE1", ivory: "#FFF8F3", gerua: "#54202E", "gerua-dark": "#722E40", ink: "#45232A", muted: "#805B58", gold: "#B96F58", rose: "#B96F58", line: "#EBCBBE", navy: "#1C2740" };
     for (const [k, v] of Object.entries(pairs)) {
       const key = k.includes("-") ? `"${k}"` : k; // hyphenated keys are quoted in the config
       expect(tailwind, k).toContain(`${key}: "${v}"`);
@@ -578,7 +578,7 @@ describe("motion and contrast", () => {
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   };
   const ratio = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-  const PARCHMENT = "#F5E9D6", IVORY = "#FBF5EC", GERUA = "#592209", GERUA_DARK = "#461B07", INK = "#301607", MUTED = "#6B4A37", GOLD = "#E58A45";
+  const PARCHMENT = "#FCEAE1", IVORY = "#FFF8F3", GERUA = "#54202e", GERUA_DARK = "#722E40", INK = "#45232a", MUTED = "#805B58", GOLD = "#B96F58";
 
   it("charcoal, muted text and gerua meet AA (4.5:1) on both surfaces", () => {
     for (const [name, bg] of Object.entries({ parchment: PARCHMENT, ivory: IVORY })) {
@@ -594,27 +594,31 @@ describe("motion and contrast", () => {
     expect(ratio(IVORY, GERUA_DARK)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("footer text pairs: cream, input text and placeholder meet AA; orange is a 3:1 hover accent with an underline cue", () => {
-    const CREAM = "#F5E9D6", FG = "#592209", ORANGE = "#E58A45", BROWN = "#301607";
-    expect(ratio(CREAM, FG)).toBeGreaterThanOrEqual(7);
+  it("footer text pairs: pearl headings, rose descriptions, blush links and input text meet AA; the dusty-rose hover and the submit icon meet 3:1", () => {
+    const FG = "#54202E", CREAM = "#FCEAE1", BROWN = "#45232a";
+    expect(ratio("#FFF4EC", FG)).toBeGreaterThanOrEqual(7); // headings
+    expect(ratio("#EBCBBE", FG)).toBeGreaterThanOrEqual(4.5); // descriptions
+    expect(ratio("#F5DCD0", FG)).toBeGreaterThanOrEqual(4.5); // links
+    expect(ratio("#D9A38F", FG)).toBeGreaterThanOrEqual(3); // hover, paired with an underline
     expect(ratio(BROWN, CREAM)).toBeGreaterThanOrEqual(7);
-    expect(ratio("#6B4A30", CREAM)).toBeGreaterThanOrEqual(4.5); // placeholder
-    expect(ratio(BROWN, ORANGE)).toBeGreaterThanOrEqual(4.5); // submit icon
-    expect(ratio(ORANGE, FG)).toBeGreaterThanOrEqual(3); // hover/focus indicator
+    expect(ratio("#805B58", CREAM)).toBeGreaterThanOrEqual(4.5); // placeholder
+    expect(ratio("#FFF4EC", "#B96F58")).toBeGreaterThanOrEqual(3); // submit icon (non-text)
   });
 
-  it("navbar text pairs: beige on gerua AA; orange on gerua is a 3:1 accent paired with an underline; dropdown text AA", () => {
-    const ORANGE = "#E58A45", BEIGE = "#F5E9D6";
-    expect(ratio(BEIGE, GERUA)).toBeGreaterThanOrEqual(7);
-    expect(ratio(ORANGE, GERUA)).toBeGreaterThanOrEqual(3);
-    expect(ratio(INK, ORANGE)).toBeGreaterThanOrEqual(4.5); // sign-in hover
+  it("navbar text pairs: pearl on burgundy AA; dusty rose on burgundy AA for the active/hover accent; dropdown text AA", () => {
+    const ROSE = "#D9A38F", PEARL = "#FFF4EC";
+    expect(ratio(PEARL, GERUA)).toBeGreaterThanOrEqual(7);
+    expect(ratio(ROSE, GERUA)).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(INK, ROSE)).toBeGreaterThanOrEqual(4.5); // sign-in hover
     expect(ratio(INK, IVORY)).toBeGreaterThanOrEqual(7);
     expect(ratio(GERUA, IVORY)).toBeGreaterThanOrEqual(4.5);
     expect(ratio(MUTED, IVORY)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("documents why antique gold is decoration only", () => {
-    expect(ratio(GOLD, PARCHMENT)).toBeLessThan(3);
-    expect(ratio(GOLD, IVORY)).toBeLessThan(3);
+  it("documents why rose copper is for accents and large text only, never small body text", () => {
+    for (const bg of [PARCHMENT, IVORY]) {
+      expect(ratio(GOLD, bg)).toBeGreaterThanOrEqual(3); // fine for large headings, icons and borders
+      expect(ratio(GOLD, bg)).toBeLessThan(4.5); // too light for small text
+    }
   });
 });

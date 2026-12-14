@@ -18,7 +18,7 @@ const PartialProfile = ({ name, p, n }: { name: string; p: PartialPerson; n: 1 |
   if (full) return <ProfileCard p={full} n={n} />;
   const shows = venusStyle(p.venusSign);
   return (
-    <article className="min-w-0 rounded-2xl bg-[#F5E9D6]/60 p-5 ring-1 ring-[#592209]/10" data-testid={`cr-profile-${n}`}>
+    <article className="min-w-0 rounded-2xl bg-[#FCEAE1]/60 p-5 ring-1 ring-[#54202e]/10" data-testid={`cr-profile-${n}`}>
       <h3 className="text-xl font-semibold" style={{ color: BROWN }}>{name}</h3>
       <p className="mt-2 text-base leading-relaxed" style={{ color: INK }}>
         {t("compatReading.partial.moonUnknown", { name, signs: p.moonSigns.map((s) => rashiWithVedic(s)).reduce((a, b) => t("compatReading.partial.or", { a, b })) })}
@@ -66,11 +66,11 @@ const PartialReading = ({ res, names, swapped, onAddDetails }: PartialReadingPro
         <div className="my-4"><Ornament /></div>
         <Bond total={score} first={d1} second={d2} />
         <p className="mx-auto mt-4 max-w-[640px] text-lg leading-relaxed" style={{ color: INK }} data-testid="cr-summary">{r.summary}</p>
-        <div className="mx-auto mt-4 max-w-[620px] rounded-2xl bg-[#FFF4DF] p-4 ring-1 ring-[#C9873A]/50" data-testid="partial-notice">
+        <div className="mx-auto mt-4 max-w-[620px] rounded-2xl bg-[#FFF4EC] p-4 ring-1 ring-[#B96F58]/50" data-testid="partial-notice">
           <p className="text-sm leading-relaxed" style={{ color: BROWN }}>
             {t("compatReading.partial.notice")}
           </p>
-          <button type="button" onClick={onAddDetails} className="mt-3 rounded-full bg-[#592209] px-5 py-2 text-sm font-semibold text-[#F5E9D6]">{t("gunaMilan.addDetails")}</button>
+          <button type="button" onClick={onAddDetails} className="mt-3 rounded-full bg-[#54202e] px-5 py-2 text-sm font-semibold text-[#FCEAE1]">{t("gunaMilan.addDetails")}</button>
         </div>
       </Card>
 
@@ -112,21 +112,21 @@ const PartialReading = ({ res, names, swapped, onAddDetails }: PartialReadingPro
         </div>
       </Card>
 
-      <details className="group rounded-3xl bg-[#FBF5EC] p-5 ring-1 ring-[#C9873A]/40 sm:p-6" data-testid="vedic-details">
+      <details className="group rounded-3xl bg-[#FFF8F3] p-5 ring-1 ring-[#B96F58]/40 sm:p-6" data-testid="vedic-details">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
           <span>
-            <span className="block text-xl font-semibold text-[#592209]">{t("compatReading.vedic.title")}</span>
-            <span className="mt-0.5 block text-sm text-[#6B4A37]">{t("compatReading.vedic.descPartial")}</span>
+            <span className="block text-xl font-semibold text-[#54202e]">{t("compatReading.vedic.title")}</span>
+            <span className="mt-0.5 block text-sm text-[#805B58]">{t("compatReading.vedic.descPartial")}</span>
           </span>
-          <span aria-hidden="true" className="shrink-0 text-2xl leading-none text-[#C9873A] transition-transform group-open:rotate-45">+</span>
+          <span aria-hidden="true" className="shrink-0 text-2xl leading-none text-[#B96F58] transition-transform group-open:rotate-45">+</span>
         </summary>
-        <div className="mt-5 space-y-5 text-[#301607]">
+        <div className="mt-5 space-y-5 text-[#45232a]">
           <div>
-            <h3 className="mb-2 text-lg font-semibold text-[#592209]">{t("compatReading.vedic.kootaHeading")}</h3>
+            <h3 className="mb-2 text-lg font-semibold text-[#54202e]">{t("compatReading.vedic.kootaHeading")}</h3>
             <table className="w-full text-left text-base" data-testid="guna-table">
               <tbody>
                 {res.kootas.map((k) => (
-                  <tr key={k.koota} className="border-t border-[#592209]/15">
+                  <tr key={k.koota} className="border-t border-[#54202e]/15">
                     <th scope="row" className="py-1.5 pr-3 font-semibold">{tbName(t, k.koota)}</th>
                     <td className="py-1.5 text-right">{span(k.low, k.high)} / {k.max}</td>
                   </tr>
@@ -135,7 +135,7 @@ const PartialReading = ({ res, names, swapped, onAddDetails }: PartialReadingPro
             </table>
           </div>
           <div>
-            <h3 className="mb-2 text-lg font-semibold text-[#592209]">{t("compatReading.vedic.doshas")}</h3>
+            <h3 className="mb-2 text-lg font-semibold text-[#54202e]">{t("compatReading.vedic.doshas")}</h3>
             <ul className="space-y-1 text-base">
               {res.doshas.map((d) => <li key={d.name}><strong>{tbName(t, d.name)}:</strong> {t(`compatReading.vedic.${d.status}`)}</li>)}
               <li><strong>{t("compatReading.vedic.mangal")}:</strong> {res.mangalVerdict ? tb(t, g, res.mangalVerdict) : t("compatReading.vedic.mangalNeeds")}</li>
@@ -146,11 +146,11 @@ const PartialReading = ({ res, names, swapped, onAddDetails }: PartialReadingPro
             {people.map(([name, p], i) => (
               <div key={name + i}>
                 <p className="mb-1 text-center font-semibold">{name}</p>
-                {p.chart ? <D1Chart k={p.chart} /> : <p className="text-center text-sm text-[#6B4A37]">{t("compatReading.partial.noChart")}</p>}
+                {p.chart ? <D1Chart k={p.chart} /> : <p className="text-center text-sm text-[#805B58]">{t("compatReading.partial.noChart")}</p>}
               </div>
             ))}
           </div>
-          <ul className="list-disc space-y-1 pl-5 text-sm text-[#6B4A37]" data-testid="partial-limitations">
+          <ul className="list-disc space-y-1 pl-5 text-sm text-[#805B58]" data-testid="partial-limitations">
             {limitations.map((x, i) => <li key={i}>{x}</li>)}
           </ul>
         </div>

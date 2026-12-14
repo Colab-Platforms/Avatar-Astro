@@ -103,22 +103,22 @@ const BackButton = () => {
             'group flex items-center gap-1.5',
             'px-3.5 py-2.5 rounded-xl',
             // glass surface
-            'bg-[#FBF5EC] shadow-sm',
+            'bg-[#FFF8F3] shadow-sm',
             // border — dim terracotta that brightens on hover
-            'border border-[rgba(89,34,9,0.28)]',
-            'hover:border-[#E58A45]',
+            'border border-[rgba(84,32,46,0.28)]',
+            'hover:border-[#B96F58]',
             // text — dim terracotta → full terracotta
-            'text-[#592209]',
-            'hover:text-[#461B07]',
+            'text-[#54202e]',
+            'hover:text-[#722E40]',
             // glow on hover
-            'hover:bg-[#F0DFC7]',
-            'hover:shadow-[0_0_18px_rgba(89,34,9,0.10)]',
+            'hover:bg-[#F5DCD0]',
+            'hover:shadow-[0_0_18px_rgba(84,32,46,0.10)]',
             // transitions
             'transition-all duration-300 ease-out',
             // accessibility
             'cursor-pointer select-none',
             'focus:outline-none',
-            'focus-visible:ring-2 focus-visible:ring-[#E58A45]',
+            'focus-visible:ring-2 focus-visible:ring-[#B96F58]',
             'focus-visible:ring-offset-2 focus-visible:ring-offset-background',
             // minimum touch target
             'min-h-[44px] min-w-[44px]',

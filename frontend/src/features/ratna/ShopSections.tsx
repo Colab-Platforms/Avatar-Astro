@@ -5,24 +5,24 @@ import type { MatchedProduct } from "./types";
 
 const ProductCard = ({ p, index }: { p: MatchedProduct; index: number }) => (
   <li
-    className="ratna-lift ratna-reveal flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#592209]/25 bg-[#FBF5EC]/70"
+    className="ratna-lift ratna-reveal flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#54202e]/25 bg-[#FFF8F3]/70"
     style={{ ["--i" as string]: Math.min(index, 5) }}
   >
     <Link to={p.url} className="ratna-link block overflow-hidden" aria-label={`View ${p.name}`}>
       {p.image ? (
         <img src={p.image} alt={p.name} loading="lazy" className="h-40 w-full object-cover sm:h-44" />
       ) : (
-        <div className="flex h-40 items-center justify-center bg-[#FBF5EC] text-[#6B4A37] sm:h-44">No image</div>
+        <div className="flex h-40 items-center justify-center bg-[#FFF8F3] text-[#805B58] sm:h-44">No image</div>
       )}
     </Link>
     <div className="flex flex-1 flex-col gap-1 p-3">
-      <Link to={p.url} className="ratna-link line-clamp-2 break-words text-base font-semibold text-foreground hover:text-[#301607]">
+      <Link to={p.url} className="ratna-link line-clamp-2 break-words text-base font-semibold text-foreground hover:text-[#45232a]">
         {p.name}
       </Link>
-      <p className="text-base text-[#301607]">
+      <p className="text-base text-[#45232a]">
         ₹{p.price.toLocaleString("en-IN")}
         {p.originalPrice ? (
-          <span className="ml-2 text-sm text-[#6B4A37] line-through">₹{p.originalPrice.toLocaleString("en-IN")}</span>
+          <span className="ml-2 text-sm text-[#805B58] line-through">₹{p.originalPrice.toLocaleString("en-IN")}</span>
         ) : null}
       </p>
       <Link to={p.url} className="ratna-btn-ghost mt-auto inline-flex items-center justify-center pt-0 text-sm">
@@ -34,7 +34,7 @@ const ProductCard = ({ p, index }: { p: MatchedProduct; index: number }) => (
 
 const Group = ({ title, intro, items }: { title: string; intro?: string; items: MatchedProduct[] }) => (
   <div>
-    <h3 className="font-home-serif text-lg font-semibold text-[#592209] sm:text-xl">{title}</h3>
+    <h3 className="font-home-serif text-lg font-semibold text-[#54202e] sm:text-xl">{title}</h3>
     {intro && <p className="mt-0.5 text-sm text-muted-foreground">{intro}</p>}
     <ul className="mt-3 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
       {items.map((p, i) => (
@@ -68,7 +68,7 @@ const ShopSections = ({
 
   return (
     <section className="ratna-reveal space-y-5" style={{ ["--i" as string]: 5 }} aria-labelledby="ratna-shop-h">
-      <h2 id="ratna-shop-h" className="font-home-serif text-xl font-semibold text-[#592209] sm:text-2xl">
+      <h2 id="ratna-shop-h" className="font-home-serif text-xl font-semibold text-[#54202e] sm:text-2xl">
         Matching Gemstone in Bhagya Shop
       </h2>
 
@@ -93,7 +93,7 @@ const ShopSections = ({
             <Group title="Your Matching Ratna" items={data.gemstones} />
           ) : (
             <div>
-              <h3 className="font-home-serif text-lg font-semibold text-[#592209] sm:text-xl">Your Matching Ratna</h3>
+              <h3 className="font-home-serif text-lg font-semibold text-[#54202e] sm:text-xl">Your Matching Ratna</h3>
               <p className="mt-1 text-muted-foreground">
                 No {named} is currently listed in the shop. We do not substitute a different Ratna.
               </p>

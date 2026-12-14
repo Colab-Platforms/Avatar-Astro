@@ -35,16 +35,17 @@ export default {
         "4xl": ["2.625rem", { lineHeight: "2.875rem" }],    // 42px (Tailwind default: 36px)
       },
       colors: {
-        // Homepage theme (parchment, gerua, antique gold). Mirrors the --mb-* variables in index.css.
+        // Rose Gold Elegance theme. Mirrors the --color-* variables in index.css.
         home: {
-          parchment: "#F5E9D6", //   page background  (--mb-background)
-          ivory: "#FBF5EC", //       cards, navbar, footer  (--mb-surface)
-          gerua: "#592209", //       primary actions, links, accents  (--mb-primary)
-          "gerua-dark": "#461B07", // primary hover  (--mb-primary-hover)
-          ink: "#301607", //         warm charcoal text  (--mb-text)
-          muted: "#6B4A37", //       secondary text  (--mb-text-muted)
-          gold: "#E58A45", //        decoration only (2.1-2.5:1), never text  (--mb-gold)
-          line: "#E0C8B0", //        borders  (--mb-border)
+          parchment: "#FCEAE1", //  page background  (--color-light-blush)
+          ivory: "#FFF8F3", //      cards  (--color-card)
+          gerua: "#54202E", //      primary actions, headings  (--color-burgundy)
+          "gerua-dark": "#722E40", // primary hover  (--color-wine-rose)
+          ink: "#45232A", //        primary text  (--color-text-primary)
+          muted: "#805B58", //      secondary text  (--color-text-secondary)
+          gold: "#B96F58", //       rose copper accents  (--color-rose-copper)
+          rose: "#B96F58", //       highlighted heading words  (--color-rose-copper)
+          line: "#EBCBBE", //       borders  (--color-border)
           navy: "#1C2740", //        artwork only  (--mb-cosmic-navy)
         },
         border: "hsl(var(--border))",

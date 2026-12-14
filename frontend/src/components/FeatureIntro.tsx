@@ -26,7 +26,7 @@ export default function FeatureIntro({ description, steps, disclaimer, className
 
       <h2
         id="how-it-works-heading"
-        className="mb-4 text-xs font-semibold uppercase tracking-[0.3em] text-[#592209]"
+        className="mb-4 text-xs font-semibold uppercase tracking-[0.3em] text-[#54202e]"
         style={{ fontFamily: "'DM Sans', system-ui, sans-serif" }}
       >
         How It Works
@@ -37,7 +37,7 @@ export default function FeatureIntro({ description, steps, disclaimer, className
             <div className="mb-2 flex items-center gap-2">
               <span
                 aria-hidden="true"
-                className="flex h-7 w-7 items-center justify-center rounded-full border border-[#592209]/50 bg-[#592209]/10 text-sm text-[#592209]"
+                className="flex h-7 w-7 items-center justify-center rounded-full border border-[#54202e]/50 bg-[#54202e]/10 text-sm text-[#54202e]"
               >
                 {i + 1}
               </span>

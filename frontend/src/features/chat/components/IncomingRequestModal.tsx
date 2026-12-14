@@ -68,18 +68,18 @@ export default function IncomingRequestModal({ open, session, onAccept, onReject
 
   return (
     <Dialog open={open} onOpenChange={(val) => { if (!val && !actionPending) onClose(); }}>
-      <DialogContent className="max-w-md border-[#592209]/20 bg-[#FBF5EC] p-6 text-[#301607] shadow-2xl sm:rounded-2xl">
+      <DialogContent className="max-w-md border-[#54202e]/20 bg-[#FFF8F3] p-6 text-[#45232a] shadow-2xl sm:rounded-2xl">
         <DialogHeader className="space-y-2 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#592209]/20 bg-[#F5E9D6]">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#54202e]/20 bg-[#FCEAE1]">
             {clientPhoto ? (
               <img src={clientPhoto} alt={clientName} className="h-full w-full rounded-full object-cover" />
             ) : (
-              <span className="font-home-serif text-xl font-bold text-[#592209]">
+              <span className="font-home-serif text-xl font-bold text-[#54202e]">
                 {clientName.charAt(0).toUpperCase()}
               </span>
             )}
           </div>
-          <DialogTitle className="font-home-serif text-xl font-bold text-[#301607]">
+          <DialogTitle className="font-home-serif text-xl font-bold text-[#45232a]">
             New Consultation Request
           </DialogTitle>
           <DialogDescription className="text-xs text-[#7A6658]">
@@ -88,10 +88,10 @@ export default function IncomingRequestModal({ open, session, onAccept, onReject
         </DialogHeader>
 
         {/* Info card */}
-        <div className="my-3 space-y-3 rounded-xl border border-[#592209]/15 bg-white p-4 shadow-sm">
+        <div className="my-3 space-y-3 rounded-xl border border-[#54202e]/15 bg-white p-4 shadow-sm">
           <div className="flex items-center justify-between text-sm">
             <span className="text-[#7A6658]">Consultation Rate</span>
-            <span className="font-bold text-[#301607]">
+            <span className="font-bold text-[#45232a]">
               {session.type === "COMPLIMENTARY" || rateRupees === 0 ? (
                 <span className="inline-flex items-center gap-1 text-emerald-800">
                   <Sparkles className="h-3.5 w-3.5" /> Complimentary
@@ -102,11 +102,11 @@ export default function IncomingRequestModal({ open, session, onAccept, onReject
             </span>
           </div>
 
-          <div className="flex items-center justify-between border-t border-[#592209]/10 pt-2.5 text-sm">
+          <div className="flex items-center justify-between border-t border-[#54202e]/10 pt-2.5 text-sm">
             <span className="flex items-center gap-1.5 text-[#7A6658]">
-              <Clock className="h-4 w-4 text-[#592209]" /> Time to Respond
+              <Clock className="h-4 w-4 text-[#54202e]" /> Time to Respond
             </span>
-            <span className={`font-mono text-base font-bold ${secondsLeft <= 15 ? "text-red-600 animate-pulse" : "text-[#592209]"}`}>
+            <span className={`font-mono text-base font-bold ${secondsLeft <= 15 ? "text-red-600 animate-pulse" : "text-[#54202e]"}`}>
               {formatCountdown(secondsLeft)}
             </span>
           </div>
@@ -117,7 +117,7 @@ export default function IncomingRequestModal({ open, session, onAccept, onReject
             type="button"
             onClick={handleRejectClick}
             disabled={actionPending}
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#592209]/30 px-4 py-2.5 text-sm font-semibold text-[#592209] transition hover:bg-[#592209]/10 disabled:opacity-50"
+            className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#54202e]/30 px-4 py-2.5 text-sm font-semibold text-[#54202e] transition hover:bg-[#54202e]/10 disabled:opacity-50"
           >
             <X className="h-4 w-4" /> Decline
           </button>
@@ -125,7 +125,7 @@ export default function IncomingRequestModal({ open, session, onAccept, onReject
             type="button"
             onClick={handleAcceptClick}
             disabled={actionPending}
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#592209] px-4 py-2.5 text-sm font-semibold text-[#F5E9D6] transition hover:bg-[#431906] disabled:opacity-50"
+            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#54202e] px-4 py-2.5 text-sm font-semibold text-[#FCEAE1] transition hover:bg-[#431906] disabled:opacity-50"
           >
             {actionPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
             Accept & Chat

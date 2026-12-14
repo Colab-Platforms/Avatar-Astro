@@ -32,7 +32,7 @@ const SuggestedQuestions = ({ onSelectSuggestion }: SuggestedQuestionsProps) => 
   };
 
   return (
-    <div className="rounded-[20px] border border-primary/15 bg-[#FBF5EC]/70 p-5 md:p-6">
+    <div className="rounded-[20px] border border-primary/15 bg-[#FFF8F3]/70 p-5 md:p-6">
       <div className="mb-4 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
         <Sparkles className="h-3.5 w-3.5" />
         {t("innerVoice.suggested.title")}
@@ -46,11 +46,11 @@ const SuggestedQuestions = ({ onSelectSuggestion }: SuggestedQuestionsProps) => 
             onClick={() => handleClick(text)}
             animate={{ opacity: pulsedText === text ? [1, 0.35, 1] : 1 }}
             transition={{ duration: 0.28, ease: "easeInOut" }}
-            className="group flex w-full items-center gap-3 rounded-xl border border-primary/15 bg-[#FBF5EC] px-3.5 py-3 text-left text-sm text-muted-foreground transition-all hover:border-[#592209]/30 hover:bg-[#FBF5EC] hover:text-foreground"
+            className="group flex w-full items-center gap-3 rounded-xl border border-primary/15 bg-[#FFF8F3] px-3.5 py-3 text-left text-sm text-muted-foreground transition-all hover:border-[#54202e]/30 hover:bg-[#FFF8F3] hover:text-foreground"
           >
-            <Icon className="h-4 w-4 shrink-0 text-[#592209]" />
+            <Icon className="h-4 w-4 shrink-0 text-[#54202e]" />
             <span className="flex-1">{text}</span>
-            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-[#592209]" />
+            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-[#54202e]" />
           </motion.button>
           );
         })}

@@ -2,15 +2,15 @@ import type { RatnaResult } from "./types";
 import { rashiWithVedic } from "@/lib/rashiNames";
 
 const Row = ({ label, children, testId }: { label: string; children: React.ReactNode; testId?: string }) => (
-  <li className="min-w-0 rounded-xl border border-[#592209]/20 bg-[#FBF5EC] p-3" data-testid={testId}>
-    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#6B4A37]">{label}</p>
-    <div className="mt-1 break-words text-lg leading-snug text-[#301607]">{children}</div>
+  <li className="min-w-0 rounded-xl border border-[#54202e]/20 bg-[#FFF8F3] p-3" data-testid={testId}>
+    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#805B58]">{label}</p>
+    <div className="mt-1 break-words text-lg leading-snug text-[#45232a]">{children}</div>
   </li>
 );
 
 const Panel = ({ title, id, testId, children }: { title: string; id: string; testId: string; children: React.ReactNode }) => (
   <section className="ratna-card p-4 sm:p-6" aria-labelledby={id} data-testid={testId}>
-    <h2 id={id} className="font-home-serif text-lg font-semibold text-[#592209] sm:text-xl">
+    <h2 id={id} className="font-home-serif text-lg font-semibold text-[#54202e] sm:text-xl">
       {title}
     </h2>
     <div className="mt-3 space-y-3">{children}</div>
@@ -66,11 +66,11 @@ export const ProfilePanels = ({ result }: { result: RatnaResult }) => {
             {panchang.sunrise && <Row label="Sunrise / sunset">{panchang.sunrise}{panchang.sunset ? ` / ${panchang.sunset}` : ""}</Row>}
             <Row label="Birth time">{birth.timeOfBirth ?? "Unknown"}</Row>
           </ul>
-          <p className="text-base text-[#4A2E1F]" data-testid="panchang-convention">
+          <p className="text-base text-[#805B58]" data-testid="panchang-convention">
             Calendar convention: {panchang.convention.label}. {panchang.convention.note}
           </p>
           {panchang.purnimantaMasa.name !== panchang.masa.name || panchang.purnimantaMasa.adhika !== panchang.masa.adhika ? (
-            <p className="text-base text-[#4A2E1F]" data-testid="panchang-purnimanta">
+            <p className="text-base text-[#805B58]" data-testid="panchang-purnimanta">
               In the Purnimanta system this month is called{" "}
               <strong>
                 {panchang.purnimantaMasa.adhika ? "Adhika " : ""}
@@ -79,14 +79,14 @@ export const ProfilePanels = ({ result }: { result: RatnaResult }) => {
               .
             </p>
           ) : null}
-          <p className="text-base text-[#4A2E1F]">
+          <p className="text-base text-[#805B58]">
             Your tithi ran from <strong>{panchang.tithi.startLocal}</strong> to <strong>{panchang.tithi.endLocal}</strong>{" "}
             (local time at your birthplace, {birth.timeZone}).
           </p>
-          {panchang.vara.note && <p className="text-sm text-[#6B4A37]">{panchang.vara.note}</p>}
+          {panchang.vara.note && <p className="text-sm text-[#805B58]">{panchang.vara.note}</p>}
           {panchang.uncertain && (
             <div
-              className="rounded-lg border border-[#E58A45]/60 bg-[#E58A45]/10 p-3 text-sm text-[#301607]"
+              className="rounded-lg border border-[#B96F58]/60 bg-[#B96F58]/10 p-3 text-sm text-[#45232a]"
               data-testid="panchang-uncertain"
             >
               <p className="font-semibold">Uncertain without an exact birth time</p>
@@ -98,7 +98,7 @@ export const ProfilePanels = ({ result }: { result: RatnaResult }) => {
             </div>
           )}
           {panchang.notes.map((n) => (
-            <p key={n} className="text-sm text-[#6B4A37]">
+            <p key={n} className="text-sm text-[#805B58]">
               {n}
             </p>
           ))}
@@ -122,7 +122,7 @@ export const ProfilePanels = ({ result }: { result: RatnaResult }) => {
             </Row>
           </ul>
         ) : (
-          <p className="text-base text-[#4A2E1F]">
+          <p className="text-base text-[#805B58]">
             {moonStable
               ? `The Moon stayed in ${moonStable.sign} (sidereal) throughout your birth date, but the nakshatra pada and dasha need an exact birth time.`
               : "The Moon changed sign during your birth date, so your Rashi cannot be stated without an exact birth time. Nakshatra and dasha are not calculated."}
@@ -135,7 +135,7 @@ export const ProfilePanels = ({ result }: { result: RatnaResult }) => {
 
       <Panel title="Calculation limitations" id="ratna-limits-h" testId="ratna-limitations">
         {unknownTime && (
-          <div className="rounded-lg border border-[#E58A45]/60 bg-[#E58A45]/10 p-3 text-sm text-[#301607]">
+          <div className="rounded-lg border border-[#B96F58]/60 bg-[#B96F58]/10 p-3 text-sm text-[#45232a]">
             <p className="font-semibold">Birth time unknown: these are not calculated, and none is assumed.</p>
             <ul className="mt-1 list-disc space-y-1 pl-5">
               {NOT_WITHOUT_TIME.map((t) => (
@@ -144,13 +144,13 @@ export const ProfilePanels = ({ result }: { result: RatnaResult }) => {
             </ul>
           </div>
         )}
-        <ul className="list-disc space-y-1 pl-5 text-base text-[#4A2E1F]">
+        <ul className="list-disc space-y-1 pl-5 text-base text-[#805B58]">
           {result.method.limitations.map((l) => (
             <li key={l}>{l}</li>
           ))}
         </ul>
         {analysis && analysis.notCalculated.length > 0 && (
-          <p className="text-sm text-[#6B4A37]">Not calculated: {analysis.notCalculated.join("; ")}.</p>
+          <p className="text-sm text-[#805B58]">Not calculated: {analysis.notCalculated.join("; ")}.</p>
         )}
       </Panel>
     </div>

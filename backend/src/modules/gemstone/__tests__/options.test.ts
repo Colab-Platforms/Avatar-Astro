@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { computeBirthChart, computePlanets, lahiriAyanamsa } from "../chart.engine.js";
+import { ayanamsaFor, computeBirthChart, computePlanets, lahiriAyanamsa } from "../chart.engine.js";
 import { computePanchang, limbsAt } from "../panchang.js";
 import { resolveBirthInstant, resolveLocalInstant } from "../birth.time.js";
 
@@ -75,4 +75,31 @@ test("Indian wartime clocks (UTC+6:30) are applied to old birth times", () => {
 
 test("birth dates start at 1900", () => {
   assert.throws(() => resolveBirthInstant({ year: 1899, month: 6, day: 1, hour: 12, minute: 0 }, "Asia/Kolkata"), /between 1900/);
+});
+
+test("Raman and KP ayanamsas sit a fixed distance from Lahiri, and Lahiri stays the default", () => {
+  for (const at of [new Date(Date.UTC(1950, 0, 1)), new Date(Date.UTC(2000, 0, 1, 12)), new Date(Date.UTC(2030, 5, 1))]) {
+    assert.equal(ayanamsaFor(at), lahiriAyanamsa(at));
+    // Raman is about 1°26' less than Lahiri; Krishnamurti about 6' less.
+    assert.ok(Math.abs(ayanamsaFor(at, "raman") - lahiriAyanamsa(at) + 1.44) < 0.02);
+    assert.ok(Math.abs(ayanamsaFor(at, "kp") - lahiriAyanamsa(at) + 0.092) < 0.02);
+    const lahiri = computePlanets(at).Sun.longitude;
+    const raman = computePlanets(at, { system: "raman" }).Sun.longitude;
+    assert.ok(Math.abs(separation(lahiri, raman) - (lahiriAyanamsa(at) - ayanamsaFor(at, "raman"))) < 1e-6);
+  }
+});
+
+test("the Moon seen from the birthplace differs from the geocentric Moon by at most about one degree", () => {
+  let largest = 0;
+  for (let i = 0; i < 200; i++) {
+    const at = new Date(Date.UTC(2001, 0, 1) + i * 37 * 3_600_000);
+    const geo = computePlanets(at).Moon.longitude;
+    const topo = computePlanets(at, { moonFrom: { latitude: 28.61, longitude: 77.21 } }).Moon.longitude;
+    largest = Math.max(largest, separation(geo, topo));
+    assert.equal(computePlanets(at, { moonFrom: { latitude: 28.61, longitude: 77.21 } }).Sun.longitude, computePlanets(at).Sun.longitude);
+  }
+  assert.ok(largest > 0.3 && largest < 1.1, `largest parallax ${largest}`);
+  const at = new Date(Date.UTC(1998, 2, 20, 3, 45));
+  assert.deepEqual(computeBirthChart(at, 28.61, 77.21), computeBirthChart(at, 28.61, 77.21, {}));
+  assert.notEqual(computeBirthChart(at, 28.61, 77.21, { topocentricMoon: true }).planets.Moon.longitude, computeBirthChart(at, 28.61, 77.21).planets.Moon.longitude);
 });

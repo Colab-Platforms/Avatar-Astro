@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { FEATURES } from "@/data/featureCatalog";
 import RatnaEmblem from "@/features/ratna/RatnaEmblem";
+import NavratnaVisual from "@/features/ratna/NavratnaVisual";
 import RatnaLoader from "@/features/ratna/RatnaLoader";
 import LocationPicker from "@/features/ratna/LocationPicker";
 import { ratnaApi } from "@/features/ratna/api";
@@ -207,26 +208,45 @@ const RatnaJyotish = () => {
   return (
     <>
       {loading && <RatnaLoader />}
-      <section className="mx-auto w-full max-w-3xl px-4 pb-16 pt-12 sm:px-6" aria-hidden={loading}>
-        <header className="text-center">
-          <RatnaEmblem size={84} className="mx-auto h-[64px] w-[64px] sm:h-[84px] sm:w-[84px]" />
-          <h1 className="mt-4 font-home-serif t-h1 text-[#592209]">{RATNA_TITLE}</h1>
-          <span aria-hidden="true" className="mx-auto mt-3 block h-[3px] w-14 rounded-full bg-[#E58A45]" />
-          <p className="mx-auto mt-4 max-w-xl text-lg leading-snug text-[#4A2E1F] sm:text-xl">{RATNA_SUBTITLE}</p>
+      <section className="mx-auto w-full max-w-[1560px] px-4 pb-6 pt-[100px] sm:px-6 lg:px-10 lg:pt-[108px]" aria-hidden={loading}>
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,55fr)_minmax(0,45fr)] lg:gap-8 xl:gap-12">
+        {/* ── Intro + gemstone collage (about 40%) ── */}
+        <header className="relative">
+          <div aria-hidden="true" className="pointer-events-none absolute -left-12 top-1/3 h-80 w-80 rounded-full opacity-60 blur-3xl" style={{ background: "radial-gradient(circle, rgba(217,163,143,0.4), rgba(217,163,143,0) 70%)" }} />
+          <div className="relative">
+            <div className="sr-only">
+              <RatnaEmblem size={48} className="h-10 w-10 shrink-0 sm:h-12 sm:w-12" />
+              <span aria-hidden="true" className="h-[3px] w-12 rounded-full bg-[#B96F58]" />
+            </div>
+            <span className="mt-0 inline-block rounded-full bg-[#F5DCD0] px-4 py-1.5 text-[0.8rem] font-semibold uppercase tracking-[0.08em] text-[#54202E]">Ratna Jyotish</span>
+            <h1 className="mt-2 font-home-serif text-[clamp(1.6rem,2.45vw,2.6rem)] font-semibold leading-[1.15] lg:whitespace-nowrap tracking-[0.015em] text-[#54202e]">Discover Your Lucky Gemstone</h1>
+            <p className="mt-2 max-w-xl text-[1.125rem] leading-snug text-[#722E40]">Explore traditional gemstone guidance based on your Kundali.</p>
+
+            {/* the supplied Navratna artwork, with light-only animated overlays */}
+            <NavratnaVisual className="mx-auto mt-2 max-w-[min(800px,100%)] lg:max-w-[min(800px,100%,max(26rem,calc(100svh-272px)))]" />
+          </div>
         </header>
 
-        <form onSubmit={onSubmit} noValidate className="ratna-card mt-8 p-5 sm:p-7" aria-label="Birth details">
+        <form onSubmit={onSubmit} noValidate className="ratna-card ratna-form-card ratna-form-compact p-5 sm:p-6 lg:w-full lg:p-5" aria-label="Birth details">
+          <div className="mb-4">
+            <h2 className="font-home-serif text-[1.5rem] font-semibold leading-tight tracking-[0.01em] text-[#54202E]">Your Details</h2>
+            <div aria-hidden="true" className="mt-2.5 flex items-center gap-3">
+              <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#D9A38F]" />
+              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-[#B96F58]" fill="currentColor"><path d="M12 1l2.4 8.6L23 12l-8.6 2.4L12 23l-2.4-8.6L1 12l8.6-2.4z" /></svg>
+              <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#D9A38F]" />
+            </div>
+          </div>
           {profileLoading ? (
-            <p role="status" className="mb-5 text-base text-[#6B4A37]">{t("savedProfile.loading")}</p>
+            <p role="status" className="mb-5 text-base text-[#805B58]">{t("savedProfile.loading")}</p>
           ) : (
             profile && !editing && NEEDS.some((n) => usable[n]) && (
               <SavedProfileCard profile={profile} needs={NEEDS.filter((n) => usable[n])} onChange={() => setEditing(true)} className="mb-5" />
             )
           )}
-          <div className="grid gap-5 sm:grid-cols-2" hidden={profileLoading}>
+          <div className="grid gap-x-3 gap-y-3 sm:grid-cols-[repeat(2,minmax(0,1fr))]" hidden={profileLoading}>
             {show("name") && (
             <div className="sm:col-span-2">
-              <label htmlFor="ratna-name" className="mb-1.5 block text-base font-medium text-[#301607]">
+              <label htmlFor="ratna-name" className="mb-1 block text-sm font-medium text-[#45232a]">
                 Full name
               </label>
               <input
@@ -249,7 +269,7 @@ const RatnaJyotish = () => {
 
             {show("gender") && (
             <div>
-              <label htmlFor="ratna-gender" className="mb-1.5 block text-base text-[#301607]">
+              <label htmlFor="ratna-gender" className="mb-1 block text-sm font-medium text-[#45232a]">
                 Gender
               </label>
               <select
@@ -275,7 +295,7 @@ const RatnaJyotish = () => {
             )}
 
             <div>
-              <label htmlFor="ratna-weight" className="mb-1.5 block text-base text-[#301607]">
+              <label htmlFor="ratna-weight" className="mb-1 block text-sm font-medium text-[#45232a]">
                 Weight (kg)
               </label>
               <input
@@ -300,7 +320,7 @@ const RatnaJyotish = () => {
 
             {show("dateOfBirth") && (
             <div>
-              <label htmlFor="ratna-dob" className="mb-1.5 block text-base font-medium text-[#301607]">
+              <label htmlFor="ratna-dob" className="mb-1 block text-sm font-medium text-[#45232a]">
                 Date of birth
               </label>
               <input
@@ -323,7 +343,7 @@ const RatnaJyotish = () => {
 
             {show("birthTime") && (
             <div>
-              <label htmlFor="ratna-tob" className="mb-1.5 block text-base text-[#301607]">
+              <label htmlFor="ratna-tob" className="mb-1 block text-sm font-medium text-[#45232a]">
                 Exact birth time
               </label>
               <input
@@ -339,10 +359,10 @@ const RatnaJyotish = () => {
                   setErrors((p) => ({ ...p, time: undefined }));
                 }}
               />
-              <label className="mt-2 flex cursor-pointer items-center gap-2 text-base text-[#4A2E1F]">
+              <label className="mt-2 flex cursor-pointer items-center gap-2 text-[0.95rem] leading-snug text-[#805B58]">
                 <input
                   type="checkbox"
-                  className="h-5 w-5 accent-[#592209]"
+                  className="h-5 w-5 shrink-0 accent-[#54202e]"
                   checked={timeUnknown}
                   onChange={(e) => {
                     setTimeUnknown(e.target.checked);
@@ -352,7 +372,7 @@ const RatnaJyotish = () => {
                 I don't know my exact birth time
               </label>
               {timeUnknown && (
-                <p className="mt-1 text-sm text-[#6B4A37]" data-testid="unknown-time-note">
+                <p className="mt-1 text-sm text-[#805B58]" data-testid="unknown-time-note">
                   Without a birth time the Lagna (Ascendant), houses and dasha cannot be calculated. You will get a
                   limited, date-based reading instead.
                 </p>
@@ -363,8 +383,8 @@ const RatnaJyotish = () => {
           </div>
 
           {show("birthPlace") && !profileLoading && (
-          <div className="mt-5">
-            <label className="mb-1.5 block text-base text-[#301607]">Birthplace</label>
+          <div className="mt-4">
+            <label className="mb-1 block text-sm font-medium text-[#45232a]">Birthplace</label>
             <LocationPicker
               value={place}
               onSelect={(p) => {
@@ -384,12 +404,13 @@ const RatnaJyotish = () => {
             </div>
           )}
 
-          <button type="submit" className="ratna-btn mt-6 w-full" disabled={loading || profileLoading}>
-            CALCULATE MY RATNA
+          <button type="submit" className="ratna-btn mt-5 w-full" disabled={loading || profileLoading}>
+            FIND MY GEMSTONE
           </button>
         </form>
+        </div>
       </section>
-      <FeatureFaq feature="ratna" />
+      <FeatureFaq feature="ratna" className="!max-w-5xl" />
     </>
   );
 };

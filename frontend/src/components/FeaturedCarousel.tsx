@@ -69,7 +69,7 @@ const FeaturedCarousel = () => {
                     <FeatureButton to={slide.buttonPath} label={<Tx k={`home.slides.${slideKey(slide.title)}.button`} def={slide.buttonLabel} />} />
                   </div>
 
-                  <div className="mx-auto w-full max-w-[264px] overflow-hidden rounded-xl border border-home-line shadow-[0_8px_22px_rgba(89,34,9,0.16)]">
+                  <div className="mx-auto w-full max-w-[264px] overflow-hidden rounded-xl border border-home-line shadow-[0_8px_22px_rgba(84,32,46,0.16)]">
                     <div className="aspect-[4/3] w-full">
                       <img
                         src={slide.image}

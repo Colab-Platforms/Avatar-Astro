@@ -25,7 +25,7 @@ function Section({ id, icon, tone, title, desc, children, className }: { id: str
       <div className="mb-4 flex items-start gap-3.5">
         <IconChip icon={icon} tone={tone} size="sm" />
         <div className="min-w-0">
-          <h2 id={id} className="font-home-serif text-base font-semibold text-[#2A1A10]">{title}</h2>
+          <h2 id={id} className="font-home-serif text-base font-semibold text-[#45232A]">{title}</h2>
           {desc && <p className="mt-0.5 text-xs leading-relaxed text-[#6E5D4E]">{desc}</p>}
         </div>
       </div>
@@ -35,7 +35,7 @@ function Section({ id, icon, tone, title, desc, children, className }: { id: str
 }
 
 function Fact({ k, children }: { k: string; children: ReactNode }) {
-  return <div className="min-w-0"><dt className="text-[0.7rem] font-semibold uppercase tracking-wider text-[#A8803A]">{k}</dt><dd className="mt-0.5 break-words text-sm text-[#2A1A10]">{children}</dd></div>;
+  return <div className="min-w-0"><dt className="text-[0.7rem] font-semibold uppercase tracking-wider text-[#B96F58]">{k}</dt><dd className="mt-0.5 break-words text-sm text-[#45232A]">{children}</dd></div>;
 }
 
 const Verified = ({ ok }: { ok: boolean }) => (
@@ -155,17 +155,17 @@ export function ProfileSettings() {
                       {p.profileImage ? (
                         <img src={p.profileImage} alt="" className="h-14 w-14 rounded-full object-cover" />
                       ) : (
-                        <span aria-hidden="true" className="flex h-14 w-14 items-center justify-center rounded-full bg-[#3A1C0C] font-home-serif text-lg font-semibold text-[#F3E8D4]">{initials || "M"}</span>
+                        <span aria-hidden="true" className="flex h-14 w-14 items-center justify-center rounded-full bg-[#3A1C0C] font-home-serif text-lg font-semibold text-[#FCEAE1]">{initials || "M"}</span>
                       )}
                       <button
                         type="button"
                         aria-label={p.profileImage ? "Change profile photo" : "Upload profile photo"}
                         disabled={uploadPhoto.isPending}
                         onClick={() => fileInputRef.current?.click()}
-                        className={`absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#F8F1E4] bg-[#3A1C0C] text-[#F3E8D4] transition-colors hover:bg-[#2A1308] disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`}
+                        className={`absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#F8F1E4] bg-[#3A1C0C] text-[#FCEAE1] transition-colors hover:bg-[#2A1308] disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`}
                       >
                         {uploadPhoto.isPending ? (
-                          <span className="h-3 w-3 animate-spin rounded-full border-2 border-[#F3E8D4]/40 border-t-[#F3E8D4]" />
+                          <span className="h-3 w-3 animate-spin rounded-full border-2 border-[#FCEAE1]/40 border-t-[#FCEAE1]" />
                         ) : (
                           <Camera className="h-3.5 w-3.5" aria-hidden="true" />
                         )}
@@ -173,7 +173,7 @@ export function ProfileSettings() {
                       <input ref={fileInputRef} type="file" accept={PROFILE_IMAGE_TYPES.join(",")} className="sr-only" onChange={onPickPhoto} />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-home-serif text-lg font-semibold text-[#2A1A10]">{fullName}</p>
+                      <p className="truncate font-home-serif text-lg font-semibold text-[#45232A]">{fullName}</p>
                       <p className="truncate text-sm text-[#6E5D4E]">{p.email}</p>
                     </div>
                     {p.profileImage && (
@@ -227,18 +227,18 @@ export function ProfileSettings() {
 
               <div className="space-y-6">
                 <Section id="sec-h" icon={LockKeyhole} tone="brown" title="Security">
-                  <p className="mb-4 text-sm leading-relaxed text-[#4A3A2C]">Signed in on {d.activeSessions} device session{d.activeSessions === 1 ? "" : "s"}. To change your password, sign out and use "Forgot password" on the sign-in page.</p>
+                  <p className="mb-4 text-sm leading-relaxed text-[#805B58]">Signed in on {d.activeSessions} device session{d.activeSessions === 1 ? "" : "s"}. To change your password, sign out and use "Forgot password" on the sign-in page.</p>
                   <button className={ghost} disabled={signOutAll.isPending} onClick={() => { if (window.confirm("Sign out of every device, including this one?")) signOutAll.mutate(); }}>Sign out of all devices</button>
                 </Section>
 
                 <Section id="priv-h" icon={ShieldCheck} tone="sage" title="Privacy">
-                  <p className="mb-4 text-sm leading-relaxed text-[#4A3A2C]">We keep a short activity trail (feature name, time, success or failure) to show your recent activity. It never includes what you asked or were told. You can delete it at any time.</p>
+                  <p className="mb-4 text-sm leading-relaxed text-[#805B58]">We keep a short activity trail (feature name, time, success or failure) to show your recent activity. It never includes what you asked or were told. You can delete it at any time.</p>
                   <button className={ghost} disabled={clear.isPending || !d.hasTrackedActivity} onClick={() => { if (window.confirm("Delete your activity history?")) clear.mutate(); }}><History className="h-4 w-4" aria-hidden="true" />Clear my activity history</button>
                   <p className="mt-3 text-xs leading-relaxed text-[#6E5D4E]">Clearing activity does not delete your readings or conversations. Delete those from My Readings and My Conversations.</p>
                 </Section>
 
                 <Section id="pref-h" icon={Settings2} tone="plum" title="Preferences">
-                  <p className="text-sm leading-relaxed text-[#4A3A2C]">Bhagya does not send marketing messages or notifications, so there are no notification settings to change. Your privacy controls are above.</p>
+                  <p className="text-sm leading-relaxed text-[#805B58]">Bhagya does not send marketing messages or notifications, so there are no notification settings to change. Your privacy controls are above.</p>
                 </Section>
 
                 <section className="rounded-2xl border border-[#E8CFC4] bg-[#FBF1EC] p-5 sm:p-6" aria-labelledby="del-h">

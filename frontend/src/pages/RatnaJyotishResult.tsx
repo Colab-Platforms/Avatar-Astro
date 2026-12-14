@@ -30,8 +30,8 @@ const RatnaJyotishResult = () => {
     return (
       <section className="mx-auto max-w-xl px-4 pb-20 pt-10 text-center" data-testid="ratna-empty">
         <RatnaEmblem size={72} className="mx-auto" />
-        <h1 className="mt-4 font-home-serif text-3xl font-semibold text-[#592209]">No Ratna Jyotish result yet</h1>
-        <p className="mt-3 text-lg text-[#4A2E1F]">
+        <h1 className="mt-4 font-home-serif text-3xl font-semibold text-[#54202e]">No Ratna Jyotish result yet</h1>
+        <p className="mt-3 text-lg text-[#805B58]">
           Enter your birth details to see the Ratna traditionally associated with your birth chart.
         </p>
         <Link to="/ratna-jyotish" className="ratna-btn mt-6 inline-flex items-center justify-center">

@@ -1,0 +1,1211 @@
+╭─── Claude Code v2.1.212 ─────────────────────────────────────────────────────╮
+│                                                    │ Tips for getting        │
+│            Welcome back Avatar Learning!           │ started                 │
+│                                                    │ Run /init to create a … │
+│                       ▐▛███▜▌                      │ ─────────────────────── │
+│                      ▝▜█████▛▘                     │ What's new              │
+│                        ▘▘ ▝▝                       │ `/fork` now copies you… │
+│    Opus 4.8 · Claude Pro ·                         │ Added `claude auto-mod… │
+│    avatarlearning@avatarindia.com's Organization   │ Added a session-wide l… │
+│          ~\astro\new\avatar-astro\frontend         │ /release-notes for more │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+
+❯ read the feature of janam kundali in this project and tell me how it works??  
+  Like how it calculates the things and what it uses for calculation? Are they  
+  done in right way and readings right? Like tell me in a way that i can        
+  understand it fully and then pitch it to boss. Also how other platforms does  
+  it ?? Then what other or different we can do in it?                           
+
+● I'll dig into the actual code first so the explanation is grounded in what
+  your project really does, not generic astrology talk. Let me find the kundali
+  engine.
+
+  Searched for 2 patterns (ctrl+o to expand)
+
+● The core engine is chart.engine.ts. Let me read it and the surrounding kundali
+  logic, plus the existing audit doc which will save re-deriving facts.
+
+  Read 2 files (ctrl+o to expand)
+
+● Good, the engine is clear. Let me read the supporting calculation pieces
+  (nakshatra/dasha, houses, aspects) and the accuracy benchmark results to judge
+  correctness, plus the competitor research doc.
+
+  Read 3 files (ctrl+o to expand)
+
+● I have the full calculation picture. Let me read the competitor research and
+  the AI-reading layer so I can speak to "how others do it" and how the readings
+  are generated.
+
+  Read 2 files (ctrl+o to expand)
+
+● I've now read the actual engine, the analysis/dasha/house logic, the
+  AI-reading layer, and your own benchmark + competitor research. Here's the
+  full picture, written so you can turn around and pitch it.
+
+  ---
+  Janam Kundali in MyBhagya — how it actually works
+
+  1. The big idea (the one-liner for your boss)
+
+  ▎ "Our kundali isn't guessed or pulled from a content library — it's computed 
+  ▎ from astronomy, the same way the Indian government's official panchang is 
+  ▎ computed, and we've measured it against the industry-standard engine (Swiss 
+  ▎ Ephemeris) and it agrees to better than one arc-minute. The AI only writes 
+  ▎ the words; it never invents a single placement."
+
+  Everything in the chart is calculated live from the birth date, time, and 
+  place. Nothing is looked up from a table of pre-written charts. The code
+  comments say it outright: "Everything is calculated, nothing is looked up or 
+  assumed." (backend/src/modules/gemstone/kundali.ts)
+
+  2. What goes in, what comes out
+
+  Input: date of birth, time of birth (optional), and birthplace (which gives
+  latitude, longitude, and timezone).
+
+  Output (when birth time is known):
+  - Surya Rashi / Chandra Rashi – your Sun sign and Moon sign (Vedic/sidereal)
+  - Lagna (Ascendant) – the rising sign
+  - All 9 grahas (Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu, Ketu)
+  — each with its sign, exact degree, house, nakshatra and pada
+  - Nakshatra + pada (the lunar mansion, from the Moon)
+  - 12 houses (whole-sign), with each house's sign, lord, occupants and aspects
+  - Navamsa (D9) chart — the standard "marriage/strength" sub-chart
+  - Vimshottari Dasha — which planetary period (mahadasha/antardasha) you're
+  running right now
+  - Panchang — tithi, paksha, Hindu month, yoga, karana, vara for the birth
+
+  3. How the calculation actually works (plain language)
+
+  This is the part to understand, because it's the real differentiator. The
+  engine lives in backend/src/modules/gemstone/chart.engine.ts.
+
+  Step 1 — Where were the planets, really?
+  It uses a library called astronomy-engine (a high-precision, MIT-licensed
+  astronomy library) to get the true position of each planet in the sky at the
+  exact moment of birth, as seen from Earth's centre. This is real astronomy,
+  not astrology-specific fudging.
+
+  Step 2 — Convert "Western sky" to "Vedic zodiac."
+  Western/astronomical positions are tropical (tied to the seasons). Vedic
+  astrology is sidereal (tied to the fixed stars). The gap between the two
+  drifts slowly over centuries and is called the ayanamsa. We use the Lahiri 
+  (Chitrapaksha) ayanamsa — the official Indian standard — and subtract it from
+  every position. That's the single step that turns an astronomy result into a
+  Vedic (Nirayana) chart.
+
+  Step 3 — Rahu & Ketu (the lunar nodes).
+  These aren't physical planets — they're the two points where the Moon's orbit
+  crosses the Sun's path. We compute the mean lunar node (standard Meeus
+  formula); Ketu is exactly opposite Rahu.
+
+  Step 4 — The Ascendant (Lagna).
+  This is the only part that needs the exact time and place. From the local
+  sidereal time + the latitude/longitude + the Earth's tilt, it calculates which
+  sign was rising on the eastern horizon. This is why birth time matters so 
+  much — the Lagna moves about 1° every 4 minutes, so a few minutes' error can
+  change the whole house layout. The code says this honestly to the user.
+
+  Step 5 — Houses.
+  It uses the whole-sign house system (house 1 = the entire sign of the
+  Ascendant), which is the oldest and most common system in Vedic astrology.
+
+  Step 6 — Everything else is derived from those positions deterministically
+  (analysis.ts):
+  - Nakshatra & pada — divide the Moon's position into 27 segments of 13°20′
+  each.
+  - Dignity — is a planet exalted, debilitated, in its own/friend's/enemy's
+  sign? (classical Parashari tables)
+  - Retrograde — checks if the planet's position is moving backwards over the
+  surrounding day.
+  - Combustion — is the planet too close to the Sun? (traditional orb tables)
+  - Aspects (drishti) — every planet aspects the 7th from itself; Mars also
+  4th/8th, Jupiter 5th/9th, Saturn 3rd/10th (classical special aspects).
+  - Vimshottari Dasha — the 120-year planetary-period cycle, started from the
+  Moon's nakshatra at birth and wound forward to today.
+
+  A detail worth bragging about: if the user doesn't know their birth time, the
+  engine doesn't fake a Lagna. Instead it samples the Sun and Moon across the
+  whole day; if a sign doesn't change that day it's stated as certain, and if it
+  does change it returns two candidates and flags it uncertain. It explicitly
+  refuses to invent houses or a rising sign without a time. That intellectual
+  honesty is rare in this market.
+
+  4. How the readings (the words) are produced
+
+  The chart numbers are pure math. The interpretation text is produced by AI —
+  but with a critical safeguard (chart.facts.ts): the backend re-computes the 
+  chart server-side from the birth details and feeds only those verified facts
+  to the AI. It never trusts numbers sent from the browser, and the AI is given
+  the placements, not asked to calculate them. So the AI phrases the meaning of
+  "Mars in the 7th house" — it doesn't get to decide whether Mars is in the 7th
+  house.
+
+  5. Is it done right? (This is your credibility slide)
+
+  Yes — and you have measured proof, not just faith. Your own team benchmarked
+  the production code against Swiss Ephemeris 2.10.03, the engine used by
+  basically every major astrology platform
+  (docs/research/astrology-engine/05_ACCURACY_BENCHMARKS.md):
+
+  - Planet positions: maximum difference 0.6 arc-minutes (0.01°) across 12 test
+  profiles spanning different eras, hemispheres and daylight-saving edge cases.
+  For scale, one pada is 200 arc-minutes — so the error is about 0.3% of a pada.
+  - Panchang matched Drik Panchang (the Indian national-standard calculator)
+  essentially exactly on a tested date — tithi, nakshatra, yoga, sunrise all
+  matched to the minute.
+  - Timezone/DST handling verified against historical cases (e.g. India's 1942
+  DST, pre-1955 offsets).
+  - There's a CI regression gate (249/249 invariants passing) so accuracy can't
+  silently break.
+
+  The one genuine choice (not error): our Lahiri ayanamsa sits ~14.5 arc-seconds
+  from Swiss Ephemeris's. Both are legitimately "Lahiri" — the research
+  confirms "Lahiri" is not a single number; recognised authorities disagree by
+  1–2′. We use the official Indian (ICRC) anchor and even expose the Swiss-Eph
+  value as an option. So it's a defensible convention, not a mistake.
+
+  Bottom line for the boss: our engine is as accurate as the paid industry 
+  leaders, it's MIT-licensed (no AGPL/legal risk, no Python service), and we can
+  prove it.
+
+  6. How the other platforms do it
+
+  From your competitor research (02_COMPETITOR_REVERSE_ENGINEERING.md):
+
+  ┌───────────────┬───────────────────────┬────────────────────────────────┐
+  │   Platform    │        Engine         │     Interpretation method      │
+  ├───────────────┼───────────────────────┼────────────────────────────────┤
+  │               │ Swiss Ephemeris,      │ Huge hand-written/templated    │
+  │ AstroSage     │ Lahiri, geocentric    │ content DB + rule engine (AI   │
+  │               │                       │ chat bolted on recently)       │
+  ├───────────────┼───────────────────────┼────────────────────────────────┤
+  │ Prokerala     │ Swiss Ephemeris,      │ Template + rule-based reports, │
+  │               │ Lahiri                │  paid API                      │
+  ├───────────────┼───────────────────────┼────────────────────────────────┤
+  │               │ Swiss Ephemeris (many │                                │
+  │ AstroSeek     │  ayanamsas, 6 house   │ Rule/template text             │
+  │               │ systems)              │                                │
+  ├───────────────┼───────────────────────┼────────────────────────────────┤
+  │ Jagannatha    │                       │                                │
+  │ Hora /        │ Swiss Ephemeris       │ Fully deterministic classical  │
+  │ PyJHora /     │                       │ rules, no AI                   │
+  │ VedAstro      │                       │                                │
+  ├───────────────┼───────────────────────┼────────────────────────────────┤
+  │ Drik Panchang │ Own Drik-Ganita       │ Panchang tables, no AI         │
+  │               │ (Swiss-Eph-class)     │                                │
+  └───────────────┴───────────────────────┴────────────────────────────────┘
+
+  Two key takeaways:
+  1. On the math, we already match the mainstream standard — Lahiri sidereal,
+  geocentric, whole-sign, Vimshottari, same accuracy class. Nobody has a
+  meaningfully better ephemeris than us.
+  2. Their real moat is breadth + content, not accuracy: more divisional charts
+  (D1–D60, not just D1/D9), Shadbala and Ashtakavarga strength scores,
+  Manglik/Mangal dosha, more dasha systems, and massive libraries of
+  astrologer-written interpretation text. Historically their readings are
+  template + rules, not AI.
+
+  7. What we can do differently / better (the "ask")
+
+  Three directions, framed as opportunities:
+
+  A. Close the breadth gap (where competitors beat us today)
+  - Add more divisional charts (D2, D3, D7, D10, D12…) — all reproducible from
+  our existing positions with classical rules.
+  - Add Shadbala / Ashtakavarga (numeric planetary strength) — the main thing
+  serious users expect and we currently say "not calculated."
+  - Add Manglik/Mangal dosha and more dasha systems. All of this is
+  deterministic math we can build without buying anything.
+
+  B. Turn our honesty into a brand differentiator (where we already beat them)
+  - We're the only one that refuses to fake a chart when birth time is unknown
+  and tells the user exactly how every number was derived (the basis and
+  limitations fields). Competitors silently assume noon. We can market this as
+  "astrology you can audit."
+  - Expose the method transparently — "computed from NASA-grade ephemeris,
+  verified against Swiss Ephemeris to <1 arc-minute." No competitor advertises
+  accuracy because they can't easily prove theirs; we can.
+
+  C. Use AI where it's genuinely better, safely
+  - Competitors have static templated text. Our edge is AI that reads the actual
+  computed chart and explains it conversationally and personally — while the
+  hard safeguard (server-verified facts, AI never calculates) means we get the
+  warmth of AI without the "AI makes up astrology" risk. That's a combination
+  AstroSage/Prokerala structurally don't have.
+
+  The pitch in one sentence: We already have an engine as accurate as the paid 
+  market leaders and more transparent than any of them; the investment now is 
+  breadth (vargas, Shadbala, Manglik) to match their depth, while leaning on 
+  verified-fact AI readings as the thing none of them can copy cheaply.
+
+  ---
+  Want me to turn this into a one-page visual slide/artifact you can literally
+  present, or go deeper on any one area (e.g. exactly what building
+  Shadbala/Ashtakavarga or the extra divisional charts would take)?
+
+✻ Sautéed for 1m 39s
+
+❯ ok, but first tell me how can we show the output/results in more better way?? 
+  Cause currently it is just showing most of things in random boxed and all.    
+  So research or brainstorm or use skills for UI-designs to make it present in  
+  more better way. Also need to change the positions of results. Also keep the  
+  track of what changes are you making using docs or proper skills so that any  
+  other agents can continue or any other devs can resume if needed in future.   
+
+● This is a design/redesign task, and you've asked me to brainstorm and track
+  the work properly. Per my workflow I'll start with the brainstorming skill,
+  which also sets up how I document decisions for future devs/agents.
+
+● Skill(superpowers:brainstorming)
+  ⎿  Successfully loaded skill
+
+● Let me look at the current Birth Chart UI before I ask anything, so I
+  understand what the "random boxes" actually are today.
+
+  Read 2 files (ctrl+o to expand)
+
+● Let me read the rest of the page to see the actual order sections render in —
+  that's central to the "change the positions" ask.
+
+  Read 1 file (ctrl+o to expand)
+
+● I've now read the whole Birth Chart results flow end-to-end. Before proposing
+  anything, here's what I found and the one decision that shapes everything.
+
+  What you're asking for
+
+  Make the Janam Kundali results read like one coherent, well-designed report
+  instead of a stack of similar-looking boxes in a confusing order — and
+  re-sequence the sections. And do it with proper design discipline + a tracked
+  design doc so another dev/agent can pick it up later.
+
+  What the results page actually is today
+
+  The results screen (frontend/src/pages/BirthChart.tsx, the Results component)
+  renders sections in this order:
+
+  1. Hero — name, Moon/Sun rashi + Life Path number, poetic blurb, zodiac
+  artwork
+  2. KundaliSummary → KundaliGuide → "Chart Details" + KundaliPanels (the real
+  deterministic Vedic chart: Panchang, Rashi, D1/D9 diagrams, graha table,
+  Dasha)
+  3. KundaliAiReading (AI text)
+  4. Sun Sign + Life Path cards (Western/numerology)
+  5. Detailed Insights tabs — Love/Career/Money/Health/Spirituality (generic
+  per-sign templated paragraphs)
+  6. KundaliGrowthGuide, disclaimer, Ask Divya AI chat, reset
+
+  Two real problems jump out, and they're the reason it feels random:
+
+  - Two different systems are interleaved. Rigorous, calculated Vedic astrology
+  (your actual engine's output) sits right next to generic Western sun-sign +
+  numerology "astrotainment" that's the same text for everyone with that sign.
+  They look identical visually, so nothing signals which is the precise,
+  personal part.
+  - No visual hierarchy or narrative. ~15 sections, almost all the same cream
+  card with the same border. There's no "here's your chart → here's what it
+  means → here's what's coming" spine. (I also spotted a lot of dead CSS —
+  .aura-*, .gauge-*, .forecast-*, .powers-*, etc. — defined but no longer
+  rendered, which we can clean up.)
+
+  The one decision I need from you first
+
+  How the redesign is sequenced depends entirely on what role the 
+  Western/numerology content should play relative to the real Vedic chart. It
+  changes the whole information architecture, so I want your call before I
+  design anything.
+
+● User answered Claude's questions:
+  ⎿  · The results page mixes your precise Vedic kundali (engine-calculated, 
+     personal) with generic Western sun-sign + numerology content (same text for
+     everyone of that sign). How should the redesign treat that mix? → (notes 
+     only)
+     · How far should this redesign reach? → Results page only
+
+❯ Also follow modular apprach too which is followed in industry so that not     
+  everything comes in one file.                                                 
+
+● Got it — three things locked in:
+  - Keep every feature currently on the results page (nothing removed —
+  reorganized and better presented).
+  - Scope: results page only (form and rest of app untouched in behavior).
+  - Modular architecture — break up the 966-line BirthChart.tsx into small
+  co-located components, industry-standard.
+
+  That resolves the content-mix question without removing anything: I'll keep 
+  all the content but group it into clearly-labelled zones so users can tell the
+  precise, personal chart apart from the general sign/numerology material —
+  which is exactly what fixes the "random boxes" feeling. Let me lay out the
+  build approach for you to pick before I write anything.
+
+  Proposed new section order (every current feature kept)
+
+  Zone A — Your Chart (precise, calculated just for you)
+  1. Hero — name, Lagna/Moon/Sun rashi, birth facts (date, time, place)
+  2. Summary + Guide (KundaliSummary, KundaliGuide)
+  3. The chart — D1 & D9 diagrams
+  4. Grahas — planet table (sign, house, nakshatra, dignity)
+  5. Dasha — the period you're running now
+  6. Panchang — birth almanac
+  7. AI reading of your chart (KundaliAiReading)
+
+  Zone B — Your Profile (general guidance) — clearly marked as sign/number-based
+  8. Sun sign + Life Path cards
+  9. Life-area insights tabs (Love / Career / Money / Health / Spirituality)
+  10. Growth guide (KundaliGrowthGuide)
+
+  Zone C — Go deeper
+  11. Disclaimer → Ask Divya chat → reset
+
+  The key change: a clear visual divider and label between "calculated for you"
+  and "general guidance," plus real section hierarchy (zone headers, consistent
+  card tiers) instead of 15 identical boxes.
+
+  Two ways to build it
+
+  Approach A — Modular refactor + IA reorder + hierarchy pass (my 
+  recommendation).
+  Split BirthChart.tsx into small components under features/kundali/results/
+  (ResultsHero, ChartZone, ProfileZone, LifeAreaInsights, a thin KundaliResults
+  that sequences them), move the inline CSS blob and the big insight-text data
+  into their own files, and apply a consistent section/card design system within
+  the existing cream-and-gold look. Keeps the brand, fixes structure and order,
+  delivers the modularity you asked for. Lower risk.
+
+  Approach B — Full visual redesign + modular refactor.
+  Same split, but also a fresh visual language (new tokens, restyled cards, new
+  type scale). More impressive, but it's a bigger change than "results page only
+  / keep features" implies and risks drifting from the rest of the app.
+
+  I recommend A — it hits all three of your constraints and is the right size
+  for "results page only." When I design the actual layout and hierarchy I'll
+  pull in the UI-design skills (ui-ux-pro-max / frontend-design) so the spacing,
+  type, and grouping are done to standard, not guessed.
+
+  For tracking: I'll write a design doc at
+  docs/superpowers/specs/2026-12-12-kundali-results-redesign-design.md and keep
+  a running change log there as I work, so any dev/agent can resume.
+
+  Does Approach A and that section order work for you — or do you want to move
+  any zone/section around before I write it up?
+
+✻ Baked for 2m 5s
+
+❯ go with approach A                                                            
+● Approved — Approach A it is. Now I'll write the design doc so the work is
+  specced and resumable, then run a builder check over it before handing it to
+  the plan stage.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Write(~\astro\new\avatar-astro\docs\superpowers\specs\2026-12-12-kundali-resul
+       ts-redesign-design.md)
+  ⎿  Wrote 168 lines to ..\docs\superpowers\specs\2026-12-12-kundali-result
+     s-redesign-design.md
+      1 # Janam Kundali — Results Page Redesign & Modularization
+      2 
+      3 **Status:** Approved design · implementation not started
+      4 **Date:** 2026-12-12
+      5 **Owner:** (resumable by any dev/agent — see Change Log at bottom
+      6 **Scope boundary:** Results view of the Janam Kundali feature onl
+        y. The input form and the rest
+      7 of the app are out of scope for behavior changes.
+      8 
+      9 ---
+     … +239 lines (ctrl+o to expand)
+
+● Now the builder check — I'll read the doc critically as a fresh builder would,
+  to catch gaps before handing it over. Two things a builder would legitimately
+  get stuck on, which I'll settle now:
+
+● Update(~\astro\new\avatar-astro\docs\superpowers\specs\2026-12-12-kundali-resu
+        lts-redesign-design.md)
+  ⎿  Added 12 lines, removed 1 line
+      158  - Run the app and visually verify the new order/zones (`/run` 
+           or `superpowers:verification-before-completion`)
+      159    before claiming done.
+      160  
+      161 -## 10. Open questions for the human (none blocking)           
+      161 +## 10. Settled builder-check calls (my calls, flagged for huma
+          +n to sanity-check)                                            
+      162 +- **Style injection mechanism unchanged.** The results CSS sta
+          +ys injected into `document.head` via the                      
+      163 +  same `document.createElement("style")` pattern already used;
+          + `results.css.ts` only relocates the string,                  
+      164 +  it does not switch to CSS modules or a different loading str
+          +ategy. Keeps behavior identical, low risk.                    
+      165 +- **New zone-label strings use `defaultValue` fallback.** The 
+          +new Zone A/B headers and divider copy go                      
+      166 +  through `t("kundali.results.zoneX...", { defaultValue: "Engl
+          +ish text" })` — the exact pattern already                     
+      167 +  pervasive in `BirthChart.tsx`. English renders immediately; 
+          +translating the handful of new keys across                    
+      168 +  the 10 locale files is a non-blocking follow-up, not part of
+          + this change.                                                 
+      169 +- **Global page chrome CSS (starfield, nebula, form, loader) i
+          +s NOT moved** — only results-view rules                       
+      170 +  migrate to `results.css.ts`. Prevents breaking the still-inl
+          +ine form.                                                     
+      171 +                                                              
+      172 +## 11. Open questions for the human (none blocking)           
+      173  - None currently. Content-mix resolved: keep all features, gro
+           up into labelled zones (§6).
+      174  
+      175  ---
+
+● The design doc is written and builder-checked:
+
+  📄 docs/superpowers/specs/2026-12-12-kundali-results-redesign-design.md
+
+  What it specs (summary):
+  - Intent: turn the results screen from ~15 identical boxes into one coherent
+  report, and break the 966-line BirthChart.tsx into small modular components —
+  results page only, every feature kept.
+  - New information architecture — three labelled zones: A "Your Chart" (hero →
+  summary/guide → D1/D9 diagrams → grahas → dasha → panchang → AI reading), B 
+  "Your Profile" (sun-sign + life-path cards → life-area insight tabs → growth
+  guide), C "Go deeper" (disclaimer → Ask Divya → reset), with a clear divider
+  separating calculated-for-you from general guidance.
+  - Module layout — a new features/kundali/results/ folder with a thin
+  KundaliResults orchestrator + ResultsHero, ZoneA_Chart, ZoneB_Profile,
+  SunSignLifePathCards, LifeAreaInsights, ZoneDivider, plus extracted
+  results.css.ts and resultsData.ts. BirthChart.tsx shrinks to a thin page.
+  - Guardrails: keep the cream/gold brand, preserve all data-testids and i18n
+  keys, delete only verified-dead CSS, TDD + visual verification.
+
+  Calls I settled during the builder check (worth a glance):
+  1. Results CSS keeps the same document.head injection — just relocated, not
+  re-architected.
+  2. New zone-label copy uses the existing t(key, {defaultValue}) fallback
+  pattern, so it renders in English now and translating the few new keys is a
+  non-blocking follow-up.
+  3. Global page/form/loader CSS is not moved (only results-view rules migrate),
+  so the still-inline form can't break.
+
+  Per my workflow, nothing gets built until you approve this design doc. Does 
+  the doc look right to you? Once you approve, the next step is turning it into
+  a step-by-step implementation plan (I won't touch code before then).
+
+✻ Churned for 2m 0s
+
+❯ approve, go ahead                                                             
+
+● Approved. Next step per my workflow is the implementation plan — invoking the
+  writing-plans skill now.
+
+● Skill(superpowers:writing-plans)
+  ⎿  Successfully loaded skill
+
+● I'm using the writing-plans skill to create the implementation plan.
+
+  Let me verify a few exact details before writing the plan — the remaining
+  result components' signatures and the current test IDs/structure, so the
+  plan's interfaces are precise.
+
+  Read 3 files (ctrl+o to expand)
+
+● Let me see what the integration test asserts on the full page render, so the
+  plan protects those behaviors.
+
+  Read 1 file (ctrl+o to expand)
+
+● Critical finding: kundali.test.tsx lines 120–135 includes source-string tests
+  that read pages/BirthChart.tsx and slice between const resultsCss= and
+  function BcDivider. Moving the CSS/Results out will break those — the plan
+  must relocate those assertions. Let me grab the exact test command.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● I now have everything I need, including a critical gotcha (source-string tests
+  pinned to BirthChart.tsx). Writing the plan.
+
+● Write(~\astro\new\avatar-astro\docs\superpowers\plans\2026-12-12-kundali-resul
+       ts-redesign.md)
+  ⎿  Wrote 254 lines to
+     ..\docs\superpowers\plans\2026-12-12-kundali-results-redesign.md
+      1 # Janam Kundali Results Redesign & Modularization — Implementatio
+      2 
+      3 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:su
+        plans to implement this plan task-by-task. Steps use checkbox (`-
+      4 
+      5 **Goal:** Break the 966-line `pages/BirthChart.tsx` results view 
+        in a clear order, keeping every existing feature and the cream/go
+        ld brand.
+      7 **Architecture:** Extract results data, CSS, and each result sect
+        iResults` orchestrator composes **Zone A "Your Chart"** (
+     … +407 lines (ctrl+o to expand)
+
+● Let me run the self-review fix — the Hindi line in Review Focus pointed at
+  Task 6, but that task's tests don't render a locale; the full-page hi render
+  is already covered by the existing settings test. Correcting that:
+
+● Update(~\astro\new\avatar-astro\docs\superpowers\plans\2026-12-12-kundali-resu
+        lts-redesign.md)
+  ⎿  Added 1 line, removed 1 line
+      26  - **Unknown birth time** (`kundali.lagna/planets/dasha === null
+          `, `moon.rashi === null`): the results page must render without
+           crashing — hero shows the Moon-unknown line, Zone A shows `Kun
+          daliPanels` unknown state, Zone B still renders. → test in Task
+           7.
+      27  - **Sankranti / two-candidate Sun sign** (`sun.rashi === null`,
+           uses `candidates[0]`): hero artwork and sign text must still r
+          esolve a zodiac. → test in Task 3.
+      28  - **Very long name** (60 chars): hero name must wrap, not overf
+          low (existing `wordBreak`). → assertion in Task 3.
+      29 -- **Hindi locale**: zone labels and reordered sections render i
+         -n `hi` without missing-key crashes. → test in Task 6.          
+      29 +- **Hindi locale**: zone labels and reordered sections render i
+         +n `hi` without missing-key crashes — new zone copy uses `defaul
+         +tValue`, so it renders in any locale; the existing `kundali.tes
+         +t.tsx` "Birth chart calculation settings" test already renders 
+         +the full page in `hi` after the reorder and must stay green. → 
+         +covered by that test (verify in Task 7/8).                     
+      30  - **Source-string tests pinned to `BirthChart.tsx`** (`kundali.
+          test.tsx` "page source" describe): the white-text check slices 
+          `resultsCss`→`BcDivider`; after extraction that slice is empty.
+           Must be re-pointed to `results.css.ts`. → Task 2.
+      31  
+      32  ---
+
+● Plan complete and saved to
+  docs/superpowers/plans/2026-12-12-kundali-results-redesign.md. Please review
+  it.
+
+  What it covers — 8 bite-sized, independently committable tasks (TDD, tests 
+  green throughout):
+
+  1. Extract results data & helpers → resultsData.ts
+  2. Extract results CSS → results.css.ts (and re-point the source-string test
+  that's currently pinned to BirthChart.tsx)
+  3. Extract ResultsHero
+  4. Extract SunSignLifePathCards
+  5. Extract LifeAreaInsights (tabs own their state)
+  6. ZoneDivider + zone labels
+  7. KundaliResults orchestrator — composes the three zones in order with the
+  divider between "Your Chart" and "Your Profile"
+  8. Thin BirthChart.tsx, delete verified-dead CSS, verify end-to-end in the
+  real app
+
+  Each task is a refactor-with-safety-net: existing kundali tests stay green,
+  all data-testids preserved, brand palette kept, and I flagged the real
+  landmines up front (the source-string tests, unknown-birth-time rendering,
+  Sankranti sign fallback, Hindi locale).
+
+  For this plan I recommend Native execution — the tasks are a tightly coupled
+  refactor of one feature where each extraction feeds the next (Task 7 consumes
+  1–6), there are only 8 of them, and the design already carries all the
+  interface decisions, so a per-task fresh-context handoff would mostly
+  re-derive what the plan already states. One fresh whole-branch review at the
+  end catches integration issues.
+
+  Does the plan capture what you want, and which execution approach should we 
+  use — Native (my recommendation) or Subagent-driven?
+
+✻ Churned for 2m 53s
+
+❯ go with native, start implementing                                            
+
+● I'm using the executing-plans skill to implement this plan task-by-task
+  natively.
+
+● Skill(superpowers:executing-plans)
+  ⎿  Successfully loaded skill
+
+● I'll set up the isolated workspace first. Let me check current git state and
+  create a worktree/branch for this work.
+
+  Ran 1 shell command (ctrl+o to expand)
+● The skill requires an isolated workspace. We're on dev-nikhil (a feature
+  branch, not main) with some unrelated uncommitted changes. Let me invoke the
+  worktrees skill to set this up correctly.
+
+● Skill(superpowers:using-git-worktrees)
+  ⎿  Successfully loaded skill
+
+● I'm using the using-git-worktrees skill to set up an isolated workspace. Step
+  0 — detect existing isolation:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Step 0 result: normal repo checkout (not a worktree, not a submodule), on
+  dev-nikhil, with some unrelated uncommitted changes present. No worktree
+  preference declared yet, so I need your consent on how to isolate this work.
+
+● User answered Claude's questions:
+  ⎿  · You're on dev-nikhil with some unrelated uncommitted changes. How should 
+     I isolate this redesign work? → Directly on dev-nikhil
+
+● Working in place on dev-nikhil. Let me verify a clean baseline on the test
+  file I'll be touching and set up the ledger workspace.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● Baseline green (6/6 passing; the act() warning is pre-existing noise). Setting
+  up the ledger with the pre-flight scan, then starting Task 1.
+
+● Write(~\astro\new\avatar-astro\.superpowers\sdd\2026-12-12-kundali-results-red
+       esign\progress.md)
+  ⎿  Wrote 9 lines to
+     ..\.superpowers\sdd\2026-12-12-kundali-results-redesign\progress.md
+      1 # SDD ledger — plan: docs/superpowers/plans/2026-12-12-kundali-re
+      2 
+        (user consent).
+        design.md
+        sed.
+      6 
+        gnatures match.
+        eAreaInsights, ZoneDivider, injectResultsCss) and ChartData match
+        ectResultsCss/resultsCss consumed by Task 7 — consistent. No bloc
+      9 Note: `getLP` is used 
+     … +10 lines (ctrl+o to expand)
+
+● I need the TDD sub-skill loaded before Task 1, as the executing-plans skill
+  requires.
+
+● Skill(superpowers:test-driven-development)
+  ⎿  Successfully loaded skill
+
+● Now executing Task 1. Let me get the task brief.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Plan mode is now active, so I'll pause execution and consolidate everything
+  we've already decided into the plan file for your approval. I already have
+  full context from this session (I've read the engine, BirthChart.tsx,
+  KundaliPanels, the tests, and we've agreed the design), so no further
+  exploration is needed.
+
+● Updated plan
+  ⎿  /plan to preview
+
+● Plan approved and plan mode exited — resuming execution. Reading the Task 1
+  brief.
+
+  Read 1 file (ctrl+o to expand)
+
+● Writing the failing test first (RED).
+
+● Write(src\features\kundali\results\__tests__\resultsData.test.ts)
+  ⎿  Wrote 14 lines to
+     src\features\kundali\results\__tests__\resultsData.test.ts
+       1 import { test, expect } from "vitest";
+       2 import { lifePathWorking, getInsightText, getLP } from "../resul
+         tsData";
+       4 test("lifePathWorking shows the digit-sum steps", () => {
+       5   expect(lifePathWorking("2000-04-06")).toEqual(["2 + 0 + 0 + 0 
+         + 0 + 4 + 0 + 6 = 12", "1 + 2 = 3"]);
+       6 });
+       8 test("getLP reduces to a single digit / master number", () => {
+       9   expect(getLP("2000-04-06")).toBe(3);
+      10 });
+     … +7 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● RED confirmed (module ../resultsData doesn't exist). Now GREEN — create
+  resultsData.ts by moving the declarations out of BirthChart.tsx. Let me build
+  the new module from the verbatim source I already have in context (lines
+  356–396, 361–396, 366–397, 443–529, 547–548 etc.).
+
+● Write(src\features\kundali\results\resultsData.ts)
+  ⎿  Wrote 164 lines to src\features\kundali\results\resultsData.ts
+       1 // Data and pure helpers for the Janam Kundali results view.
+         gn (date lookup) and the Life Path
+       3 // number (digit sum). The interpretive text is fixed per sign /
+          number — nothing is random, and no
+         (that is the Vedic engine's job).
+       5 import i18n from "@/i18n";
+       7 import careerInsightImg from "@/assets/insights/career.png";
+       8 import moneyInsightImg from "@/assets/insights/money.png";
+       9 import healthInsightImg from "@/assets/insights/health.png";
+         ty.
+     … +362 lines (ctrl+o to expand)
+
+● GREEN step — now remove the moved declarations from BirthChart.tsx and import
+  them from the new module. First, replace the asset-import block with the
+  resultsData import:
+● Update(src\pages\BirthChart.tsx)
+  ⎿  Added 5 lines, removed 17 lines
+      20  import { zodiacSigns } from "@/data/zodiacData";
+      21  import BirthChartEducation from "@/components/BirthChartEducati
+          on";
+      22  import { Calendar, MapPin, Heart, Star, Target, Compass } from 
+          "lucide-react";
+      23 -import loveInsightImg from "@/assets/insights/love.png";       
+      24 -import careerInsightImg from "@/assets/insights/career.png";   
+      25 -import moneyInsightImg from "@/assets/insights/money.png";     
+      26 -import healthInsightImg from "@/assets/insights/health.png";   
+      27 -import spiritualityInsightImg from "@/assets/insights/spiritual
+         -ity.png";                                                      
+      28 -import zodiacAries from "@/assets/zodiac-gold/aries.png";      
+      29 -import zodiacTaurus from "@/assets/zodiac-gold/taurus.png";    
+      30 -import zodiacGemini from "@/assets/zodiac-gold/gemini.png";    
+      31 -import zodiacCancer from "@/assets/zodiac-gold/cancer.png";    
+      32 -import zodiacLeo from "@/assets/zodiac-gold/leo.png";          
+      33 -import zodiacVirgo from "@/assets/zodiac-gold/virgo.png";      
+      34 -import zodiacLibra from "@/assets/zodiac-gold/libra.png";      
+      35 -import zodiacScorpio from "@/assets/zodiac-gold/scorpio.png";  
+      36 -import zodiacSagittarius from "@/assets/zodiac-gold/sagittarius
+         -.png";                                                         
+      37 -import zodiacCapricorn from "@/assets/zodiac-gold/capricorn.png
+         -";                                                             
+      38 -import zodiacAquarius from "@/assets/zodiac-gold/aquarius.png";
+      39 -import zodiacPisces from "@/assets/zodiac-gold/pisces.png";    
+      23  import { requireSignIn } from "@/lib/authedFetch";
+      24 +import {                                                       
+      25 +  INSIGHT_TABS, INSIGHT_EXTRA, getInsightText, LIFE_PATH_TRAITS
+         +,                                                              
+      26 +  ZODIAC_SYMBOLS, ZODIAC_IMAGES, ZODIAC_HERO_TRAITS, RASHI_BY_S
+         +IGN,                                                           
+      27 +  lifePathWorking, formatCoord, getLP,                         
+      28 +} from "@/features/kundali/results/resultsData";               
+      29  import { cleanNameInput, isValidName, NAME_FORMAT_MESSAGE } fro
+          m "@/lib/inputRules";
+      30  import { useTranslation } from "react-i18next";
+      31  import i18n from "@/i18n";
+
+● Now remove the moved declaration bodies. The
+  getLP/ZODIAC_SYMBOLS/ZODIAC_IMAGES block:
+
+● Update(src\pages\BirthChart.tsx)
+  ⎿  Removed 26 lines
+      346    for(const[z,mo,dy]of s)if(m<mo||(m===mo&&d<=dy))return z;
+      347    return "Capricorn";
+      348  }
+      349 -function getLP(dob){                                          
+      350 -  let s=dob.replace(/-/g,"").split("").map(Number).reduce((a,b
+          -)=>a+b,0);                                                    
+      351 -  while(s>9&&s!==11&&s!==22)s=String(s).split("").map(Number).
+          -reduce((a,b)=>a+b,0);                                         
+      352 -  return s;                                                   
+      353 -}                                                             
+      354 -const ZODIAC_SYMBOLS={Aries:"♈",Taurus:"♉",Gemini:"♊",Cance
+          -r:"♋",Leo:"♌",Virgo:"♍",Libra:"♎",Scorpio:"♏",Sagittarius
+          -:"♐",Capricorn:"♑",Aquarius:"♒",Pisces:"♓"};              
+      355 -const ZODIAC_IMAGES={Aries:zodiacAries,Taurus:zodiacTaurus,Gem
+          -ini:zodiacGemini,Cancer:zodiacCancer,Leo:zodiacLeo,Virgo:zodia
+          -cVirgo,Libra:zodiacLibra,Scorpio:zodiacScorpio,Sagittarius:zod
+          -iacSagittarius,Capricorn:zodiacCapricorn,Aquarius:zodiacAquari
+          -us,Pisces:zodiacPisces};                                      
+      356 -                                                              
+      357 -const ZODIAC_HERO_TRAITS={                                    
+      358 -  Aries:"boldness, energy, and pioneering spirit",Taurus:"stea
+          -diness, sensuality, and quiet determination",                 
+      359 -  Gemini:"curiosity, wit, and effortless charm",Cancer:"warmth
+          -, intuition, and emotional depth",                            
+      360 -  Leo:"warmth, presence, and creative power",Virgo:"precision,
+          - humility, and quiet mastery",                                
+      361 -  Libra:"charm, balance, and a refined sense of beauty",Scorpi
+          -o:"intensity, magnetism, and fearless depth",                 
+      362 -  Sagittarius:"optimism, adventure, and expansive vision",Capr
+          -icorn:"discipline, ambition, and enduring strength",          
+      363 -  Aquarius:"originality, vision, and independent thinking",Pis
+          -ces:"imagination, compassion, and dreamy intuition",          
+      364 -};                                                            
+      365 -                                                              
+      366 -const LIFE_PATH_TRAITS={                                      
+      367 -  1:"leadership, independence, and pioneering drive",2:"diplom
+          -acy, partnership, and gentle strength",                       
+      368 -  3:"creativity, expression, and joyful communication",4:"stru
+          -cture, reliability, and the discipline to build lasting things
+          -",                                                            
+      369 -  5:"freedom, adaptability, and a hunger for new experience",6
+          -:"nurturing, responsibility, and a devotion to home and commun
+          -ity",                                                         
+      370 -  7:"introspection, wisdom, and a search for deeper truth",8:"
+          -ambition, influence, and the ability to build something meanin
+          -gful",                                                        
+      371 -  9:"compassion, idealism, and a global, humanitarian outlook"
+          -,11:"intuition, inspiration, and a heightened spiritual sensit
+          -ivity",                                                       
+      372 -  22:"vision paired with the discipline to make it real at sca
+          -le",33:"selfless compassion and a rare gift for healing others
+          -",                                                            
+      373 -};                                                            
+      374 -                                                              
+      349  // Nominatim place search
+      350  async function searchPlaces(q){
+      351    if(!q||q.length<2)return[];
+
+● Now the INSIGHT_TABS + INSIGHT_EXTRA + getInsightText block:
+
+● Update(src\pages\BirthChart.tsx)
+  ⎿  Error editing file
+
+● The surrounding comment differs. Let me re-read the current file around these
+  blocks to get exact text.
+
+  Searched for 1 pattern, read 1 file (ctrl+o to expand)
+
+● Now I'll remove the INSIGHT block (lines 396–491), ending correctly at
+  getInsightText's closing brace:
+
+● Update(src\pages\BirthChart.tsx)
+  ⎿  Removed 97 lines
+      393    return <FullScreenLoader title={name?t("birthChart.loading.t
+           itleNamed",{name}):t("birthChart.loading.title")} description=
+           {t("birthChart.loading.description")} steps={LSTEPS} testId="b
+           irthchart-loader" />;
+      394  }
+      395  
+      396 -// ── Detailed Insights tab data (per-zodiac descriptions + ge
+          -neric advice/pattern) ──                                      
+      397 -const INSIGHT_TABS=[                                          
+      398 -  {key:"love",         label:"Love",         image:loveInsight
+          -Img,         color:"#9B2C1D"},                                
+      399 -  {key:"career",       label:"Career",       image:careerInsig
+          -htImg,       color:"#592209"},                                
+      400 -  {key:"money",        label:"Money",        image:moneyInsigh
+          -tImg,        color:"#301607"},                                
+      401 -  {key:"health",       label:"Health",       image:healthInsig
+          -htImg,       color:"#592209"},                                
+      402 -  {key:"spirituality", label:"Spirituality", image:spiritualit
+          -yInsightImg, color:"#592209"},                                
+      403 -];                                                            
+      404 -                                                              
+      405 -const INSIGHT_EXTRA={                                         
+      406 -  love:{advice:"Choose partners who respect your depth and sup
+          -port your dreams.",pattern:"You seek depth, honesty, and real 
+          -emotional connection.",focus:"Open your heart without fear.",g
+          -rowth:"Balance protecting yourself with staying vulnerable."},
+      407 -  career:{advice:"Focus your energy on one path — mastery beat
+          -s scattered effort.",pattern:"You thrive when your work aligns
+          - with your values.",focus:"Commit fully to one path before cha
+          -sing the next.",growth:"Let others carry some of the weight to
+          -o."},                                                         
+      408 -  money:{advice:"Patient, values-aligned decisions build your 
+          -most lasting wealth.",pattern:"You build wealth through patien
+          -ce and smart timing.",focus:"Track where your money actually g
+          -oes.",growth:"Take calculated risks instead of only playing sa
+          -fe."},                                                        
+      409 -  health:{advice:"Balance mind, body, and emotion — small dail
+          -y rituals compound.",pattern:"Your body reflects your emotiona
+          -l state closely.",focus:"Prioritize rest as much as ambition."
+          -,growth:"Build small sustainable habits, not extreme resets."}
+          -,                                                             
+      410 -  spirituality:{advice:"Trust the quiet voice within; it alrea
+          -dy knows the way forward.",pattern:"You're drawn to meaning be
+          -yond the material.",focus:"Make space for stillness and reflec
+          -tion.",growth:"Trust intuition even without full proof."},    
+      411 -};                                                            
+      412 -                                                              
+      413 -function getInsightText(category, zodiac, name, lifePath){    
+      414 -  const n=name||"You", lp=lifePath||7, z=zodiac||"Leo";       
+      415 -  const maps={                                                
+      416 -    career:{                                                  
+      417 -      Aries:`${n}, your Aries fire drives you toward leadershi
+          -p roles. Entrepreneurship, athletics management, emergency ser
+          -vices, or any path requiring bold decision-making suits you pe
+          -rfectly. Life Path ${lp} amplifies your ability to start ventu
+          -res others fear to begin.`,                                   
+      418 -      Taurus:`${n}, your Taurus nature thrives in finance, rea
+          -l estate, architecture, music, or luxury brands. You build wea
+          -lth slowly and surely — your Life Path ${lp} energy rewards pa
+          -tience with extraordinary long-term returns.`,                
+      419 -      Gemini:`${n}, your Gemini mind excels in communication-h
+          -eavy careers — journalism, marketing, teaching, software devel
+          -opment, or content creation. Life Path ${lp} gives you the ada
+          -ptability to master multiple disciplines simultaneously.`,    
+      420 -      Cancer:`${n}, your Cancer sensitivity makes you extraord
+          -inary in psychology, healthcare, hospitality, real estate, or 
+          -any role involving deep human care. Life Path ${lp} positions 
+          -you to build things that nurture others.`,                    
+      421 -      Leo:`${n}, your Leo energy was born for the spotlight — 
+          -entertainment, leadership, brand building, politics, or any st
+          -age where your confidence inspires others. Life Path ${lp} amp
+          -lifies your natural magnetism.`,                              
+      422 -      Virgo:`${n}, your Virgo precision excels in data science
+          -, medicine, research, editing, nutrition, or any field demandi
+          -ng mastery of detail. Life Path ${lp} gives your analytical mi
+          -nd an extraordinary edge.`,                                   
+      423 -      Libra:`${n}, your Libra energy thrives in law, diplomacy
+          -, design, fashion, psychology, or any field requiring refined 
+          -judgment. Life Path ${lp} draws you toward roles where you cre
+          -ate balance and beauty.`,                                     
+      424 -      Scorpio:`${n}, your Scorpio intensity suits investigatio
+          -n, psychology, surgery, finance, research, or any path requiri
+          -ng penetrating insight. Life Path ${lp} gives you the focus to
+          - uncover what others cannot see.`,                            
+      425 -      Sagittarius:`${n}, your Sagittarius spirit thrives in tr
+          -avel, philosophy, publishing, higher education, international 
+          -business, or entrepreneurship. Life Path ${lp} keeps expanding
+          - your world in ways that feel like destiny.`,                 
+      426 -      Capricorn:`${n}, your Capricorn ambition is built for ex
+          -ecutive roles, engineering, finance, government, or long-term 
+          -enterprise building. Life Path ${lp} rewards your discipline w
+          -ith authority and legacy.`,                                   
+      427 -      Aquarius:`${n}, your Aquarius vision belongs in technolo
+          -gy, social innovation, science, humanitarian work, or startup 
+          -culture. Life Path ${lp} positions you as someone who changes 
+          -systems, not just works within them.`,                        
+      428 -      Pisces:`${n}, your Pisces imagination flourishes in art,
+          - music, healing, spirituality, film, or any path where intuiti
+          -on leads. Life Path ${lp} connects your inner world to a highe
+          -r creative purpose.`,                                         
+      429 -    },                                                        
+      430 -    love:{                                                    
+      431 -      Aries:`${n}, your Aries heart loves passionately and ful
+          -ly — but you need a partner who matches your intensity without
+          - being overwhelmed by it. Love often arrives unexpectedly thro
+          -ugh competitive or adventurous encounters.`,                  
+      432 -      Taurus:`${n}, your Taurus soul craves deep, loyal, sensu
+          -al connection. You take time to trust, but once you do, you lo
+          -ve for life. A grounded, affectionate partner who values stabi
+          -lity will complete your world.`,                              
+      433 -      Gemini:`${n}, your Gemini spirit needs a partner who sti
+          -mulates your mind as much as your heart. Intellectual chemistr
+          -y is your love language. You may find deep love through conver
+          -sation and shared ideas.`,                                    
+      434 -      Cancer:`${n}, your Cancer heart gives everything — somet
+          -imes too much. You are learning to receive love as generously 
+          -as you give it. Your ideal partner provides the safe harbor yo
+          -ur soul has always needed.`,                                  
+      435 -      Leo:`${n}, your Leo heart demands to be seen, celebrated
+          -, and adored — and you give that back tenfold. You attract adm
+          -irers easily, but deep love comes when someone matches your lo
+          -yalty, not just your light.`,                                 
+      436 -      Virgo:`${n}, your Virgo love is devoted, thoughtful, and
+          - quietly profound. You show love through acts of service and c
+          -areful attention — your partner needs to recognize these subtl
+          -e expressions.`,                                              
+      437 -      Libra:`${n}, your Libra soul was literally made for part
+          -nership. You are at your best when deeply loved, and give extr
+          -aordinary beauty back. A connection of rare elegance is either
+          - present or approaching.`,                                    
+      438 -      Scorpio:`${n}, your Scorpio love is all-or-nothing — no 
+          -shallow connections satisfy you. You sense your partner's soul
+          - before you know their name. When you find your equal, the bon
+          -d is unbreakable.`,                                           
+      439 -      Sagittarius:`${n}, your Sagittarius heart loves freely a
+          -nd needs a partner who is a companion, not a cage. Love that e
+          -xpands your world — through travel, philosophy, shared adventu
+          -res — is what sustains you.`,                                 
+      440 -      Capricorn:`${n}, your Capricorn heart is deeply loyal bu
+          -t cautious with vulnerability. You love through commitment and
+          - acts of security. Your ideal partner respects your ambition a
+          -nd celebrates your drive.`,                                   
+      441 -      Aquarius:`${n}, your Aquarius heart needs intellectual a
+          -nd spiritual connection above all. You love unconventionally, 
+          -deeply, and often unexpectedly. Your ideal partner is your bes
+          -t friend first.`,                                             
+      442 -      Pisces:`${n}, your Pisces heart loves with a depth that 
+          -borders on spiritual. You feel your partner's emotions as your
+          - own. Protecting your sensitive energy while staying open is y
+          -our love journey.`,                                           
+      443 -    },                                                        
+      444 -    money:{                                                   
+      445 -      Aries:`${n}, your wealth comes through bold initiative a
+          -nd first-mover advantage. You are wired to spot opportunities 
+          -before the crowd — channel your energy into one focused direct
+          -ion and let compounding do the rest.`,                        
+      446 -      Taurus:`${n}, your wealth is built through consistency, 
+          -property, and long-term investments. Start early, invest in ta
+          -ngibles, and trust that your steady pace will out-earn those w
+          -ho sprint and crash.`,                                        
+      447 -      Gemini:`${n}, your wealth potential is highest in commun
+          -ication, media, or multi-income streams. Your adaptability is 
+          -your financial superpower — but avoid spreading too thin acros
+          -s too many ideas.`,                                           
+      448 -      Cancer:`${n}, your wealth often comes through real estat
+          -e, family business, or caring-based enterprises. You build fin
+          -ancial security instinctively, but must overcome the fear of c
+          -harging what you're worth.`,                                  
+      449 -      Leo:`${n}, your wealth comes through personal brand, per
+          -formance, and leadership. People pay premium prices for your c
+          -harisma and confidence — build platforms, not just jobs.`,    
+      450 -      Virgo:`${n}, your wealth is built through mastery, syste
+          -ms, and impeccable execution. Investing in your own skills and
+          - building efficient income systems generates significant long-
+          -term wealth.`,                                                
+      451 -      Libra:`${n}, your wealth flows through partnerships, aes
+          -thetics, and high-end markets. Business partnerships and creat
+          -ive ventures aligned with beauty and harmony are your most nat
+          -ural wealth channels.`,                                       
+      452 -      Scorpio:`${n}, your wealth comes through deep research, 
+          -strategic investment, and transformational work. Financial pow
+          -er grows when you combine investigative instinct with long-ter
+          -m compounding.`,                                              
+      453 -      Sagittarius:`${n}, your wealth comes through expansion —
+          - international ventures, publishing, teaching, or entrepreneur
+          -ship at scale. Building systems around your freedom-loving nat
+          -ure is key to lasting abundance.`,                            
+      454 -      Capricorn:`${n}, your wealth is almost inevitable given 
+          -enough time. Real estate, equities, and strategic career advan
+          -cement build a legacy that outlasts you — start now, time is y
+          -our greatest asset.`,                                         
+      455 -      Aquarius:`${n}, your wealth comes through innovation and
+          - disruption. You see solutions others don't, and the market re
+          -wards that vision — technology and intellectual property are y
+          -our highest-return channels.`,                                
+      456 -      Pisces:`${n}, your wealth comes through creative work, i
+          -ntuitive investments, and often unexpected sources. Your imagi
+          -nation is literally monetizable — many Pisces build wealth thr
+          -ough art or healing work.`,                                   
+      457 -    },                                                        
+      458 -    health:{                                                  
+      459 -      Aries:`${n}, your competitive fire needs regular physica
+          -l outlets — intense workouts, sports, or martial arts keep you
+          -r energy balanced. Watch for impulsive injuries when you push 
+          -too hard, too fast.`,                                         
+      460 -      Taurus:`${n}, your body craves comfort, good food, and s
+          -teady rhythms. Build gentle, consistent movement into your lif
+          -e, and watch your tendency to indulge past the point of balanc
+          -e.`,                                                          
+      461 -      Gemini:`${n}, your nervous system runs fast and restless
+          -. Breathing exercises, regular sleep, and reducing mental over
+          -stimulation protect you from anxiety and burnout more than any
+          - diet.`,                                                      
+      462 -      Cancer:`${n}, your emotional world and physical health a
+          -re deeply linked — stress shows up in your stomach and sleep f
+          -irst. Gentle self-care rituals and time near water restore you
+          - quickly.`,                                                   
+      463 -      Leo:`${n}, your heart, quite literally, is your power ce
+          -nter. Cardiovascular health and joyful movement keep your natu
+          -ral vitality burning bright without burning out.`,            
+      464 -      Virgo:`${n}, you are naturally attuned to your body's si
+          -gnals, sometimes to the point of worry. Trust routines over ob
+          -session — rest is as productive as any task on your list.`,   
+      465 -      Libra:`${n}, balance is your body's love language — in d
+          -iet, sleep, and relationships alike. Gentle detox habits and c
+          -alm environments serve you especially well.`,                 
+      466 -      Scorpio:`${n}, your intensity runs deep, including physi
+          -cally. Regular release — through intense exercise, therapy, or
+          - creative expression — keeps buried tension from settling in.`
+          -,                                                             
+      467 -      Sagittarius:`${n}, you feel best in motion — travel, spo
+          -rt, and open spaces keep your spirit and body aligned. Watch f
+          -or restlessness turning into overexertion or skipped recovery.
+          -`,                                                            
+      468 -      Capricorn:`${n}, discipline serves you well physically, 
+          -but don't let ambition override rest. Pace yourself for the ma
+          -rathon, not the sprint, as you build your long-term legacy.`, 
+      469 -      Aquarius:`${n}, your energy runs on innovation and stimu
+          -lation — circulation and nervous system health benefit from gr
+          -ounding practices that pull you out of your head.`,           
+      470 -      Pisces:`${n}, your sensitive system absorbs the energy a
+          -round you, for better or worse. Time alone, water-based rest, 
+          -and protecting your sleep are essential for you.`,            
+      471 -    },                                                        
+      472 -    spirituality:{                                            
+      473 -      Aries:`${n}, you were born to ignite. Your purpose is to
+          - courageously begin what others are afraid to start. Life Path
+          - ${lp} confirms your soul mission is one of pioneering and act
+          -ivation.`,                                                    
+      474 -      Taurus:`${n}, you were born to build. Your purpose is to
+          - create lasting beauty, stability, and abundance — not just fo
+          -r yourself, but as a model for others. Life Path ${lp} anchors
+          - this mission.`,                                              
+      475 -      Gemini:`${n}, you were born to connect and communicate. 
+          -Your purpose is to bridge worlds and translate complex truths 
+          -into understanding. Life Path ${lp} amplifies your role as a m
+          -essenger.`,                                                   
+      476 -      Cancer:`${n}, you were born to nurture and protect. Your
+          - purpose is to create emotional safety for others. Life Path $
+          -{lp} confirms your deepest power is making others feel truly s
+          -een.`,                                                        
+      477 -      Leo:`${n}, you were born to inspire. Your purpose is to 
+          -shine so brightly that others find permission to do the same. 
+          -Life Path ${lp} places you in a mission of leadership and gene
+          -rosity.`,                                                     
+      478 -      Virgo:`${n}, you were born to perfect and heal. Your pur
+          -pose is to bring order, health, and precision to a chaotic wor
+          -ld. Life Path ${lp} confirms a soul mission of devoted service
+          -.`,                                                           
+      479 -      Libra:`${n}, you were born to harmonize. Your purpose is
+          - to bring beauty, fairness, and balance into every relationshi
+          -p you touch. Life Path ${lp} confirms you as a cosmic bridge-b
+          -uilder.`,                                                     
+      480 -      Scorpio:`${n}, you were born to transform. Your purpose 
+          -is to descend into the depths and emerge with truths that chan
+          -ge lives. Life Path ${lp} marks you as a catalyst for evolutio
+          -n.`,                                                          
+      481 -      Sagittarius:`${n}, you were born to expand. Your purpose
+          - is to seek truth at the edge of the known world. Life Path ${
+          -lp} confirms a soul mission of teaching and spiritual liberati
+          -on.`,                                                         
+      482 -      Capricorn:`${n}, you were born to master and lead. Your 
+          -purpose is to build structures that endure beyond your lifetim
+          -e. Life Path ${lp} confirms a mission of disciplined greatness
+          -.`,                                                           
+      483 -      Aquarius:`${n}, you were born to revolutionize. Your pur
+          -pose is to see the future others cannot imagine. Life Path ${l
+          -p} marks you as a visionary whose work serves all of humanity.
+          -`,                                                            
+      484 -      Pisces:`${n}, you were born to transcend. Your purpose i
+          -s to dissolve boundaries between the seen and unseen through a
+          -rt, compassion, and spiritual depth. Life Path ${lp} confirms 
+          -this calling.`,                                               
+      485 -    },                                                        
+      486 -  };                                                          
+      487 -  const cat=maps[category]?category:"career";                 
+      488 -  const m=maps[cat];                                          
+      489 -  const key=m[z]?z:"Leo";                                     
+      490 -  return i18n.t(`birthChart.insightText.${cat}.${key}`,{n,lp,d
+          -efaultValue:m[key]});                                         
+      491 -}                                                             
+      492 -                                                              
+      396  // ── Results ────────────────────────────────────────────────
+           ───────────────────
+      397  // Everything shown here depends on the user's inputs: the Sun
+            sign (date lookup) and the Life Path
+      398  // number (digit sum). The interpretive text is fixed per sign
+            / number — nothing is generated at random
+
+● Now remove lifePathWorking, RASHI_BY_SIGN, and formatCoord definitions
+  (keeping the // ── Results comment):
+
+● Update(src\pages\BirthChart.tsx)
+  ⎿  Removed 15 lines
+      397  // Everything shown here depends on the user's inputs: the Sun
+            sign (date lookup) and the Life Path
+      398  // number (digit sum). The interpretive text is fixed per sign
+            / number — nothing is generated at random
+      399  // and no planetary positions, houses or ascendant are calcula
+           ted.
+      400 -function lifePathWorking(dob:string){                         
+      401 -  const digits=dob.replace(/-/g,"").split("").map(Number);    
+      402 -  const steps=[`${digits.join(" + ")} = ${digits.reduce((a,b)=
+          ->a+b,0)}`];                                                   
+      403 -  let s=digits.reduce((a,b)=>a+b,0);                          
+      404 -  while(s>9&&s!==11&&s!==22){                                 
+      405 -    const d=String(s).split("").map(Number);                  
+      406 -    s=d.reduce((a,b)=>a+b,0);                                 
+      407 -    steps.push(`${d.join(" + ")} = ${s}`);                    
+      408 -  }                                                           
+      409 -  return steps;                                               
+      410 -}                                                             
+      411 -                                                              
+      412 -const RASHI_BY_SIGN:Record<string,string>={Aries:"Mesha",Tauru
+          -s:"Vrishabha",Gemini:"Mithuna",Cancer:"Karka",Leo:"Simha",Virg
+          -o:"Kanya",Libra:"Tula",Scorpio:"Vrischika",Sagittarius:"Dhanu"
+          -,Capricorn:"Makara",Aquarius:"Kumbha",Pisces:"Meena"};        
+      413 -function formatCoord(v:number,pos:string,neg:string){const d=v
+          ->=0?pos:neg;return `${Math.abs(v).toFixed(2)}° ${i18n.t(`birth
+          -Chart.compass.${d.toLowerCase()}`,{defaultValue:d})}`;}       
+      414 -                                                              
+      400  const resultsCss=`
+      401  .bcp-hero{display:grid;grid-template-columns:1.3fr 1fr;gap:48p
+           x;align-items:center;margin-bottom:56px;padding-top:20px;}
+      402  .bcp-hero-art{display:flex;align-items:center;justify-content:
+           center;position:relative;}
+
+● GREEN verification — run the new test and the kundali suite:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Both files green (9 tests). Task 1 completion contract met. Committing and
+  recording via task-done.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Task 1 complete. Starting Task 2 — extract results CSS and repoint the
+  source-string test.
+
+  Ran 2 shell commands (ctrl+o to expand)
+  ⎿  You've hit your session limit · resets 2:40pm (Asia/Calcutta)
+     /upgrade or /usage-credits to finish what you’re working on.
+
+✻ Cogitated for 8m 11s

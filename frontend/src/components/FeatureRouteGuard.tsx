@@ -36,8 +36,8 @@ export default function FeatureRouteGuard({ children }: { children: ReactNode })
 
   if (status === "idle" || status === "loading") {
     return (
-      <div role="status" className="flex min-h-[60vh] items-center justify-center text-[#301607]/70">
-        <Loader2 className="h-6 w-6 animate-spin text-[#803003]" />
+      <div role="status" className="flex min-h-[60vh] items-center justify-center text-[#45232a]/70">
+        <Loader2 className="h-6 w-6 animate-spin text-[#722e40]" />
         <span className="sr-only">Loading…</span>
       </div>
     );
@@ -46,13 +46,13 @@ export default function FeatureRouteGuard({ children }: { children: ReactNode })
   if (isPathDisabled(pathname)) {
     return (
       <div className="relative z-10 flex min-h-[70vh] items-center justify-center px-4 pt-24">
-        <div role="alert" className="max-w-md rounded-2xl border border-[#803003]/20 bg-[#F5E9D6] p-8 text-center text-[#301607] shadow-lg">
-          <Wrench className="mx-auto mb-3 h-8 w-8 text-[#803003]" />
+        <div role="alert" className="max-w-md rounded-2xl border border-[#722e40]/20 bg-[#FCEAE1] p-8 text-center text-[#45232a] shadow-lg">
+          <Wrench className="mx-auto mb-3 h-8 w-8 text-[#722e40]" />
           <h1 className="font-display text-2xl tracking-wide">Temporarily unavailable</h1>
-          <p className="mt-2 text-sm text-[#301607]/75">This Seva is switched off for now. Please check back soon, or explore something else.</p>
+          <p className="mt-2 text-sm text-[#45232a]/75">This Seva is switched off for now. Please check back soon, or explore something else.</p>
           <div className="mt-5 flex flex-wrap justify-center gap-3 text-sm">
-            <Link to="/" className="rounded-lg bg-[#803003] px-4 py-2 font-medium text-white hover:bg-[#803003]/90">Back to home</Link>
-            <Link to="/inner-voice/dashboard" className="rounded-lg border border-[#803003]/30 px-4 py-2 hover:bg-[#E58A45]/20">Karma Score</Link>
+            <Link to="/" className="rounded-lg bg-[#722e40] px-4 py-2 font-medium text-white hover:bg-[#722e40]/90">Back to home</Link>
+            <Link to="/inner-voice/dashboard" className="rounded-lg border border-[#722e40]/30 px-4 py-2 hover:bg-[#B96F58]/20">Karma Score</Link>
           </div>
         </div>
       </div>

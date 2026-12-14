@@ -78,10 +78,10 @@ const GuruConversation = forwardRef<HTMLDivElement, GuruConversationProps>(
               className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-base ${
                 msg.role === "user"
                   ? "bg-card ring-1 ring-primary/25"
-                  : "bg-gradient-to-br from-[#592209]/40 to-[#592209]/15 ring-1 ring-[#592209]/30"
+                  : "bg-gradient-to-br from-[#54202e]/40 to-[#54202e]/15 ring-1 ring-[#54202e]/30"
               }`}
             >
-              {msg.role === "user" ? <User className="h-4 w-4 text-[#592209]" aria-hidden="true" /> : <Flower2 className="h-4 w-4 text-[#592209]" aria-hidden="true" />}
+              {msg.role === "user" ? <User className="h-4 w-4 text-[#54202e]" aria-hidden="true" /> : <Flower2 className="h-4 w-4 text-[#54202e]" aria-hidden="true" />}
             </div>
             <div className={`flex min-w-0 flex-1 flex-col gap-2 ${msg.role === "user" ? "items-end" : "items-start"}`}>
               {bubblesOf(msg).map((line, j) => (
@@ -96,8 +96,8 @@ const GuruConversation = forwardRef<HTMLDivElement, GuruConversationProps>(
                 <div
                   className={`rounded-2xl px-4 py-3 text-[15px] leading-relaxed ${
                     msg.role === "user"
-                      ? "rounded-tr-sm bg-gradient-to-br from-[#592209] to-[#592209] text-[#F5E9D6]"
-                      : "rounded-tl-sm border border-primary/15 bg-[#FBF5EC] text-[#301607] shadow-[0_2px_16px_rgba(89,34,9,0.12)] [&_a]:text-[#592209] [&_a]:underline [&_strong]:font-semibold [&_strong]:text-[#301607] [&_em]:text-[#301607] [&_blockquote]:border-l-2 [&_blockquote]:border-[#E58A45] [&_blockquote]:pl-3"
+                      ? "rounded-tr-sm bg-gradient-to-br from-[#54202e] to-[#54202e] text-[#FCEAE1]"
+                      : "rounded-tl-sm border border-primary/15 bg-[#FFF8F3] text-[#45232a] shadow-[0_2px_16px_rgba(84,32,46,0.12)] [&_a]:text-[#54202e] [&_a]:underline [&_strong]:font-semibold [&_strong]:text-[#45232a] [&_em]:text-[#45232a] [&_blockquote]:border-l-2 [&_blockquote]:border-[#B96F58] [&_blockquote]:pl-3"
                   }`}
                 >
                   <MessageText text={line} />
@@ -120,15 +120,15 @@ const GuruConversation = forwardRef<HTMLDivElement, GuruConversationProps>(
 
       {loading && (
         <div className="flex items-start gap-3" role="status" aria-live="polite" data-testid="guru-typing">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#592209]/40 to-[#592209]/15 text-base ring-1 ring-[#592209]/30">
-            <Flower2 className="h-4 w-4 text-[#592209]" aria-hidden="true" />
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#54202e]/40 to-[#54202e]/15 text-base ring-1 ring-[#54202e]/30">
+            <Flower2 className="h-4 w-4 text-[#54202e]" aria-hidden="true" />
           </div>
-          <div className="flex items-center gap-1.5 rounded-2xl rounded-tl-sm border border-primary/15 bg-[#FBF5EC] px-4 py-3.5">
-            <span className="mr-1 text-xs italic text-[#6B4A37]">{guruName ? t("guru.chat.typingNamed", { name: guruName }) : t("guru.chat.typing")}</span>
+          <div className="flex items-center gap-1.5 rounded-2xl rounded-tl-sm border border-primary/15 bg-[#FFF8F3] px-4 py-3.5">
+            <span className="mr-1 text-xs italic text-[#805B58]">{guruName ? t("guru.chat.typingNamed", { name: guruName }) : t("guru.chat.typing")}</span>
             {[0, 1, 2].map((d) => (
               <motion.span
                 key={d}
-                className="h-1.5 w-1.5 rounded-full bg-[#592209]"
+                className="h-1.5 w-1.5 rounded-full bg-[#54202e]"
                 animate={{ opacity: [0.3, 1, 0.3], y: [0, -3, 0] }}
                 transition={{ duration: 0.9, repeat: Infinity, delay: d * 0.15 }}
               />

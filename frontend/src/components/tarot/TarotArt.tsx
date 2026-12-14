@@ -10,10 +10,10 @@ import { tarotCardName, type TarotCard } from "@/data/tarotData";
  * sits on a scrim, so the art never has to carry copy.
  */
 
-const GOLD = "#E9B872";
-const ORANGE = "#E58A45";
-const CREAM = "#F5E9D6";
-const GERUA = "#592209";
+const GOLD = "#D9A38F";
+const ORANGE = "#B96F58";
+const CREAM = "#FCEAE1";
+const GERUA = "#54202e";
 
 const line = { fill: "none", stroke: GOLD, strokeWidth: 1.4, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 const solid = { fill: GOLD, stroke: "none" } as const;

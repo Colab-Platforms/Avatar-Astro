@@ -6,6 +6,7 @@ import { getExecutionId, reserveToolExecution, settleToolExecution, releaseToolE
 import { KARMA_GURU_SHLOKA_TOOL_KEYS } from "../modules/payment/toolKeys.js";
 import { ApiError } from "../utils/ApiError.js";
 import { languageDirective, parseResponseLanguage, tokenBudget } from "../utils/responseLanguage.js";
+import { retiredRoute } from "../utils/retiredRoute.js";
 
 /**
  * Server-side proxy for the Groq chat-completions API so the key never ships
@@ -34,7 +35,8 @@ function bad(res: Response, message: string) {
   return res.status(400).json({ error: { message } });
 }
 
-router.post("/chat", async (req: Request, res: Response) => {
+// Retired: Karma, Shloka, Guru and voice each have their own server route that builds the prompt and checks the reply.
+router.post("/chat", retiredRoute, async (req: Request, res: Response) => {
   const { messages, temperature, max_tokens, json, toolKey } = req.body ?? {};
 
   // This endpoint is shared by Karma, AI Guru and Shloka (and potentially other, unrelated AI

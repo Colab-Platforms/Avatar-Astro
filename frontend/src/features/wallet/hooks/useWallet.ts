@@ -84,7 +84,7 @@ export function useRecharge() {
             contact: user?.phoneNo || undefined,
           },
           theme: {
-            color: "#592209", // Warm devotional primary brand color
+            color: "#54202e", // Warm devotional primary brand color
           },
           modal: {
             ondismiss: () => {

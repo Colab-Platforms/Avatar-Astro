@@ -156,7 +156,8 @@ export function namesUnverifiedCalendarFact(text: string, blocks: (CalendarBlock
 
 /** True when a text quotes a chapter, verse or canto. Scripture is added from the verified catalog, never by the model. */
 export function citesScripture(text: string): boolean {
-  return /\b(chapter|verse|shloka|sloka|adhyay|adhyaya|canto|skandha|gita|bhagavad|bhagwad|bhagavata|bhagwat|purana)\b|\b\d{1,2}\s*[.:]\s*\d{1,3}\b/i.test(text);
+  // A bare "2.47" reads as a verse number; "5:30" is a clock time and "2.5 hours" a measure, so neither counts.
+  return /\b(chapter|verse|shloka|sloka|adhyay|adhyaya|canto|skandha|gita|bhagavad|bhagwad|bhagavata|bhagwat|purana)\b|\b\d{1,2}\s*\.\s*\d{1,3}\b(?!\s*(?:%|am\b|pm\b|hours?\b|hrs?\b|minutes?\b|mins?\b|seconds?\b|days?\b|weeks?\b|months?\b|years?\b|km\b|kg\b|litres?\b|liters?\b|rupees?\b|rs\b|lakhs?\b|crores?\b|times\b))/i.test(text);
 }
 
 /** True when a text names any tithi or nakshatra, a weekday or a lunar month: the model may not state calendar terms. */

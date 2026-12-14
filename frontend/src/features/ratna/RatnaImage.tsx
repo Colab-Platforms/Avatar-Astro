@@ -25,7 +25,7 @@ const RatnaImage = ({
     return (
       <div
         data-testid="ratna-image-fallback"
-        className={`flex aspect-square items-center justify-center overflow-hidden bg-[#F5E9D6] ${className}`}
+        className={`flex aspect-square items-center justify-center overflow-hidden bg-[#FCEAE1] ${className}`}
       >
         <GemIllustration stone={stone as GemstoneInfo} size="62%" />
       </div>
@@ -40,7 +40,7 @@ const RatnaImage = ({
       loading={priority ? "eager" : "lazy"}
       decoding="async"
       onError={() => setFailed(true)}
-      className={`aspect-square w-full bg-[#F5E9D6] object-cover ${className}`}
+      className={`aspect-square w-full bg-[#FCEAE1] object-cover ${className}`}
     />
   );
 };

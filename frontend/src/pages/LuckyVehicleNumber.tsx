@@ -47,22 +47,22 @@ export default function LuckyVehicleNumber() {
     <div className="mx-auto w-full max-w-[1280px] px-4 pb-16 pt-6 sm:px-6 lg:px-8">
       <header className="mx-auto mb-10 max-w-3xl pt-6 text-center">
         <div className="relative mx-auto mb-5 aspect-[2/1] w-64 sm:w-80">
-          <span aria-hidden="true" className="absolute -inset-6 rounded-[50%] bg-[radial-gradient(ellipse,rgba(201,135,58,0.32),transparent_70%)]" />
+          <span aria-hidden="true" className="absolute -inset-6 rounded-[50%] bg-[radial-gradient(ellipse,rgba(185,111,88,0.32),transparent_70%)]" />
           <img
             src="/images/tools/lucky-vehicle-number.svg"
             alt={t("vehicle.page.imageAlt")}
             width={640}
             height={320}
-            className="relative h-full w-full rounded-[50%] border-[3px] border-[#C9873A] bg-[#3b1706] object-cover shadow-[0_16px_36px_-14px_rgba(89,34,9,0.65)]"
+            className="relative h-full w-full rounded-[50%] border-[3px] border-[#B96F58] bg-[#3b1706] object-cover shadow-[0_16px_36px_-14px_rgba(84,32,46,0.65)]"
           />
         </div>
-        <p className="mb-3 flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-[0.3em] text-[#592209]">
+        <p className="mb-3 flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-[0.3em] text-[#54202e]">
           <Car size={16} aria-hidden="true" /> <span lang="hi" className="text-sm font-bold normal-case tracking-normal">वाहन अंक ज्योतिष</span>
         </p>
-        <h1 className="mb-4 text-4xl text-[#301607] sm:text-6xl" style={{ fontFamily: "'Astra','Cinzel',serif" }}>{t("features.lucky-vehicle-number.name", { defaultValue: LUCKY_VEHICLE_FEATURE.name })}</h1>
-        <p className="mx-auto max-w-2xl text-base leading-relaxed text-[#4A2E1F] sm:text-lg">{t("features.lucky-vehicle-number.subtitle", { defaultValue: LUCKY_VEHICLE_FEATURE.subtitle })}</p>
+        <h1 className="mb-4 text-4xl text-[#45232a] sm:text-6xl" style={{ fontFamily: "'Astra','Cinzel',serif" }}>{t("features.lucky-vehicle-number.name", { defaultValue: LUCKY_VEHICLE_FEATURE.name })}</h1>
+        <p className="mx-auto max-w-2xl text-base leading-relaxed text-[#805B58] sm:text-lg">{t("features.lucky-vehicle-number.subtitle", { defaultValue: LUCKY_VEHICLE_FEATURE.subtitle })}</p>
         {!shown && (
-          <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-[#6B4A37]">
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-[#805B58]">
             {t("vehicle.page.intro")}
           </p>
         )}
@@ -72,7 +72,7 @@ export default function LuckyVehicleNumber() {
         <>
           <VehicleResults profile={shown.profile} query={shown.query} />
           <div className="mt-10 text-center">
-            <button type="button" onClick={() => { setShown(null); window.scrollTo({ top: 0 }); }} className="rounded-full border border-[#592209]/40 px-8 py-3 text-sm uppercase tracking-widest text-[#592209] hover:bg-[#592209]/10">
+            <button type="button" onClick={() => { setShown(null); window.scrollTo({ top: 0 }); }} className="rounded-full border border-[#54202e]/40 px-8 py-3 text-sm uppercase tracking-widest text-[#54202e] hover:bg-[#54202e]/10">
               ✦ {t("common.startAgain")}
             </button>
           </div>

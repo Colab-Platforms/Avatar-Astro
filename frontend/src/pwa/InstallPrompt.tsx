@@ -50,16 +50,16 @@ export default function InstallPrompt() {
 
   return (
     <div role="region" aria-label={t("pwa.install.title")} data-testid="install-prompt"
-      className="fixed inset-x-3 bottom-3 z-[60] mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-[#C18A3D] bg-[#FFFBF3] p-3 pr-2 shadow-lg">
+      className="fixed inset-x-3 bottom-3 z-[60] mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-[#B96F58] bg-[#FFF8F3] p-3 pr-2 shadow-lg">
       <img src="/icons/icon-192.png" alt="" width={44} height={44} className="h-11 w-11 shrink-0 rounded-xl" />
       <div className="min-w-0 flex-1">
-        <p className="m-0 text-sm font-semibold text-[#54230F]">{t("pwa.install.title")}</p>
-        <p className="m-0 text-xs text-[#6B4A37]">{t("pwa.install.body")}</p>
+        <p className="m-0 text-sm font-semibold text-[#54202E]">{t("pwa.install.title")}</p>
+        <p className="m-0 text-xs text-[#805B58]">{t("pwa.install.body")}</p>
       </div>
-      <button type="button" onClick={() => void install()} className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#803003] px-3.5 py-2 text-sm font-semibold text-[#F5E9D6] hover:bg-[#54230F] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C18A3D]">
+      <button type="button" onClick={() => void install()} className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#722e40] px-3.5 py-2 text-sm font-semibold text-[#FCEAE1] hover:bg-[#54202E] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B96F58]">
         <Download className="h-4 w-4" aria-hidden="true" />{t("pwa.install.action")}
       </button>
-      <button type="button" onClick={dismiss} aria-label={t("pwa.install.dismiss")} className="shrink-0 rounded-full p-2 text-[#6B4A37] hover:bg-[#F5E9D6]"><X className="h-4 w-4" /></button>
+      <button type="button" onClick={dismiss} aria-label={t("pwa.install.dismiss")} className="shrink-0 rounded-full p-2 text-[#805B58] hover:bg-[#FCEAE1]"><X className="h-4 w-4" /></button>
     </div>
   );
 }

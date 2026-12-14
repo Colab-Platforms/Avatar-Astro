@@ -33,7 +33,7 @@ export const RatnaInShort = ({ result }: { result: RatnaResult }) => {
   const { t } = useTranslation();
   return (
     <section className="ratna-card p-4 sm:p-5" data-testid="ratna-in-short" aria-label={t("ratna.short.title")}>
-      <h2 className="mb-3 font-home-serif text-lg font-semibold text-[#592209] sm:text-xl">{t("ratna.short.title")}</h2>
+      <h2 className="mb-3 font-home-serif text-lg font-semibold text-[#54202e] sm:text-xl">{t("ratna.short.title")}</h2>
       <SimpleReading reading={buildRatnaReading(result, t as never)} testId="ratna-reading" />
     </section>
   );

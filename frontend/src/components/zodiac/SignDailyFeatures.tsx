@@ -44,19 +44,19 @@ export const HoroscopeTitlePanel = ({ sign, load, today }: { sign: ZodiacSign; l
   const date = load.state === "ready" ? load.data.date : today;
   return (
     <section aria-labelledby="today-title-h" data-testid="horoscope-title-panel"
-      className="flex flex-col items-center justify-between gap-x-6 gap-y-1 rounded-xl bg-[#592209] px-5 py-3 text-center text-[#F5E9D6] shadow-[0_2px_8px_rgba(59,23,6,0.2)] md:flex-row md:text-left">
+      className="flex flex-col items-center justify-between gap-x-6 gap-y-1 rounded-xl bg-[#54202e] px-5 py-3 text-center text-[#FCEAE1] shadow-[0_2px_8px_rgba(59,23,6,0.2)] md:flex-row md:text-left">
       <h2 id="today-title-h" className="font-display">
-        <span className="block text-sm font-semibold uppercase tracking-[0.22em] text-[#E9B872]" data-testid="title-today">
+        <span className="block text-sm font-semibold uppercase tracking-[0.22em] text-[#D9A38F]" data-testid="title-today">
           {tab === "weekly" ? t("horoscope.tabs.weekly") : t("horoscope.daily.todayTitle")}
         </span>
         <span className="mt-0.5 block text-2xl font-bold tracking-wide md:text-3xl" data-testid="title-sign">
           {z.sign(sign.name)} <span aria-hidden="true" style={{ fontVariantEmoji: "text" } as import("react").CSSProperties}>{sign.symbol}</span>
         </span>
-        <span className="block text-base font-normal text-[#F5E9D6]/90" data-testid="title-sign-vedic">{z.vedic(sign.name)}</span>
+        <span className="block text-base font-normal text-[#FCEAE1]/90" data-testid="title-sign-vedic">{z.vedic(sign.name)}</span>
       </h2>
       {tab === "daily" && (
-        <p className="inline-flex items-center gap-2 text-base text-[#F5E9D6]/90" data-testid="reading-date">
-          <CalendarDays className="h-5 w-5 shrink-0 text-[#E9B872]" aria-hidden /> {dateLabel(date)}
+        <p className="inline-flex items-center gap-2 text-base text-[#FCEAE1]/90" data-testid="reading-date">
+          <CalendarDays className="h-5 w-5 shrink-0 text-[#D9A38F]" aria-hidden /> {dateLabel(date)}
         </p>
       )}
     </section>
@@ -72,26 +72,26 @@ const SelectedCard = ({ card, sign }: { card: TarotCard; sign: ZodiacSign }) => 
   const shadow = tarotCardShadow(t, card);
   return (
     <motion.div data-testid="card-reveal" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }} transition={{ duration: 0.3 }}
-      className="mx-auto mt-8 grid max-w-2xl gap-5 rounded-2xl border-2 border-[#592209]/35 bg-[#FBF5EC] p-5 shadow-lg sm:grid-cols-[150px_1fr] md:p-6">
-      <div className="relative mx-auto aspect-[2/3] w-[130px] overflow-hidden rounded-xl border-2 border-[#C9873A] bg-[#2A0F04] shadow-md sm:w-full">
+      className="mx-auto mt-8 grid max-w-2xl gap-5 rounded-2xl border-2 border-[#54202e]/35 bg-[#FFF8F3] p-5 shadow-lg sm:grid-cols-[150px_1fr] md:p-6">
+      <div className="relative mx-auto aspect-[2/3] w-[130px] overflow-hidden rounded-xl border-2 border-[#B96F58] bg-[#2A0F04] shadow-md sm:w-full">
         <TarotArt card={card} />
-        <span className="absolute left-0 right-0 top-0 bg-gradient-to-b from-[rgba(18,6,2,.88)] to-transparent px-1 pb-3 pt-1.5 text-center text-xs font-bold tracking-[0.14em] text-[#F5E9D6]">{card.number}</span>
+        <span className="absolute left-0 right-0 top-0 bg-gradient-to-b from-[rgba(18,6,2,.88)] to-transparent px-1 pb-3 pt-1.5 text-center text-xs font-bold tracking-[0.14em] text-[#FCEAE1]">{card.number}</span>
       </div>
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#6B4A37]">{t("horoscope.daily.yourCard", { sign: z.sign(sign.name) })}</p>
-        <h4 className="mt-1 text-2xl font-bold text-[#592209]" data-testid="selected-card-name">{tarotCardName(t, card)}</h4>
-        <p className="mt-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#6B4A37]">{t("horoscope.daily.cardThemes")}</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#805B58]">{t("horoscope.daily.yourCard", { sign: z.sign(sign.name) })}</p>
+        <h4 className="mt-1 text-2xl font-bold text-[#54202e]" data-testid="selected-card-name">{tarotCardName(t, card)}</h4>
+        <p className="mt-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#805B58]">{t("horoscope.daily.cardThemes")}</p>
         <ul className="mt-1.5 flex flex-wrap gap-2" data-testid="card-themes">
-          {tarotCardKeywords(t, card).map((k) => <li key={k} className="rounded-full border border-[#592209]/25 bg-[#592209]/[0.06] px-3 py-0.5 text-sm text-[#592209]">{k}</li>)}
+          {tarotCardKeywords(t, card).map((k) => <li key={k} className="rounded-full border border-[#54202e]/25 bg-[#54202e]/[0.06] px-3 py-0.5 text-sm text-[#54202e]">{k}</li>)}
         </ul>
-        <p className="mt-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#6B4A37]">{t("horoscope.daily.cardMeaning")}</p>
-        <p className="mt-1 text-[17px] leading-relaxed text-[#301607]" data-testid="card-text">{tarotCardMeaning(t, card)}</p>
+        <p className="mt-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#805B58]">{t("horoscope.daily.cardMeaning")}</p>
+        <p className="mt-1 text-[17px] leading-relaxed text-[#45232a]" data-testid="card-text">{tarotCardMeaning(t, card)}</p>
         {shadow && (
-          <p className="mt-3 text-[15px] leading-relaxed text-[#4A3022]" data-testid="card-shadow">
+          <p className="mt-3 text-[15px] leading-relaxed text-[#805B58]" data-testid="card-shadow">
             <strong>{t("tarot.result.watching").trim()}</strong> {shadow}
           </p>
         )}
-        <p className="mt-3 text-sm italic text-[#6B4A37]">{t("horoscope.daily.cardNote")}</p>
+        <p className="mt-3 text-sm italic text-[#805B58]">{t("horoscope.daily.cardNote")}</p>
       </div>
     </motion.div>
   );
@@ -125,17 +125,17 @@ export const TarotShuffle = ({ sign, onShuffled, onRevealed }: { sign: ZodiacSig
   };
 
   return (
-    <section aria-labelledby="tarot-h" className="rounded-3xl border border-[#592209]/20 bg-[#FBF5EC]/60 px-3 py-6 shadow-sm sm:px-8 md:py-8" data-testid="tarot-section">
+    <section aria-labelledby="tarot-h" className="rounded-3xl border border-[#54202e]/20 bg-[#FFF8F3]/60 px-3 py-6 shadow-sm sm:px-8 md:py-8" data-testid="tarot-section">
       {/* Cards scale with the screen and never drop below a tappable 44px, so all five fit side by side from 320px up. */}
       <style>{`.trr-daily-v2{--w:clamp(44px,14.5vw,150px)}`}</style>
       <div className="flex flex-col items-center gap-2 text-center">
-        <h3 id="tarot-h" className="font-display text-2xl font-bold text-[#592209] md:text-3xl">{t("horoscope.daily.shuffle")}</h3>
+        <h3 id="tarot-h" className="font-display text-2xl font-bold text-[#54202e] md:text-3xl">{t("horoscope.daily.shuffle")}</h3>
         <button type="button" onClick={shuffle} disabled={shuffling} data-testid="shuffle-cards" aria-label={t("horoscope.daily.shuffleAria")}
-          className="mt-2 inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full border-[1.5px] border-[#592209] bg-[#592209] px-8 py-3 text-[15px] font-bold uppercase tracking-[0.14em] text-[#F5E9D6] shadow-lg transition hover:bg-[#461B07] disabled:cursor-wait disabled:opacity-70">
+          className="mt-2 inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full border-[1.5px] border-[#54202e] bg-[#54202e] px-8 py-3 text-[15px] font-bold uppercase tracking-[0.14em] text-[#FCEAE1] shadow-lg transition hover:bg-[#722E40] disabled:cursor-wait disabled:opacity-70">
           <Shuffle className={`h-5 w-5 ${shuffling ? "animate-spin" : ""}`} aria-hidden />
           <span aria-live="polite">{shuffling ? t("horoscope.daily.shuffling") : t("horoscope.daily.shuffle")}</span>
         </button>
-        <p className="max-w-xl text-[#4A3022]" data-testid="deck-instruction">{t("horoscope.daily.tarotInstruction")}</p>
+        <p className="max-w-xl text-[#805B58]" data-testid="deck-instruction">{t("horoscope.daily.tarotInstruction")}</p>
       </div>
 
       <div className="trr-daily-v2 mt-5 flex items-start justify-center gap-[clamp(6px,1.8vw,22px)] pt-2 sm:px-2" role="group" aria-label={t("horoscope.daily.faceDownCards")} data-testid="daily-cards">
@@ -169,37 +169,37 @@ const Reading = ({ data, sign }: { data: DailyHoroscope; sign: ZodiacSign }) => 
   const luckyNumber = s.lucky?.number?.trim();
   return (
     <section aria-label={t("horoscope.daily.readingFor", { sign: z.sign(sign.name) })} className="mt-6" data-testid="daily-reading">
-      <div className="mb-4 rounded-xl bg-[#592209] p-5 text-[#F5E9D6] md:p-6" data-testid="section-overview">
-        <h4 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#E9B872]"><Sun className="h-4 w-4" aria-hidden /> {t("horoscope.daily.overview")}</h4>
+      <div className="mb-4 rounded-xl bg-[#54202e] p-5 text-[#FCEAE1] md:p-6" data-testid="section-overview">
+        <h4 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#D9A38F]"><Sun className="h-4 w-4" aria-hidden /> {t("horoscope.daily.overview")}</h4>
         <p className="mt-2 text-lg leading-relaxed md:text-xl">{s.overview}</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {SECTIONS.map(({ key, title, q, Icon }, i) => (
           <motion.article key={key} data-testid={`section-${key}`} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 * i, duration: 0.4 }}
-            className="rounded-2xl border border-[#592209]/25 bg-[#FBF5EC] p-4 shadow-sm">
+            className="rounded-2xl border border-[#54202e]/25 bg-[#FFF8F3] p-4 shadow-sm">
             <header className="mb-2 flex items-start gap-3">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#592209]/10 text-[#592209]"><Icon className="h-5 w-5" aria-hidden /></span>
-              <div><h4 className="text-lg font-bold leading-tight text-[#592209]">{t(`horoscope.daily.sections.${key}.title`, { defaultValue: title })}</h4><p className="text-[13px] italic text-[#6B4A37]">{t(`horoscope.daily.sections.${key}.hint`, { defaultValue: q })}</p></div>
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#54202e]/10 text-[#54202e]"><Icon className="h-5 w-5" aria-hidden /></span>
+              <div><h4 className="text-lg font-bold leading-tight text-[#54202e]">{t(`horoscope.daily.sections.${key}.title`, { defaultValue: title })}</h4><p className="text-[13px] italic text-[#805B58]">{t(`horoscope.daily.sections.${key}.hint`, { defaultValue: q })}</p></div>
             </header>
-            <p className="text-[15.5px] leading-relaxed text-[#301607]">{s[key]}</p>
+            <p className="text-[15.5px] leading-relaxed text-[#45232a]">{s[key]}</p>
           </motion.article>
         ))}
       </div>
       <div className="mt-4 grid gap-3 md:grid-cols-2">
-        <article data-testid="section-guidance" className="rounded-2xl border border-[#C9873A] bg-[#FFF7E6] p-4 shadow-[inset_4px_0_0_#C9873A]">
-          <header className="mb-2 flex items-center gap-2 text-[#592209]"><Target className="h-5 w-5" aria-hidden /><h4 className="text-lg font-bold">{t("horoscope.daily.guidance")}</h4></header>
-          <p className="text-base font-medium leading-relaxed text-[#301607]">{s.guidance}</p>
+        <article data-testid="section-guidance" className="rounded-2xl border border-[#B96F58] bg-[#FFF4EC] p-4 shadow-[inset_4px_0_0_#B96F58]">
+          <header className="mb-2 flex items-center gap-2 text-[#54202e]"><Target className="h-5 w-5" aria-hidden /><h4 className="text-lg font-bold">{t("horoscope.daily.guidance")}</h4></header>
+          <p className="text-base font-medium leading-relaxed text-[#45232a]">{s.guidance}</p>
         </article>
         {/* Always its own section; when the source gave no lucky details it says so instead of inventing any. */}
-        <article className="rounded-2xl border border-[#592209]/25 bg-[#F5E9D6] p-4" data-testid="lucky-details">
-          <header className="mb-2 flex items-center gap-2 text-[#592209]"><Clover className="h-5 w-5" aria-hidden /><h4 className="text-lg font-bold">{t("horoscope.daily.luckyDetails")}</h4></header>
+        <article className="rounded-2xl border border-[#54202e]/25 bg-[#FCEAE1] p-4" data-testid="lucky-details">
+          <header className="mb-2 flex items-center gap-2 text-[#54202e]"><Clover className="h-5 w-5" aria-hidden /><h4 className="text-lg font-bold">{t("horoscope.daily.luckyDetails")}</h4></header>
           {luckyColour || luckyNumber ? (
             <ul className="flex flex-wrap gap-2">
-              {luckyColour && <li className="rounded-full border border-[#592209]/30 bg-[#FBF5EC] px-4 py-1.5 text-[15px] text-[#301607]" data-testid="lucky-colour">{t("horoscope.daily.luckyColour")} <strong>{luckyColour}</strong></li>}
-              {luckyNumber && <li className="rounded-full border border-[#592209]/30 bg-[#FBF5EC] px-4 py-1.5 text-[15px] text-[#301607]" data-testid="lucky-number">{t("horoscope.daily.luckyNumber")} <strong>{luckyNumber}</strong></li>}
+              {luckyColour && <li className="rounded-full border border-[#54202e]/30 bg-[#FFF8F3] px-4 py-1.5 text-[15px] text-[#45232a]" data-testid="lucky-colour">{t("horoscope.daily.luckyColour")} <strong>{luckyColour}</strong></li>}
+              {luckyNumber && <li className="rounded-full border border-[#54202e]/30 bg-[#FFF8F3] px-4 py-1.5 text-[15px] text-[#45232a]" data-testid="lucky-number">{t("horoscope.daily.luckyNumber")} <strong>{luckyNumber}</strong></li>}
             </ul>
           ) : (
-            <p className="text-[15px] text-[#4A3022]" data-testid="lucky-none">{t("horoscope.daily.luckyNone")}</p>
+            <p className="text-[15px] text-[#805B58]" data-testid="lucky-none">{t("horoscope.daily.luckyNone")}</p>
           )}
         </article>
       </div>
@@ -254,10 +254,10 @@ export const HoroscopeContent = ({ sign, load, retry, onRead }: { sign: ZodiacSi
         {/* Daily: kept mounted while hidden, so the loaded reading is still there when you come back. */}
         <div hidden={tab !== "daily"} data-testid="daily-tab-content">
           {blocked && (
-            <div role="alert" className="mx-auto mt-6 max-w-xl rounded-2xl border border-[#592209]/30 bg-[#FBF5EC] p-5 text-center" data-testid={load.state === "unavailable" ? "reading-unavailable" : "reading-error"}>
-              <p className="font-semibold text-[#592209]">{load.state === "unavailable" ? t("horoscope.daily.unavailableTitle", { sign: z.sign(sign.name) }) : t("horoscope.daily.errorTitle")}</p>
-              <p className="mt-1 text-sm text-[#4A3022]">{load.state === "unavailable" ? t("horoscope.daily.unavailableBody") : load.message}</p>
-              <button type="button" onClick={retry} className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#592209] px-4 py-2 text-sm font-semibold text-[#F5E9D6] hover:bg-[#461B07]">
+            <div role="alert" className="mx-auto mt-6 max-w-xl rounded-2xl border border-[#54202e]/30 bg-[#FFF8F3] p-5 text-center" data-testid={load.state === "unavailable" ? "reading-unavailable" : "reading-error"}>
+              <p className="font-semibold text-[#54202e]">{load.state === "unavailable" ? t("horoscope.daily.unavailableTitle", { sign: z.sign(sign.name) }) : t("horoscope.daily.errorTitle")}</p>
+              <p className="mt-1 text-sm text-[#805B58]">{load.state === "unavailable" ? t("horoscope.daily.unavailableBody") : load.message}</p>
+              <button type="button" onClick={retry} className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#54202e] px-4 py-2 text-sm font-semibold text-[#FCEAE1] hover:bg-[#722E40]">
                 <RotateCw className="h-4 w-4" aria-hidden /> {t("horoscope.daily.tryAgain")}
               </button>
             </div>
@@ -265,15 +265,15 @@ export const HoroscopeContent = ({ sign, load, retry, onRead }: { sign: ZodiacSi
 
           {load.state === "loading" && (
             <div className="mt-6 space-y-3" role="status" aria-label={t("horoscope.daily.loading")} data-testid="reading-loading">
-              <div className="h-24 animate-pulse rounded-2xl bg-[#592209]/15" /><div className="h-4 w-2/3 animate-pulse rounded bg-[#592209]/10" /><div className="h-4 w-1/2 animate-pulse rounded bg-[#592209]/10" />
+              <div className="h-24 animate-pulse rounded-2xl bg-[#54202e]/15" /><div className="h-4 w-2/3 animate-pulse rounded bg-[#54202e]/10" /><div className="h-4 w-1/2 animate-pulse rounded bg-[#54202e]/10" />
             </div>
           )}
 
           {load.state === "ready" && (
             <div ref={readRef}>
               <Reading data={load.data} sign={sign} />
-              <p className="mx-auto mt-8 max-w-2xl rounded-xl border border-[#C9873A]/50 bg-[#FFF7E6] p-4 text-center text-sm leading-relaxed text-[#301607]" data-testid="system-note">
-                <Trans i18nKey="horoscope.daily.systemNote" values={{ sign: z.withVedic(sign.name) }} components={{ b: <strong />, i: <em />, l: <Link to="/birth-chart" className="font-semibold text-[#592209] underline" /> }} />
+              <p className="mx-auto mt-8 max-w-2xl rounded-xl border border-[#B96F58]/50 bg-[#FFF4EC] p-4 text-center text-sm leading-relaxed text-[#45232a]" data-testid="system-note">
+                <Trans i18nKey="horoscope.daily.systemNote" values={{ sign: z.withVedic(sign.name) }} components={{ b: <strong />, i: <em />, l: <Link to="/birth-chart" className="font-semibold text-[#54202e] underline" /> }} />
               </p>
             </div>
           )}

@@ -24,9 +24,9 @@ const FactsTable = ({ facts }: { facts: VedicFactsPublic }) => {
     <div className="space-y-3" data-testid="vedic-facts">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[320px] border-collapse text-left text-sm">
-          <caption className="mb-1 text-left text-sm font-semibold text-[#592209]">{t("horoscope.basis.table.caption", { when: facts.reference })}</caption>
+          <caption className="mb-1 text-left text-sm font-semibold text-[#54202e]">{t("horoscope.basis.table.caption", { when: facts.reference })}</caption>
           <thead>
-            <tr className="border-b border-[#592209]/20 text-xs uppercase tracking-wider text-[#6B4A37]">
+            <tr className="border-b border-[#54202e]/20 text-xs uppercase tracking-wider text-[#805B58]">
               <th scope="col" className="py-1 pr-3">{t("horoscope.basis.table.graha")}</th>
               <th scope="col" className="py-1 pr-3">{t("horoscope.basis.table.rashi")}</th>
               <th scope="col" className="py-1 pr-3">{t("horoscope.basis.table.house", { rashi: own })}</th>
@@ -35,9 +35,9 @@ const FactsTable = ({ facts }: { facts: VedicFactsPublic }) => {
           </thead>
           <tbody>
             {facts.grahas.map((x) => (
-              <tr key={x.graha} className="border-b border-[#592209]/10" data-testid={`graha-${x.graha}`}>
+              <tr key={x.graha} className="border-b border-[#54202e]/10" data-testid={`graha-${x.graha}`}>
                 <th scope="row" className="py-1 pr-3 font-semibold">{planet(x.graha)}{x.retrograde ? " ℞" : ""}</th>
-                <td className="py-1 pr-3">{z.rashiName(x.rashi)} <span className="text-xs text-[#6B4A37]">{x.degree.toFixed(1)}°</span></td>
+                <td className="py-1 pr-3">{z.rashiName(x.rashi)} <span className="text-xs text-[#805B58]">{x.degree.toFixed(1)}°</span></td>
                 <td className="py-1 pr-3">{x.house}</td>
                 <td className="py-1">{t(x.favourable ? "horoscope.basis.table.favourable" : "horoscope.basis.table.demanding")}{x.combust ? `, ${t("horoscope.basis.table.combust")}` : ""}</td>
               </tr>
@@ -50,7 +50,7 @@ const FactsTable = ({ facts }: { facts: VedicFactsPublic }) => {
       {facts.saturn.dhaiya && <p className="m-0 text-sm" data-testid="vedic-dhaiya">{t("horoscope.basis.saturn.dhaiya", { kind: t(`horoscope.basis.saturn.${facts.saturn.dhaiya}`) })}</p>}
       {facts.events.length > 0 && (
         <div data-testid="vedic-events">
-          <p className="m-0 mb-1 text-sm font-semibold text-[#592209]">{t("horoscope.basis.events.heading")}</p>
+          <p className="m-0 mb-1 text-sm font-semibold text-[#54202e]">{t("horoscope.basis.events.heading")}</p>
           <ul className="m-0 list-disc space-y-1 pl-5 text-sm">
             {facts.events.map((e, i) => <li key={i}>{e.when === "upcoming" ? `${t("horoscope.basis.events.soon")} ` : ""}{eventText(e)}</li>)}
           </ul>

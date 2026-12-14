@@ -28,8 +28,8 @@ export function AuthSubmitButton({
         "bg-primary text-primary-foreground border border-transparent shadow-sm",
         "font-display text-[17px] [@media(max-height:700px)]:text-[16px] font-semibold tracking-wide",
         "transition-all duration-300",
-        "hover:-translate-y-0.5 hover:bg-[#461B07]",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E58A45] focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        "hover:-translate-y-0.5 hover:bg-[#722E40]",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B96F58] focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         "disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 disabled:hover:bg-primary",
         className,
       )}

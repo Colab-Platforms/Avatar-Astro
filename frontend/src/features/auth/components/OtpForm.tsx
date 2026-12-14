@@ -223,7 +223,7 @@ export function OtpForm({
       transition={{ duration: 0.35 }}
       className="space-y-4"
     >
-      <div className="relative overflow-hidden rounded-3xl border border-amber-200/20 bg-gradient-to-br from-[#2a1209] via-[#1a0b06] to-[#0f0603] px-3 pb-5 pt-5 shadow-[0_24px_60px_-20px_rgba(89,34,9,0.65),inset_0_1px_0_rgba(255,226,180,0.18)] sm:px-5">
+      <div className="relative overflow-hidden rounded-3xl border border-amber-200/20 bg-gradient-to-br from-[#2a1209] via-[#1a0b06] to-[#0f0603] px-3 pb-5 pt-5 shadow-[0_24px_60px_-20px_rgba(84,32,46,0.65),inset_0_1px_0_rgba(255,226,180,0.18)] sm:px-5">
         <Backdrop reduced={reduced} tone={isError ? "error" : phase === "success" ? "success" : "gold"} />
 
         <p className="relative text-center text-sm text-amber-100/70">

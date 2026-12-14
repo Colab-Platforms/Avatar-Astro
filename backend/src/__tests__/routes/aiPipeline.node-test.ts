@@ -259,7 +259,11 @@ test("failed provider call: row is a failure with no cost", { skip }, async () =
   assert.ok(r.status >= 500);
   const row = (await rowsFor("tarot", before + 1))[0];
   assert.equal(row.status, "error");
-  assert.equal(row.ai.calls, 1);
+  // Two ACTUAL provider attempts: the primary model then one fallback model (utils/modelFallback.ts,
+  // tarotRoutes.ts askTarot) — both returned 5xx under STUB "error" mode. ai.calls counts real provider
+  // attempts, not logical requests, so a fallback legitimately makes this 2. The user was NOT charged
+  // (the reservation is released on failure).
+  assert.equal(row.ai.calls, 2);
   assert.equal(row.ai.costUsd, null);
 });
 
@@ -360,10 +364,15 @@ test("gemstone non-AI routes (locations, products, kundali): attributed when sig
   assert.equal((await call("GET", "/api/gemstone-calculator/products/ruby", t.alice)).status < 500, true);
   assert.equal((await call("POST", "/api/gemstone-calculator/kundali", t.alice, GEM)).status < 500, true);
   assert.equal(providerCalls().length, c0, "none of them reaches an AI provider");
-  for (const path of ["/locations", "/products/:stone", "/kundali"]) {
+  // /kundali is the live Birth Chart: it is mounted under the "birth-chart" feature gate and metered as
+  // "birth-chart" (registerApiRoutes.ts, config/toolMeters.ts), NOT "gemstone". The other two stay gemstone.
+  for (const [path, feature] of [["/locations", "gemstone"], ["/products/:stone", "gemstone"], ["/kundali", "birth-chart"]] as const) {
     let rows: any[] = [];
-    for (let i = 0; i < 40 && !rows.length; i++) { rows = await gemRows(path, "alice"); if (!rows.length) await sleep(150); }
-    assert.ok(rows.length >= 1, `${path}: row recorded for the signed-in customer`);
+    for (let i = 0; i < 40 && !rows.length; i++) {
+      rows = (await activity(`&feature=${feature}`)).filter((r) => r.metadata?.route?.endsWith(path) && r.customer?.email === "alice@pipeline-test.example");
+      if (!rows.length) await sleep(150);
+    }
+    assert.ok(rows.length >= 1, `${path}: row recorded for the signed-in customer (feature ${feature})`);
     assert.equal(rows[0].ai, null, `${path}: no AI data on a non-AI request`);
   }
 });

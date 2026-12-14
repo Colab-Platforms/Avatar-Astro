@@ -176,7 +176,7 @@ export const AuthCombobox = React.forwardRef<HTMLInputElement, AuthComboboxProps
             role="listbox"
             aria-label={label}
             className={cn(
-              "absolute left-0 right-0 z-30 max-h-52 overflow-y-auto rounded-xl border border-[rgba(89,34,9,0.28)] bg-[#FBF5EC] py-1 shadow-[0_10px_30px_rgba(89,34,9,0.18)]",
+              "absolute left-0 right-0 z-30 max-h-52 overflow-y-auto rounded-xl border border-[rgba(84,32,46,0.28)] bg-[#FFF8F3] py-1 shadow-[0_10px_30px_rgba(84,32,46,0.18)]",
               openUp ? "bottom-full mb-1" : "top-full mt-1",
             )}
           >
@@ -191,7 +191,7 @@ export const AuthCombobox = React.forwardRef<HTMLInputElement, AuthComboboxProps
                 onClick={() => choose(o)}
                 className={cn(
                   "cursor-pointer px-4 py-1.5 text-sm text-foreground",
-                  i === active && "bg-[#592209]/10",
+                  i === active && "bg-[#54202e]/10",
                   o === value && "font-semibold",
                 )}
               >
@@ -207,8 +207,8 @@ export const AuthCombobox = React.forwardRef<HTMLInputElement, AuthComboboxProps
                 onMouseEnter={() => setActive(filtered.length)}
                 onClick={() => choose(query.trim())}
                 className={cn(
-                  "cursor-pointer border-t border-[rgba(89,34,9,0.15)] px-4 py-1.5 text-sm text-foreground",
-                  active === filtered.length && "bg-[#592209]/10",
+                  "cursor-pointer border-t border-[rgba(84,32,46,0.15)] px-4 py-1.5 text-sm text-foreground",
+                  active === filtered.length && "bg-[#54202e]/10",
                 )}
               >
                 Use “{query.trim()}”

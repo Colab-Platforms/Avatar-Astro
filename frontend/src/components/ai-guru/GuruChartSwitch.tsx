@@ -13,7 +13,7 @@ interface Props {
 export default function GuruChartSwitch({ on, chart, onChange }: Props) {
   const { t } = useTranslation();
   return (
-    <div className="mb-2 text-xs text-[#592209]">
+    <div className="mb-2 text-xs text-[#54202e]">
       <label className="inline-flex items-center gap-2 font-medium">
         <input type="checkbox" checked={on} onChange={(e) => onChange(e.target.checked)} />
         {t("guru.chart.use")}

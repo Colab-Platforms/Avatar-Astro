@@ -57,7 +57,7 @@ export default function LanguageSelector({ variant = "desktop", lightNav = false
     if (ok) setOpen(false); else setFailed(true);
   };
 
-  const tone = lightNav ? "text-[#2C1810]/80" : "text-foreground/80";
+  const tone = lightNav ? "text-[#45232A]/80" : "text-foreground/80";
   const mobile = variant === "mobile";
 
   return (
@@ -69,9 +69,9 @@ export default function LanguageSelector({ variant = "desktop", lightNav = false
         aria-expanded={open}
         aria-controls={listId}
         aria-label={`${t("language.label")}: ${current.native}`}
-        className={`inline-flex items-center gap-1.5 rounded-full border border-[#BC6A4D]/40 bg-[#BC6A4D]/10 px-3 py-2 text-xs font-semibold transition-colors hover:bg-[#BC6A4D]/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BC6A4D] ${tone} ${mobile ? "w-full justify-between px-4 py-2.5 text-sm" : ""}`}
+        className={`inline-flex items-center gap-1.5 rounded-full border border-[#B96F58]/40 bg-[#B96F58]/10 px-3 py-2 text-xs font-semibold transition-colors hover:bg-[#B96F58]/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B96F58] ${tone} ${mobile ? "w-full justify-between px-4 py-2.5 text-sm" : ""}`}
       >
-        <span className="inline-flex items-center gap-1.5"><Globe size={14} aria-hidden="true" className="text-[#BC6A4D]" /><span lang={current.tag.split("-")[0]} data-testid="language-current">{current.native}</span></span>
+        <span className="inline-flex items-center gap-1.5"><Globe size={14} aria-hidden="true" className="text-[#B96F58]" /><span lang={current.tag.split("-")[0]} data-testid="language-current">{current.native}</span></span>
         <ChevronDown size={14} aria-hidden="true" className={`transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
       </button>
 
@@ -81,7 +81,7 @@ export default function LanguageSelector({ variant = "desktop", lightNav = false
           role="listbox"
           aria-label={t("language.choose")}
           onKeyDown={onListKey}
-          className={`z-[70] grid max-h-[70vh] grid-cols-1 gap-0.5 overflow-auto rounded-xl border border-[#592209]/20 bg-[#FBF5EC] p-1.5 shadow-xl ${mobile ? "mt-2" : "absolute right-0 top-full mt-2 w-60"}`}
+          className={`z-[70] grid max-h-[70vh] grid-cols-1 gap-0.5 overflow-auto rounded-xl border border-[#54202e]/20 bg-[#FFF8F3] p-1.5 shadow-xl ${mobile ? "mt-2" : "absolute right-0 top-full mt-2 w-60"}`}
         >
           {LOCALES.map((l) => {
             const selected = l.code === current.code;
@@ -92,13 +92,13 @@ export default function LanguageSelector({ variant = "desktop", lightNav = false
                   disabled={busy}
                   onClick={() => choose(l.code)}
                   data-testid={`language-option-${l.code}`}
-                  className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BC6A4D] ${selected ? "bg-[#592209]/10 font-semibold text-[#301607]" : "text-[#301607] hover:bg-[#592209]/5"}`}
+                  className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B96F58] ${selected ? "bg-[#54202e]/10 font-semibold text-[#45232a]" : "text-[#45232a] hover:bg-[#54202e]/5"}`}
                 >
                   <span>
                     <span lang={l.tag.split("-")[0]} className="block text-base">{l.native}</span>
-                    {l.code !== "en" && <span className="block text-[11px] text-[#6B4A37]">{l.english}{TRANSLATION_STATUS[l.code] === "draft" ? ` · ${t("language.draft")}` : ""}</span>}
+                    {l.code !== "en" && <span className="block text-[11px] text-[#805B58]">{l.english}{TRANSLATION_STATUS[l.code] === "draft" ? ` · ${t("language.draft")}` : ""}</span>}
                   </span>
-                  {selected && <Check size={16} aria-hidden="true" className="shrink-0 text-[#592209]" />}
+                  {selected && <Check size={16} aria-hidden="true" className="shrink-0 text-[#54202e]" />}
                 </button>
               </li>
             );

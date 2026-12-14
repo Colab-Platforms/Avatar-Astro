@@ -30,7 +30,7 @@ export const TermInfo = ({ term, children, context }: Props) => {
           aria-label={`What does ${entry.term} mean?`}
           title={entry.short}
           onClick={() => setOpen((o) => !o)}
-          className="inline-flex h-[18px] w-[18px] shrink-0 translate-y-[2px] items-center justify-center rounded-full border border-[#592209]/50 text-[11px] font-bold leading-none text-[#592209] hover:bg-[#592209] hover:text-[#F5E9D6] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9873A]"
+          className="inline-flex h-[18px] w-[18px] shrink-0 translate-y-[2px] items-center justify-center rounded-full border border-[#54202e]/50 text-[11px] font-bold leading-none text-[#54202e] hover:bg-[#54202e] hover:text-[#FCEAE1] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B96F58]"
         >
           i
         </button>
@@ -40,9 +40,9 @@ export const TermInfo = ({ term, children, context }: Props) => {
           id={id}
           role="note"
           data-testid={`term-info-${entry.term.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
-          className="my-2 block rounded-xl border border-[#C9873A]/50 bg-[#FFF7E6] p-3 text-left text-[15px] font-normal normal-case leading-relaxed tracking-normal text-[#301607]"
+          className="my-2 block rounded-xl border border-[#B96F58]/50 bg-[#FFF4EC] p-3 text-left text-[15px] font-normal normal-case leading-relaxed tracking-normal text-[#45232a]"
         >
-          <span className="block font-semibold text-[#592209]">{entry.term}: what does this mean?</span>
+          <span className="block font-semibold text-[#54202e]">{entry.term}: what does this mean?</span>
           {context && <span className="mt-1 block">{context}</span>}
           <span className="mt-1 block">{entry.meaning}</span>
           {entry.how && (
@@ -58,13 +58,13 @@ export const TermInfo = ({ term, children, context }: Props) => {
             </span>
           )}
           {entry.tradition && (
-            <span className="mt-1 block text-[#4A2E1F]">
+            <span className="mt-1 block text-[#805B58]">
               <strong>Traditionally: </strong>
               {entry.tradition}
             </span>
           )}
           {entry.example && (
-            <span className="mt-1 block text-[#4A2E1F]">
+            <span className="mt-1 block text-[#805B58]">
               <strong>For example: </strong>
               {entry.example}
             </span>
@@ -82,8 +82,8 @@ export const ExplainTerms = ({ terms, label = "Terms used here" }: { terms: stri
   const list = Array.from(new Set(terms));
   if (!list.length) return null;
   return (
-    <div className="mt-2 text-sm leading-7 text-[#6B4A37]" data-testid="explain-terms">
-      <span className="font-semibold text-[#592209]">{label}: </span>
+    <div className="mt-2 text-sm leading-7 text-[#805B58]" data-testid="explain-terms">
+      <span className="font-semibold text-[#54202e]">{label}: </span>
       {list.map((t, i) => (
         <span key={t}>
           {i > 0 && " · "}

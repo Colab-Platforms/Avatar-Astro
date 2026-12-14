@@ -20,16 +20,16 @@ export function Stepper({ steps, current }: { steps: StepDef[]; current: number 
                 aria-current={active ? "step" : undefined}
                 className={cn(
                   "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
-                  done ? "bg-[#592209] text-[#F5E9D6]" : active ? "border-2 border-[#592209] text-[#592209]" : "border border-[#592209]/30 text-[#9A8575]",
+                  done ? "bg-[#54202e] text-[#FCEAE1]" : active ? "border-2 border-[#54202e] text-[#54202e]" : "border border-[#54202e]/30 text-[#9A8575]",
                 )}
               >
                 {done ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : i + 1}
               </span>
-              <span className={cn("hidden text-sm font-medium sm:inline", active ? "text-[#592209]" : done ? "text-[#301607]" : "text-[#9A8575]")}>
+              <span className={cn("hidden text-sm font-medium sm:inline", active ? "text-[#54202e]" : done ? "text-[#45232a]" : "text-[#9A8575]")}>
                 {step.label}
               </span>
             </div>
-            {i < steps.length - 1 && <span className={cn("h-px flex-1", done ? "bg-[#592209]" : "bg-[#592209]/20")} aria-hidden="true" />}
+            {i < steps.length - 1 && <span className={cn("h-px flex-1", done ? "bg-[#54202e]" : "bg-[#54202e]/20")} aria-hidden="true" />}
           </li>
         );
       })}

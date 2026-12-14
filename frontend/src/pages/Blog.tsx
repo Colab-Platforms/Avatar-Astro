@@ -79,7 +79,7 @@ const Blog = () => {
 
   const filtered = Boolean(q || category || tag);
   const chip = (active: boolean) =>
-    `rounded-full border px-4 py-1.5 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#592209] ${active ? "border-[#592209] bg-[#592209] text-[#F5E9D6]" : "border-[#592209]/30 bg-white/60 text-[#301607] hover:bg-[#F5E9D6]"}`;
+    `rounded-full border px-4 py-1.5 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#54202e] ${active ? "border-[#54202e] bg-[#54202e] text-[#FCEAE1]" : "border-[#54202e]/30 bg-white/60 text-[#45232a] hover:bg-[#FCEAE1]"}`;
 
   return (
     <div className="relative z-10 min-h-screen pb-12 pt-24">
@@ -89,14 +89,14 @@ const Blog = () => {
           <p className="mx-auto max-w-2xl text-muted-foreground">Explore the wisdom of the stars through our curated articles and guides</p>
         </div>
 
-        <div className="mx-auto mb-6 flex max-w-xl items-center gap-2 rounded-full border border-[#592209]/30 bg-white/70 px-4 py-2">
-          <Search className="h-4 w-4 text-[#6B4A37]" aria-hidden="true" />
+        <div className="mx-auto mb-6 flex max-w-xl items-center gap-2 rounded-full border border-[#54202e]/30 bg-white/70 px-4 py-2">
+          <Search className="h-4 w-4 text-[#805B58]" aria-hidden="true" />
           <label htmlFor="blog-search" className="sr-only">Search articles</label>
           <input
             id="blog-search" type="search" value={search} onChange={(e) => setSearch(e.target.value)} maxLength={100}
-            placeholder="Search articles" className="w-full bg-transparent text-sm text-[#301607] placeholder:text-[#6B4A37] focus:outline-none"
+            placeholder="Search articles" className="w-full bg-transparent text-sm text-[#45232a] placeholder:text-[#805B58] focus:outline-none"
           />
-          {search && <button type="button" aria-label="Clear search" onClick={() => { setSearch(""); update({ q: "" }); }}><X className="h-4 w-4 text-[#6B4A37]" /></button>}
+          {search && <button type="button" aria-label="Clear search" onClick={() => { setSearch(""); update({ q: "" }); }}><X className="h-4 w-4 text-[#805B58]" /></button>}
         </div>
 
         {(categories.length > 0 || tag) && (
@@ -111,7 +111,7 @@ const Blog = () => {
 
         {loading ? (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3" role="status" aria-label="Loading articles">
-            {Array.from({ length: 3 }, (_, i) => <div key={i} className="h-80 animate-pulse rounded-2xl bg-[#F5E9D6]" />)}
+            {Array.from({ length: 3 }, (_, i) => <div key={i} className="h-80 animate-pulse rounded-2xl bg-[#FCEAE1]" />)}
           </div>
         ) : error && items.length === 0 ? (
           <p role="alert" className="py-16 text-center text-muted-foreground">{error}</p>
@@ -127,7 +127,7 @@ const Blog = () => {
             {error && <p role="alert" className="mt-6 text-center text-sm text-red-700">{error}</p>}
             {hasMore && (
               <div className="mt-10 text-center">
-                <button type="button" onClick={loadMore} disabled={loadingMore} className="rounded-full bg-[#592209] px-8 py-3 text-sm font-semibold uppercase tracking-wider text-[#F5E9D6] transition hover:bg-[#461B07] disabled:opacity-60">
+                <button type="button" onClick={loadMore} disabled={loadingMore} className="rounded-full bg-[#54202e] px-8 py-3 text-sm font-semibold uppercase tracking-wider text-[#FCEAE1] transition hover:bg-[#722E40] disabled:opacity-60">
                   {loadingMore ? "Loading…" : "Load more"}
                 </button>
               </div>

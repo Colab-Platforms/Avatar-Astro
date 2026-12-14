@@ -40,7 +40,7 @@ const ToolCard = ({ tool, index }: ToolCardProps) => (
           data-testid="tool-logo"
           width={64}
           height={64}
-          className="absolute left-2.5 top-2.5 h-14 w-14 rounded-full bg-[#FBF5EC]/90 object-contain p-1.5 shadow-md sm:h-16 sm:w-16"
+          className="absolute left-2.5 top-2.5 h-14 w-14 rounded-full bg-[#FFF8F3]/90 object-contain p-1.5 shadow-md sm:h-16 sm:w-16"
           onError={(e) => { e.currentTarget.style.display = "none"; }}
         />
       )}

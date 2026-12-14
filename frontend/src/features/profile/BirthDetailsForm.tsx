@@ -72,8 +72,8 @@ function Editor({ profile, save, isSaving, msg, setMsg }: { profile: CentralProf
       <div>
         <label className={`${labelCls} block`} htmlFor="birth-time">Exact birth time</label>
         <input id="birth-time" type="time" className={`${field} mt-1.5`} value={timeUnknown ? "" : time} disabled={timeUnknown} onChange={(e) => setTime(e.target.value)} />
-        <label className="mt-2 flex cursor-pointer items-center gap-2 text-sm text-[#4A3A2C]">
-          <input type="checkbox" className="h-4 w-4 accent-[#592209]" checked={timeUnknown} onChange={(e) => setTimeUnknown(e.target.checked)} />
+        <label className="mt-2 flex cursor-pointer items-center gap-2 text-sm text-[#805B58]">
+          <input type="checkbox" className="h-4 w-4 accent-[#54202e]" checked={timeUnknown} onChange={(e) => setTimeUnknown(e.target.checked)} />
           I don't know my exact birth time
         </label>
       </div>

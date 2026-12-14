@@ -12,10 +12,10 @@ import RashiProfileCard from "./RashiProfileCard";
 import RashiPicker from "./RashiPicker";
 import { SunTransitPanel } from "./SunTransit";
 
-const chip = "rounded-full border border-[#592209]/25 bg-[#F0DFC7]/60 px-3 py-1 text-sm text-[#592209]";
-const chipLink = "inline-flex min-h-[44px] items-center rounded-full border border-[#592209]/25 bg-[#F0DFC7]/60 px-4 text-sm text-[#592209] hover:border-[#592209] hover:bg-[#F0DFC7]"; // a tap target, 44px high
-const card = "rounded-xl border border-[#592209]/20 bg-[#FBF5EC] p-4 shadow-[0_2px_8px_rgba(89,34,9,0.06)]";
-const h2 = "mb-3 font-display text-base uppercase tracking-[0.16em] text-[#592209]";
+const chip = "rounded-full border border-[#54202e]/25 bg-[#F5DCD0]/60 px-3 py-1 text-sm text-[#54202e]";
+const chipLink = "inline-flex min-h-[44px] items-center rounded-full border border-[#54202e]/25 bg-[#F5DCD0]/60 px-4 text-sm text-[#54202e] hover:border-[#54202e] hover:bg-[#F5DCD0]"; // a tap target, 44px high
+const card = "rounded-xl border border-[#54202e]/20 bg-[#FFF8F3] p-4 shadow-[0_2px_8px_rgba(84, 32, 46,0.06)]";
+const h2 = "mb-3 font-display text-base uppercase tracking-[0.16em] text-[#54202e]";
 const NOOP = () => {};
 
 /**
@@ -65,8 +65,8 @@ const NewLayoutSignPage = ({ zodiac, prev, next, ruler, rulerLabel, elementNote 
       </section>
 
       {/* 3. Explore More: Tarot Shuffle Cards, then the horoscope content */}
-      <section id="reading" aria-labelledby="explore-h" className="mt-10 scroll-mt-28 border-t border-[#592209]/20 pt-8" data-testid="explore-more">
-        <h2 id="explore-h" className="mb-5 text-center font-display text-2xl uppercase tracking-[0.2em] text-[#592209]">{t("zodiac.detail.exploreMore")}</h2>
+      <section id="reading" aria-labelledby="explore-h" className="mt-10 scroll-mt-28 border-t border-[#54202e]/20 pt-8" data-testid="explore-more">
+        <h2 id="explore-h" className="mb-5 text-center font-display text-2xl uppercase tracking-[0.2em] text-[#54202e]">{t("zodiac.detail.exploreMore")}</h2>
         <TarotShuffle sign={zodiac} onShuffled={NOOP} onRevealed={NOOP} />
         <HoroscopeContent sign={zodiac} load={load} retry={retry} onRead={reportReadingSeen} />
       </section>
@@ -80,12 +80,12 @@ const NewLayoutSignPage = ({ zodiac, prev, next, ruler, rulerLabel, elementNote 
               <li key={trait} className={chip}>{z.trait(zodiac, i)}</li>
             ))}
           </ul>
-          <p className="mt-3 text-sm leading-relaxed text-[#4A3022]">{elementNote}</p>
+          <p className="mt-3 text-sm leading-relaxed text-[#805B58]">{elementNote}</p>
         </section>
 
         <section className={card} aria-labelledby="strengths-h">
           <h2 id="strengths-h" className={h2}>{t("zodiac.detail.strengths")}</h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-[#301607] marker:text-[#592209]">
+          <ul className="list-disc space-y-1.5 pl-5 text-[#45232a] marker:text-[#54202e]">
             {zodiac.strengths.map((s, i) => (
               <li key={s}>{z.strength(zodiac, i)}</li>
             ))}
@@ -94,7 +94,7 @@ const NewLayoutSignPage = ({ zodiac, prev, next, ruler, rulerLabel, elementNote 
 
         <section className={card} aria-labelledby="challenges-h">
           <h2 id="challenges-h" className={h2}>{t("zodiac.detail.areasToWatch")}</h2>
-          <ul className="list-disc space-y-1.5 pl-5 text-[#301607] marker:text-[#592209]">
+          <ul className="list-disc space-y-1.5 pl-5 text-[#45232a] marker:text-[#54202e]">
             {zodiac.weaknesses.map((w, i) => (
               <li key={w}>{z.weakness(zodiac, i)}</li>
             ))}
@@ -112,14 +112,14 @@ const NewLayoutSignPage = ({ zodiac, prev, next, ruler, rulerLabel, elementNote 
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-sm leading-relaxed text-[#4A3022]">{t("zodiac.detail.compatNote")}</p>
+          <p className="mt-3 text-sm leading-relaxed text-[#805B58]">{t("zodiac.detail.compatNote")}</p>
         </section>
       </section>
 
       {/* 5. Further reading and navigation */}
-      <section className="mt-10 rounded-xl border border-[#592209]/20 bg-[#F0DFC7]/50 p-5 text-center md:p-6" aria-labelledby="next-h" data-testid="beyond-sun-sign">
+      <section className="mt-10 rounded-xl border border-[#54202e]/20 bg-[#F5DCD0]/50 p-5 text-center md:p-6" aria-labelledby="next-h" data-testid="beyond-sun-sign">
         <h2 id="next-h" className={h2}>{t("zodiac.detail.beyondSunSign")}</h2>
-        <p className="mx-auto mb-4 max-w-2xl text-[#4A3022]">{t("zodiac.detail.exploreBody")}</p>
+        <p className="mx-auto mb-4 max-w-2xl text-[#805B58]">{t("zodiac.detail.exploreBody")}</p>
         <div className="flex flex-col justify-center gap-3 sm:flex-row">
           <Link to="/birth-chart" className="btn-outline-cosmic rounded-lg px-6 py-3">{t("zodiac.detail.linkKundali")}</Link>
           <Link to="/horoscopes" className="btn-outline-cosmic rounded-lg px-6 py-3">{t("zodiac.detail.linkHoroscope")}</Link>
@@ -128,17 +128,17 @@ const NewLayoutSignPage = ({ zodiac, prev, next, ruler, rulerLabel, elementNote 
       </section>
 
       <nav aria-label={t("zodiac.detail.otherSigns")} className="mt-8 flex items-center justify-between gap-4">
-        <Link to={rashiPath(prev)} className="inline-flex min-h-[44px] items-center gap-2 text-[#592209] hover:underline">
+        <Link to={rashiPath(prev)} className="inline-flex min-h-[44px] items-center gap-2 text-[#54202e] hover:underline">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {z.sign(prev.name)}
         </Link>
-        <Link to={rashiPath(next)} className="inline-flex min-h-[44px] items-center gap-2 text-[#592209] hover:underline">
+        <Link to={rashiPath(next)} className="inline-flex min-h-[44px] items-center gap-2 text-[#54202e] hover:underline">
           {z.sign(next.name)} <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       </nav>
 
       <AskDivyaSection feature="zodiac" context={`Viewing the ${zodiac.name} sign profile: element ${zodiac.element}, ruler ${ruler}. These are general traditional themes for the sign, not a personal chart.`} />
 
-      <p className="mt-8 text-center text-sm italic leading-relaxed text-[#6B4A37]">
+      <p className="mt-8 text-center text-sm italic leading-relaxed text-[#805B58]">
         {t("zodiac.detail.disclaimer")}
       </p>
     </main>

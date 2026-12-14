@@ -267,7 +267,7 @@ describe("results", () => {
     expect(rows[0]).toHaveTextContent("8:40 AM – 9:55 AM"); expect(rows[1]).toHaveTextContent("11:27 AM – 2:18 PM");
     expect(cards[1]).toHaveTextContent("2 suitable windows");
     for (const r of rows) expect(r).toHaveTextContent("Suitable");
-    expect(screen.getAllByText("Best-ranked").filter((e) => e.tagName === "SPAN" && e.className.includes("bg-[#C9873A]"))).toHaveLength(1);
+    expect(screen.getAllByText("Best-ranked").filter((e) => e.tagName === "SPAN" && e.className.includes("bg-[#B96F58]"))).toHaveLength(1);
     expect(within(rows[1]).getByText("Best-ranked")).toBeInTheDocument();
     expect(cards[2]).toHaveTextContent("3:47 PM – 6:01 PM");
     expect(screen.getAllByTestId("window-row")).toHaveLength(4); // all four windows are on the page

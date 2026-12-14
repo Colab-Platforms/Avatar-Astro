@@ -11,6 +11,7 @@ import jwt from "jsonwebtoken";
 import { setAccountStatusChecker } from "../../middleware/authMiddleware.js";
 
 // Test-only secret and tokens: they exercise the real auth middleware, nothing is bypassed in the app.
+process.env.LEGACY_AI_ROUTES = "true"; // retired routes still serve as fixtures here
 process.env.JWT_SECRET = "test-only-jwt-secret";
 process.env.LIFE_PATH_RETRY_DELAY_MS = "0"; // no real waiting in the retry tests
 // No database in these tests: every account is active except "gone-user" (a deactivated account).

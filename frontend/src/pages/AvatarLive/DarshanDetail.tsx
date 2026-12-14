@@ -36,13 +36,13 @@ const PrayerWall = ({ templeId }: { templeId: string }) => {
 
   return (
     <div style={{
-      background: 'rgba(89,34,9,0.25)', borderRadius: 20,
-      border: '1.5px solid rgba(89,34,9,0.13)',
-      boxShadow: '0 4px 20px rgba(89,34,9,0.2)',
+      background: 'rgba(84, 32, 46,0.25)', borderRadius: 20,
+      border: '1.5px solid rgba(84, 32, 46,0.13)',
+      boxShadow: '0 4px 20px rgba(84, 32, 46,0.2)',
       overflow: 'hidden',
     }}>
-      <div style={{ padding: '20px 24px 0', borderBottom: '1px solid rgba(89,34,9,0.12)' }}>
-        <h3 className="font-display uppercase tracking-wide" style={{ fontSize: 19, color: '#301607', marginBottom: 16 }}>
+      <div style={{ padding: '20px 24px 0', borderBottom: '1px solid rgba(84, 32, 46,0.12)' }}>
+        <h3 className="font-display uppercase tracking-wide" style={{ fontSize: 19, color: '#45232a', marginBottom: 16 }}>
           Prayer Wall
         </h3>
 
@@ -54,8 +54,8 @@ const PrayerWall = ({ templeId }: { templeId: string }) => {
             placeholder="Your name (optional)"
             style={{
               width: '100%', marginBottom: 10, height: 40, padding: '0 14px',
-              fontSize: 13, color: '#301607', background: 'rgba(248,242,232,0.6)',
-              border: '1px solid rgba(89,34,9,0.18)', borderRadius: 10, outline: 'none',
+              fontSize: 13, color: '#45232a', background: 'rgba(248,242,232,0.6)',
+              border: '1px solid rgba(84, 32, 46,0.18)', borderRadius: 10, outline: 'none',
             }}
           />
           <div style={{ display: 'flex', gap: 10 }}>
@@ -66,16 +66,16 @@ const PrayerWall = ({ templeId }: { templeId: string }) => {
               placeholder="Send a prayer or blessing..."
               style={{
                 flex: 1, height: 44, padding: '0 14px',
-                fontSize: 13, color: '#301607', background: 'rgba(248,242,232,0.6)',
-                border: '1px solid rgba(89,34,9,0.18)', borderRadius: 10, outline: 'none',
+                fontSize: 13, color: '#45232a', background: 'rgba(248,242,232,0.6)',
+                border: '1px solid rgba(84, 32, 46,0.18)', borderRadius: 10, outline: 'none',
               }}
             />
             <button
               onClick={submit}
               style={{
                 width: 44, height: 44, borderRadius: 10, border: 'none', cursor: 'pointer',
-                background: '#F5E9D6',
-                color: '#301607', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+                background: '#FCEAE1',
+                color: '#45232a', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
               }}
             >
               <Send style={{ width: 16, height: 16 }} />
@@ -98,11 +98,11 @@ const PrayerWall = ({ templeId }: { templeId: string }) => {
               initial={{ opacity: 0, y: -12 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
-              style={{ padding: '10px 24px', display: 'flex', gap: 10, alignItems: 'flex-start', borderBottom: '1px solid rgba(89,34,9,0.07)' }}
+              style={{ padding: '10px 24px', display: 'flex', gap: 10, alignItems: 'flex-start', borderBottom: '1px solid rgba(84, 32, 46,0.07)' }}
             >
               <span style={{ fontSize: 20, flexShrink: 0, lineHeight: 1 }}>{p.emoji}</span>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ fontSize: 13, color: '#301607', lineHeight: 1.45, wordBreak: 'break-word', marginBottom: 4 }}>
+                <p style={{ fontSize: 13, color: '#45232a', lineHeight: 1.45, wordBreak: 'break-word', marginBottom: 4 }}>
                   {p.message}
                 </p>
                 <p style={{ fontSize: 11, color: '#9C7B62' }}>
@@ -123,26 +123,26 @@ const OfflineDarshanState = ({ temple }: { temple: (typeof liveTemples)[0] }) =>
   return (
     <div style={{
       position: 'absolute', inset: 0,
-      background: `linear-gradient(#FBF5EC, #FBF5EC), ${temple.gradient}`,
+      background: `linear-gradient(#FFF8F3, #FFF8F3), ${temple.gradient}`,
       display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
       textAlign: 'center', padding: '32px 24px',
     }}>
-      <Radio style={{ width: 34, height: 34, color: 'rgba(48,22,7,1)', marginBottom: 14 }} />
-      <h2 className="font-display uppercase tracking-wide" style={{ fontSize: 28, fontWeight: 800, color: '#301607', marginBottom: 8 }}>
+      <Radio style={{ width: 34, height: 34, color: 'rgba(69, 35, 42,1)', marginBottom: 14 }} />
+      <h2 className="font-display uppercase tracking-wide" style={{ fontSize: 28, fontWeight: 800, color: '#45232a', marginBottom: 8 }}>
         Live Darshan is Currently Offline
       </h2>
-      <p style={{ fontSize: 15, color: 'rgba(48,22,7,1)', marginBottom: 20 }}>
+      <p style={{ fontSize: 15, color: 'rgba(69, 35, 42,1)', marginBottom: 20 }}>
         {temple.name} · {temple.deity} · {temple.city}, {temple.state}
       </p>
 
       {temple.aartTimings.length > 0 && (
         <div style={{ marginBottom: 22, maxWidth: 480 }}>
-          <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.15em', color: 'rgba(48,22,7,0.9)', textTransform: 'uppercase', marginBottom: 10 }}>
+          <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.15em', color: 'rgba(69, 35, 42,0.9)', textTransform: 'uppercase', marginBottom: 10 }}>
             Upcoming Aarti Timings
           </p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
             {temple.aartTimings.map(t => (
-              <span key={t} style={{ fontSize: 13, color: '#301607', background: 'rgba(89,34,9,0.1)', border: '1px solid rgba(89,34,9,0.1)', padding: '5px 12px', borderRadius: 99 }}>
+              <span key={t} style={{ fontSize: 13, color: '#45232a', background: 'rgba(84, 32, 46,0.1)', border: '1px solid rgba(84, 32, 46,0.1)', padding: '5px 12px', borderRadius: 99 }}>
                 {t}
               </span>
             ))}
@@ -296,15 +296,15 @@ const LiveEmbedPlayer = ({ videoId }: { videoId: string }) => {
       {phase === 'connecting' && (
         <div style={{
           position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column',
-          alignItems: 'center', justifyContent: 'center', background: '#FBF5EC',
+          alignItems: 'center', justifyContent: 'center', background: '#FFF8F3',
         }}>
           <div style={{
             width: 40, height: 40, borderRadius: '50%',
-            border: '3px solid rgba(89,34,9,0.3)', borderTopColor: 'rgba(89,34,9,0.25)',
+            border: '3px solid rgba(84, 32, 46,0.3)', borderTopColor: 'rgba(84, 32, 46,0.25)',
             animation: 'darshan-spin 0.9s linear infinite', marginBottom: 14,
           }} />
           <style>{`@keyframes darshan-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}`}</style>
-          <p style={{ fontSize: 14, color: '#301607', fontWeight: 600, letterSpacing: '0.03em' }}>
+          <p style={{ fontSize: 14, color: '#45232a', fontWeight: 600, letterSpacing: '0.03em' }}>
             Connecting to Live Darshan...
           </p>
         </div>
@@ -314,9 +314,9 @@ const LiveEmbedPlayer = ({ videoId }: { videoId: string }) => {
         <div style={{
           position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column',
           alignItems: 'center', justifyContent: 'center', textAlign: 'center',
-          padding: '32px 24px', background: '#FBF5EC',
+          padding: '32px 24px', background: '#FFF8F3',
         }}>
-          <p style={{ fontSize: 14, color: 'rgba(48,22,7,1)', lineHeight: 1.6, marginBottom: 20, maxWidth: 420 }}>
+          <p style={{ fontSize: 14, color: 'rgba(69, 35, 42,1)', lineHeight: 1.6, marginBottom: 20, maxWidth: 420 }}>
             The live stream is currently available on YouTube. The embedded player may take a few minutes to become available.
           </p>
           <a
@@ -325,8 +325,8 @@ const LiveEmbedPlayer = ({ videoId }: { videoId: string }) => {
             rel="noopener noreferrer"
             style={{
               display: 'inline-flex', alignItems: 'center', gap: 8,
-              background: '#F5E9D6',
-              color: '#301607', fontSize: 13, fontWeight: 700, letterSpacing: '0.08em',
+              background: '#FCEAE1',
+              color: '#45232a', fontSize: 13, fontWeight: 700, letterSpacing: '0.08em',
               padding: '13px 26px', borderRadius: 12, textDecoration: 'none',
               fontFamily: "'DM Sans', system-ui, sans-serif",
             }}
@@ -374,7 +374,7 @@ const DarshanDetail = () => {
         <div style={{ paddingTop: 80, minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <div style={{ textAlign: 'center' }}>
             <p className="font-display" style={{ fontSize: 28, color: '#9C7B62', letterSpacing: '0.1em' }}>Temple not found</p>
-            <Link to="/avatar-live/darshan" style={{ color: '#592209', textDecoration: 'none', fontWeight: 600, fontSize: 14, marginTop: 16, display: 'block' }}>
+            <Link to="/avatar-live/darshan" style={{ color: '#54202e', textDecoration: 'none', fontWeight: 600, fontSize: 14, marginTop: 16, display: 'block' }}>
               ← Back to Darshan
             </Link>
           </div>
@@ -390,13 +390,13 @@ const DarshanDetail = () => {
         {/* ── BREADCRUMB ──────────────────────────────────────────────── */}
         <div style={{ maxWidth: 1280, margin: '0 auto', padding: '24px 48px 0' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#9C7B62' }}>
-            <Link to="/avatar-live" style={{ color: '#592209', textDecoration: 'none' }}>Live</Link>
+            <Link to="/avatar-live" style={{ color: '#54202e', textDecoration: 'none' }}>Live</Link>
             <span>/</span>
-            <Link to="/avatar-live/darshan" style={{ color: '#592209', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 4 }}>
+            <Link to="/avatar-live/darshan" style={{ color: '#54202e', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 4 }}>
               <ArrowLeft style={{ width: 12, height: 12 }} /> Live Darshan
             </Link>
             <span>/</span>
-            <span style={{ color: '#301607' }}>{temple.name}</span>
+            <span style={{ color: '#45232a' }}>{temple.name}</span>
           </div>
         </div>
 
@@ -406,13 +406,13 @@ const DarshanDetail = () => {
             <div style={{
               position: 'relative', paddingBottom: '56.25%', height: 0,
               background: temple.gradient, borderRadius: 20, overflow: 'hidden',
-              boxShadow: '0 16px 56px rgba(89,34,9,0.2)',
+              boxShadow: '0 16px 56px rgba(84, 32, 46,0.2)',
             }}>
               {!statusLoaded ? (
                 <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <div style={{
                     width: 40, height: 40, borderRadius: '50%',
-                    border: '3px solid rgba(89,34,9,0.3)', borderTopColor: 'rgba(89,34,9,0.25)',
+                    border: '3px solid rgba(84, 32, 46,0.3)', borderTopColor: 'rgba(84, 32, 46,0.25)',
                     animation: 'darshan-spin 0.9s linear infinite',
                   }} />
                   <style>{`@keyframes darshan-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}`}</style>
@@ -431,12 +431,12 @@ const DarshanDetail = () => {
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                 <div style={{
-                  background: isLive ? '#E53935' : '#FBF5EC',
-                  color: '#301607', fontSize: 12, fontWeight: 700,
+                  background: isLive ? '#E53935' : '#FFF8F3',
+                  color: '#45232a', fontSize: 12, fontWeight: 700,
                   padding: '5px 12px', borderRadius: 99, letterSpacing: '0.12em',
                   display: 'flex', alignItems: 'center', gap: 6,
                 }}>
-                  {isLive && <span style={{ width: 6, height: 6, background: 'rgba(89,34,9,0.25)', borderRadius: '50%' }} />}
+                  {isLive && <span style={{ width: 6, height: 6, background: 'rgba(84, 32, 46,0.25)', borderRadius: '50%' }} />}
                   {isLive ? 'LIVE' : 'OFFLINE'}
                 </div>
                 <span style={{ fontSize: 13, color: '#9C7B62' }}>{temple.category}</span>
@@ -447,20 +447,20 @@ const DarshanDetail = () => {
                   onClick={() => setLiked(l => !l)}
                   style={{
                     display: 'flex', alignItems: 'center', gap: 6, padding: '9px 16px',
-                    borderRadius: 10, border: '1.5px solid rgba(89,34,9,0.22)',
-                    background: liked ? 'rgba(89,34,9,0.08)' : 'transparent',
-                    color: liked ? '#592209' : '#7A5C42',
+                    borderRadius: 10, border: '1.5px solid rgba(84, 32, 46,0.22)',
+                    background: liked ? 'rgba(84, 32, 46,0.08)' : 'transparent',
+                    color: liked ? '#54202e' : '#7A5C42',
                     fontSize: 13, fontWeight: 600, cursor: 'pointer',
                   }}
                 >
-                  <Heart style={{ width: 14, height: 14, fill: liked ? '#592209' : 'none' }} />
+                  <Heart style={{ width: 14, height: 14, fill: liked ? '#54202e' : 'none' }} />
                   {liked ? 'Saved' : 'Save'}
                 </button>
                 {temple.website && (
                   <a href={temple.website} target="_blank" rel="noopener noreferrer" style={{
                     display: 'flex', alignItems: 'center', gap: 6, padding: '9px 16px',
-                    borderRadius: 10, border: '1.5px solid rgba(89,34,9,0.22)',
-                    background: 'transparent', color: '#592209', fontSize: 13, fontWeight: 600,
+                    borderRadius: 10, border: '1.5px solid rgba(84, 32, 46,0.22)',
+                    background: 'transparent', color: '#54202e', fontSize: 13, fontWeight: 600,
                     textDecoration: 'none',
                   }}>
                     <ExternalLink style={{ width: 13, height: 13 }} /> Website
@@ -480,23 +480,23 @@ const DarshanDetail = () => {
               {/* Header */}
               <div style={{ marginBottom: 24 }}>
                 <h1 className="font-display uppercase tracking-wide leading-tight"
-                  style={{ fontSize: 'clamp(34px, 4vw, 50px)', fontWeight: 800, color: '#301607', marginBottom: 8 }}>
+                  style={{ fontSize: 'clamp(34px, 4vw, 50px)', fontWeight: 800, color: '#45232a', marginBottom: 8 }}>
                   {temple.name}
                 </h1>
-                <p style={{ fontSize: 17, color: '#592209', fontWeight: 600, marginBottom: 8 }}>{temple.deity}</p>
+                <p style={{ fontSize: 17, color: '#54202e', fontWeight: 600, marginBottom: 8 }}>{temple.deity}</p>
                 <p style={{ fontSize: 15, color: '#6B4E3D', display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <MapPin style={{ width: 15, height: 15, color: '#592209' }} />
+                  <MapPin style={{ width: 15, height: 15, color: '#54202e' }} />
                   {temple.city}, {temple.state}
                 </p>
               </div>
 
               {/* Description */}
               <div style={{
-                background: 'rgba(89,34,9,0.25)', borderRadius: 16,
-                border: '1.5px solid rgba(89,34,9,0.10)',
+                background: 'rgba(84, 32, 46,0.25)', borderRadius: 16,
+                border: '1.5px solid rgba(84, 32, 46,0.10)',
                 padding: '20px 24px', marginBottom: 20,
               }}>
-                <p style={{ fontSize: 14, color: 'rgba(48,22,7,0.65)', lineHeight: 1.8 }}>
+                <p style={{ fontSize: 14, color: 'rgba(69, 35, 42,0.65)', lineHeight: 1.8 }}>
                   {temple.description}
                 </p>
               </div>
@@ -506,21 +506,21 @@ const DarshanDetail = () => {
                 display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14,
                 marginBottom: 24,
               }}>
-                <div style={{ background: 'rgba(89,34,9,0.25)', borderRadius: 14, border: '1.5px solid rgba(89,34,9,0.10)', padding: '16px 18px' }}>
+                <div style={{ background: 'rgba(84, 32, 46,0.25)', borderRadius: 14, border: '1.5px solid rgba(84, 32, 46,0.10)', padding: '16px 18px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                    <Clock style={{ width: 14, height: 14, color: '#592209' }} />
-                    <p style={{ fontSize: 12, fontWeight: 700, color: '#592209', letterSpacing: '0.12em', textTransform: 'uppercase' }}>Darshan</p>
+                    <Clock style={{ width: 14, height: 14, color: '#54202e' }} />
+                    <p style={{ fontSize: 12, fontWeight: 700, color: '#54202e', letterSpacing: '0.12em', textTransform: 'uppercase' }}>Darshan</p>
                   </div>
-                  <p style={{ fontSize: 15, color: '#301607', fontWeight: 600 }}>{temple.darshanTimings}</p>
+                  <p style={{ fontSize: 15, color: '#45232a', fontWeight: 600 }}>{temple.darshanTimings}</p>
                 </div>
-                <div style={{ background: 'rgba(89,34,9,0.25)', borderRadius: 14, border: '1.5px solid rgba(89,34,9,0.10)', padding: '16px 18px' }}>
+                <div style={{ background: 'rgba(84, 32, 46,0.25)', borderRadius: 14, border: '1.5px solid rgba(84, 32, 46,0.10)', padding: '16px 18px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                     <span style={{ fontSize: 14 }}>🪔</span>
-                    <p style={{ fontSize: 12, fontWeight: 700, color: '#592209', letterSpacing: '0.12em', textTransform: 'uppercase' }}>Aarti Times</p>
+                    <p style={{ fontSize: 12, fontWeight: 700, color: '#54202e', letterSpacing: '0.12em', textTransform: 'uppercase' }}>Aarti Times</p>
                   </div>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
                     {temple.aartTimings.map(t => (
-                      <span key={t} style={{ fontSize: 13, color: '#301607', background: 'rgba(89,34,9,0.08)', padding: '3px 8px', borderRadius: 6 }}>{t}</span>
+                      <span key={t} style={{ fontSize: 13, color: '#45232a', background: 'rgba(84, 32, 46,0.08)', padding: '3px 8px', borderRadius: 6 }}>{t}</span>
                     ))}
                   </div>
                 </div>
@@ -529,16 +529,16 @@ const DarshanDetail = () => {
               {/* YouTube channel link */}
               {temple.youtubeChannelName && (
                 <div style={{
-                  background: 'rgba(89,34,9,0.25)', borderRadius: 14, border: '1.5px solid rgba(89,34,9,0.10)',
+                  background: 'rgba(84, 32, 46,0.25)', borderRadius: 14, border: '1.5px solid rgba(84, 32, 46,0.10)',
                   padding: '14px 18px', marginBottom: 24,
                   display: 'flex', alignItems: 'center', gap: 12,
                 }}>
                   <div style={{ width: 36, height: 36, borderRadius: 10, background: '#FF0000', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                    <Globe style={{ width: 18, height: 18, color: '#301607' }} />
+                    <Globe style={{ width: 18, height: 18, color: '#45232a' }} />
                   </div>
                   <div>
                     <p style={{ fontSize: 12, color: '#9C7B62', marginBottom: 2 }}>YouTube Channel</p>
-                    <p style={{ fontSize: 14, color: '#301607', fontWeight: 600 }}>{temple.youtubeChannelName}</p>
+                    <p style={{ fontSize: 14, color: '#45232a', fontWeight: 600 }}>{temple.youtubeChannelName}</p>
                   </div>
                 </div>
               )}
@@ -552,12 +552,12 @@ const DarshanDetail = () => {
 
               {/* Quick info */}
               <div style={{
-                background: 'rgba(89,34,9,0.25)', borderRadius: 20,
-                border: '1.5px solid rgba(89,34,9,0.13)',
-                boxShadow: '0 4px 20px rgba(89,34,9,0.2)',
+                background: 'rgba(84, 32, 46,0.25)', borderRadius: 20,
+                border: '1.5px solid rgba(84, 32, 46,0.13)',
+                boxShadow: '0 4px 20px rgba(84, 32, 46,0.2)',
                 padding: '20px 24px',
               }}>
-                <h3 className="font-display uppercase tracking-wide" style={{ fontSize: 17, color: '#301607', marginBottom: 14 }}>Quick Info</h3>
+                <h3 className="font-display uppercase tracking-wide" style={{ fontSize: 17, color: '#45232a', marginBottom: 14 }}>Quick Info</h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                   {[
                     { label: 'Category', value: temple.category },
@@ -566,7 +566,7 @@ const DarshanDetail = () => {
                   ].map(({ label, value }) => (
                     <div key={label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <span style={{ fontSize: 13, color: '#9C7B62' }}>{label}</span>
-                      <span style={{ fontSize: 14, color: '#301607', fontWeight: 600 }}>{value}</span>
+                      <span style={{ fontSize: 14, color: '#45232a', fontWeight: 600 }}>{value}</span>
                     </div>
                   ))}
                 </div>
@@ -576,7 +576,7 @@ const DarshanDetail = () => {
               <Link to="/avatar-live/darshan" style={{
                 display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
                 padding: '14px', borderRadius: 12, textDecoration: 'none',
-                border: '1.5px solid rgba(89,34,9,0.22)', color: '#592209',
+                border: '1.5px solid rgba(84, 32, 46,0.22)', color: '#54202e',
                 fontSize: 14, fontWeight: 600, background: 'transparent',
                 transition: 'background 0.2s',
               }}>
@@ -593,15 +593,15 @@ const DarshanDetail = () => {
           return (
             <section style={{ padding: '0 48px 64px' }}>
               <div style={{ maxWidth: 1280, margin: '0 auto' }}>
-                <h2 className="font-display font-bold tracking-wide uppercase" style={{ fontSize: 23, color: '#301607', marginBottom: 20 }}>
+                <h2 className="font-display font-bold tracking-wide uppercase" style={{ fontSize: 23, color: '#45232a', marginBottom: 20 }}>
                   Also Live Now
                 </h2>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 20 }}>
                   {others.map(t => (
                     <Link key={t.id} to={`/avatar-live/darshan/${t.slug}`} style={{ textDecoration: 'none' }}>
                       <div style={{
-                        background: 'rgba(89,34,9,0.25)', borderRadius: 16,
-                        border: '1.5px solid rgba(89,34,9,0.13)',
+                        background: 'rgba(84, 32, 46,0.25)', borderRadius: 16,
+                        border: '1.5px solid rgba(84, 32, 46,0.13)',
                         overflow: 'hidden', display: 'flex', gap: 14, padding: 16, alignItems: 'center',
                         transition: 'box-shadow 0.2s',
                       }}
@@ -612,7 +612,7 @@ const DarshanDetail = () => {
                           {t.image && <img src={`/images/temples/${t.image}`} alt={t.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />}
                         </div>
                         <div style={{ minWidth: 0 }}>
-                          <p style={{ fontSize: 14, fontWeight: 700, color: '#301607', marginBottom: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.name}</p>
+                          <p style={{ fontSize: 14, fontWeight: 700, color: '#45232a', marginBottom: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.name}</p>
                           <p style={{ fontSize: 12, color: '#9C7B62', display: 'flex', alignItems: 'center', gap: 4 }}>
                             <span style={{ width: 6, height: 6, background: '#E53935', borderRadius: '50%', flexShrink: 0 }} />
                             {t.isLive ? 'Live now' : 'Offline'}
