@@ -58,6 +58,18 @@ describe("PalmStandardReport — written reading as default", () => {
     expect(posts).toHaveLength(1);
   });
 
+  it("shows a full-screen loader until the reading is ready, then the report", async () => {
+    vi.mocked(authedFetch).mockImplementation((...args: any[]) => {
+      const u = url(args);
+      if (u.endsWith("/ai-narrative/price")) return Promise.resolve(priceOf({ priced: true, coins: 5, walletCoins: 20, canAfford: true }) as any);
+      if (u.endsWith("/ai-narrative")) return new Promise(() => {}); // never resolves → stays pending
+      return Promise.resolve(okJson({}) as any);
+    });
+    renderReport();
+    expect(await screen.findByTestId("palm-report-loader")).toBeInTheDocument();
+    expect(screen.queryByTestId("palm-results")).toBeNull(); // report body hidden behind the loader
+  });
+
   it("does not render the old AI-reading or Reflect framing", async () => {
     wire({ priced: true, coins: 5, walletCoins: 20, canAfford: true }, { body: narrativeData });
     renderReport();

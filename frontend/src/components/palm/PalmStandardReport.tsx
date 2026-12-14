@@ -4,6 +4,7 @@ import { PALM_LINES, PalmPhoto, type PalmPhotoData } from "./PalmPhoto";
 import { measureTrace } from "@/lib/palmAnalysis/tracing";
 import { useAiNarrative } from "./useAiNarrative";
 import RechargeModal from "@/features/wallet/components/RechargeModal";
+import FullScreenLoader from "@/components/Loader/FullScreenLoader";
 import type { PalmObservation } from "../../../../backend/src/modules/palmistry/observation";
 import type { StandardReport } from "../../../../backend/src/modules/palmistry/report";
 
@@ -22,6 +23,18 @@ export function PalmStandardReport({ report, photo, observation, onRetake, onEdi
   const paths = Object.fromEntries(PALM_LINES.map((id) => [id, observation.lines[id]?.path]));
   const locale = i18n.resolvedLanguage ?? "en";
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+
+  // Hold a full-screen loader until the reading settles (written reading ready, withheld for coins, or failed),
+  // so the whole report — facts and reading together — appears at once instead of streaming in.
+  const readingSettled = Boolean(ai.narrative || ai.error || ai.blockedNoCoins);
+  if (!readingSettled) {
+    return <FullScreenLoader
+      testId="palm-report-loader"
+      title={t("palm.standard.readingLoadingTitle", { defaultValue: "Reading your palm…" })}
+      description={t("palm.standard.readingLoadingDesc", { defaultValue: "Studying your lines and writing your reading. This takes a few moments." })}
+      steps={[0, 1, 2].map((i) => t(`palm.standard.readingSteps.${i}`, { defaultValue: ["Reading the lines", "Weighing the signs", "Writing your reading"][i] }))}
+    />;
+  }
 
   return (
     <article data-testid="palm-results" className="space-y-6 sm:space-y-8">
