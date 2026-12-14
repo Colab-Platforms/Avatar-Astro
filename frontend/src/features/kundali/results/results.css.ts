@@ -88,6 +88,15 @@ export const resultsCss = `
   .bc-snap>div,.bc-cols3>div{border-left:0;padding-left:2px;}
 }
 
+/* profile-zone layout helpers (used only by SunSignLifePathCards / LifeAreaInsights) */
+.bcp-two{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.bcp-chip{display:inline-block;padding:6px 14px;border:1px solid rgba(185,111,88,0.35);border-radius:20px;font-size:14px;color:#45232a;background:rgba(185,111,88,0.08);margin:0 8px 8px 0;}
+.bcp-tabs{display:flex;gap:8px;border-bottom:1px solid rgba(84,32,46,0.22);margin-bottom:24px;flex-wrap:wrap;}
+.bcp-insight{display:grid;grid-template-columns:200px 1.6fr 1fr;gap:28px;align-items:start;}
+.r-hcard{transition:transform .2s ease,border-color .2s ease;}
+.r-hcard:hover{transform:translateY(-3px);border-color:rgba(84,32,46,0.4)!important;}
+@media(max-width:900px){.bcp-two{grid-template-columns:1fr;}.bcp-insight{grid-template-columns:1fr;}.bcp-insight>div:first-child{margin:0 auto;}}
+
 @keyframes rfade-up{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
 .r-sec{animation:rfade-up .6s ease-out both;}
 @media(prefers-reduced-motion:reduce){.r-sec{animation:none;}}
