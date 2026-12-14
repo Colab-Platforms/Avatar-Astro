@@ -271,11 +271,6 @@ export const BirthChartDiagram = ({ title, lagnaSign, grahas, houses, testId }: 
       </div>
       <figcaption className="mt-1 text-center font-home-serif text-sm font-semibold text-[#54202e]">{title}</figcaption>
       <p className="mt-1 text-center text-xs text-[#805B58]">{t("birthChart.houseTip.hint")}</p>
-      <div className="bc-key" aria-hidden>
-        <span><i style={{ background: "#2f7d4f" }} />{t("birthChart.diagram.keyExalted", { defaultValue: "Exalted" })}</span>
-        <span><i style={{ background: "#a3472b" }} />{t("birthChart.diagram.keyDebilitated", { defaultValue: "Debilitated" })}</span>
-        <span><i style={{ background: "#45232a" }} />{t("birthChart.diagram.keyNormal", { defaultValue: "Normal" })}</span>
-      </div>
 
       {houses && present.length > 0 && (
         <div className="mt-2" data-testid="drishti-controls">

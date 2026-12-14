@@ -54,6 +54,7 @@ export default function KundaliResults({ data, onReset }: KundaliResultsProps) {
         <section className="bc-card" data-testid="zone-technical" aria-label={t("kundali.results.sections.technical", { defaultValue: "Technical details" })}>
           <h2 className="bc-title">{t("kundali.results.sections.technical", { defaultValue: "Technical details" })}</h2>
           <p className="bc-sub">{t("kundali.results.sections.technicalCaption", { defaultValue: "Panchang & full graha positions, calculated for your birth moment." })}</p>
+          <p className="mb-4 text-sm text-[#805B58]">{t("birthChart.calculation.method")}</p>
           <PanchangSection k={kundali} />
           <hr className="bc-divh" />
           <GrahaTable k={kundali} />

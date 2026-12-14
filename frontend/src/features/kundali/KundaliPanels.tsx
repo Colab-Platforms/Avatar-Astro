@@ -96,6 +96,11 @@ export const ChartsSection = ({ k }: { k: KundaliResult }) => {
         <D1Chart k={k} />
         <D9Chart k={k} />
       </div>
+      <div className="bc-key">
+        <span><i style={{ background: "#2f7d4f" }} />{t("birthChart.diagram.keyExalted", { defaultValue: "Exalted" })}</span>
+        <span><i style={{ background: "#a3472b" }} />{t("birthChart.diagram.keyDebilitated", { defaultValue: "Debilitated" })}</span>
+        <span><i style={{ background: "#45232a" }} />{t("birthChart.diagram.keyNormal", { defaultValue: "Normal" })}</span>
+      </div>
       <p className="bc-sub" style={{ margin: "14px 0 0", textAlign: "center" }}>{t("kundali.panels.charts.note")}</p>
     </div>
   );
