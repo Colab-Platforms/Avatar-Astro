@@ -5757,10 +5757,6 @@
       "report": {
         "title": "निदान आणि उपाय अहवाल",
         "generated": "तयार केले: {{date}} · दिव्य मार्गदर्शक",
-        "preparingPdf": "PDF तयार करत आहे...",
-        "downloadPdf": "PDF अहवाल डाउनलोड करा",
-        "downloadFullPdf": "संपूर्ण PDF अहवाल डाउनलोड करा",
-        "pdfFailed": "PDF डाउनलोड अयशस्वी झाले. कृपया पुन्हा प्रयत्न करा.",
         "sections": {
           "diagnosis": "ज्योतिषीय निदान",
           "forecast": "अंदाज आणि शुभ तारखा",

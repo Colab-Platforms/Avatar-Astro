@@ -5920,10 +5920,6 @@
       "report": {
         "title": "Diagnosis & Remedy Report",
         "generated": "Generated: {{date}} · Divya Margdarshak",
-        "preparingPdf": "Preparing PDF...",
-        "downloadPdf": "Download PDF Report",
-        "downloadFullPdf": "Download Full PDF Report",
-        "pdfFailed": "PDF download failed. Please try again.",
         "sections": {
           "diagnosis": "Astrological Diagnosis",
           "forecast": "Forecast & Auspicious Dates",

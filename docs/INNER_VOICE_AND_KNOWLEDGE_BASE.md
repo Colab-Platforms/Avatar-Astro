@@ -65,7 +65,10 @@ Code: `backend/src/utils/chatScreening.ts`.
 
 ### Step 2: daily time limit
 
-Five minutes a day (India time), set in `backend/src/config/dailyChatLimit.ts`. No environment setting changes it.
+Only for users without credits: five minutes a day (India time), set in `backend/src/config/dailyChatLimit.ts`
+(`DAILY_CHAT_SECONDS` changes the length, `DAILY_CHAT_TIMER=off` removes it on a developer machine,
+and outside production AI Guru then asks for no credits either). A user whose wallet
+covers one message has no time limit and is billed the `chat.guru` price per reply; a reply on the free timer is not charged.
 
 ### Step 3: calendar
 
