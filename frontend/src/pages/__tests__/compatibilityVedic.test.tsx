@@ -1,5 +1,5 @@
 // MOCKED: auth, the place picker, the Guna Milan panel (tested in features/kundali) and Ask Divya. Proves the page itself:
-// it is Vedic Ashtakoota matching only, birth time and place are required for both people, and nothing Western is shown.
+// it is Vedic Ashtakoota matching only, name and date are required and birth time and place are optional, and nothing Western is shown.
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -14,7 +14,7 @@ vi.mock("@/lib/authedFetch", () => ({
 }));
 vi.mock("@/features/profile/usePrefill", () => ({ usePrefill: () => ({ profile: null, saveNew: vi.fn() }) }));
 vi.mock("@/features/guru/AskDivyaSection", () => ({ default: () => <div data-testid="ask-divya" /> }));
-vi.mock("@/features/ratna/LocationPicker", () => ({ default: ({ onSelect }: { onSelect: (p: unknown) => void }) => <button type="button" onClick={() => onSelect(PLACE)}>pick place</button> }));
+vi.mock("@/features/ratna/LocationPicker", () => ({ default: ({ onSelect, error }: { onSelect: (p: unknown) => void; error?: string }) => <><button type="button" onClick={() => onSelect(PLACE)}>pick place</button>{error}</> }));
 vi.mock("@/features/kundali/GunaMilanPanel", () => ({
   default: ({ people }: { people: { name: string; time: string; place: unknown }[] }) => <div data-testid="guna-milan-stub">{people.map((p) => `${p.name}@${p.time}@${p.place ? "place" : "none"}`).join("|")}</div>,
 }));
@@ -35,25 +35,50 @@ beforeEach(() => { checkCalls.length = 0; window.scrollTo = vi.fn() as never; })
 describe("Love Compatibility is Vedic Ashtakoota matching", () => {
   it("the form says so, offers no Sun-sign comparison, and mentions nothing Western anywhere on the page", () => {
     mount();
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Ashtakoota Guna Milan/i);
-    expect(screen.getByRole("button", { name: /calculate guna milan/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Discover Your Connection/);
+    expect(screen.getByRole("button", { name: /reveal our compatibility/i })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /compare signs/i })).toBeNull();
     expect(document.body.textContent).not.toMatch(WESTERN);
-    expect(screen.getAllByText(/Why we ask: Guna Milan uses the Moon's Nakshatra/)).toHaveLength(2); // once under each person
+    expect(screen.getByText(/birth details are used to calculate traditional Vedic compatibility/)).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).toBeNull(); // no warning before the visitor tries to submit
   });
 
-  it("refuses to calculate without a birth time and place for each person, and says which person", async () => {
+  const submit = () => fireEvent.click(screen.getByRole("button", { name: /reveal our compatibility/i }));
+  const card = (n: number) => screen.getByTestId(`cc-card-${n}`);
+  const result = async () => (await screen.findByTestId("guna-milan-stub", undefined, { timeout: 5000 })).textContent;
+
+  it("requires name and date of birth only, and marks birth time and place as optional", async () => {
     mount();
-    fill("cc1", "Asha", "5", "5", "1990"); fill("cc2", "Ravi", "11", "2", "1989");
-    fireEvent.click(screen.getByRole("button", { name: /calculate guna milan/i }));
-    expect(await screen.findByRole("alert")).toHaveTextContent(/Person 1: please enter both the birth time and the birth place/);
-    expect(checkCalls).toHaveLength(0); // nothing was billed or requested
-    fireEvent.change(document.getElementById("cc1-time")!, { target: { value: "10:00" } });
-    fireEvent.click(screen.getAllByText("pick place")[0]);
-    fireEvent.click(screen.getByRole("button", { name: /calculate guna milan/i }));
-    expect(await screen.findByRole("alert")).toHaveTextContent(/Person 2: please enter both the birth time and the birth place/);
+    submit();
+    expect(await screen.findByTestId("cc-nudge")).toHaveTextContent(/highlighted fields/);
+    for (const n of [1, 2]) {
+      expect(card(n)).toHaveTextContent(/Please enter a name/);
+      expect(card(n)).toHaveTextContent(/Please choose the day, month and year/);
+      expect(card(n)).toHaveTextContent(/Birth Time \(optional\)/);
+      expect(card(n)).toHaveTextContent(/Birth Place \(optional\)/);
+      expect(card(n)).not.toHaveTextContent(/\(required\)|Birth time is required|Birthplace is required/);
+    }
+    expect(document.getElementById("cc1-time")).toHaveAttribute("aria-invalid", "false");
+    expect(document.getElementById("cc1-time")).not.toBeRequired();
     expect(checkCalls).toHaveLength(0);
   });
+
+  it("submits with neither birth time nor birthplace, filling nothing in", async () => {
+    mount();
+    fill("cc1", "Asha", "5", "5", "1990"); fill("cc2", "Ravi", "11", "2", "1989");
+    submit();
+    expect(await result()).toBe("Asha@@none|Ravi@@none");
+    expect(checkCalls.some((u) => u.endsWith("/compatibility/check"))).toBe(true);
+  }, 15000);
+
+  it("submits one complete and one partial person exactly as entered", async () => {
+    mount();
+    fill("cc1", "Asha", "5", "5", "1990"); fill("cc2", "Ravi", "11", "2", "1989");
+    fireEvent.change(document.getElementById("cc1-time")!, { target: { value: "10:00" } });
+    fireEvent.click(screen.getAllByText("pick place")[0]);
+    submit();
+    expect(await result()).toBe("Asha@10:00@place|Ravi@@none");
+  }, 15000);
 
   it("with both people complete it goes to the Guna Milan result for exactly those two people, with no Western wording", async () => {
     mount();
@@ -61,12 +86,12 @@ describe("Love Compatibility is Vedic Ashtakoota matching", () => {
     fireEvent.change(document.getElementById("cc1-time")!, { target: { value: "10:00" } });
     fireEvent.change(document.getElementById("cc2-time")!, { target: { value: "06:30" } });
     fireEvent.click(screen.getAllByText("pick place")[0]); fireEvent.click(screen.getAllByText("pick place")[1]);
-    fireEvent.click(screen.getByRole("button", { name: /calculate guna milan/i }));
+    fireEvent.click(screen.getByRole("button", { name: /reveal our compatibility/i }));
     const stub = await screen.findByTestId("guna-milan-stub", undefined, { timeout: 5000 });
     expect(stub).toHaveTextContent("Asha@10:00@place|Ravi@06:30@place");
     expect(checkCalls.some((u) => u.endsWith("/compatibility/check"))).toBe(true);
-    expect(screen.getByTestId("cc-results")).toHaveTextContent(/Asha\s*✦\s*Ravi/);
-    expect(screen.getByTestId("cc-results")).toHaveTextContent(/Ashtakoota Guna Milan/i);
+    expect(screen.getByTestId("cc-results")).toHaveTextContent(/Love Compatibility/i);
+    expect(screen.getByTestId("cc-results")).toHaveTextContent(/A reading for two/i);
     expect(screen.getByText(/How this match was made/i)).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(WESTERN);
     await waitFor(() => expect(screen.getByTestId("ask-divya")).toBeInTheDocument());

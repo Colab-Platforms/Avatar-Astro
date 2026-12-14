@@ -100,4 +100,26 @@ export interface MatchResult {
   };
   mangal: { a: { present: boolean; marsHouse: number; note: string }; b: { present: boolean; marsHouse: number; note: string }; verdict: string };
 }
-export type MatchPerson = Omit<KundaliRequest, "ayanamsa">;
+/** A person in a match request. Time and place are optional and are never filled in with a default. */
+export type MatchPerson = Omit<KundaliRequest, "ayanamsa" | "place"> & { place: KundaliRequest["place"] | null };
+
+export interface PartialPerson {
+  timeGiven: boolean;
+  placeGiven: boolean;
+  moonSigns: string[];
+  nakshatras: string[];
+  venusSign: string | null;
+  chart: KundaliResult | null;
+  mangal: { present: boolean; marsHouse: number; note: string } | null;
+}
+/** Returned instead of MatchResult when anyone's birth time or birthplace is missing: a range, never one exact claim. */
+export interface PartialMatchResult {
+  mode: "partial";
+  a: PartialPerson;
+  b: PartialPerson;
+  total: { min: number; max: number; of: 36 };
+  kootas: { koota: string; max: number; low: number; high: number }[];
+  doshas: { name: "Nadi Dosha" | "Bhakoot Dosha"; status: "absent" | "present" | "cancelled" | "uncertain" }[];
+  mangalVerdict: string | null;
+  limitations: string[];
+}

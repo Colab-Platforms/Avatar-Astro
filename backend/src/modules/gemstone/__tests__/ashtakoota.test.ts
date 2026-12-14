@@ -1,7 +1,8 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { koota } from "../ashtakoota.js";
-import { buildMatch } from "../match.js";
+import { buildMatch, birthWindow, moonSamples, type MatchResult, type PartialMatchResult } from "../match.js";
+import { computePlanets } from "../chart.engine.js";
 import { ValidationError } from "../gemstone.service.js";
 
 const delhi = { name: "New Delhi", admin1: "Delhi", country: "India", latitude: 28.6139, longitude: 77.209, timezone: "Asia/Kolkata" };
@@ -66,30 +67,99 @@ describe("Koota tables (published tables and classical rules; see docs/ashtakoot
   });
 });
 
+const exact = (r: unknown) => { assert.ok(!(r as PartialMatchResult).mode, "expected an exact result"); return r as MatchResult; };
+const partial = (r: unknown) => { assert.equal((r as PartialMatchResult).mode, "partial"); return r as PartialMatchResult; };
+const bare = (dateOfBirth: string, timeOfBirth: string | null = null) => ({ dateOfBirth, timeOfBirth, timeUnknown: !timeOfBirth, place: null });
+
+describe("birthWindow on days when the clocks change at midnight", () => {
+  const place = (timezone: string) => ({ name: "X", admin1: null, country: null, latitude: 0, longitude: 0, timezone });
+  const hours = (dateOfBirth: string, timezone: string) => {
+    const w = birthWindow({ dateOfBirth, timeOfBirth: null, place: place(timezone) });
+    return (w.end.getTime() - w.start.getTime() + 60_000) / 3_600_000;
+  };
+
+  test("accepts a date whose midnight never happened, and covers the 23 hour day", () => {
+    assert.equal(hours("2021-03-14", "America/Havana"), 23);
+    assert.equal(hours("2019-09-08", "America/Santiago"), 23);
+  });
+
+  test("covers the repeated last hour of a 25 hour day", () => {
+    assert.equal(hours("2019-04-06", "America/Santiago"), 25);
+  });
+
+  test("is an ordinary 24 hour day otherwise", () => {
+    assert.equal(hours("1992-08-15", "Asia/Kolkata"), 24);
+  });
+});
+
 describe("buildMatch", () => {
   test("calculates both charts and a score from real Moon positions", () => {
-    const m = buildMatch(person("1992-08-15", "10:30"), person("1991-11-22", "18:15"));
+    const m = exact(buildMatch(person("1992-08-15", "10:30"), person("1991-11-22", "18:15")));
     assert.ok(m.ashtakoota.total >= 0 && m.ashtakoota.total <= 36);
     assert.ok(m.a.planets && m.b.planets);
     assert.equal(m.ashtakoota.moons.a.sign, m.a.moon.rashi?.sign);
     assert.equal(m.ashtakoota.moons.b.sign, m.b.moon.rashi?.sign);
   });
-  test("refuses to score without both birth times", () => {
-    assert.throws(() => buildMatch(person("1992-08-15", null), person("1991-11-22", "18:15")), ValidationError);
+  test("complete details still give exactly koota() of the two Moons", () => {
+    const m = exact(buildMatch(person("1992-08-15", "10:30"), person("1991-11-22", "18:15")));
+    const moon = (iso: string) => computePlanets(new Date(iso)).Moon.longitude;
+    assert.deepEqual(m.ashtakoota, koota(moon("1992-08-15T05:00:00Z"), moon("1991-11-22T12:45:00Z"))); // IST = UTC+5:30
   });
 
-  test("no score is produced for any missing or unusable birth detail (either person, time or place)", () => {
+  test("no time and no place for either person: a range, no chart, no Mangal, nothing assumed", () => {
+    const r = partial(buildMatch(bare("1992-08-15"), bare("1991-11-22")));
+    assert.ok(r.total.min <= r.total.max && r.total.min >= 0 && r.total.max <= 36);
+    assert.equal(r.a.chart, null);
+    assert.equal(r.b.chart, null);
+    assert.equal(r.a.mangal, null);
+    assert.equal(r.mangalVerdict, null);
+    assert.equal(r.kootas.length, 8);
+    assert.ok(!("ashtakoota" in r));
+  });
+  test("one complete person keeps their chart and Mangal check; the other stays uncalculated", () => {
+    const r = partial(buildMatch(person("1992-08-15", "10:30"), bare("1991-11-22")));
+    assert.ok(r.a.chart?.planets && r.a.mangal);
+    assert.equal(r.b.chart, null);
+    assert.equal(r.mangalVerdict, null);
+    assert.equal(r.a.moonSigns.length, 1);
+  });
+  test("the range contains the exact score for every time and time zone the birth could have had", () => {
+    const r = partial(buildMatch(bare("1992-08-15"), person("1991-11-22", "18:15")));
+    for (const timezone of ["Pacific/Kiritimati", "Asia/Kolkata", "Etc/GMT+12"]) {
+      for (const time of ["00:00", "06:00", "12:00", "18:00", "23:59"]) {
+        const m = exact(buildMatch({ ...person("1992-08-15", time), place: { name: "X", latitude: 0, longitude: 0, timezone } }, person("1991-11-22", "18:15")));
+        assert.ok(m.ashtakoota.total >= r.total.min && m.ashtakoota.total <= r.total.max, `${timezone} ${time}`);
+        assert.ok(r.a.nakshatras.includes(m.ashtakoota.moons.a.nakshatra), `${timezone} ${time} nakshatra`);
+        m.ashtakoota.kootas.forEach((k, i) => assert.ok(k.score >= r.kootas[i].low && k.score <= r.kootas[i].high, k.koota));
+      }
+    }
+  });
+  test("a missing birthplace never becomes a default city: the window spans every UTC offset", () => {
+    const w = birthWindow({ dateOfBirth: "1992-08-15", timeOfBirth: "10:00", place: null });
+    assert.equal(w.start.toISOString(), "1992-08-14T20:00:00.000Z"); // 10:00 at UTC+14
+    assert.equal(w.end.toISOString(), "1992-08-15T22:00:00.000Z"); // 10:00 at UTC-12
+    const d = birthWindow({ dateOfBirth: "1992-08-15", timeOfBirth: null, place: null });
+    assert.equal((d.end.getTime() - d.start.getTime()) / 60000, 50 * 60 - 1);
+    assert.equal(partial(buildMatch(bare("1992-08-15", "10:00"), bare("1991-11-22", "18:15"))).a.placeGiven, false);
+  });
+  test("the Moon samples cover every pada and half-sign along the path, across 360 degrees too", () => {
+    const s = moonSamples(350, 20);
+    for (let lon = 350; lon <= 380; lon += 0.05) {
+      const k = koota(lon % 360, 100).moons.a;
+      assert.ok(s.some((x) => { const m = koota(x, 100).moons.a; return m.sign === k.sign && m.nakshatra === k.nakshatra && m.pada === k.pada; }), String(lon));
+    }
+    assert.deepEqual(moonSamples(10, 10), [10]);
+  });
+
+  test("a missing date, or a time or place that was given but is unusable, is still rejected", () => {
     const ok = person("1991-11-22", "18:15");
     const cases: [string, unknown, unknown][] = [
-      ["first time missing", person("1992-08-15", null), ok],
-      ["second time missing", ok, person("1992-08-15", null)],
-      ["first time empty string", { ...person("1992-08-15", "10:30"), timeOfBirth: "" }, ok],
-      ["first time unknown flag", { ...person("1992-08-15", "10:30"), timeUnknown: true }, ok],
-      ["first place missing", { dateOfBirth: "1992-08-15", timeOfBirth: "10:30", timeUnknown: false }, ok],
-      ["second place missing", ok, { dateOfBirth: "1992-08-15", timeOfBirth: "10:30", timeUnknown: false }],
-      ["first time malformed", { ...person("1992-08-15", "10:30"), timeOfBirth: "25:99" }, ok],
+      ["time malformed", { ...person("1992-08-15", "10:30"), timeOfBirth: "25:99" }, ok],
+      ["place has no coordinates", { ...person("1992-08-15", "10:30"), place: { name: "X", timezone: "Asia/Kolkata" } }, ok],
+      ["no date", { timeOfBirth: "10:30", place: null }, ok],
+      ["impossible date", bare("1991-02-30"), ok],
+      ["future date", bare("2999-01-01"), ok],
       ["both missing", undefined, undefined],
-      ["first place has no coordinates", { ...person("1992-08-15", "10:30"), place: { name: "X", timezone: "Asia/Kolkata" } }, ok],
     ];
     for (const [label, a, b] of cases) assert.throws(() => buildMatch(a, b), Error, label);
   });

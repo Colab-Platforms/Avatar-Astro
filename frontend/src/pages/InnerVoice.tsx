@@ -5,6 +5,10 @@ import FeatureFaq from "@/components/FeatureFaq";
 import { FEATURES } from "@/data/featureCatalog";
 import { useFeatureTitle } from "@/hooks/useFeatureTitle";
 import KarmaBot from "@/components/karma/KarmaBot";
+import DailyReadingCard from "@/components/karma/DailyReadingCard";
+import { useAuthStore } from "@/store/authStore";
+import { fetchInnerVoiceState, importLocalInnerVoice } from "@/lib/innerVoiceState";
+import { localDateKey, type ScoreEntry } from "@/lib/karmaScore";
 
 
 
@@ -305,7 +309,18 @@ export default function InnerVoice() {
     return () => { document.head.removeChild(el); };
   }, []);
 
-  const karmaHistory = (() => { try { return JSON.parse(localStorage.getItem("iv_karma_v2") || "[]"); } catch { return []; } })();
+  // Saved Karma scores come from the server (copied up from this browser once, if an older version kept them here).
+  const signedIn = useAuthStore((s) => s.isAuthenticated);
+  const [karmaHistory, setKarmaHistory] = useState<ScoreEntry[]>([]);
+  useEffect(() => {
+    if (!signedIn) { setKarmaHistory([]); return; }
+    let live = true;
+    importLocalInnerVoice()
+      .then(() => fetchInnerVoiceState(localDateKey()))
+      .then((s) => live && setKarmaHistory(s.history))
+      .catch(() => {});
+    return () => { live = false; };
+  }, [signedIn]);
   const latestScore = karmaHistory[0]?.composite ?? null;
 
   return (
@@ -341,6 +356,12 @@ export default function InnerVoice() {
             </div>
           )}
         </div>
+
+        {signedIn && (
+          <div className="iv-container" style={{ paddingBottom: 32 }}>
+            <DailyReadingCard />
+          </div>
+        )}
 
         {/* Know Your Karma guide */}
         <div className="iv-container" style={{ paddingBottom: 56 }}>
