@@ -5130,6 +5130,7 @@
       "linesTitle": "Major palm lines",
       "traditionalTitle": "Traditional interpretations",
       "noRules": "The confirmed details do not match a source rule available in this preview.",
+      "coinNotice": "Generating your reading uses AI and consumes coins from your wallet.",
       "yourReadingTitle": "Your reading",
       "readingLoading": "Writing your reading…",
       "topUpToUnlock": "Top up your wallet to unlock your full written reading ({{coins}} coins).",

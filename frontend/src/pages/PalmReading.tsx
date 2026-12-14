@@ -348,6 +348,7 @@ function PalmReadingWorkflow() {
                   {t("palm.standard.openCamera")}
                 </Button>
               </div>
+              <p className="text-sm leading-relaxed text-[#805B58]">{t("palm.standard.coinNotice", { defaultValue: "Generating your reading uses AI and consumes coins from your wallet." })}</p>
               <div className="grid gap-4 border-t border-[#54202e]/15 pt-6 sm:grid-cols-2">
                 <div className="flex items-start gap-3 text-sm leading-relaxed text-[#805B58]">
                   <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#54202e]" aria-hidden="true" />
