@@ -108,3 +108,25 @@ model IvDailyReading {
   @@unique([userId, day, language])
   @@map("iv_daily_readings")
 }
+
+/// A thumbs up or down on one AI Guru reply. Ratings nudge which passages are picked. The message and reply are kept only
+/// when the user ticked the box to send them.
+model GuruFeedback {
+  id     String @id @default(cuid())
+  userId String @map("user_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  /// 1 or -1
+  rating Int
+  reason String?
+  /// Knowledge base keys the reply was given.
+  keys     String[] @default([])
+  question String?
+  reply    String?
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([rating, createdAt])
+  @@index([userId])
+  @@map("guru_feedback")
+}
