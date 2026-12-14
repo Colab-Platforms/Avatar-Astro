@@ -39,6 +39,7 @@ export const METERED: Record<string, MeteredRoute[]> = {
   "palm-reading": [
     { method: "POST", path: /^\/api\/palm-reading\/check$/, label: "POST /api/palm-reading/check" },
     { method: "POST", path: /^\/api\/palm-reading\/standard-report$/, label: "POST /api/palm-reading/standard-report" },
+    { method: "POST", path: /^\/api\/palm-reading\/ai-narrative$/, label: "POST /api/palm-reading/ai-narrative" },
   ],
   // kundali moved to "birth-chart" above: it is the Birth Chart feature, not the gemstone calculator.
   gemstone: [

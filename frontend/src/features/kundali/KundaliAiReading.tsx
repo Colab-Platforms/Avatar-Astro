@@ -62,9 +62,9 @@ export const KundaliAiReading = ({ k }: { k: KundaliResult }) => {
     : [];
 
   return (
-    <section className="rounded-2xl border border-[#54202e]/20 bg-[#FFF8F3] p-4 sm:p-5" data-testid="kundali-ai-reading" aria-label={t("aiReading.title")}>
-      <h2 className="mb-1 flex items-center gap-2 text-lg font-semibold text-[#54202e] sm:text-xl"><Sparkles className="h-5 w-5" aria-hidden />{t("aiReading.title")}</h2>
-      <p className="mb-3 text-sm text-[#805B58]">{t("aiReading.intro")}</p>
+    <section className="bc-card" data-testid="kundali-ai-reading" aria-label={t("aiReading.title")}>
+      <h2 className="bc-title mb-1 flex items-center gap-2"><Sparkles className="h-5 w-5" aria-hidden />{t("aiReading.title")}</h2>
+      <p className="bc-sub">{t("aiReading.intro")}</p>
 
       {!data && (
         <button
@@ -73,7 +73,7 @@ export const KundaliAiReading = ({ k }: { k: KundaliResult }) => {
           disabled={loading}
           aria-busy={loading}
           data-testid="ai-reading-start"
-          className="rounded-full bg-[#54202e] px-5 py-2.5 text-[15px] font-semibold text-[#FCEAE1] transition-colors hover:bg-[#722e40] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B96F58] disabled:opacity-60"
+          className="bc-btn disabled:opacity-60"
         >
           {loading ? t("aiReading.loading") : error ? t("aiReading.retry") : t("aiReading.start")}
         </button>
@@ -83,12 +83,12 @@ export const KundaliAiReading = ({ k }: { k: KundaliResult }) => {
       {hasReading(reading) && (
         <SimpleReading reading={reading} testId="ai-reading">
           {extra.length > 0 && (
-            <div className="grid gap-3 min-[560px]:grid-cols-2" data-testid="ai-reading-topics">
+            <div className="bc-grid-2 mt-2" data-testid="ai-reading-topics">
               {extra.map(([key, text]) => (
-                <section key={key} className="rounded-xl border border-[#54202e]/20 bg-[#FFF8F3] p-3.5">
-                  <h4 className="m-0 mb-1.5 text-[15px] font-semibold text-[#54202e]">{t(`aiReading.${key}`)}</h4>
-                  <p className="m-0">{text}</p>
-                </section>
+                <div key={key} className="bc-item">
+                  <h4 className="m-0 mb-1.5 font-home-serif text-[15px] font-semibold text-[#54202e]">{t(`aiReading.${key}`)}</h4>
+                  <p className="m-0 text-[#805B58]">{text}</p>
+                </div>
               ))}
             </div>
           )}
