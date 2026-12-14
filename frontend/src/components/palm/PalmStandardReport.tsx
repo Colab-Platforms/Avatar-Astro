@@ -2,6 +2,8 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { PALM_LINES, PalmPhoto, type PalmPhotoData } from "./PalmPhoto";
 import { measureTrace } from "@/lib/palmAnalysis/tracing";
+import { useAiNarrative } from "./useAiNarrative";
+import RechargeModal from "@/features/wallet/components/RechargeModal";
 import type { PalmObservation } from "../../../../backend/src/modules/palmistry/observation";
 import type { StandardReport } from "../../../../backend/src/modules/palmistry/report";
 
@@ -15,6 +17,7 @@ interface ReportProps {
 
 export function PalmStandardReport({ report, photo, observation, onRetake, onEdit }: ReportProps) {
   const { t, i18n } = useTranslation();
+  const ai = useAiNarrative(observation);
   const geometry = photo.frame.geometry;
   const paths = Object.fromEntries(PALM_LINES.map((id) => [id, observation.lines[id]?.path]));
   const locale = i18n.resolvedLanguage ?? "en";
@@ -127,6 +130,36 @@ export function PalmStandardReport({ report, photo, observation, onRetake, onEdi
           </section>
         ))}
       </section>
+      <section className="space-y-4 rounded-2xl border border-[#54202e]/15 bg-[#FFF8F3] p-5 shadow-sm sm:p-6" aria-label={t("palm.standard.ai.title", { defaultValue: "AI reading" })}>
+        <div className="space-y-1">
+          <h2 className="t-h2 text-xl text-[#45232a] sm:text-2xl">{t("palm.standard.ai.title", { defaultValue: "AI reading" })}</h2>
+          <p className="text-sm leading-relaxed text-[#805B58]">{t("palm.standard.ai.intro", { defaultValue: "An AI-written reading based only on the lines and rules above. This consumes coins from your wallet." })}</p>
+        </div>
+        {!ai.narrative && <div className="space-y-2">
+          <Button type="button" data-testid="palm-ai-generate" className="min-h-11 rounded-xl px-5" disabled={ai.loading}
+            onClick={() => void ai.generate()}>
+            {ai.loading
+              ? t("palm.standard.ai.generating", { defaultValue: "Writing your reading…" })
+              : ai.price?.priced && ai.price.coins != null
+                ? t("palm.standard.ai.generateCoins", { coins: ai.price.coins, defaultValue: "Generate AI reading · {{coins}} coins" })
+                : t("palm.standard.ai.generateFree", { defaultValue: "Generate AI reading · free" })}
+          </Button>
+          {ai.price?.priced && ai.price.coins != null && <p className="text-xs text-[#805B58]">
+            {t("palm.standard.ai.costNote", { coins: ai.price.coins, balance: ai.price.walletCoins, defaultValue: "This will consume {{coins}} coins (balance: {{balance}})." })}
+          </p>}
+          {ai.error && <p data-testid="palm-ai-error" role="alert" className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{t("palm.standard.ai.error", { defaultValue: "The AI reading is unavailable right now. Please try again." })}</p>}
+        </div>}
+        {ai.narrative && <div data-testid="palm-ai-reading" className="space-y-3">
+          <p className="leading-relaxed text-[#45232a]">{ai.narrative.overview}</p>
+          {ai.narrative.sections.map((s) => <div key={s.title} className="space-y-1">
+            <h3 className="text-base font-semibold text-[#54202e]">{s.title}</h3>
+            <p className="leading-relaxed text-[#805B58]">{s.body}</p>
+          </div>)}
+          <p className="leading-relaxed text-[#805B58]">{ai.narrative.closing}</p>
+          <p className="text-xs text-[#805B58]">{t("palm.standard.ai.footer", { defaultValue: "AI-generated for reflection only — it adds no claim beyond the traditional interpretations above." })}</p>
+        </div>}
+      </section>
+      <RechargeModal open={ai.needsRecharge} onOpenChange={(open) => ai.setNeedsRecharge(open)} />
       <section className="space-y-2 rounded-2xl border border-[#54202e]/15 bg-[#FFF8F3] p-5 shadow-sm sm:p-6">
         <h2 className="t-h2 text-xl text-[#45232a] sm:text-2xl">{t("palm.standard.guidanceTitle")}</h2>
         <p className="leading-relaxed text-[#805B58]">{t("palm.standard.guidance")}</p>
