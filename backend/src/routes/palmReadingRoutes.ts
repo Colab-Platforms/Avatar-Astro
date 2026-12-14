@@ -6,7 +6,7 @@ import { createRateLimiter } from "../utils/rateLimit.js";
 import { validateObservation, generateStandardReport } from "../modules/palmistry/index.js";
 import { toolLimitGate } from "../services/toolLimits.js";
 import type { PalmObservation } from "../modules/palmistry/observation.js";
-import { buildNarrativePrompt, parseNarrative } from "../modules/palmistry/narrative.js";
+import { buildNarrativePrompt, parseNarrative, narrativeStubAllowed } from "../modules/palmistry/narrative.js";
 import { TOOL_KEYS } from "../modules/payment/toolKeys.js";
 import { getExecutionId, getActiveToolPrice, reserveToolExecution, settleToolExecution, releaseToolExecution } from "../modules/payment/toolBilling.service.js";
 import { getOrCreateWallet } from "../modules/payment/wallet.service.js";
@@ -140,8 +140,9 @@ router.post(
         billed = await reserveToolExecution(userId, TOOL_KEYS.PALM_NARRATIVE, executionId);
         if (billed.alreadySettled) return res.json({ success: true, data: billed.execution!.resultPayload });
       }
-      // Dev-preview-only test seam: a canned narrative so the money path can be exercised without a live LLM.
-      const stub = palmPreviewAllowed(process.env, req.socket.remoteAddress) && req.headers["x-palm-narrative-stub"];
+      // DEVELOPMENT-ONLY test seam: a canned narrative so the money path can be exercised without a live LLM.
+      // narrativeStubAllowed is gated on NODE_ENV==="development", so it can never fire in production.
+      const stub = narrativeStubAllowed(process.env, req.headers["x-palm-narrative-stub"]);
       const apiKey = process.env.OPENROUTER_API_KEY;
       if (!apiKey && !stub) { await release(); return res.status(503).json({ success: false, code: "NARRATIVE_UNAVAILABLE" }); }
 

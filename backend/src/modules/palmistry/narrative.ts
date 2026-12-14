@@ -47,6 +47,16 @@ Respond ONLY with valid JSON (no markdown, no code fences) in EXACTLY this struc
 }`;
 }
 
+/**
+ * Whether the canned-narrative test seam may run. DEVELOPMENT-ONLY by construction: it is gated on
+ * NODE_ENV === "development", so it can NEVER activate in production — not even when Palmistry is served
+ * publicly via PALMISTRY_PUBLIC_ENABLED=1 (which would make the broader preview gate return true). This keeps
+ * the money/LLM path real in production while letting DB-backed integration tests exercise billing offline.
+ */
+export function narrativeStubAllowed(env: NodeJS.ProcessEnv, stubHeader: unknown): boolean {
+  return env.NODE_ENV === "development" && Boolean(stubHeader);
+}
+
 /** Strict validator: strips ```json fences, parses, and confirms the fixed PalmNarrative shape. */
 export function parseNarrative(raw: string): { ok: true; value: PalmNarrative } | { ok: false } {
   const clean = raw.replace(/```json|```/g, "").trim();

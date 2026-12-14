@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildNarrativePrompt, parseNarrative } from "../narrative.js";
+import { buildNarrativePrompt, parseNarrative, narrativeStubAllowed } from "../narrative.js";
 import type { StandardReport } from "../report.js";
 
 function fakeReport(itemTexts: string[], limitations: string[]): StandardReport {
@@ -39,4 +39,11 @@ test("parseNarrative accepts the fixed shape and strips code fences", () => {
 test("parseNarrative rejects wrong shape", () => {
   assert.equal(parseNarrative("not json").ok, false);
   assert.equal(parseNarrative(JSON.stringify({ overview: "o" })).ok, false); // missing sections/closing
+});
+
+test("narrativeStubAllowed is development-only and never active in production", () => {
+  assert.equal(narrativeStubAllowed({ NODE_ENV: "development" } as any, "1"), true);
+  assert.equal(narrativeStubAllowed({ NODE_ENV: "development" } as any, undefined), false, "needs the header");
+  // The production opt-in must NOT open the stub, even with the header present.
+  assert.equal(narrativeStubAllowed({ NODE_ENV: "production", PALMISTRY_PUBLIC_ENABLED: "1" } as any, "1"), false);
 });
