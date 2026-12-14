@@ -2,7 +2,7 @@ export type Status = "DRAFT" | "REVIEWED" | "PUBLISHED";
 export interface Source { slug: string; title: string; edition: string | null; licence: string | null; url: string | null; _count?: { entries: number } }
 export interface Entry {
   id: string; key: string; type: string; title: string; citation: string | null; originalText: string | null; transliteration: string | null;
-  meanings: Record<string, string>; note: string | null; themes: string[]; factKey: string | null; status: Status; reviewedBy: string | null; source: Source;
+  meanings: Record<string, string>; note: string | null; themes: string[]; factKey: string | null; situations?: string[]; status: Status; reviewedBy: string | null; source: Source;
 }
 export type Run = (action: () => Promise<unknown>) => Promise<boolean>;
 

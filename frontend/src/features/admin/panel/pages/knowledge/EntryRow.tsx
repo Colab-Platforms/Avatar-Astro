@@ -60,7 +60,7 @@ export default function EntryRow({ entry, themes, reviewer, run, selected, onSel
           {entry.transliteration && <p className="whitespace-pre-wrap italic">{entry.transliteration}</p>}
           {Object.entries(entry.meanings).map(([lang, text]) => <p key={lang}><span className="text-xs uppercase text-[#6B6259]">{lang}</span> {text}</p>)}
           {entry.note && <p className="text-[#6B6259]">{entry.note}</p>}
-          {entry.type !== "ASTRO_RULE" && <p className="text-xs text-[#6B6259]">Themes: {entry.themes.join(", ") || "none (this entry will never be found)"}</p>}
+          {entry.type !== "ASTRO_RULE" && <p className="text-xs text-[#6B6259]">Themes: {entry.themes.join(", ") || (entry.type === "PASSAGE" ? "none (found by meaning only)" : "none (this entry will never be found)")}</p>}
         </div>
       )}
       <div className="flex flex-wrap gap-2">
