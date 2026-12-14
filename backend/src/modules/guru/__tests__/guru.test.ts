@@ -45,7 +45,7 @@ test("the prompt keeps the chat style and the safety rules", () => {
   assert.match(GURU_SYSTEM, /first line must directly address the exact thing in their latest message/);
   assert.match(GURU_SYSTEM, /never say you cannot predict, cannot know or cannot see the future/);
   assert.doesNotMatch(GURU_SYSTEM, /say kindly that you cannot know|say you cannot see their chart/);
-  assert.match(GURU_SYSTEM, /Most replies need no verse/);
+  assert.match(GURU_SYSTEM, /let your advice come from its idea/);
   assert.match(GURU_SYSTEM, /Never assume a feeling/);
   assert.match(GURU_SYSTEM, /ask exactly ONE question/);
   assert.match(GURU_SYSTEM, /Love, relationships[^.]*never refuse one/);

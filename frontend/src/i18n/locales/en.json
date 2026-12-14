@@ -881,6 +881,15 @@
       "cannotReach": "Could not reach the chat session service.",
       "reached": "Your daily astrology chat limit has been reached."
     },
+    "feedback": {
+      "up": "Helpful",
+      "down": "Not helpful",
+      "offTopic": "Off topic",
+      "notUseful": "Not useful",
+      "wrong": "Wrong",
+      "share": "Also send my message and this reply",
+      "send": "Send"
+    },
     "errors": {
       "network": "We couldn't reach Divya Margdarshak. Check your connection and try again.",
       "tooMany": "Too many messages. Please wait a minute and try again.",
@@ -5920,10 +5929,6 @@
       "report": {
         "title": "Diagnosis & Remedy Report",
         "generated": "Generated: {{date}} · Divya Margdarshak",
-        "preparingPdf": "Preparing PDF...",
-        "downloadPdf": "Download PDF Report",
-        "downloadFullPdf": "Download Full PDF Report",
-        "pdfFailed": "PDF download failed. Please try again.",
         "sections": {
           "diagnosis": "Astrological Diagnosis",
           "forecast": "Forecast & Auspicious Dates",

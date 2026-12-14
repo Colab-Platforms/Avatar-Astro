@@ -3,6 +3,7 @@ import { panelSend } from "../../api";
 import { Badge, Card, Field, ghostBtn, inputClass, primaryBtn } from "../../ui";
 import { uniqueSlug } from "@/lib/knowledgeForm";
 import type { Run, Source } from "./types";
+import BookTools from "./BookTools";
 
 const FIELDS = [
   { id: "title", label: "Title", hint: "Name of the book or collection" },
@@ -38,6 +39,7 @@ function SourceItem({ source, run }: { source: Source; run: Run }) {
         <div className="mt-3 space-y-3">
           <SourceFields idPrefix={source.slug} form={form} onChange={setForm} />
           <button type="button" className={ghostBtn} disabled={!form.title.trim()} onClick={() => run(() => panelSend("PUT", `/knowledge/sources/${source.slug}`, form))}>Save changes</button>
+          <BookTools source={source} run={run} />
         </div>
       </details>
     </li>

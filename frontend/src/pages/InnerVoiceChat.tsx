@@ -56,184 +56,6 @@ async function callDiagnosis(conversationHistory) {
   return stripUncalculated(data.data);
 }
 
-async function downloadReportPDF(report, userName) {
-  const { jsPDF } = await import("jspdf");
-  const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-  const PW = 210, PH = 297, M = 18, CW = PW - M * 2;
-  let y = 0;
-  type RGB = [number, number, number];
-  const GOLD: RGB = [188,106,77], WHITE: RGB = [236,236,236], DARK: RGB = [14,14,24], MID: RGB = [40,40,60], LIGHT: RGB = [160,160,180];
-
-  const ensurePage = (need=20) => { if (y+need>PH-15) { doc.addPage(); y=M; } };
-  const sectionHeader = (icon, title, color=GOLD) => {
-    ensurePage(18);
-    doc.setFillColor(20,20,35); doc.roundedRect(M,y,CW,11,2,2,"F");
-    doc.setFont("helvetica","bold"); doc.setFontSize(10); doc.setTextColor(...color);
-    doc.text(`${icon}  ${title.toUpperCase()}`,M+4,y+7.5); y+=15;
-  };
-  const body = (txt, color=WHITE, indent=0) => {
-    if (!txt) return;
-    doc.setFont("helvetica","normal"); doc.setFontSize(9.5); doc.setTextColor(...color);
-    const lines = doc.splitTextToSize(String(txt),CW-indent);
-    lines.forEach(line => { ensurePage(6); doc.text(line,M+indent,y); y+=5.5; }); y+=1;
-  };
-  const label = (txt) => { doc.setFont("helvetica","bold"); doc.setFontSize(7.5); doc.setTextColor(...LIGHT); doc.text(txt.toUpperCase(),M,y); y+=4; };
-  const progressBar = (lbl, pct, color=GOLD) => {
-    ensurePage(14);
-    doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.setTextColor(...WHITE); doc.text(lbl,M,y);
-    doc.setTextColor(...color); doc.text(`${pct}%`,PW-M-8,y); y+=4;
-    doc.setFillColor(30,30,50); doc.roundedRect(M,y,CW,4,1,1,"F");
-    doc.setFillColor(...color); doc.roundedRect(M,y,(CW*Math.min(pct,100))/100,4,1,1,"F"); y+=8;
-  };
-
-  // Cover
-  doc.setFillColor(...DARK); doc.rect(0,0,PW,PH,"F");
-  doc.setFillColor(...GOLD); doc.rect(0,0,PW,3,"F");
-  doc.setFont("helvetica","bold"); doc.setFontSize(22); doc.setTextColor(...GOLD);
-  doc.text("DIVYA MARGDARSHAK",PW/2,45,{align:"center"});
-  doc.setFont("helvetica","normal"); doc.setFontSize(11); doc.setTextColor(...LIGHT);
-  doc.text("Divya Margdarshak — Vedic Spiritual Diagnosis",PW/2,55,{align:"center"});
-  doc.setFontSize(28); doc.setTextColor(...GOLD);
-  doc.text("Diagnosis & Remedy Report",PW/2,80,{align:"center"});
-  doc.setDrawColor(...GOLD); doc.setLineWidth(0.5); doc.line(M+20,86,PW-M-20,86);
-  doc.setFont("helvetica","normal"); doc.setFontSize(10); doc.setTextColor(...WHITE);
-  doc.text(`Prepared for: ${userName||"Seeker"}`,PW/2,96,{align:"center"});
-  doc.text(`Generated: ${new Date().toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"})}`,PW/2,104,{align:"center"});
-  if (report.diagnosis?.summary) {
-    doc.setFillColor(20,20,40); doc.roundedRect(M+10,116,CW-20,40,3,3,"F");
-    doc.setTextColor(...LIGHT); doc.setFontSize(8.5);
-    const sumLines = doc.splitTextToSize(report.diagnosis.summary,CW-40);
-    sumLines.forEach((l,i) => doc.text(l,PW/2,128+i*6,{align:"center"}));
-  }
-  if (report.diagnosis?.severityScore) {
-    const sc = report.diagnosis.severityScore;
-    const col: RGB = sc>=8?[239,68,68]:sc>=6?[188,106,77]:[34,197,94];
-    doc.setFillColor(...col); doc.roundedRect(PW/2-25,166,50,14,3,3,"F");
-    doc.setFont("helvetica","bold"); doc.setFontSize(9); doc.setTextColor(255,255,255);
-    doc.text(`${sc>=8?"HIGH":sc>=6?"MODERATE":"MANAGEABLE"}  ${sc}/10`,PW/2,175,{align:"center"});
-  }
-  doc.setFont("helvetica","italic"); doc.setFontSize(8); doc.setTextColor(...LIGHT);
-  doc.text("This report is for spiritual guidance only.",PW/2,PH-20,{align:"center"});
-  doc.setFillColor(...GOLD); doc.rect(0,PH-3,PW,3,"F");
-
-  // Page 2: Diagnosis
-  doc.addPage(); doc.setFillColor(...DARK); doc.rect(0,0,PW,PH,"F"); y=M;
-  sectionHeader("🔭","Astrological Diagnosis",[188,106,77]);
-  if (report.diagnosis?.rootCause) { label("Root Cause"); body(report.diagnosis.rootCause); }
-  if (report.diagnosis?.planetaryInfluence) { label("Planetary Influence"); body(report.diagnosis.planetaryInfluence); }
-  if (report.diagnosis?.karmicPattern) { label("Karmic Pattern"); body(report.diagnosis.karmicPattern); }
-  if (report.diagnosis?.saturnScore!==undefined) progressBar("Saturn Influence",(report.diagnosis.saturnScore||0),[239,68,68]);
-  if (report.diagnosis?.areaScores) {
-    label("Impact by Life Area");
-    Object.entries(report.diagnosis.areaScores).forEach(([area,rawScore]) => { const score=Number(rawScore); progressBar(area,(score/10)*100,score>=7?[239,68,68]:score>=5?[188,106,77]:[34,197,94]); });
-  }
-  if (report.diagnosis?.whyThisDiagnosis?.length) {
-    sectionHeader("🔍","Why This Diagnosis?",[188,106,77]);
-    report.diagnosis.whyThisDiagnosis.forEach(r => { ensurePage(8); doc.setFontSize(9); doc.setTextColor(134,239,172); doc.text("✓",M,y); doc.setTextColor(...WHITE); doc.text(r,M+6,y); y+=6; });
-  }
-
-  // Page 3: Forecast
-  if (report.forecast) {
-    doc.addPage(); doc.setFillColor(...DARK); doc.rect(0,0,PW,PH,"F"); y=M;
-    sectionHeader("🗓️","Forecast & Timeline",[188,106,77]);
-    if (report.forecast.currentPhase) { label("Current Phase"); body(report.forecast.currentPhase,[239,68,68]); }
-    if (report.forecast.reliefFrom) { label("Relief Expected"); body(report.forecast.reliefFrom,[134,239,172]); }
-    if (report.forecast.bestMonths?.length) { label("Best Months"); report.forecast.bestMonths.forEach(m_ => { doc.setFontSize(9); doc.setTextColor(134,239,172); doc.text(`✓  ${m_}`,M+4,y); y+=6; }); }
-    if (report.forecast.favorableDates?.length) { label("Favorable Dates"); report.forecast.favorableDates.forEach(d => { doc.setFontSize(9); doc.setTextColor(134,239,172); doc.text(`✓  ${d}`,M+4,y); y+=6; }); }
-    if (report.forecast.avoidDates?.length) { label("Avoid"); report.forecast.avoidDates.forEach(d => { doc.setFontSize(9); doc.setTextColor(239,68,68); doc.text(`⚠  ${d}`,M+4,y); y+=6; }); }
-  }
-
-  // Page 4: Remedies + Planets
-  doc.addPage(); doc.setFillColor(...DARK); doc.rect(0,0,PW,PH,"F"); y=M;
-  if (report.remedies?.length) {
-    sectionHeader("🌿","Prescribed Remedies",[253,164,175]);
-    report.remedies.forEach(r => {
-      ensurePage(28); doc.setFillColor(20,20,38); doc.roundedRect(M,y,CW,24,2,2,"F");
-      doc.setFont("helvetica","bold"); doc.setFontSize(10); doc.setTextColor(...GOLD);
-      doc.text(`${r.icon||"•"}  ${r.name}`,M+4,y+7);
-      doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.setTextColor(...WHITE);
-      const dLines = doc.splitTextToSize(r.description||"",CW-12);
-      dLines.slice(0,2).forEach((l,j) => doc.text(l,M+4,y+13+j*5));
-      if (r.effectiveness!==undefined) { y+=26; progressBar(`${r.name} Effectiveness`,r.effectiveness,GOLD); y-=4; }
-      else y+=28;
-    });
-  }
-  if (report.planetDashboard?.length) {
-    ensurePage(60); sectionHeader("🪐","Planet Dashboard",GOLD);
-    report.planetDashboard.forEach(p => { const col: RGB=p.score>=70?[34,197,94]:p.score>=50?[188,106,77]:[239,68,68]; progressBar(`${p.icon}  ${p.planet}`,p.score,col); });
-  }
-
-  // Page 5: Mantra + Puja
-  doc.addPage(); doc.setFillColor(...DARK); doc.rect(0,0,PW,PH,"F"); y=M;
-  if (report.mantra) {
-    sectionHeader("📿","Mantra Recommendation",[188,106,77]);
-    if (report.mantra.sanskrit || report.mantra.name) { label("Mantra"); body(report.mantra.sanskrit || report.mantra.name,GOLD); }
-    if (report.mantra.transliteration) body(report.mantra.transliteration,[188,106,77]);
-    if (report.mantra.translation) { label("Translation"); body(report.mantra.translation,[188,106,77]); }
-    if (report.mantra.meaning) { label("Meaning"); body(report.mantra.meaning); }
-    [report.mantra.count&&`Count: ${report.mantra.count}×`,report.mantra.duration&&`Duration: ${report.mantra.duration} days`,report.mantra.bestTime&&`Best Time: ${report.mantra.bestTime}`].filter(Boolean)
-      .forEach(c => { doc.setFontSize(8.5); doc.setTextColor(188,106,77); doc.text(`• ${c}`,M,y); y+=5.5; });
-  }
-  if (report.puja) {
-    ensurePage(50); sectionHeader("🪔","Puja Recommendation",[188,106,77]);
-    body(report.puja.name,[188,106,77]);
-    if (report.puja.procedure) { label("Procedure"); body(report.puja.procedure); }
-    if (report.puja.materials?.length) { label("Materials"); report.puja.materials.forEach(mat => { doc.setFontSize(9); doc.setTextColor(...WHITE); doc.text(`• ${mat}`,M+4,y); y+=5.5; }); }
-    if (report.puja.benefits) { label("Benefits"); body(report.puja.benefits,[134,239,172]); }
-  }
-
-  // Page 6: Daily plan + Karma + Practical
-  doc.addPage(); doc.setFillColor(...DARK); doc.rect(0,0,PW,PH,"F"); y=M;
-  if (report.dailyActions?.length) {
-    sectionHeader("✅","Today's Action Plan",[134,239,172]);
-    report.dailyActions.forEach(a => { ensurePage(8); doc.setFontSize(9.5); doc.setTextColor(...WHITE); doc.setFillColor(30,30,50); doc.roundedRect(M,y-4,CW,7,1,1,"F"); doc.text(`☐  ${a.task}`,M+4,y); y+=9; });
-  }
-  if (report.karmaScore) {
-    ensurePage(40); sectionHeader("⚡","Karma & Spiritual Progress",GOLD);
-    doc.setFont("helvetica","bold"); doc.setFontSize(24); doc.setTextColor(...GOLD);
-    doc.text((report.karmaScore.current>0?`+${report.karmaScore.current}`:String(report.karmaScore.current)),PW/2,y+10,{align:"center"}); y+=16;
-    if (report.karmaScore.progressToNeutral) progressBar("Progress to Neutral",report.karmaScore.progressToNeutral,GOLD);
-  }
-  if (report.practicalGuidance?.length) {
-    ensurePage(40); sectionHeader("💡","Practical Guidance",[249,168,212]);
-    report.practicalGuidance.forEach(g => { ensurePage(8); doc.setFontSize(9.5); doc.setTextColor(...WHITE); doc.text(`• ${g}`,M+4,y); y+=6; });
-  }
-
-  // Last page: Gemstone + Guidance
-  doc.addPage(); doc.setFillColor(...DARK); doc.rect(0,0,PW,PH,"F"); y=M;
-  if (report.gemstone) {
-    sectionHeader("💎","Gemstone Recommendation",[134,239,172]);
-    body(report.gemstone.name,[134,239,172]);
-    [["Benefits",report.gemstone.benefits],["Wearing Finger",report.gemstone.wearingFinger],["Best Day",report.gemstone.wearingDay],["Metal",report.gemstone.metal],["Weight",report.gemstone.weight]]
-      .forEach(([l,v]) => { if(v){label(l);body(v);} });
-  }
-  if (report.spiritualInsight) {
-    ensurePage(50); sectionHeader("✨","Spiritual Insight",[188,106,77]);
-    if (report.spiritualInsight.currentPhase) { label("Current Phase"); body(report.spiritualInsight.currentPhase,[188,106,77]); }
-    if (report.spiritualInsight.soulLesson) { label("Soul Lesson"); body(report.spiritualInsight.soulLesson,[188,106,77]); }
-    if (report.spiritualInsight.growthOpportunity) { label("Growth Opportunity"); body(report.spiritualInsight.growthOpportunity); }
-  }
-  if (report.guidance) {
-    ensurePage(40); sectionHeader("🧘","Personal Guidance from Divya Margdarshak",GOLD);
-    body(report.guidance,[253,230,138]);
-    doc.setFont("helvetica","italic"); doc.setFontSize(9); doc.setTextColor(...LIGHT);
-    doc.text("— Divya Margdarshak",PW-M,y,{align:"right"}); y+=8;
-  }
-
-  // Footer on all pages
-  const totalPages = doc.getNumberOfPages();
-  for (let i=1;i<=totalPages;i++) {
-    doc.setPage(i);
-    doc.setFillColor(14,14,24); doc.rect(0,PH-10,PW,10,"F");
-    doc.setFillColor(...GOLD); doc.rect(0,PH-1,PW,1,"F");
-    doc.setFont("helvetica","normal"); doc.setFontSize(7.5); doc.setTextColor(...LIGHT);
-    doc.text("Divya Margdarshak — Vedic Spiritual Diagnosis",M,PH-4);
-    doc.text(`Page ${i} of ${totalPages}`,PW-M,PH-4,{align:"right"});
-  }
-  const name = (userName||"Seeker").replace(/\s+/g,"_");
-  doc.save(`Divya_Margdarshak_Report_${name}_${new Date().toISOString().slice(0,10)}.pdf`);
-}
-
 const CSS = `
 *{box-sizing:border-box;margin:0;padding:0;}
 html,body{height:100%;overflow:hidden;}
@@ -358,9 +180,6 @@ html,body{height:100%;overflow:hidden;}
 @keyframes spin{to{transform:rotate(360deg);}}
 .ivc-gen-txt{font-family:'DM Sans', system-ui, sans-serif;font-size:18px;color:#54202e;text-align:center;}
 .ivc-gen-sub{font-size:14px;color:#45232a;text-align:center;}
-.ivc-dl-pdf-btn{display:flex;align-items:center;gap:10px;padding:13px 24px;background:#54202e;border:1px solid rgba(84, 32, 46,.45);border-radius:12px;color:#FCEAE1;font-size:14px;font-weight:700;cursor:pointer;font-family:'DM Sans', system-ui, sans-serif;transition:all .25s;letter-spacing:.5px;}
-.ivc-dl-pdf-btn:hover{background:linear-gradient(135deg,rgba(84, 32, 46,0.08),rgba(84, 32, 46,0.08));box-shadow:0 6px 24px rgba(84, 32, 46,0.08);transform:translateY(-1px);}
-.ivc-dl-pdf-btn:disabled{opacity:.4;cursor:not-allowed;transform:none;}
 .ivc-report-topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:12px;}
 .ivc-report-topbar-title{font-family:'DM Sans', system-ui, sans-serif;font-size:20px;color:#54202e;}
 .ivc-report-topbar-date{font-size:12px;font-family:'DM Sans', system-ui, sans-serif;color:rgba(69, 35, 42,0.72);}
@@ -766,7 +585,7 @@ function ProgressCalendar(){
   );
 }
 
-function DiagnosisReport({report,onSaveMantra,userName,onAskFollowUp,onDownload,downloading}){
+function DiagnosisReport({report,onSaveMantra,userName,onAskFollowUp}){
   const {t,i18n}=useTranslation();
   const [actions,setActions]=useState({});
   const [habits,setHabits]=useState({});
@@ -781,7 +600,6 @@ function DiagnosisReport({report,onSaveMantra,userName,onAskFollowUp,onDownload,
     <div style={{maxWidth:860,margin:"0 auto"}}>
       <div className="ivc-report-topbar">
         <div><div className="ivc-report-topbar-title">{t("innerVoice.chat.report.title")}</div><div className="ivc-report-topbar-date">{t("innerVoice.chat.report.generated", { date: generatedDate })}</div></div>
-        <button className="ivc-dl-pdf-btn" onClick={onDownload} disabled={downloading}>{downloading?"⏳ "+t("innerVoice.chat.report.preparingPdf"):"⬇ "+t("innerVoice.chat.report.downloadPdf")}</button>
       </div>
 
       {report.diagnosis&&(
@@ -985,9 +803,6 @@ function DiagnosisReport({report,onSaveMantra,userName,onAskFollowUp,onDownload,
         </ReportCard>
       )}
 
-      <div style={{textAlign:"center",padding:"20px 0 40px"}}>
-        <button className="ivc-dl-pdf-btn" style={{margin:"0 auto"}} onClick={onDownload} disabled={downloading}>{downloading?"⏳ "+t("innerVoice.chat.report.preparingPdf"):"⬇ "+t("innerVoice.chat.report.downloadFullPdf")}</button>
-      </div>
     </div>
   );
 }
@@ -1016,7 +831,6 @@ export default function InnerVoiceChat(){
   const [readyForDiagnosis,setReadyForDiagnosis]=useState(false);
   const [generatingReport,setGeneratingReport]=useState(false);
   const [report,setReport]=useState(null);
-  const [downloading,setDownloading]=useState(false);
   const [activePanel,setActivePanel]=useState(null);
   const [sidebarOpen,setSidebarOpen]=useState(false);
   const [suggestionPulse,setSuggestionPulse]=useState(false);
@@ -1238,14 +1052,6 @@ export default function InnerVoiceChat(){
     finally{setGeneratingReport(false);}
   };
 
-  const handleDownloadPDF=async()=>{
-    if(!report)return;
-    setDownloading(true);
-    try{await downloadReportPDF(report,profile?.name||"Seeker");}
-    catch(e){console.error("PDF error:",e);alert(t("innerVoice.chat.report.pdfFailed"));}
-    finally{setDownloading(false);}
-  };
-
   // The fixed replies for a screened message (contact request / off-topic) are shown in the chosen language; English keeps the server's own wording.
   const screenReply=(o:{action:string;reply?:string})=>{
     const key=o.action==="ESCALATED"?"guru.screen.escalated":o.action==="OFF_TOPIC"?"guru.screen.offTopic":"guru.screen.thanks";
@@ -1439,7 +1245,7 @@ export default function InnerVoiceChat(){
             {generatingReport?(
               <FullScreenLoader title={t("innerVoice.chat.report.loader.title")} description={t("innerVoice.chat.report.loader.description")} steps={[t("innerVoice.chat.report.loader.step1"), t("innerVoice.chat.report.loader.step2"), t("innerVoice.chat.report.loader.step3")]} testId="guru-loader" />
             ):report?(
-              <DiagnosisReport report={report} onSaveMantra={saveMantra} userName={profile?.name} onAskFollowUp={handleFollowUp} onDownload={handleDownloadPDF} downloading={downloading}/>
+              <DiagnosisReport report={report} onSaveMantra={saveMantra} userName={profile?.name} onAskFollowUp={handleFollowUp}/>
             ):(
               <div className="ivc-report-empty">
                 <div className="ivc-report-empty-icon" style={{fontSize:72,marginBottom:20,filter:"drop-shadow(0 0 30px rgba(84, 32, 46,.4))"}}>🕉</div>

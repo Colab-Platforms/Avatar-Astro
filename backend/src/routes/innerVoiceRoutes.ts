@@ -6,6 +6,7 @@ import { buildBirthPanchang, buildTodayBlock, parseBirthPlace, namesCalendarTerm
 import { getDailyChatStatus, consumeDailyChatSession } from "../utils/dailyChatSession.js";
 import { screenAndQueue } from "../modules/guru/guru.screen.js";
 import { guruReply } from "../modules/guru/guru.route.js";
+import { parseFeedback } from "../modules/guru/guru.feedback.js";
 import { guruReport } from "../modules/guru/guru.report.js";
 import { karmaReply } from "../modules/innerVoice/karma.route.js";
 import { shlokaReply } from "../modules/innerVoice/shloka.route.js";
@@ -83,6 +84,17 @@ router.post("/chat/consume", createRateLimiter({ windowMs: 60_000, max: 60 }), a
 // The whole Guru reply happens here: screening, the daily limit, billing, verses, chart, the model call and the checks
 // (modules/guru). The browser sends only the message and a few choices.
 router.post("/guru/reply", createRateLimiter({ windowMs: 60_000, max: 20 }), guruReply);
+router.post("/guru/feedback", createRateLimiter({ windowMs: 60_000, max: 20 }), async (req: Request, res: Response) => {
+  const input = parseFeedback(req.body);
+  if (typeof input === "string") return res.status(400).json({ success: false, error: input });
+  try {
+    await prisma.guruFeedback.create({ data: { ...input, userId: req.user!.id } });
+    return res.json({ success: true });
+  } catch (err: any) {
+    console.error("Guru feedback error:", err?.code ?? err?.name);
+    return res.status(500).json({ success: false, error: "Could not save your rating." });
+  }
+});
 router.post("/guru/report", createRateLimiter({ windowMs: 60_000, max: 2 }), guruReport);
 
 // ── Server-side Karma, Shloka and Voice Consultation ───────────────────────────

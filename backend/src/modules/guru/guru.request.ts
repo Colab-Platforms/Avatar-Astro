@@ -12,6 +12,8 @@ export interface GuruBasis {
   story?: string;
   calendar?: string;
   chartFacts: string[];
+  /** Knowledge base entries handed to the model, sent back with a rating. */
+  keys?: string[];
 }
 
 export interface GuruTurn {
