@@ -41,6 +41,11 @@ test("parseNarrative rejects wrong shape", () => {
   assert.equal(parseNarrative(JSON.stringify({ overview: "o" })).ok, false); // missing sections/closing
 });
 
+test("buildNarrativePrompt asks for plain, everyday language", () => {
+  const p = buildNarrativePrompt(fakeReport(["A clearly etched head line suggests focus."], []));
+  assert.match(p, /simple|everyday|plain|short sentences|avoid jargon/i);
+});
+
 test("narrativeStubAllowed is development-only and never active in production", () => {
   assert.equal(narrativeStubAllowed({ NODE_ENV: "development" } as any, "1"), true);
   assert.equal(narrativeStubAllowed({ NODE_ENV: "development" } as any, undefined), false, "needs the header");

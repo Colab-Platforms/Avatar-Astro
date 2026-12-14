@@ -37,6 +37,7 @@ RULES:
 - Use ONLY the findings above. Never invent lines, mounts, characteristics, or events.
 - Phrase everything as reflection and possibility ("may", "tends to", "can suggest") — never a guarantee.
 - Never make health, medical, lifespan, or guaranteed-future claims. Palmistry here is for reflection only.
+- Write in simple, everyday language — short sentences, no jargon. Explain each point plainly, as if to a friend.
 - Keep it concise and kind.
 
 Respond ONLY with valid JSON (no markdown, no code fences) in EXACTLY this structure:
