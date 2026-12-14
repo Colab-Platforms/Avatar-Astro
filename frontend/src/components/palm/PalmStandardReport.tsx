@@ -2,9 +2,9 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { PALM_LINES, PalmPhoto, type PalmPhotoData } from "./PalmPhoto";
 import { measureTrace } from "@/lib/palmAnalysis/tracing";
+import { Loader2 } from "lucide-react";
 import { useAiNarrative } from "./useAiNarrative";
 import RechargeModal from "@/features/wallet/components/RechargeModal";
-import PalmReadingLoader from "./PalmReadingLoader";
 import type { PalmObservation } from "../../../../backend/src/modules/palmistry/observation";
 import type { StandardReport } from "../../../../backend/src/modules/palmistry/report";
 
@@ -23,6 +23,19 @@ export function PalmStandardReport({ report, photo, observation, onRetake, onEdi
   const paths = Object.fromEntries(PALM_LINES.map((id) => [id, observation.lines[id]?.path]));
   const locale = i18n.resolvedLanguage ?? "en";
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+
+  // Withhold the whole report until the reading settles (ready, withheld for coins, or failed), so only the
+  // loader shows in the content area. Navbar and footer come from the page layout and stay visible.
+  const readingSettled = Boolean(ai.narrative || ai.error || ai.blockedNoCoins);
+  if (!readingSettled) {
+    return (
+      <div data-testid="palm-report-loader" role="status" aria-live="polite"
+        className="flex min-h-[60vh] flex-col items-center justify-center gap-4 text-center">
+        <Loader2 className="h-10 w-10 animate-spin text-[#54202e]" aria-hidden="true" />
+        <p className="text-base text-[#805B58]">{t("palm.standard.readingLoading", { defaultValue: "Writing your reading…" })}</p>
+      </div>
+    );
+  }
 
   return (
     <article data-testid="palm-results" className="space-y-6 sm:space-y-8">
@@ -126,7 +139,7 @@ export function PalmStandardReport({ report, photo, observation, onRetake, onEdi
           <p data-testid="palm-ai-error" role="alert" className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{t("palm.standard.ai.error", { defaultValue: "Your reading could not be generated right now." })}</p>
           <Button type="button" data-testid="palm-ai-retry" variant="outline" className="min-h-11 rounded-xl px-5" onClick={() => void ai.generate()}>{t("palm.standard.retry", { defaultValue: "Try again" })}</Button>
         </div>
-        : <PalmReadingLoader label={t("palm.standard.readingLoading", { defaultValue: "Writing your reading…" })} />}
+        : null}
       </section>
       <RechargeModal open={ai.needsRecharge} onOpenChange={(open) => ai.setNeedsRecharge(open)}
         onSuccess={() => { ai.setNeedsRecharge(false); void ai.generate(); }} />
