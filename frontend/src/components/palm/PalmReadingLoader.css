@@ -1,0 +1,60 @@
+.palm-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1.75rem 0;
+}
+
+.palm-loader-svg {
+  width: 150px;
+  height: 150px;
+  overflow: visible;
+}
+
+.palm-loader-frame {
+  fill: none;
+  stroke: #54202e;
+  stroke-width: 2.5;
+  opacity: 0.12;
+}
+
+.palm-loader-line {
+  fill: none;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  filter: drop-shadow(0 0 3px currentColor);
+  animation: palm-draw 2.4s ease-in-out infinite;
+}
+
+.palm-loader-heart { stroke: #d94b78; color: #d94b78; animation-delay: 0s; }
+.palm-loader-head  { stroke: #2d7eb8; color: #2d7eb8; animation-delay: 0.25s; }
+.palm-loader-life  { stroke: #2e945d; color: #2e945d; animation-delay: 0.5s; }
+
+@keyframes palm-draw {
+  0%   { stroke-dashoffset: 1; opacity: 0.2; }
+  12%  { opacity: 1; }
+  55%  { stroke-dashoffset: 0; opacity: 1; }
+  80%  { stroke-dashoffset: 0; opacity: 1; }
+  95%  { opacity: 0.12; }
+  100% { stroke-dashoffset: 1; opacity: 0.12; }
+}
+
+.palm-loader-label {
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  color: #805B58;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .palm-loader-line {
+    stroke-dashoffset: 0;
+    animation: palm-pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes palm-pulse {
+    0%, 100% { opacity: 0.3; }
+    50%      { opacity: 1; }
+  }
+}
