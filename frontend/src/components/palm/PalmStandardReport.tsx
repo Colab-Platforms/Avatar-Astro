@@ -57,8 +57,27 @@ export function PalmStandardReport({ report, photo, observation, onRetake, onEdi
       </div>
       <section className="space-y-4 rounded-2xl border border-[#54202e]/15 bg-[#FFF8F3] p-5 shadow-sm sm:p-6">
         <h2 className="t-h2 text-xl text-[#45232a] sm:text-2xl">{t("palm.standard.linesTitle")}</h2>
+        {/* Previous behavior: listed all four lines regardless of detection — kept for future use.
         <dl className="divide-y divide-[#54202e]/10">
           {PALM_LINES.map((id) => {
+            const line = observation.lines[id];
+            const status = report.observedLines[id] ?? "NOT_OBSERVED";
+            const measure = line?.status === "DETECTED" && line.path
+              ? measureTrace(line.path, geometry.palmWidthToLengthRatio)
+              : undefined;
+            return <div key={id} className="py-3.5 first:pt-1 last:pb-1">
+              ...
+            </div>;
+          })}
+        </dl>
+        */}
+        {(() => {
+          const shownLines = PALM_LINES.filter((id) =>
+            observation.lines[id]?.status === "DETECTED" || observation.lines[id]?.status === "UNCERTAIN");
+          if (shownLines.length === 0)
+            return <p className="text-sm text-[#805B58]">{t("palm.standard.noAutoLines", { defaultValue: "No lines were detected." })}</p>;
+          return <dl className="divide-y divide-[#54202e]/10">
+          {shownLines.map((id) => {
             const line = observation.lines[id];
             const status = report.observedLines[id] ?? "NOT_OBSERVED";
             const measure = line?.status === "DETECTED" && line.path
@@ -82,7 +101,8 @@ export function PalmStandardReport({ report, photo, observation, onRetake, onEdi
               </dd>
             </div>;
           })}
-        </dl>
+        </dl>;
+        })()}
       </section>
       <section className="space-y-5" aria-label={t("palm.standard.traditionalTitle")}>
         <h2 className="t-h2 text-xl text-[#45232a] sm:text-2xl">{t("palm.standard.traditionalTitle")}</h2>
