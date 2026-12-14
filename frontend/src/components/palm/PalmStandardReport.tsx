@@ -127,7 +127,8 @@ export function PalmStandardReport({ report, photo, observation, onRetake, onEdi
         </div>
         : <p className="text-sm text-[#805B58]">{t("palm.standard.readingLoading", { defaultValue: "Writing your reading…" })}</p>}
       </section>
-      <RechargeModal open={ai.needsRecharge} onOpenChange={(open) => ai.setNeedsRecharge(open)} />
+      <RechargeModal open={ai.needsRecharge} onOpenChange={(open) => ai.setNeedsRecharge(open)}
+        onSuccess={() => { ai.setNeedsRecharge(false); void ai.generate(); }} />
       <section className="space-y-3 rounded-2xl border border-[#54202e]/15 bg-[#FFF8F3] p-5 shadow-sm sm:p-6">
         <h2 className="t-h2 text-xl text-[#45232a] sm:text-2xl">{t("palm.standard.limitationsTitle")}</h2>
         <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-[#805B58]">

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, waitFor, fireEvent } from "@testing-library/react";
+import { render, screen, waitFor, fireEvent, within } from "@testing-library/react";
 
 vi.mock("@/lib/authedFetch", () => ({ authedFetch: vi.fn() }));
 vi.mock("../PalmPhoto", () => ({
@@ -7,7 +7,8 @@ vi.mock("../PalmPhoto", () => ({
   PalmPhoto: () => <div data-testid="palm-photo" />,
 }));
 vi.mock("@/features/wallet/components/RechargeModal", () => ({
-  default: ({ open }: { open: boolean }) => (open ? <div data-testid="recharge-modal" /> : null),
+  default: ({ open, onSuccess }: { open: boolean; onSuccess?: (p: number) => void }) =>
+    (open ? <div data-testid="recharge-modal"><button data-testid="recharge-success" onClick={() => onSuccess?.(10000)}>recharge</button></div> : null),
 }));
 
 import { authedFetch } from "@/lib/authedFetch";
@@ -72,6 +73,16 @@ describe("PalmStandardReport — written reading as default", () => {
     expect(await screen.findByTestId("palm-ai-topup")).toBeInTheDocument();
     expect(screen.queryByText("Your overview here.")).toBeNull();
     expect(vi.mocked(authedFetch).mock.calls.filter(isNarrativePost)).toHaveLength(0);
+  });
+
+  it("after a successful recharge, the reading is generated and rendered", async () => {
+    wire({ priced: true, coins: 5, walletCoins: 0, canAfford: false }, { body: narrativeData });
+    renderReport();
+    const topup = await screen.findByTestId("palm-ai-topup");
+    fireEvent.click(within(topup).getByRole("button"));
+    fireEvent.click(await screen.findByTestId("recharge-success"));
+    expect(await screen.findByText("Your overview here.")).toBeInTheDocument();
+    expect(vi.mocked(authedFetch).mock.calls.filter(isNarrativePost)).toHaveLength(1);
   });
 
   it("on a provider error, shows a retry control and no reading", async () => {
