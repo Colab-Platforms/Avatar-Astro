@@ -21,13 +21,14 @@ const PREFIXES = [
   "birthChart.education.b0.paragraphs.1", "birthChart.education.b2.list.0", "birthChart.education.b4.list.1", "gunaText.faq.zodiac.0.answer",
   "gunaText.faq.birthChart.0.answer", "kundali.insight.moon.title", "birthChart.loading.step1", "birthChart.loading.description", "birthChart.results.disclaimer",
   "zodiac.detail.profileEyebrow", "zodiac.detail.datesNote", "zodiac.detail.compatibleSigns", "zodiac.detail.compatNote", "zodiac.detail.beyondSunSign",
+  "compatReading.",
   "zodiac.detail.exploreBody", "seva.horoscopes.description", "zodiac.detail.disclaimer", "zodiac.page.datesNote", "horoscope.daily.systemNote", "horoscope.weekly.basis", "horoscope.basis.",
 ];
 const keys = Object.keys(en).filter((k) => PREFIXES.some((p) => k === p || k.startsWith(p)));
 const placeholders = (s: string) => [...s.matchAll(/\{\{\s*[\w.]+\s*\}\}/g)].map((m) => m[0].replace(/\s/g, "")).sort();
 const tags = (s: string) => [...s.matchAll(/<\/?[a-z]+>/gi)].map((m) => m[0]).sort();
 // Strings that legitimately stay close to English (only a name or a placeholder) are listed here; nothing else may.
-const SAME_OK = new Set<string>(["horoscope.basis.events.soon"].filter(() => false));
+const SAME_OK = new Set<string>(["compatReading.ui.sentence"]); // "{{text}}." is only a placeholder and the full stop
 
 describe("the Vedic conversion's strings exist and are translated in every locale", () => {
   it("covers a meaningful set of keys", () => { expect(keys.length).toBeGreaterThan(110); });
