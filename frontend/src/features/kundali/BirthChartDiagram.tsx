@@ -196,6 +196,8 @@ export const BirthChartDiagram = ({ title, lagnaSign, grahas, houses, testId }: 
                   const sel: Sel = { kind: "planet", planet: p };
                   const on = activePlanet === p;
                   const isPinned = same(pinned, sel);
+                  const dignity = signDignity(p, grahas.find((gr) => gr.planet === p)?.sign ?? "");
+                  const labelFill = dignity === "exalted" ? "#2f7d4f" : dignity === "debilitated" ? "#a3472b" : "#45232a";
                   return (
                     <g
                       key={p}
@@ -224,7 +226,7 @@ export const BirthChartDiagram = ({ title, lagnaSign, grahas, houses, testId }: 
                         stroke={isPinned ? "#722e40" : "none"}
                         strokeWidth={isPinned ? 1.5 : 0}
                       />
-                      <text x={x} y={ty} textAnchor="middle" fontSize={size} fontWeight="700" fill="#45232a" pointerEvents="none">{name}</text>
+                      <text x={x} y={ty} textAnchor="middle" fontSize={size} fontWeight="700" fill={labelFill} pointerEvents="none">{name}</text>
                     </g>
                   );
                 })}
@@ -267,8 +269,13 @@ export const BirthChartDiagram = ({ title, lagnaSign, grahas, houses, testId }: 
           );
         })()}
       </div>
-      <figcaption className="mt-1 text-center text-sm font-semibold text-[#54202e]">{title}</figcaption>
+      <figcaption className="mt-1 text-center font-home-serif text-sm font-semibold text-[#54202e]">{title}</figcaption>
       <p className="mt-1 text-center text-xs text-[#805B58]">{t("birthChart.houseTip.hint")}</p>
+      <div className="bc-key" aria-hidden>
+        <span><i style={{ background: "#2f7d4f" }} />{t("birthChart.diagram.keyExalted", { defaultValue: "Exalted" })}</span>
+        <span><i style={{ background: "#a3472b" }} />{t("birthChart.diagram.keyDebilitated", { defaultValue: "Debilitated" })}</span>
+        <span><i style={{ background: "#45232a" }} />{t("birthChart.diagram.keyNormal", { defaultValue: "Normal" })}</span>
+      </div>
 
       {houses && present.length > 0 && (
         <div className="mt-2" data-testid="drishti-controls">
