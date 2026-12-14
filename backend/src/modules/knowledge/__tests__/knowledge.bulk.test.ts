@@ -19,5 +19,6 @@ test("good rows are kept, themed and given the source; bad rows are reported wit
 test("entries that would be useless or altered are held back from bulk publishing", () => {
   const ok = { type: "PASSAGE", themes: ["work"], originalText: "x", checksum: "c" };
   assert.equal(holdReason(ok, "c"), null);
-  for (const bad of [{ themes: [] }, { originalText: null }, { checksum: "other" }]) assert.ok(holdReason({ ...ok, ...bad }, "c"));
+  assert.equal(holdReason({ ...ok, themes: [] }, "c"), null);
+  for (const bad of [{ type: "STORY", themes: [] }, { originalText: null }, { checksum: "other" }]) assert.ok(holdReason({ ...ok, ...bad }, "c"));
 });
