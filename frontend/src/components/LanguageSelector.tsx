@@ -3,6 +3,7 @@ import { Check, ChevronDown, Globe } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { LOCALES, isLocale, localeInfo, TRANSLATION_STATUS, type LocaleCode } from "@/i18n/languages";
 import { setLanguage } from "@/i18n";
+import "./sevaMenu.css";
 
 interface Props {
   /** "desktop": a compact button with a dropdown. "mobile": a full-width row that opens a list inside the menu. */
@@ -81,7 +82,7 @@ export default function LanguageSelector({ variant = "desktop", lightNav = false
           role="listbox"
           aria-label={t("language.choose")}
           onKeyDown={onListKey}
-          className={`z-[70] grid max-h-[70vh] grid-cols-1 gap-0.5 overflow-auto rounded-xl border border-[#54202e]/20 bg-[#FFF8F3] p-1.5 shadow-xl ${mobile ? "mt-2" : "absolute right-0 top-full mt-2 w-60"}`}
+          className={`seva-listbox z-[70] grid max-h-[70vh] grid-cols-1 gap-1 overflow-auto rounded-2xl p-2 ${mobile ? "mt-2" : "absolute right-0 top-full mt-2 w-60"}`}
         >
           {LOCALES.map((l) => {
             const selected = l.code === current.code;
@@ -92,7 +93,8 @@ export default function LanguageSelector({ variant = "desktop", lightNav = false
                   disabled={busy}
                   onClick={() => choose(l.code)}
                   data-testid={`language-option-${l.code}`}
-                  className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B96F58] ${selected ? "bg-[#54202e]/10 font-semibold text-[#45232a]" : "text-[#45232a] hover:bg-[#54202e]/5"}`}
+                  aria-current={selected ? "true" : undefined}
+                  className={`seva-option flex min-h-11 w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm focus:outline-none ${selected ? "font-semibold text-[#45232a]" : "text-[#45232a]"}`}
                 >
                   <span>
                     <span lang={l.tag.split("-")[0]} className="block text-base">{l.native}</span>

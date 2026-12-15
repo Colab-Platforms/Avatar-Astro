@@ -11,6 +11,7 @@ import { kundaliApi } from "./api";
 import { D1Chart } from "./BirthChartDiagram";
 import type { KootaScore, MatchResult, PartialMatchResult } from "./types";
 import { tb, tbCell, tbName } from "./backendText";
+import { VEDIC_BOX, VedicSummary } from "./ReadingLayout";
 import CompatibilityReading from "./CompatibilityReading";
 import PartialReading from "./PartialReading";
 
@@ -149,7 +150,7 @@ const GunaMilanPanel = ({ people, onAddDetails }: { people: [MatchPersonInput, M
   );
 
   return (
-    <section className="mx-auto mb-10 max-w-[1100px] space-y-4 px-5 text-[#45232a]" data-testid="guna-milan" aria-label={t("gunaMilan.ariaLabel")}>
+    <section className="mx-auto mb-6 w-full max-w-[1440px] space-y-5 px-3 text-[#45232a] sm:w-[94%] sm:px-0" data-testid="guna-milan" aria-label={t("gunaMilan.ariaLabel")}>
       {!out && introBox}
 
       {partial && <PartialReading res={partial} names={[ordered[0].name, ordered[1].name]} swapped={swap} onAddDetails={onAddDetails} />}
@@ -158,14 +159,8 @@ const GunaMilanPanel = ({ people, onAddDetails }: { people: [MatchPersonInput, M
         <div className="space-y-6" data-testid="guna-result">
           <CompatibilityReading res={res} names={[ordered[0].name, ordered[1].name]} swapped={swap} />
 
-          <details className="group rounded-3xl bg-[#FFF8F3] p-5 ring-1 ring-[#B96F58]/40 sm:p-6" data-testid="vedic-details">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
-              <span>
-                <span className="block text-xl font-semibold text-[#54202e]">{t("compatReading.vedic.title")}</span>
-                <span className="mt-0.5 block text-sm text-[#805B58]">{t("compatReading.vedic.desc")}</span>
-              </span>
-              <span aria-hidden="true" className="shrink-0 text-2xl leading-none text-[#B96F58] transition-transform group-open:rotate-45">+</span>
-            </summary>
+          <details className={VEDIC_BOX} data-testid="vedic-details">
+            <VedicSummary title={t("compatReading.vedic.title")} desc={t("compatReading.vedic.desc")} />
           <div className="mt-5 space-y-4">
           {introBox}
           <div className={box + " flex flex-col items-center gap-4 sm:flex-row"}>

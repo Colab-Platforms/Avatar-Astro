@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import RatnaImage from "./RatnaImage";
 import { hindiLine, stoneLabel } from "./ratnaCatalog";
 import { ordinal } from "./format";
+import { useRatnaText } from "./ratnaText";
 import type { StoneAssessment } from "./types";
 
 /** English name with the Hindi name and transliteration beneath it. */
@@ -11,16 +12,19 @@ export const StoneName = ({
   className = "",
   hindiClassName = "",
   testId,
+  shownName,
 }: {
   stone: Pick<StoneAssessment["stone"], "key" | "name" | "hindi" | "sanskrit">;
   as?: "h2" | "h3" | "h4" | "p";
   className?: string;
   hindiClassName?: string;
   testId?: string;
+  /** The name in the reader's language; the English name when absent. */
+  shownName?: string;
 }) => (
   <>
     <Tag className={className} data-testid={testId}>
-      {stone.name}
+      {shownName ?? stone.name}
     </Tag>
     <p className={hindiClassName} lang="hi" data-testid={testId ? `${testId}-hindi` : undefined}>
       {hindiLine(stone)}
@@ -28,12 +32,12 @@ export const StoneName = ({
   </>
 );
 
-const houseKind = (h: number) => {
+const houseKind = (h: number, name: (k: string) => string) => {
   const k: string[] = [];
   if ([1, 4, 7, 10].includes(h)) k.push("kendra");
   if ([1, 5, 9].includes(h)) k.push("trikona");
   if ([6, 8, 12].includes(h)) k.push("dusthana");
-  return k.length ? ` (${k.join("/")})` : "";
+  return k.length ? ` (${name(k.join("/"))})` : "";
 };
 
 const Cell = ({ label, children }: { label: string; children: React.ReactNode }) => (
@@ -45,26 +49,29 @@ const Cell = ({ label, children }: { label: string; children: React.ReactNode })
 
 /** The calculated facts about a Ratna's planet. Anything the engine did not compute reads "Not calculated". */
 export const FactGrid = ({ a }: { a: StoneAssessment }) => {
+  const { t, g, r, n } = useRatnaText();
   const p = a.profile;
-  const motion = [p.retrograde && p.planet !== "Rahu" && p.planet !== "Ketu" ? "Retrograde" : null, p.combust ? "Combust (close to the Sun)" : null]
+  const motion = [p.retrograde && p.planet !== "Rahu" && p.planet !== "Ketu" ? t("ratnaResult.retrograde") : null, p.combust ? t("ratnaResult.combust") : null]
     .filter(Boolean)
     .join(", ");
   return (
-    <ul className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2" aria-label={`${a.stone.name} planet details`}>
-      <Cell label="Associated planet">{a.planet}</Cell>
-      <Cell label="Planet's sign">{p.sign}</Cell>
-      <Cell label="Planet's house">
-        {ordinal(p.house)} house{houseKind(p.house)}
+    <ul className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2" aria-label={t("ratnaResult.facts.label", { stone: n.stone(a.stone.name) })}>
+      <Cell label={t("ratnaResult.planet")}>{n.planet(a.planet)}</Cell>
+      <Cell label={t("ratnaResult.facts.sign")}>{g("rashi", p.sign)}</Cell>
+      <Cell label={t("ratnaResult.facts.house")}>
+        {t("ratnaText.house", { house: n.ord(ordinal(p.house)) })}{houseKind(p.house, n.kinds)}
       </Cell>
-      <Cell label="House lordship">
-        {p.housesOwned.length ? `${p.housesOwned.map(ordinal).join(" and ")} house` : "Owns no sign"}
+      <Cell label={t("ratnaResult.facts.lordship")}>
+        {p.housesOwned.length
+          ? t("ratnaText.house", { house: p.housesOwned.map((h) => n.ord(ordinal(h))).join(` ${t("ratnaText.and")} `) })
+          : t("ratnaResult.facts.noSign")}
       </Cell>
-      <Cell label="Nakshatra">
-        {p.nakshatra}, pada {p.pada}
+      <Cell label={t("ratnaResult.chart.nakshatra")}>
+        {g("nakshatra", p.nakshatra)}, {t("ratnaText.pada", { n: p.pada })}
       </Cell>
-      <Cell label="Dignity">{p.dignity === "not assessed" ? "Not assessed for the lunar nodes" : p.dignity}</Cell>
-      {motion && <Cell label="Motion">{motion}</Cell>}
-      <Cell label="Current dasha relevance">{a.dashaNote ?? "Not running now"}</Cell>
+      <Cell label={t("ratnaResult.facts.dignity")}>{p.dignity === "not assessed" ? t("ratnaResult.facts.dignityNodes") : n.dignity(p.dignity)}</Cell>
+      {motion && <Cell label={t("ratnaResult.facts.motion")}>{motion}</Cell>}
+      <Cell label={t("ratnaResult.facts.dasha")}>{a.dashaNote ? r(a.dashaNote) : t("ratnaResult.facts.notRunning")}</Cell>
     </ul>
   );
 };
@@ -76,10 +83,11 @@ export const FactGrid = ({ a }: { a: StoneAssessment }) => {
 const RatnaCard = ({ a, index = 0 }: { a: StoneAssessment; index?: number }) => {
   const [open, setOpen] = useState(false);
   const id = useId();
+  const { t, r, n } = useRatnaText();
   const caution = a.category === "caution";
   const planetRole = a.functional.houses.length
-    ? `${a.planet}, lord of the ${a.functional.houses.map(ordinal).join(" and ")} house`
-    : `${a.planet}, owns no sign`;
+    ? t("ratnaResult.card.lordOf", { planet: n.planet(a.planet), houses: a.functional.houses.map((h) => n.ord(ordinal(h))).join(` ${t("ratnaText.and")} `) })
+    : t("ratnaResult.card.ownsNoSign", { planet: n.planet(a.planet) });
   return (
     <li
       data-testid={`ratna-card-${a.stone.key}`}
@@ -94,17 +102,18 @@ const RatnaCard = ({ a, index = 0 }: { a: StoneAssessment; index?: number }) => 
             caution ? "bg-[#FFF8F3] text-[#54202e] ring-1 ring-[#B96F58]" : "bg-[#54202e] text-[#FCEAE1]"
           }`}
         >
-          {caution ? "Requires caution" : "Alternative Ratna"}
+          {t(caution ? "ratnaResult.card.caution" : "ratnaResult.card.alternative")}
         </span>
       </div>
       <div className="flex flex-1 flex-col gap-2 p-4">
         <StoneName
           stone={a.stone}
+          shownName={n.stone(a.stone.name)}
           className="font-home-serif text-xl font-semibold leading-tight text-[#54202e]"
           hindiClassName="text-base text-[#805B58]"
         />
         <p className="text-sm text-[#45232a]">{planetRole}</p>
-        <p className="text-sm leading-relaxed text-[#805B58]">{a.reasons[0]}</p>
+        <p className="text-sm leading-relaxed text-[#805B58]">{r(a.reasons[0])}</p>
         <button
           type="button"
           className="ratna-btn-ghost mt-auto inline-flex items-center justify-center text-sm font-semibold"
@@ -112,33 +121,32 @@ const RatnaCard = ({ a, index = 0 }: { a: StoneAssessment; index?: number }) => 
           aria-controls={`${id}-details`}
           onClick={() => setOpen((o) => !o)}
         >
-          {open ? "Hide Details" : "View Details"}
+          {t(open ? "ratnaResult.card.hide" : "ratnaResult.card.view")}
         </button>
         {open && (
           <div id={`${id}-details`} className="space-y-3 border-t border-[#54202e]/15 pt-3 text-sm text-[#805B58]">
             <FactGrid a={a} />
             <div>
-              <h4 className="font-semibold text-[#54202e]">{caution ? "Why caution" : "Why this Ratna"}</h4>
+              <h4 className="font-semibold text-[#54202e]">{t(caution ? "ratnaResult.card.whyCaution" : "ratnaResult.card.why")}</h4>
               <ul className="mt-1 list-disc space-y-1 pl-5">
-                {a.reasons.map((r) => (
-                  <li key={r}>{r}</li>
+                {a.reasons.map((x) => (
+                  <li key={x}>{r(x)}</li>
                 ))}
               </ul>
             </div>
             {a.cautions.length > 0 && (
               <div>
-                <h4 className="font-semibold text-[#54202e]">Chart-specific concerns</h4>
+                <h4 className="font-semibold text-[#54202e]">{t("ratnaResult.card.concerns")}</h4>
                 <ul className="mt-1 list-disc space-y-1 pl-5">
                   {a.cautions.map((c) => (
-                    <li key={c}>{c}</li>
+                    <li key={c}>{r(c)}</li>
                   ))}
                 </ul>
               </div>
             )}
-            <p>{a.stone.significance[0]}</p>
+            <p>{r(a.stone.significance[0])}</p>
             <p className="text-xs text-[#805B58]">
-              A traditional interpretation, not a guaranteed outcome. Please consult a qualified Vedic astrologer before
-              acting on {stoneLabel(a.stone)}.
+              {t("ratnaResult.card.disclaimer", { stone: stoneLabel({ ...a.stone, name: n.stone(a.stone.name) }) })}
             </p>
           </div>
         )}

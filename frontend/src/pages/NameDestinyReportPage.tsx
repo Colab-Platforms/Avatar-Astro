@@ -1,3 +1,4 @@
+import { useBackOverride } from "@/context/NavigationContext";
 import { useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
@@ -44,6 +45,8 @@ export default function NameDestinyReportPage() {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const pageRef = useRef<HTMLDivElement>(null);
+  // Back from a report returns to the name form (still filled in).
+  useBackOverride(profile ? () => { setProfile(null); window.scrollTo({ top: 0 }); } : null, [!!profile]);
   // Result sections, Ask Divya and the About section fade up once as they scroll into view.
   useScrollReveal(
     pageRef,

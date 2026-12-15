@@ -89,7 +89,8 @@ describe("GunaMilanPanel", () => {
     expect(screen.getByTestId("vedic-details")).toHaveTextContent(/Depends on the missing birth details/);
     expect(screen.getByTestId("vedic-details")).toHaveTextContent(/No birth chart/);
     expect(screen.getByTestId("guna-table").querySelectorAll("tbody tr")).toHaveLength(8);
-    expect(document.body.textContent).not.toMatch(/%|unknown/i);
+    expect(document.body.textContent).not.toMatch(/unknown/i);
+    expect(document.body.textContent!.match(/\d+(–\d+)?%/g)).toEqual(["39–64%"]); // 14–23 of 36 Guna points, still a range
     fireEvent.click(screen.getByRole("button", { name: /add birth time and place/i }));
     expect(back).toHaveBeenCalled();
   });

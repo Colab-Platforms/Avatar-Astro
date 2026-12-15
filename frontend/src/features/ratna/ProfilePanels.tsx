@@ -1,5 +1,7 @@
 import type { RatnaResult } from "./types";
 import { rashiWithVedic } from "@/lib/rashiNames";
+import { useRatnaText } from "./ratnaText";
+import { formatLocalInstant } from "./format";
 
 const Row = ({ label, children, testId }: { label: string; children: React.ReactNode; testId?: string }) => (
   <li className="min-w-0 rounded-xl border border-[#54202e]/20 bg-[#FFF8F3] p-3" data-testid={testId}>
@@ -17,14 +19,10 @@ const Panel = ({ title, id, testId, children }: { title: string; id: string; tes
   </section>
 );
 
-const NOT_WITHOUT_TIME = [
-  "Lagna (Ascendant) and the twelve houses",
-  "The house placement of every planet and the Lagna lord",
-  "Which houses each planet rules, so functional benefic/malefic status",
-  "The exact Moon sign and nakshatra when the Moon changes sign that day, and the Vimshottari dasha start point",
-];
+const NOT_WITHOUT_TIME = ["lagna", "placement", "lordship", "moon"];
 
 export const ProfilePanels = ({ result }: { result: RatnaResult }) => {
+  const { t, g, r, n, lang } = useRatnaText();
   const { profile, panchang, birth } = result;
   const analysis = result.recommendation?.analysis;
   const unknownTime = result.status === "date_based";
@@ -33,124 +31,123 @@ export const ProfilePanels = ({ result }: { result: RatnaResult }) => {
   return (
     <div className="space-y-4 sm:space-y-5" data-testid="ratna-profile-panels">
       {profile && (
-        <Panel title="Personal profile" id="ratna-profile-h" testId="ratna-profile">
+        <Panel title={t("ratnaResult.profile.title")} id="ratna-profile-h" testId="ratna-profile">
           <ul className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 lg:grid-cols-4">
-            <Row label="Name">{profile.fullName}</Row>
-            <Row label="Gender">{profile.gender}</Row>
-            <Row label="Weight">{profile.weightKg != null ? `${profile.weightKg} kg` : "Not provided"}</Row>
-            <Row label="Birthplace">{birth.place}</Row>
+            <Row label={t("ratnaResult.profile.name")}>{profile.fullName}</Row>
+            <Row label={t("ratnaResult.profile.gender")}>{t(`ratnaResult.profile.genders.${profile.gender}`, { defaultValue: profile.gender })}</Row>
+            <Row label={t("ratnaResult.profile.weight")}>{profile.weightKg != null ? `${profile.weightKg} kg` : t("ratnaResult.chart.notProvided")}</Row>
+            <Row label={t("ratnaResult.chart.place")}>{birth.place}</Row>
           </ul>
         </Panel>
       )}
 
       {panchang && (
-        <Panel title="Panchang birth details" id="ratna-panchang-h" testId="ratna-panchang">
+        <Panel title={t("ratnaResult.panchang.title")} id="ratna-panchang-h" testId="ratna-panchang">
           <ul className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 lg:grid-cols-3">
-            <Row label="Vikram Samvat">{panchang.vikramSamvat}</Row>
-            <Row label="Hindu month (Masa)">
-              {panchang.masa.adhika ? "Adhika " : ""}
-              {panchang.masa.name} ({panchang.masa.hindi})
+            <Row label={t("ratnaResult.panchang.samvat")}>{panchang.vikramSamvat}</Row>
+            <Row label={t("ratnaResult.panchang.masa")}>
+              {panchang.masa.adhika ? r(`Adhika ${panchang.masa.name}`) : g("masa", panchang.masa.name)} ({panchang.masa.hindi})
             </Row>
-            <Row label="Paksha">{panchang.paksha === "shukla" ? "Shukla (शुक्ल)" : "Krishna (कृष्ण)"}</Row>
-            <Row label="Tithi" testId="panchang-tithi">
-              {panchang.tithi.name} ({panchang.tithi.hindi}) · {panchang.tithi.numberInPaksha} of{" "}
-              {panchang.paksha === "shukla" ? "Shukla" : "Krishna"}
+            <Row label={t("ratnaResult.panchang.paksha")}>{g("paksha", panchang.paksha === "shukla" ? "Shukla" : "Krishna")} ({panchang.paksha === "shukla" ? "शुक्ल" : "कृष्ण"})</Row>
+            <Row label={t("ratnaResult.panchang.tithi")} testId="panchang-tithi">
+              {g("tithi", panchang.tithi.name)} ({panchang.tithi.hindi}) · {panchang.tithi.numberInPaksha}/15
             </Row>
-            <Row label="Nakshatra">
-              {panchang.nakshatra.name}, pada {panchang.nakshatra.pada}
+            <Row label={t("ratnaResult.panchang.nakshatra")}>
+              {g("nakshatra", panchang.nakshatra.name)}, {t("ratnaText.pada", { n: panchang.nakshatra.pada })}
             </Row>
-            <Row label="Moon Rashi">{rashiWithVedic(panchang.moonRashi)}</Row>
-            <Row label="Yoga">{panchang.yoga}</Row>
-            <Row label="Karana">{panchang.karana}</Row>
-            <Row label="Vara (weekday)">{panchang.vara.name}</Row>
-            {panchang.sunrise && <Row label="Sunrise / sunset">{panchang.sunrise}{panchang.sunset ? ` / ${panchang.sunset}` : ""}</Row>}
-            <Row label="Birth time">{birth.timeOfBirth ?? "Unknown"}</Row>
+            <Row label={t("ratnaResult.chart.rashi")}>{rashiWithVedic(panchang.moonRashi)}</Row>
+            <Row label={t("ratnaResult.panchang.yoga")}>{g("yoga", panchang.yoga)}</Row>
+            <Row label={t("ratnaResult.panchang.karana")}>{g("karana", panchang.karana)}</Row>
+            <Row label={t("ratnaResult.panchang.weekday")}>{g("weekday", panchang.vara.name)}</Row>
+            {panchang.sunrise && <Row label={t("ratnaResult.panchang.sunTimes")}>{panchang.sunrise}{panchang.sunset ? ` / ${panchang.sunset}` : ""}</Row>}
+            <Row label={t("ratnaResult.chart.time")}>{birth.timeOfBirth ?? t("ratnaResult.chart.notProvided")}</Row>
           </ul>
           <p className="text-base text-[#805B58]" data-testid="panchang-convention">
-            Calendar convention: {panchang.convention.label}. {panchang.convention.note}
+            {t("ratnaResult.panchang.convention")}: {r(panchang.convention.label)}. {r(panchang.convention.note)}
           </p>
           {panchang.purnimantaMasa.name !== panchang.masa.name || panchang.purnimantaMasa.adhika !== panchang.masa.adhika ? (
             <p className="text-base text-[#805B58]" data-testid="panchang-purnimanta">
-              In the Purnimanta system this month is called{" "}
+              {t("ratnaResult.panchang.purnimanta")}{" "}
               <strong>
-                {panchang.purnimantaMasa.adhika ? "Adhika " : ""}
-                {panchang.purnimantaMasa.name} ({panchang.purnimantaMasa.hindi})
+                {panchang.purnimantaMasa.adhika ? r(`Adhika ${panchang.purnimantaMasa.name}`) : g("masa", panchang.purnimantaMasa.name)} ({panchang.purnimantaMasa.hindi})
               </strong>
-              .
             </p>
           ) : null}
           <p className="text-base text-[#805B58]">
-            Your tithi ran from <strong>{panchang.tithi.startLocal}</strong> to <strong>{panchang.tithi.endLocal}</strong>{" "}
-            (local time at your birthplace, {birth.timeZone}).
+            {t("ratnaResult.panchang.tithiSpan", {
+              from: formatLocalInstant(panchang.tithi.startUtc, birth.timeZone, panchang.tithi.startLocal, lang),
+              to: formatLocalInstant(panchang.tithi.endUtc, birth.timeZone, panchang.tithi.endLocal, lang),
+              zone: birth.timeZone,
+            })}
           </p>
-          {panchang.vara.note && <p className="text-sm text-[#805B58]">{panchang.vara.note}</p>}
+          {panchang.vara.note && <p className="text-sm text-[#805B58]">{r(panchang.vara.note)}</p>}
           {panchang.uncertain && (
             <div
               className="rounded-lg border border-[#B96F58]/60 bg-[#B96F58]/10 p-3 text-sm text-[#45232a]"
               data-testid="panchang-uncertain"
             >
-              <p className="font-semibold">Uncertain without an exact birth time</p>
+              <p className="font-semibold">{t("ratnaResult.panchang.uncertain")}</p>
               <ul className="mt-1 list-disc space-y-1 pl-5">
                 {panchang.uncertainties.map((u) => (
-                  <li key={u}>{u}</li>
+                  <li key={u}>{r(u)}</li>
                 ))}
               </ul>
             </div>
           )}
-          {panchang.notes.map((n) => (
-            <p key={n} className="text-sm text-[#805B58]">
-              {n}
+          {panchang.notes.map((x) => (
+            <p key={x} className="text-sm text-[#805B58]">
+              {r(x)}
             </p>
           ))}
         </Panel>
       )}
 
-      <Panel title="Rashi and Nakshatra" id="ratna-rashi-h" testId="ratna-rashi">
+      <Panel title={t("ratnaResult.rashi.title")} id="ratna-rashi-h" testId="ratna-rashi">
         {analysis ? (
           <ul className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 lg:grid-cols-4">
-            <Row label="Rashi (Moon sign)">{analysis.moon.sign}</Row>
-            <Row label="Nakshatra">
-              {analysis.moon.nakshatra}, pada {analysis.moon.pada}
+            <Row label={t("ratnaResult.chart.rashi")}>{g("rashi", analysis.moon.sign)}</Row>
+            <Row label={t("ratnaResult.chart.nakshatra")}>
+              {g("nakshatra", analysis.moon.nakshatra)}, {t("ratnaText.pada", { n: analysis.moon.pada })}
             </Row>
-            <Row label="Lagna (Ascendant)">
-              {analysis.lagna.sign} {analysis.lagna.degree}° · {analysis.lagna.nakshatra} pada {analysis.lagna.pada}
+            <Row label={t("ratnaResult.chart.lagna")}>
+              {g("rashi", analysis.lagna.sign)} {analysis.lagna.degree}° · {g("nakshatra", analysis.lagna.nakshatra)} {t("ratnaText.pada", { n: analysis.lagna.pada })}
             </Row>
-            <Row label="Current dasha">
+            <Row label={t("ratnaResult.chart.dasha")}>
               {analysis.dasha
-                ? `${analysis.dasha.mahadasha.lord} / ${analysis.dasha.antardasha.lord}`
-                : "Not calculated"}
+                ? `${n.planet(analysis.dasha.mahadasha.lord)} / ${n.planet(analysis.dasha.antardasha.lord)}`
+                : t("ratnaResult.source.none")}
             </Row>
           </ul>
         ) : (
           <p className="text-base text-[#805B58]">
             {moonStable
-              ? `The Moon stayed in ${moonStable.sign} (sidereal) throughout your birth date, but the nakshatra pada and dasha need an exact birth time.`
-              : "The Moon changed sign during your birth date, so your Rashi cannot be stated without an exact birth time. Nakshatra and dasha are not calculated."}
+              ? t("ratnaResult.rashi.stable", { sign: g("rashi", moonStable.sign) })
+              : t("ratnaResult.rashi.changed")}
             {panchang && !moonStable
-              ? ` At sunrise the Moon was in ${rashiWithVedic(panchang.moonRashi)} (${panchang.nakshatra.name}); treat this as uncertain.`
+              ? ` ${t("ratnaResult.rashi.atSunrise", { sign: rashiWithVedic(panchang.moonRashi), nakshatra: g("nakshatra", panchang.nakshatra.name) })}`
               : ""}
           </p>
         )}
       </Panel>
 
-      <Panel title="Calculation limitations" id="ratna-limits-h" testId="ratna-limitations">
+      <Panel title={t("ratnaResult.limits.title")} id="ratna-limits-h" testId="ratna-limitations">
         {unknownTime && (
           <div className="rounded-lg border border-[#B96F58]/60 bg-[#B96F58]/10 p-3 text-sm text-[#45232a]">
-            <p className="font-semibold">Birth time unknown: these are not calculated, and none is assumed.</p>
+            <p className="font-semibold">{t("ratnaResult.limits.unknownTime")}</p>
             <ul className="mt-1 list-disc space-y-1 pl-5">
-              {NOT_WITHOUT_TIME.map((t) => (
-                <li key={t}>{t}</li>
+              {NOT_WITHOUT_TIME.map((k) => (
+                <li key={k}>{t(`ratnaResult.limits.missing.${k}`)}</li>
               ))}
             </ul>
           </div>
         )}
         <ul className="list-disc space-y-1 pl-5 text-base text-[#805B58]">
           {result.method.limitations.map((l) => (
-            <li key={l}>{l}</li>
+            <li key={l}>{r(l)}</li>
           ))}
         </ul>
         {analysis && analysis.notCalculated.length > 0 && (
-          <p className="text-sm text-[#805B58]">Not calculated: {analysis.notCalculated.join("; ")}.</p>
+          <p className="text-sm text-[#805B58]">{t("ratnaResult.source.none")}: {analysis.notCalculated.map(r).join("; ")}.</p>
         )}
       </Panel>
     </div>
