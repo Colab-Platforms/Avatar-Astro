@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Flower2, User } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { GuruMessage } from "./types";
+import GuruFeedback from "./GuruFeedback";
 
 /** Turns **bold** into <strong> (used for the short section headings); everything else stays plain text. */
 function Inline({ text }: { text: string }) {
@@ -113,6 +114,9 @@ const GuruConversation = forwardRef<HTMLDivElement, GuruConversationProps>(
                 </div>
                 </motion.div>
               ))}
+              {msg.role === "guru" && typeof msg.content !== "string" && msg.content.basis && (
+                <GuruFeedback keys={msg.content.basis.keys ?? []} question={messages[i - 1]?.role === "user" ? textOf(messages[i - 1]) : ""} reply={textOf(msg)} />
+              )}
             </div>
           </motion.div>
         ))}

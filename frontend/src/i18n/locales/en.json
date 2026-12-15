@@ -882,6 +882,15 @@
       "cannotReach": "Could not reach the chat session service.",
       "reached": "Your daily astrology chat limit has been reached."
     },
+    "feedback": {
+      "up": "Helpful",
+      "down": "Not helpful",
+      "offTopic": "Off topic",
+      "notUseful": "Not useful",
+      "wrong": "Wrong",
+      "share": "Also send my message and this reply",
+      "send": "Send"
+    },
     "errors": {
       "network": "We couldn't reach Divya Margdarshak. Check your connection and try again.",
       "tooMany": "Too many messages. Please wait a minute and try again.",
@@ -5131,6 +5140,15 @@
       "linesTitle": "Major palm lines",
       "traditionalTitle": "Traditional interpretations",
       "noRules": "The confirmed details do not match a source rule available in this preview.",
+      "coinNotice": "Generating your reading uses AI and consumes coins from your wallet.",
+      "yourReadingTitle": "Your reading",
+      "readingLoading": "Writing your reading…",
+      "topUpToUnlock": "Top up your wallet to unlock your full written reading ({{coins}} coins).",
+      "topUp": "Top up coins",
+      "retry": "Try again",
+      "ai": {
+        "error": "Your reading could not be generated right now."
+      },
       "guidanceTitle": "Reflect on your reading",
       "guidance": "Pick one theme that feels relevant and consider a specific experience that supports it or challenges it.",
       "limitationsTitle": "Sources and limitations",
@@ -5912,10 +5930,6 @@
       "report": {
         "title": "Diagnosis & Remedy Report",
         "generated": "Generated: {{date}} · Divya Margdarshak",
-        "preparingPdf": "Preparing PDF...",
-        "downloadPdf": "Download PDF Report",
-        "downloadFullPdf": "Download Full PDF Report",
-        "pdfFailed": "PDF download failed. Please try again.",
         "sections": {
           "diagnosis": "Astrological Diagnosis",
           "forecast": "Forecast & Auspicious Dates",

@@ -22,3 +22,8 @@ export function dailyChatSeconds(): number {
 export function dailyChatTimerOn(): boolean {
   return process.env.DAILY_CHAT_TIMER?.trim().toLowerCase() !== "off";
 }
+
+/** Developer mode: the timer is switched off outside production, so AI Guru also asks for no credits. */
+export function guruDevMode(): boolean {
+  return !dailyChatTimerOn() && process.env.NODE_ENV !== "production";
+}

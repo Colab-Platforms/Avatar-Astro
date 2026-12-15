@@ -65,7 +65,10 @@ Code: `backend/src/utils/chatScreening.ts`.
 
 ### Step 2: daily time limit
 
-Five minutes a day (India time), set in `backend/src/config/dailyChatLimit.ts`. No environment setting changes it.
+Only for users without credits: five minutes a day (India time), set in `backend/src/config/dailyChatLimit.ts`
+(`DAILY_CHAT_SECONDS` changes the length, `DAILY_CHAT_TIMER=off` removes it on a developer machine,
+and outside production AI Guru then asks for no credits either). A user whose wallet
+covers one message has no time limit and is billed the `chat.guru` price per reply; a reply on the free timer is not charged.
 
 ### Step 3: calendar
 
@@ -81,11 +84,15 @@ Only the **latest message** is searched. Only **published** entries are read. Tw
 1. **By theme.** The message is matched to themes (work, anxiety, fear, grief, money, relationship and others) using
    English, Hinglish and Hindi cue words. Entries with those themes score higher.
 2. **By meaning** (when `KB_EMBEDDINGS=on`). The message is turned into a list of numbers (a vector) by
-   `baai/bge-m3` through OpenRouter, and compared with the vector of each published entry (cosine similarity).
-   Entries below `KB_MIN_SIMILARITY` (0.43) are ignored.
+   `qwen/qwen3-embedding-8b` through OpenRouter, and compared with the vector of each published entry (cosine similarity).
+   Entries below `KB_MIN_SIMILARITY` (0.38) are ignored.
 
-Order of results: astrology rules matching the user's chart facts, then entries close in meaning, then theme matches.
-If nothing fits, nothing is returned. If the embedding call fails or takes over 2.5 seconds, theme search is used alone.
+Meaning is the main method: passages need no themes to be found. A shared theme only lifts a passage that is already
+close in meaning (+0.02). Without embeddings, a passage with no themes cannot be found.
+
+Order of results: astrology rules matching the user's chart facts, then entries close in meaning. Themes alone are used
+only when nothing is close enough (closest first), or for entries that have no vector yet. One source supplies at most 3
+entries, so a large book cannot crowd out the others. If nothing fits, nothing is returned. If the embedding call fails or takes over 4 seconds, theme search is used alone.
 
 The Guru takes up to **3 Bhagavad Gita verses and 1 story**. If the knowledge base returns none, or cannot be reached,
 the small built-in list in `frontend/src/lib/guruScripture.ts` is used instead.
@@ -93,8 +100,9 @@ the small built-in list in `frontend/src/lib/guruScripture.ts` is used instead.
 Vectors are stored in an ordinary array column (`kb_entries.embedding`) and compared in the server. No vector database
 is used; that is enough for a few thousand entries. Published entries are cached for 60 seconds.
 
-The cutoff 0.43 was measured on 24 made-up questions: 17 of 18 on-topic questions had a right entry in the top 3,
-and 2 of 6 off-topic questions also returned something. Measure again when content or the model changes.
+The model and cutoff were chosen on 16 sample questions against the 701 Gita verses, with no labels: a fitting verse
+was in the top 3 for 12 of them (2 with `baai/bge-m3`). Fitting verses scored about 0.42 to 0.55, unrelated requests
+under 0.37. The sample is small and the expected verses were picked by hand: measure again when content or model changes.
 
 ### Step 5: birth chart (only with "Use my birth chart")
 
@@ -201,9 +209,39 @@ flowchart LR
   P -->|any edit| D
 ```
 
+**Asking by number.** A Gita verse asked for by number ("chapter 2 verse 47", "BG 18.66", "अध्याय 6 श्लोक 5") is looked up
+directly and placed first, because search by meaning cannot read numbers.
+
+**Relevance check (AI Guru only, off unless `KB_RERANK=on`).** Closeness in meaning finds a similar topic, not always an answer. The Guru takes up to
+20 candidates and one extra Groq call marks each as direct, nearby or neither. Direct passages lead. If there are none, no
+verse number is offered and the reply does not claim a book answers the question. If the call fails, search order is used.
+
+
 - Reviewing needs a reviewer name. Publishing also needs a source licence.
 - Editing returns an entry to draft and keeps the earlier wording in its history.
 - Publishing creates the search vector. A verse whose Sanskrit no longer matches its checksum is held back.
+
+### Whole books
+
+Admin, Knowledge base, Sources: open a source that has a licence recorded.
+
+1. Upload the book as a PDF with selectable text, plain text or HTML (scans are not read; Sanskrit from a PDF is
+   left out unless you tick to keep it). Verses must start with `1.` or end with `(1)`; chapters need a heading such as
+   `BOOK II` or `SECOND DISCOURSE`. The screen shows the counts and missing numbers before anything is saved.
+2. **Label verses** (optional): the model adds a plain meaning, themes and situations. The source translation is kept unchanged in
+   `translation`. It runs in batches and can be run again. Books can be published without it. To label a published
+   book later: unpublish, label, publish again.
+3. **Show 20 random entries** and compare them with the book.
+4. **Publish book** with your name. Verse numbers missing from the book are listed. Search vectors are created. **Unpublish book** returns every entry to draft.
+
+Only Gita verses are quoted with numbers. Passages from other books are named by book only. Books with three-level
+numbering (such as Upanishad 1.2.3) are not split correctly yet.
+
+### Ratings
+
+Users rate Guru replies (`guru_feedback`). After 5 users rate a passage it moves slightly up or down in search (at most
+0.03). The model is not trained. Disliked replies are listed under Refused replies; message text is kept only if the user
+chose to send it.
 
 ### Admin screen (`/admin/knowledge`)
 
@@ -260,8 +298,8 @@ Environment (see `backend/.env.example`; never commit `.env`):
 | `GROQ_API_KEY`, `GROQ_MODEL` | Guru, Karma, Shloka, screening |
 | `OPENROUTER_API_KEY` | Life Path and embeddings |
 | `KB_EMBEDDINGS` | `on` to search by meaning |
-| `KB_EMBEDDING_MODEL` | `baai/bge-m3` |
-| `KB_MIN_SIMILARITY` | `0.43` |
+| `KB_EMBEDDING_MODEL` | `qwen/qwen3-embedding-8b` |
+| `KB_MIN_SIMILARITY` | `0.38` |
 | `OPEN_METEO_API_KEY` | Place search in production |
 
 From `backend/`:
@@ -273,6 +311,7 @@ npm run test:knowledge
 npm run test:calculations
 ```
 
+Migrations `20261214120000` (book fields) and `20261214130000` (ratings) are needed for book import and ratings.
 Migrations for the knowledge base: `20261204120000`, `20261205120000`, `20261206120000`. Check that all three are
 applied to the database in use. Without the third, editing an entry, history and refused replies fail.
 `20261211120000_add_inner_voice_state` adds the Inner Voice tables; without it the Karma page, daily reading and Guru

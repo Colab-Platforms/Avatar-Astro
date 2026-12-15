@@ -25,12 +25,12 @@ export async function voiceReply(req: Request, res: Response) {
   let billed = null as Awaited<ReturnType<typeof reserveToolExecution>> | null;
   const deps: VoiceDeps = {
     screen: (msg, last) => screenAndQueue(userId, msg, last),
-    // Same free daily timer as the AI Guru chat, then billing (charged only when a price for chat.voice is switched on).
+    // Same rule as the AI Guru chat: the free daily timer without credits, billing (when chat.voice has a price) with them.
     admit: async () => {
-      const session = await consumeDailyChatSession(userId, new Date());
+      const session = await consumeDailyChatSession(userId, new Date(), TOOL_KEYS.CHAT_VOICE);
       if (!session.allowed) return { ok: false, code: "LIMIT", detail: session };
       try {
-        billed = await reserveToolExecution(userId, TOOL_KEYS.CHAT_VOICE, executionId);
+        if (session.charge) billed = await reserveToolExecution(userId, TOOL_KEYS.CHAT_VOICE, executionId);
       } catch (err) {
         if (err instanceof ApiError) return { ok: false, code: "BILLING", detail: err.message };
         throw err;
@@ -44,6 +44,8 @@ export async function voiceReply(req: Request, res: Response) {
   try {
     const out = await answerVoice(parsed, deps);
     if (!out.ok) {
+      // One line for every failed reply, so the cause can be read from the server log. No message text is logged.
+      console.error("[voice] reply failed:", out.code, "language", lang, out.code === "BILLING" ? out.detail : "");
       if (billed && !billed.skip) await releaseToolExecution(executionId, "FAILED").catch(() => {});
       if (out.code === "LIMIT") {
         return res.status(429).json({ success: false, code: "DAILY_CHAT_LIMIT_REACHED", message: "Your daily AI astrology chat limit has been reached.", data: out.detail });
@@ -56,7 +58,7 @@ export async function voiceReply(req: Request, res: Response) {
     return res.json(result);
   } catch (err: any) {
     if (billed && !billed.skip) await releaseToolExecution(executionId, "FAILED").catch(() => {});
-    console.error("Voice reply error:", err?.name ?? err?.message);
+    console.error("[voice] reply error:", err?.name, err?.code ?? "", err?.name === "Error" ? err?.message : "");
     return res.status(502).json({ success: false, code: "UNAVAILABLE" });
   }
 }

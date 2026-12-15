@@ -12,21 +12,20 @@ export interface LifeAreaInsightsProps {
 }
 
 const cardStyle: CSSProperties = {
-  background: "rgba(255, 248, 243, 0.85)",
-  border: "1px solid rgba(84, 32, 46, 0.16)",
+  background: "#FFF8F3",
+  border: "1px solid rgba(84, 32, 46, 0.22)",
   borderRadius: 16,
+  boxShadow: "0 2px 14px rgba(84, 32, 46, 0.06)",
   padding: "28px 24px",
 };
 
 const sectionTitle: CSSProperties = {
-  fontFamily: "'DM Sans', system-ui, sans-serif",
-  fontSize: "clamp(20px,3.2vw,24px)",
-  color: "#45232a",
-  fontWeight: 700,
-  textAlign: "center",
-  textTransform: "uppercase",
-  marginBottom: 24,
-  letterSpacing: "0.03em",
+  fontFamily: "Cinzel, Georgia, serif",
+  fontSize: "clamp(18px,2.6vw,23px)",
+  color: "#54202e",
+  fontWeight: 600,
+  marginBottom: 16,
+  letterSpacing: "0.01em",
 };
 
 export default function LifeAreaInsights({ zodiac, name, lifePath }: LifeAreaInsightsProps) {

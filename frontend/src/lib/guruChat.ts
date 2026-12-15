@@ -20,6 +20,7 @@ export interface GuruBasis {
   story?: string;
   calendar?: string;
   chartFacts: string[];
+  keys?: string[];
 }
 
 export interface GuruTurn {
@@ -33,6 +34,24 @@ export interface GuruTurn {
 }
 
 export class GuruChatError extends Error {}
+
+export interface GuruRating {
+  rating: 1 | -1;
+  reason?: "off-topic" | "not-useful" | "wrong";
+  keys: string[];
+  question?: string;
+  reply?: string;
+}
+
+/** A thumbs up or down on one reply. Throws when it could not be saved. */
+export async function rateGuruReply(rating: GuruRating): Promise<void> {
+  const res = await authedFetch(`${API_BASE_URL}/inner-voice/guru/feedback`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(rating),
+  });
+  if (!res.ok) throw new GuruChatError(i18n.t("guru.errors.unavailable"));
+}
 
 export interface GuruAsk {
   message: string;

@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import prisma from "@root/prisma.js";
 import { consumeToolUse, getToolLimit, refundToolUse } from "../../services/toolLimits.js";
+import { guruDevMode } from "../../config/dailyChatLimit.js";
 import { getExecutionId, releaseToolExecution, reserveToolExecution, settleToolExecution } from "../payment/toolBilling.service.js";
 import { TOOL_KEYS } from "../payment/toolKeys.js";
 import { ApiError } from "../../utils/ApiError.js";
@@ -194,8 +195,8 @@ export async function guruReport(req: Request, res: Response) {
   const executionId = getExecutionId(req);
   let billed: Awaited<ReturnType<typeof reserveToolExecution>> | null = null;
   try {
-    billed = await reserveToolExecution(userId, TOOL_KEYS.REPORT_GURU, executionId);
-    if (billed.alreadySettled) return res.json(billed.execution!.resultPayload);
+    if (!guruDevMode()) billed = await reserveToolExecution(userId, TOOL_KEYS.REPORT_GURU, executionId);
+    if (billed?.alreadySettled) return res.json(billed.execution!.resultPayload);
   } catch (err) {
     await giveBack();
     if (err instanceof ApiError) return res.status(err.statusCode).json({ success: false, code: "BILLING", error: err.message });
