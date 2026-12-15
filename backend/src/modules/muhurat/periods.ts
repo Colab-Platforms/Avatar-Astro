@@ -51,3 +51,41 @@ export const periodsFor = (weekdayIndex: number, rise: Date, set: Date): DayPeri
 };
 
 export const inPeriod = (t: Date, p: Period): boolean => t >= p.start && t < p.end;
+
+/* ---------------- Choghadiya ---------------- */
+
+/**
+ * Choghadiya: the daytime (sunrise to sunset) and the night (sunset to next sunrise) are each cut into eight equal parts. The first
+ * daytime part takes the weekday's own name; the rest follow the fixed cycle below. The night begins at a fixed point per weekday and
+ * follows its own cycle. Amrit, Shubh and Labh are favourable; Char is neutral; Rog, Kaal and Udveg are unfavourable.
+ */
+const DAY_CYCLE = ["Udveg", "Chal", "Labh", "Amrit", "Kaal", "Shubh", "Rog"] as const;
+const NIGHT_CYCLE = ["Shubh", "Amrit", "Chal", "Rog", "Kaal", "Labh", "Udveg"] as const;
+/** Index into the cycle at which each weekday's first part falls (Sunday first). */
+const DAY_START = [0, 3, 6, 2, 5, 1, 4] as const;
+const NIGHT_START = [0, 2, 4, 6, 1, 3, 5] as const;
+
+export type ChoghadiyaName = (typeof DAY_CYCLE)[number] | (typeof NIGHT_CYCLE)[number];
+export interface ChoghadiyaPart { name: ChoghadiyaName; favourable: boolean; period: "day" | "night"; start: Date; end: Date }
+
+const FAVOURABLE = new Set<string>(["Amrit", "Shubh", "Labh"]);
+
+export const choghadiyaFor = (weekdayIndex: number, rise: Date, set: Date, nextRise: Date | null): ChoghadiyaPart[] => {
+  const out: ChoghadiyaPart[] = [];
+  const dayLen = (set.getTime() - rise.getTime()) / 8;
+  for (let i = 0; i < 8; i++) {
+    const name = DAY_CYCLE[(DAY_START[weekdayIndex] + i) % 7];
+    out.push({ name, favourable: FAVOURABLE.has(name), period: "day", start: new Date(rise.getTime() + i * dayLen), end: new Date(rise.getTime() + (i + 1) * dayLen) });
+  }
+  if (nextRise) {
+    const nightLen = (nextRise.getTime() - set.getTime()) / 8;
+    for (let i = 0; i < 8; i++) {
+      const name = NIGHT_CYCLE[(NIGHT_START[weekdayIndex] + i) % 7];
+      out.push({ name, favourable: FAVOURABLE.has(name), period: "night", start: new Date(set.getTime() + i * nightLen), end: new Date(set.getTime() + (i + 1) * nightLen) });
+    }
+  }
+  return out;
+};
+
+/** Local solar noon: the midpoint of sunrise and sunset. */
+export const solarNoon = (rise: Date, set: Date): Date => new Date((rise.getTime() + set.getTime()) / 2);

@@ -150,7 +150,7 @@ const FamilyPage = () => {
           <div style={{ maxWidth: 780, margin: '0 auto' }}>
             <div className="flex items-center justify-center gap-3 mb-5">
               <div style={{ height: 1, width: 56, background: 'linear-gradient(to right, transparent, #FFF8F3)' }} />
-              <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.32em', color: '#54202e', textTransform: 'uppercase' }}>✦ Live Celebrations ✦</p>
+              <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.32em', color: '#54202e', textTransform: 'uppercase' }}>Live Celebrations</p>
               <div style={{ height: 1, width: 56, background: 'linear-gradient(to left, transparent, #FFF8F3)' }} />
             </div>
 

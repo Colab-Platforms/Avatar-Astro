@@ -33,12 +33,35 @@ export const GROUP_LABEL: Record<EventGroup, string> = {
 
 export type Confidence = "consensus" | "general";
 
+/** The one convention this engine implements. The request names it and the result states it; any other is refused, never silently mixed. */
+export const CONVENTIONS = [
+  {
+    id: "drik-lahiri-amanta",
+    label: "Drik Ganita · Lahiri (Chitrapaksha) ayanamsa · Amanta months",
+    note: "Positions of the Sun and Moon are calculated astronomically (Drik) and reckoned sidereally with the Lahiri ayanamsa. Lunar months are Amanta (they end at the new moon). The Vedic day runs from local sunrise to the next local sunrise.",
+  },
+] as const;
+export const DEFAULT_CONVENTION: string = CONVENTIONS[0].id;
+
 export interface EventRule {
   id: EventId;
   label: string;
   group: EventGroup;
   /** One line shown on the event card. */
   summary: string;
+  /** The tradition this rule profile belongs to. A profile is never blended with another. */
+  tradition: string;
+  /**
+   * MANDATORY vs PREFERRED. A mandatory condition removes a time outright; everything else only ranks windows that already clear
+   * the mandatory ones.
+   *   tithi:     the `tithis.allowed` list is a gate (otherwise it only ranks; Rikta tithis and Amavasya are always gates).
+   *   nakshatra: the `nakshatras` lists are a gate (otherwise they only rank, and `restricted.nakshatras` is the gate).
+   */
+  mandatory: { tithi: boolean; nakshatra: boolean };
+  /** Always excluded for this event, whatever the preferred lists say. A weekday here is excluded outright. */
+  restricted: { nakshatras: string[]; weekdays: number[] };
+  /** Where traditions are known to differ, or the list has not been checked against a primary text. */
+  reviewNotes: string[];
   confidence: Confidence;
   /** What the rules for this event rest on. Shown in Calculation details. */
   basis: string;
@@ -82,6 +105,15 @@ export const UNIVERSAL = {
   /** Classical combustion limits, in degrees from the Sun, for a planet moving direct. */
   astaDegrees: { Venus: 10, Jupiter: 11 },
   periods: ["Rahu Kalam", "Yamaganda", "Gulika Kalam"],
+  /** Tithis (within a paksha) the Muhurta texts commonly call favourable: used for ranking only. */
+  favourableTithis: [2, 3, 5, 7, 10, 11, 13],
+  /**
+   * Ugra (Bharani, Magha, Purva Phalguni, Purva Ashadha, Purva Bhadrapada) and Tikshna (Ardra, Ashlesha, Jyeshtha, Mula) nakshatras:
+   * the Muhurta classes unsuited to gentle or lasting beginnings. Excluded for events whose nakshatra list is only a preference.
+   */
+  harshNakshatras: ["Bharani", "Magha", "Purva Phalguni", "Purva Ashadha", "Purva Bhadrapada", "Ardra", "Ashlesha", "Jyeshtha", "Mula"],
+  /** Choghadiya that are favourable (ranking only). */
+  favourableChoghadiya: ["Amrit", "Shubh", "Labh"],
 } as const;
 
 /** Nakshatra groups in the Muhurta classification (Dhruva/Sthira, Chara, Kshipra/Laghu, Mridu/Maitra). */
@@ -95,7 +127,18 @@ export const NAK = {
 const STD_TITHIS = [2, 3, 5, 7, 10, 11, 13];
 const NO_ASTA: EventRule["avoid"]["asta"] = [];
 
-const mk = (r: Omit<EventRule, "limitations"> & { limitations?: string[] }): EventRule => ({ limitations: [], ...r });
+const TRADITION = "North-Indian Muhurta Chintamani conventions (Amanta)";
+type RuleInput = Omit<EventRule, "limitations" | "tradition" | "mandatory" | "restricted" | "reviewNotes"> & Partial<Pick<EventRule, "limitations" | "mandatory" | "restricted" | "reviewNotes">>;
+const mk = (r: RuleInput): EventRule => ({
+  limitations: [], tradition: TRADITION, mandatory: { tithi: false, nakshatra: false }, restricted: { nakshatras: [...UNIVERSAL.harshNakshatras], weekdays: [] }, reviewNotes: [], ...r,
+});
+const STRICT = { tithi: true, nakshatra: true };
+const NO_RESTRICTED = { nakshatras: [] as string[], weekdays: [] as number[] };
+const VIVAH_REVIEW = [
+  "Weekday: lists differ. Tuesday, Saturday and Sunday are ranked lower here, not excluded, because published Panchang marriage dates include them.",
+  "The nakshatra and tithi lists are a common consensus, but Mula and Magha are accepted by some traditions only. South Indian, Bengali and Gujarati lists differ.",
+  "The lagna (ascendant) is shown for each window but is not used to include or exclude a time.",
+];
 
 const WEDDING_BASIS =
   "Eleven nakshatras (Rohini, Mrigashira, Magha, Uttara Phalguni, Hasta, Swati, Anuradha, Mula, Uttara Ashadha, Uttara Bhadrapada, Revati), tithis 2, 3, 5, 7, 10, 11 and 13, and the weekdays Monday, Wednesday, Thursday and Friday, the common Vivah Muhurta lists. Tuesday, Saturday and Sunday are left out; Mula and Magha are listed by some traditions and not others.";
@@ -104,6 +147,7 @@ const LAGNA_NOTE = "The ascendant (lagna) is not evaluated, so the window is a d
 export const EVENTS: EventRule[] = [
   mk({
     id: "marriage", label: "Marriage Muhurat", group: "personal", summary: "Vivah: a suitable day and time for the wedding.",
+    mandatory: STRICT, restricted: NO_RESTRICTED, reviewNotes: VIVAH_REVIEW,
     confidence: "consensus", basis: WEDDING_BASIS,
     nakshatras: { best: ["Rohini", "Mrigashira", "Uttara Phalguni", "Uttara Ashadha", "Uttara Bhadrapada", "Revati"], good: ["Magha", "Hasta", "Swati", "Anuradha", "Mula"] },
     tithis: { allowed: STD_TITHIS }, weekdays: { best: [1, 4, 5], ok: [3] }, shuklaPreferred: true,
@@ -112,6 +156,7 @@ export const EVENTS: EventRule[] = [
   }),
   mk({
     id: "engagement", label: "Engagement Muhurat", group: "personal", summary: "Sagai / Vagdana: the betrothal ceremony.",
+    mandatory: STRICT, restricted: NO_RESTRICTED, reviewNotes: VIVAH_REVIEW,
     confidence: "general", basis: "No separate classical list was found for engagement, so it follows the Vivah lists and seasonal restrictions above. " + WEDDING_BASIS,
     nakshatras: { best: ["Rohini", "Mrigashira", "Uttara Phalguni", "Uttara Ashadha", "Uttara Bhadrapada", "Revati"], good: ["Magha", "Hasta", "Swati", "Anuradha", "Mula"] },
     tithis: { allowed: STD_TITHIS }, weekdays: { best: [1, 4, 5], ok: [3] }, shuklaPreferred: true,
@@ -136,6 +181,7 @@ export const EVENTS: EventRule[] = [
   }),
   mk({
     id: "mundan", label: "Mundan Muhurat", group: "personal", summary: "First haircut ceremony (Chudakarana).",
+    mandatory: STRICT, restricted: NO_RESTRICTED, reviewNotes: ["The child’s age, birth nakshatra and the parents’ charts are not checked. Southern traditions use different tithi and month rules."],
     confidence: "general", basis: "Follows the general Muhurta conventions for childhood samskaras, with the seasonal restrictions used for other samskaras (Kharmas, Adhika, Chaturmas) and the combustion of Jupiter and Venus.",
     nakshatras: { best: [...NAK.swift, ...NAK.gentle], good: NAK.movable as unknown as string[] },
     tithis: { allowed: STD_TITHIS }, weekdays: { best: [4, 5], ok: [1, 3] }, shuklaPreferred: true,
@@ -144,6 +190,7 @@ export const EVENTS: EventRule[] = [
   }),
   mk({
     id: "griha-pravesh", label: "Griha Pravesh Muhurat", group: "home", summary: "House-warming: first entry into a new home.",
+    mandatory: STRICT, restricted: NO_RESTRICTED, reviewNotes: ["Tithi and nakshatra lists are the common consensus; the best months and the Apoorva/Dwandwaha distinction vary by region.", "Weekday is ranked, not excluded."],
     confidence: "consensus", basis: "Fixed and gentle nakshatras (Rohini, the three Uttaras, Mrigashira, Chitra, Anuradha, Revati) rank first; Pushya, Hasta, Dhanishta and Shatabhisha are also accepted. Tithis 2, 3, 5, 7, 10, 11, 13; Monday, Wednesday, Thursday, Friday. Kharmas, Adhika, Chaturmas, and the combustion of Jupiter and Venus are avoided.",
     nakshatras: { best: [...NAK.fixed, ...NAK.gentle], good: ["Pushya", "Hasta", "Dhanishta", "Shatabhisha"] },
     tithis: { allowed: STD_TITHIS }, weekdays: { best: [1, 4, 5], ok: [3] }, shuklaPreferred: true,

@@ -651,7 +651,7 @@ function DiagnosisReport({report,onSaveMantra,userName,onAskFollowUp}){
           {(report.forecast.favorableDates?.length>0||report.forecast.avoidDates?.length>0)&&(
             <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:16}}>
               {report.forecast.favorableDates?.length>0&&<div><div style={{fontSize:10,letterSpacing:2,textTransform:"uppercase",fontFamily:"'DM Sans', system-ui, sans-serif",color:"rgba(47,107,58,.6)",marginBottom:8}}>✓ {t("innerVoice.chat.report.favorableDays")}</div><div className="ivc-date-tags">{report.forecast.favorableDates.map((d,i)=><span key={i} className="ivc-fav-date">{d}</span>)}</div></div>}
-              {report.forecast.avoidDates?.length>0&&<div><div style={{fontSize:10,letterSpacing:2,textTransform:"uppercase",fontFamily:"'DM Sans', system-ui, sans-serif",color:"rgba(155,44,29,.6)",marginBottom:8}}>⚠ {t("innerVoice.chat.report.avoidDecisions")}</div><div className="ivc-date-tags">{report.forecast.avoidDates.map((d,i)=><span key={i} className="ivc-avoid-date">{d}</span>)}</div></div>}
+              {report.forecast.avoidDates?.length>0&&<div><div style={{fontSize:10,letterSpacing:2,textTransform:"uppercase",fontFamily:"'DM Sans', system-ui, sans-serif",color:"rgba(155,44,29,.6)",marginBottom:8}}>{t("innerVoice.chat.report.avoidDecisions")}</div><div className="ivc-date-tags">{report.forecast.avoidDates.map((d,i)=><span key={i} className="ivc-avoid-date">{d}</span>)}</div></div>}
             </div>
           )}
         </ReportCard>
@@ -666,7 +666,7 @@ function DiagnosisReport({report,onSaveMantra,userName,onAskFollowUp}){
       )}
 
       {report.spiritualInsight&&(
-        <ReportCard color="c-spirit" icon="✨" label={t("innerVoice.chat.report.sections.insight")}>
+        <ReportCard color="c-spirit" icon="" label={t("innerVoice.chat.report.sections.insight")}>
           {report.spiritualInsight.currentPhase&&<div className="ivc-insight-phase">{report.spiritualInsight.currentPhase}</div>}
           {report.spiritualInsight.phaseDescription&&<p className="ivc-insight-desc">{report.spiritualInsight.phaseDescription}</p>}
           <div className="ivc-insight-items">
@@ -717,7 +717,7 @@ function DiagnosisReport({report,onSaveMantra,userName,onAskFollowUp}){
           </div>
           {report.puja.materials?.length>0&&<div className="ivc-puja-materials">{report.puja.materials.map((m,i)=><span key={i} className="ivc-mat-tag">🌸 {m}</span>)}</div>}
           {report.puja.procedure&&<div className="ivc-puja-procedure">{report.puja.procedure}</div>}
-          {report.puja.benefits&&<div className="ivc-puja-benefit">✨ {report.puja.benefits}</div>}
+          {report.puja.benefits&&<div className="ivc-puja-benefit">{report.puja.benefits}</div>}
         </ReportCard>
       )}
 
@@ -769,7 +769,7 @@ function DiagnosisReport({report,onSaveMantra,userName,onAskFollowUp}){
           )}
           <div className="ivc-karma-cols">
             <div><div className="ivc-karma-col-title pos">✅ {t("innerVoice.chat.report.positive")}</div>{report.karmaScore.positive?.map((p,i)=><div key={i} className="ivc-karma-item"><span className="ivc-karma-dot dot-pos"/>{p}</div>)}</div>
-            <div><div className="ivc-karma-col-title neg">⚠️ {t("innerVoice.chat.report.improve")}</div>{report.karmaScore.negative?.map((n,i)=><div key={i} className="ivc-karma-item"><span className="ivc-karma-dot dot-neg"/>{n}</div>)}</div>
+            <div><div className="ivc-karma-col-title neg">{t("innerVoice.chat.report.improve")}</div>{report.karmaScore.negative?.map((n,i)=><div key={i} className="ivc-karma-item"><span className="ivc-karma-dot dot-neg"/>{n}</div>)}</div>
           </div>
         </ReportCard>
       )}
@@ -1253,7 +1253,7 @@ export default function InnerVoiceChat(){
                 <div className="ivc-report-empty-sub">{t("innerVoice.chat.report.emptyBody")}</div>
                 <div style={{display:"flex",gap:12,flexWrap:"wrap",justifyContent:"center",marginTop:8}}>
                   <button className="ivc-report-start-btn" onClick={()=>setActiveTab("consultation")}>💬 {t("innerVoice.chat.report.startConsultation")}</button>
-                  {readyForDiagnosis&&<button className="ivc-report-start-btn" style={{background:"linear-gradient(135deg,rgba(84, 32, 46,.25),rgba(84, 32, 46,.18))",borderColor:"rgba(84, 32, 46,.5)"}} onClick={generateReport}>✨ {t("innerVoice.chat.report.generateNow")}</button>}
+                  {readyForDiagnosis&&<button className="ivc-report-start-btn" style={{background:"linear-gradient(135deg,rgba(84, 32, 46,.25),rgba(84, 32, 46,.18))",borderColor:"rgba(84, 32, 46,.5)"}} onClick={generateReport}>{t("innerVoice.chat.report.generateNow")}</button>}
                 </div>
               </div>
             )}

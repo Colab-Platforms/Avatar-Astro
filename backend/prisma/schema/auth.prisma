@@ -82,6 +82,7 @@ model User {
   chatFreeTrialUsages ChatFreeTrialUsage[]
   chatFreeAllowance   ChatFreeAllowance?
   signupBonusGrant    SignupBonusGrant?
+  dashaEntitlements   DashaEntitlement[]
 
   @@index([email])
   @@index([isActive])

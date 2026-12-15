@@ -46,7 +46,7 @@ describe("Daily Horoscope page", () => {
     const top = screen.getByTestId("landing-top");
     expect(top.className).toMatch(/lg:grid-cols-\[minmax\(0,1.5fr\)_minmax\(0,1fr\)\]/);
     const [card, streak] = Array.from(top.children);
-    expect(card).toBe(screen.getByTestId("profile-header"));
+    expect(card.firstElementChild).toBe(screen.getByTestId("profile-header"));
     expect(streak).toBe(screen.getByTestId("streak-panel"));
   });
 

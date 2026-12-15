@@ -1,9 +1,10 @@
-import { ArrowLeft, Menu } from "lucide-react";
+import { Menu } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import LotusOm from "./LotusOm";
 import LanguageSelector from "@/components/LanguageSelector";
-import { getFallback, hasPreviousAppEntry } from "@/components/BackButton";
+import { getFallback, hasPreviousAppEntry } from "@/components/backNavigation";
+import { BACK_PILL_CLASS, BackArrow } from "@/components/BackPill";
 
 interface GuruTopHeaderProps {
   onOpenSidebar: () => void;
@@ -33,9 +34,9 @@ const GuruTopHeader = ({ onOpenSidebar }: GuruTopHeaderProps) => {
         type="button"
         onClick={goBack}
         aria-label={t("guru.header.goBack")}
-        className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#54202e]/25 px-2.5 py-2 text-sm sm:px-3 text-[#54202e] transition-colors hover:border-[#B96F58] hover:bg-[#54202e]/5"
+        className={`${BACK_PILL_CLASS} !px-3 sm:!px-4`}
       >
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        <BackArrow />
         <span className="hidden sm:inline">{t("common.back")}</span>
       </button>
       <div className="flex min-w-0 items-center gap-2.5" data-testid="guru-header">

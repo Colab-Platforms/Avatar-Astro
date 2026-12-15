@@ -237,7 +237,7 @@ Source line counts (largest): `BirthChart.tsx` 2018, `CompatibilityChecker.tsx` 
 | `solar-system-app/` | JS, Node | Express static server, Auth0 config files, vanilla JS (`script.js`, `drawer.js`) | `server.js` / `scripts/build-static.js` |
 | `api/tts.ts`, `frontend/api/tts.ts` | TS (Vercel serverless) | – | deployed by Vercel only if a project is rooted there [UNKNOWN] |
 
-Tooling artefacts that are not product features: `lovable-tagger` (Lovable scaffold), `rollup-plugin-visualizer` (**`open: true` — a browser tab opens on every build/dev start**), `components.json` (shadcn), `bun.lockb` alongside `package-lock.json` (two lockfiles).
+Tooling artefacts that are not product features: `rollup-plugin-visualizer` (**`open: true` — a browser tab opens on every build/dev start**), `components.json` (shadcn), `bun.lockb` alongside `package-lock.json` (two lockfiles).
 
 #### 3. Backend inventory (`backend/src`)
 
@@ -1026,7 +1026,7 @@ Only the admin area is guarded. All readings, the AI Guru, catalogues and Darsha
 * Dead/legacy: `lib/api.ts` (non-Darshan methods hit nonexistent endpoints), `hooks/useApi.ts`, `hooks/useChartChat.ts`, unused guards, `VITE_GEMINI_API_KEY` type, `frontend/public/` solar copy and duplicate `(1)` files, large commented-out blocks in `BirthChart.tsx` (~1060 lines), `CompatibilityChecker.tsx`, `ZodiacDetail.tsx`.
 * Nominatim called straight from browsers (`searchPlaces`) — usage-policy risk.
 * Darshan SSE not resynced after reconnect.
-* `vite.config.ts` includes `rollup-plugin-visualizer` with `open:true` (opens a browser on build) and `lovable-tagger` in dev.
+* `vite.config.ts` includes `rollup-plugin-visualizer` with `open:true` (opens a browser on build).
 * Only test: `src/test/example.test.ts` (`expect(true).toBe(true)`).
 
 #### 9. Not inspected in depth

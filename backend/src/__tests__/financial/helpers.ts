@@ -48,6 +48,7 @@ export async function cleanup(ctx: Pick<Ctx, "prisma" | "DOM" | "SLUG">) {
   const ids: string[] = (await prisma.user.findMany({ where: { email: { endsWith: ctx.DOM } }, select: { id: true } })).map((u: any) => u.id);
   if (ids.length) {
     await prisma.paymentRefund.deleteMany({ where: { paymentOrder: { userId: { in: ids } } } });
+    await prisma.dashaEntitlement.deleteMany({ where: { userId: { in: ids } } }); // FK to payment_orders (NoAction)
     await prisma.paymentOrder.deleteMany({ where: { userId: { in: ids } } });
     await prisma.toolExecution.deleteMany({ where: { userId: { in: ids } } });
   }

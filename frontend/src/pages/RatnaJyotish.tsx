@@ -195,7 +195,7 @@ const RatnaJyotish = () => {
 
     if (outcome.kind === "ok") {
       saveResult(outcome.result);
-      navigate("/ratna-jyotish/result", { state: { result: outcome.result } });
+      navigate("/ratna-jyotish/result", { state: { result: outcome.result, fromForm: true } });
     } else {
       setApiError(
         (outcome.error as Error)?.message ||
@@ -208,7 +208,7 @@ const RatnaJyotish = () => {
   return (
     <>
       {loading && <RatnaLoader />}
-      <section className="mx-auto w-full max-w-[1560px] px-4 pb-6 pt-[100px] sm:px-6 lg:px-10 lg:pt-[108px]" aria-hidden={loading}>
+      <section className="mx-auto w-full max-w-[1560px] px-4 pb-6 pt-[148px] sm:px-6 lg:px-10 lg:pt-[136px]" aria-hidden={loading}>
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,55fr)_minmax(0,45fr)] lg:gap-8 xl:gap-12">
         {/* ── Intro + gemstone collage (about 40%) ── */}
         <header className="relative">
@@ -218,7 +218,7 @@ const RatnaJyotish = () => {
               <RatnaEmblem size={48} className="h-10 w-10 shrink-0 sm:h-12 sm:w-12" />
               <span aria-hidden="true" className="h-[3px] w-12 rounded-full bg-[#B96F58]" />
             </div>
-            <span className="mt-0 inline-block rounded-full bg-[#F5DCD0] px-4 py-1.5 text-[0.8rem] font-semibold uppercase tracking-[0.08em] text-[#54202E]">Ratna Jyotish</span>
+            <p className="mt-0 font-home-serif text-xl font-semibold tracking-[0.01em] text-[#8E4F43] sm:text-2xl">Ratna Jyotish</p>
             <h1 className="mt-2 font-home-serif text-[clamp(1.6rem,2.45vw,2.6rem)] font-semibold leading-[1.15] lg:whitespace-nowrap tracking-[0.015em] text-[#54202e]">Discover Your Lucky Gemstone</h1>
             <p className="mt-2 max-w-xl text-[1.125rem] leading-snug text-[#722E40]">Explore traditional gemstone guidance based on your Kundali.</p>
 

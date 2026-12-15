@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Astra&family=Iceland&family=Cinzel:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600;700&family=Lato:ital,wght@0,300;0,400;0,700;1,300&family=DM+Sans:wght@400;500;600;700&family=Uncial+Antiqua&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Astra&family=Iceland&family=Cinzel:wght@400;600;700;900&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600;700&family=Lato:ital,wght@0,300;0,400;0,700;1,300&family=DM+Sans:wght@400;500;600;700&family=Uncial+Antiqua&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -1239,6 +1239,26 @@ body.home-light-body { background: #FCEAE1; }
 .home-light nav .font-display,
 .home-light nav .font-body { font-family: "DM Sans", system-ui, sans-serif; letter-spacing: 0.01em; }
 .home-light nav a[href="/"].group .font-display { font-family: "Uncial Antiqua", Georgia, serif; letter-spacing: 0.04em; }
+
+/* ── Homepage header: a floating, translucent burgundy bar over the hero painting (the other routes keep the full-width bar) ── */
+.home-light nav.navbar-gerua.navbar-float {
+  top: 12px; left: clamp(8px, 1.4vw, 28px); right: clamp(8px, 1.4vw, 28px);
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(96, 32, 56, 0.86), rgba(66, 20, 38, 0.8));
+  border-color: rgba(232, 192, 120, 0.3);
+  box-shadow: 0 12px 32px rgba(54, 16, 32, 0.34), inset 0 1px 0 rgba(255, 226, 170, 0.14);
+  backdrop-filter: blur(10px) saturate(1.2);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  transition: top 250ms ease, left 250ms ease, right 250ms ease, border-radius 250ms ease, box-shadow 250ms ease, border-color 250ms ease;
+}
+/* Scrolled: attached to the top edge, full width. The height and the burgundy glass stay as they are. */
+.home-light nav.navbar-gerua.navbar-float.is-docked {
+  top: 0; left: 0; right: 0; border-radius: 0;
+  border-width: 1px 0; border-top-color: transparent;
+  box-shadow: 0 8px 22px rgba(54, 16, 32, 0.3);
+}
+@media (prefers-reduced-motion: reduce) { .home-light nav.navbar-gerua.navbar-float { transition: none; } }
+nav.navbar-gerua.navbar-float a[href="/"].group span.font-home-serif { color: #efcf8f; text-transform: uppercase; letter-spacing: 0.07em; text-shadow: 0 0 12px rgba(239, 207, 143, 0.35); }
 
 /* ── Gerua navbar ──
    Applied to the shared <nav> on every route. Only the bar and its own controls are

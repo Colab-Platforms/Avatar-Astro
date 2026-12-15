@@ -1,3 +1,4 @@
+import { useBackOverride } from "@/context/NavigationContext";
 import { useState, useEffect, useRef } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useGlossary } from "@/i18n/glossary";
@@ -410,6 +411,8 @@ export default function InnerVoiceDashboard() {
     if (used) setPrefilled(true);
   });
   const [editing, setEditing] = useState(false); // reopen the profile form after it has been saved once
+  // While the saved answers are being edited, Back closes the editor instead of leaving the dashboard.
+  useBackOverride(editing && profile ? () => { setEditing(false); window.scrollTo({ top: 0 }); } : null, [editing, !!profile]);
   const [history, setHistory] = useState<ScoreEntry[]>([]);
   const [today,setToday]=useState(()=>localDateKey());
   const [done, setDone] = useState<string[]>([]);

@@ -24,7 +24,7 @@ Source line counts (largest): `BirthChart.tsx` 2018, `CompatibilityChecker.tsx` 
 | `solar-system-app/` | JS, Node | Express static server, Auth0 config files, vanilla JS (`script.js`, `drawer.js`) | `server.js` / `scripts/build-static.js` |
 | `api/tts.ts`, `frontend/api/tts.ts` | TS (Vercel serverless) | – | deployed by Vercel only if a project is rooted there [UNKNOWN] |
 
-Tooling artefacts that are not product features: `lovable-tagger` (Lovable scaffold), `rollup-plugin-visualizer` (**`open: true` — a browser tab opens on every build/dev start**), `components.json` (shadcn), `bun.lockb` alongside `package-lock.json` (two lockfiles).
+Tooling artefacts that are not product features: `rollup-plugin-visualizer` (**`open: true` — a browser tab opens on every build/dev start**), `components.json` (shadcn), `bun.lockb` alongside `package-lock.json` (two lockfiles).
 
 ## 3. Backend inventory (`backend/src`)
 
