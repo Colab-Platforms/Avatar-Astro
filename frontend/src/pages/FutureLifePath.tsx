@@ -1,3 +1,4 @@
+import { useBackOverride } from "@/context/NavigationContext";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import i18n from "@/i18n";
@@ -133,6 +134,7 @@ export default function FutureLifePath() {
   const [error, setError] = useState("");
   const [retryable, setRetryable] = useState(false); // true when the request itself failed, so the same details can be sent again
   const [result, setResult] = useState<LifePathResult | null>(null);
+  useBackOverride(result ? () => { setResult(null); window.scrollTo({ top: 0 }); } : null, [!!result]);
   const [published, setPublished] = useState<{ focus: string; verse: Awaited<ReturnType<typeof publishedScriptureForFocus>> } | null>(null);
   useEffect(() => {
     if (!result) return;

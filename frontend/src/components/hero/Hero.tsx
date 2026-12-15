@@ -1,10 +1,11 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Tx from "@/i18n/Tx";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import { useReducedMotion } from "framer-motion";
 import { useFeatureFlags } from "@/lib/featureFlags";
 import { FEATURES } from "@/data/featureCatalog";
+import HeroScene from "@/components/hero/HeroScene";
 
 /** First section under the hero — the Astrology Tools block on this page. */
 const NEXT_SECTION_ID = "astrology-tools";
@@ -17,25 +18,17 @@ const NEXT_SECTION_ID = "astrology-tools";
 const Hero = () => {
   const { isPathDisabled } = useFeatureFlags();
   const reduceMotion = useReducedMotion();
-  const artRef = useRef<HTMLDivElement>(null);
 
-  // As the page scrolls, the artwork fades and drifts a little (never the text). One rAF per frame, passive listener.
+  // The moving parts of the scene pause while the hero is off screen.
+  const sectionRef = useRef<HTMLElement>(null);
+  const [visible, setVisible] = useState(true);
   useEffect(() => {
-    const el = artRef.current;
-    if (!el || reduceMotion) return;
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const h = el.offsetHeight || window.innerHeight;
-      const p = Math.min(1, Math.max(0, window.scrollY / (h * 0.9)));
-      el.style.opacity = String(1 - p * 0.75);
-      el.style.transform = `translate3d(0, ${(p * 36).toFixed(1)}px, 0) scale(${(1 + p * 0.03).toFixed(3)})`;
-    };
-    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { window.removeEventListener("scroll", onScroll); if (frame) cancelAnimationFrame(frame); el.style.opacity = ""; el.style.transform = ""; };
-  }, [reduceMotion]);
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const scrollToNext = (e: React.MouseEvent<HTMLElement>) => {
     const el = document.getElementById(NEXT_SECTION_ID);
@@ -47,27 +40,14 @@ const Hero = () => {
 
   return (
     <section
-      className="relative isolate flex w-full flex-col overflow-hidden bg-transparent lg:min-h-[max(620px,calc(100svh-2rem))]"
+      ref={sectionRef}
+      className={`relative isolate -mt-8 flex w-full flex-col overflow-hidden bg-transparent lg:min-h-[max(640px,100svh)] ${visible ? "" : "hs-paused"}`}
       aria-label="Introduction"
     >
       {/* ── Artwork ─────────────────────────────────────────────── */}
-      {/* hero-wave: the artwork ends in a soft wave that flows into the page instead of a straight edge */}
-      <div ref={artRef} className="hero-wave relative order-first h-[min(62vw,360px)] w-full shrink-0 overflow-hidden lg:absolute lg:inset-0 lg:-z-10 lg:h-auto">
-        <div className="hero-art" aria-hidden="true">
-          <div className="hero-art-inner">
-            <img
-              src="/images/hero/mybhagya-hero-base.webp"
-              alt=""
-              width={1672}
-              height={941}
-              decoding="async"
-              {...{ fetchpriority: "high" }}
-              className="block h-full w-full"
-            />
-            {/* the zodiac wheel only: its line-work cut from the artwork (the photo underneath has the static wheel smoothed away), turning slowly */}
-            <div className="hero-wheel" />
-          </div>
-        </div>
+      {/* hero-wave (mobile only): the band ends in a soft wave that flows into the page */}
+      <div className="hero-wave hs-box relative order-first h-[min(112vw,560px)] w-full shrink-0 overflow-hidden lg:absolute lg:inset-0 lg:-z-10 lg:h-auto">
+        <HeroScene still={!!reduceMotion} />
         {/* desktop: cream wash on the copy side only */}
         <div
           aria-hidden="true"
@@ -83,33 +63,33 @@ const Hero = () => {
       </div>
 
       {/* ── Copy ────────────────────────────────────────────────── */}
-      <div className="container relative mx-auto flex flex-1 flex-col justify-center px-4 pb-16 pt-6 md:px-6 lg:pb-28 lg:pt-24">
-        <div className="hl-rise max-w-[640px] lg:max-w-[min(60vw,860px)]">
-          <h1 className="hl-serif t-hero mb-5 text-home-ink lg:mb-7 lg:whitespace-nowrap">
+      <div className="container relative mx-auto flex flex-1 flex-col justify-center px-4 pb-14 pt-4 md:px-6 lg:pb-24 lg:pt-28">
+        <div className="hl-rise max-w-[640px] lg:max-w-[min(56vw,820px)]">
+          <div className="hero-om" aria-hidden="true"><span>ॐ</span></div>
+          <h1 className="hero-display mb-5 text-[clamp(2rem,1.3rem+2.9vw,3.5rem)] lg:mb-7 lg:whitespace-nowrap">
             <span className="block"><Tx k="home.hero.line1" /></span>
             <span className="block"><Tx k="home.hero.line2" /></span>
-            <span className="block text-home-rose"><Tx k="home.hero.line3" /></span>
+            <em className="block"><Tx k="home.hero.line3" /></em>
           </h1>
 
-          <p className="mb-6 max-w-[34rem] font-home-sans t-lead text-home-muted lg:mb-7">
+          <p className="hero-lead mb-7 max-w-[34rem] font-home-sans text-[1.02rem] leading-relaxed lg:mb-8 lg:text-[1.08rem]">
             <Tx k="home.hero.body" />
           </p>
 
           <div className="flex flex-col gap-3 sm:flex-row">
-            <a href={`#${NEXT_SECTION_ID}`} onClick={scrollToNext} className="hl-btn group w-full sm:w-auto">
+            <a href={`#${NEXT_SECTION_ID}`} onClick={scrollToNext} className="hero-cta group w-full sm:w-auto">
+              <Sparkles className="hero-cta-icon h-4 w-4" aria-hidden="true" />
               <Tx k="home.hero.cta" />
               <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
             </a>
             {!isPathDisabled(FEATURES.guru.path) && (
-              <Link to={FEATURES.guru.path} className="hl-btn-ghost w-full sm:w-auto">
+              <Link to={FEATURES.guru.path} className="hero-cta-ghost w-full sm:w-auto">
                 <Tx k="home.hero.tryGuru" values={{ name: FEATURES.guru.name }} def={`Try ${FEATURES.guru.name}`} />
               </Link>
             )}
           </div>
-
         </div>
       </div>
-
     </section>
   );
 };

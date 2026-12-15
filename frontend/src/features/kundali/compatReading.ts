@@ -3,7 +3,8 @@
  * person's sidereal Moon / Venus sign) into plain-language text. Nothing here calculates astronomy and nothing is estimated.
  *
  * Rules (documented so the output is consistent and auditable):
- *  - The headline number is the unchanged Ashtakoota total out of 36. No other score or percentage is created.
+ *  - The headline number is the unchanged Ashtakoota total out of 36. The screen may also show that same total as a share of
+ *    36 (a percentage of Guna points, never a chance of success). No other score is created.
  *  - Each "relationship strength" is a QUALITATIVE level (strong / steady / growing) from the share of points earned in a fixed
  *    set of Kootas (AREAS below), using the same 0.75 / 0.4 cut-offs the earlier panel used. No numbers are shown for them.
  *  - Affection profiles come only from each person's Moon sign (what they need to feel emotionally secure) and Venus sign (how

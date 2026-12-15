@@ -1,0 +1,153 @@
+/* The shared navigation dropdown look: Astrology Seva, Inner Voice, Books & Mantras and the language list all use it.
+   The navbar's shared dropdown rules use !important, so the panel and item overrides here have to as well. */
+
+/* ---- Opening and closing ---- */
+.seva-panel {
+  position: relative;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-8px) scale(0.985);
+  transform-origin: top center;
+  /* closing: quick, and hidden only once it has faded */
+  transition: opacity 160ms ease-in, transform 160ms ease-in, visibility 0s linear 160ms;
+}
+.seva-panel.is-open {
+  visibility: visible;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
+}
+nav.navbar-gerua [role="menu"].seva-panel {
+  background: linear-gradient(165deg, #fffcf8 0%, #fff6ee 55%, #fceee8 100%) !important;
+  border: 1px solid rgba(199, 154, 75, 0.38) !important;
+  box-shadow: 0 2px 6px rgba(84, 32, 46, 0.08), 0 22px 48px -12px rgba(84, 32, 46, 0.32) !important;
+}
+.seva-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #c79a4b 22%, #9c2f57 50%, #c79a4b 78%, transparent);
+}
+
+/* ---- Desktop items ---- */
+nav.navbar-gerua [role="menu"].seva-panel [role="menuitem"].seva-item {
+  display: flex;
+  min-width: 0;
+  min-height: 3.25rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid transparent !important;
+  border-radius: 0.8rem;
+  color: #45232a;
+  transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1), transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+nav.navbar-gerua [role="menu"].seva-panel [role="menuitem"].seva-item[aria-current="page"] {
+  background: #fbe6dc !important;
+  border-color: rgba(156, 47, 87, 0.3) !important;
+  box-shadow: inset 3px 0 0 #9c2f57;
+  color: #54202e;
+}
+nav.navbar-gerua [role="menu"].seva-panel [role="menuitem"].seva-item:focus-visible {
+  background: #fff !important;
+  border-color: rgba(199, 154, 75, 0.55) !important;
+  color: #7d2347;
+  outline: 2px solid #9c2f57;
+  outline-offset: -2px;
+  transform: translateX(3px);
+}
+/* Hover only where there is a real pointer, so a tap on a touch screen never leaves an entry stuck highlighted. */
+@media (hover: hover) {
+  nav.navbar-gerua [role="menu"].seva-panel [role="menuitem"].seva-item:hover {
+    background: #fff !important;
+    border-color: rgba(199, 154, 75, 0.55) !important;
+    box-shadow: 0 6px 16px -8px rgba(84, 32, 46, 0.35);
+    color: #7d2347;
+    transform: translateX(3px);
+  }
+  .seva-item:hover .seva-icon { background: #54202e; border-color: #54202e; color: #f4d9a6; transform: scale(1.06); }
+  .seva-item:hover .seva-arrow { opacity: 1; transform: translateX(0); }
+  .seva-item:hover .seva-secondary { color: #9c2f57; }
+}
+
+.seva-icon {
+  display: inline-flex;
+  flex: none;
+  width: 2.15rem;
+  height: 2.15rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(199, 154, 75, 0.45);
+  border-radius: 0.65rem;
+  background: #fceae1;
+  color: #9c2f57;
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.seva-item:focus-visible .seva-icon { background: #54202e; border-color: #54202e; color: #f4d9a6; }
+.seva-label { min-width: 0; flex: 1; font-size: 0.875rem; font-weight: 600; line-height: 1.35; white-space: normal; overflow-wrap: anywhere; }
+/* The dot and the secondary name stay together on one line; the panel is wide enough that this rarely needs to move down. */
+.seva-secondary { display: inline-block; font-weight: 400; color: #805b58; transition: color 200ms ease; white-space: nowrap; }
+@media (max-width: 639px) { .seva-secondary { white-space: normal; } }
+.seva-arrow {
+  flex: none;
+  color: #9c2f57;
+  opacity: 0;
+  transform: translateX(-5px);
+  transition: opacity 200ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.seva-item:focus-visible .seva-arrow,
+.seva-item[aria-current="page"] .seva-arrow { opacity: 1; transform: translateX(0); }
+
+/* indic.css keeps the whole desktop bar on one line for Indian scripts; inside this menu long names must wrap instead. */
+html[data-indic] nav [role="menu"].seva-panel .seva-label,
+html[data-indic] nav [role="menu"].seva-panel .seva-label .seva-secondary { white-space: normal !important; overflow-wrap: anywhere; word-break: normal; }
+
+/* ---- Language list (same panel, items and motion; it is mounted on open, so it animates in) ---- */
+@keyframes seva-pop { from { opacity: 0; transform: translateY(-8px) scale(0.985); } to { opacity: 1; transform: none; } }
+nav.navbar-gerua ul.seva-listbox,
+ul.seva-listbox {
+  background: linear-gradient(165deg, #fffcf8 0%, #fff6ee 55%, #fceee8 100%);
+  border: 1px solid rgba(199, 154, 75, 0.38);
+  box-shadow: 0 2px 6px rgba(84, 32, 46, 0.08), 0 22px 48px -12px rgba(84, 32, 46, 0.32);
+  transform-origin: top right;
+  animation: seva-pop 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.seva-listbox .seva-option {
+  border: 1px solid transparent;
+  transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms cubic-bezier(0.22, 1, 0.36, 1), transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.seva-listbox .seva-option:focus-visible { background: #fff; border-color: rgba(199, 154, 75, 0.55); outline: 2px solid #9c2f57; outline-offset: -2px; transform: translateX(3px); }
+@media (hover: hover) {
+  .seva-listbox .seva-option:hover:not(:disabled) { background: #fff; border-color: rgba(199, 154, 75, 0.55); box-shadow: 0 6px 16px -8px rgba(84, 32, 46, 0.35); transform: translateX(3px); }
+}
+.seva-listbox .seva-option[aria-current="true"] { background: #fbe6dc; border-color: rgba(156, 47, 87, 0.3); box-shadow: inset 3px 0 0 #9c2f57; }
+
+/* ---- Mobile accordion (on the burgundy sheet) ---- */
+.seva-mobile-item {
+  display: flex;
+  min-height: 2.75rem; /* 44px touch target */
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.3rem 0.5rem;
+  border-radius: 0.65rem;
+  color: #fff4ec;
+  transition: background-color 200ms ease;
+}
+.seva-mobile-item:active { background: rgba(255, 244, 236, 0.14); }
+.seva-mobile-item[aria-current="page"] { background: rgba(217, 163, 143, 0.18); color: #f4c9b8; }
+.seva-mobile-item .seva-icon { width: 1.9rem; height: 1.9rem; background: rgba(255, 244, 236, 0.08); border-color: rgba(217, 163, 143, 0.4); color: #e9bda9; }
+.seva-mobile-item .seva-label { font-weight: 500; }
+.seva-mobile-item .seva-secondary { color: #d9b7ac; }
+.seva-mobile-item .seva-arrow { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .seva-panel,
+  .seva-panel.is-open { transform: none; transition: none; }
+  nav.navbar-gerua [role="menu"].seva-panel [role="menuitem"].seva-item,
+  nav.navbar-gerua [role="menu"].seva-panel [role="menuitem"].seva-item:hover,
+  nav.navbar-gerua [role="menu"].seva-panel [role="menuitem"].seva-item:focus-visible { transform: none; transition: none; }
+  ul.seva-listbox, .seva-listbox .seva-option, .seva-listbox .seva-option:hover, .seva-listbox .seva-option:focus-visible { animation: none; transform: none; transition: none; }
+  .seva-icon, .seva-item:hover .seva-icon, .seva-arrow, .seva-secondary, .seva-mobile-item { transform: none; transition: none; }
+}

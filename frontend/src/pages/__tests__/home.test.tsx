@@ -80,11 +80,11 @@ describe("homepage content and structure", () => {
     expect(screen.queryByText("Featured")).toBeNull(); // the old Featured carousel is gone
   }, 15000);
 
-  it("hero: static artwork (no video), the approved copy, real destinations and no eyebrow or scroll prompt", () => {
+  it("hero: layered artwork (decorative, no video), the approved copy, real destinations and no eyebrow or scroll prompt", () => {
     const { container } = renderAt("/");
     const h1 = screen.getByRole("heading", { level: 1 });
     expect(h1.textContent).toBe("Discover Clarity,Align Your Energy,Create a Better Tomorrow");
-    expect(screen.getByText("Create a Better Tomorrow").className).toContain("text-home-rose");
+    expect(screen.getByText("Create a Better Tomorrow").closest("em")).not.toBeNull(); // the italic rose-gold last line
     expect(screen.queryByText(/YOUR PERSONAL ASTROLOGY/)).toBeNull();
     expect(screen.getByText(/Get accurate astrology insights, personalised guidance/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Explore Astrology Seva/ })).toHaveAttribute("href", "#astrology-tools");
@@ -93,12 +93,14 @@ describe("homepage content and structure", () => {
     for (const t of ["Happy Users", "Languages", "Countries", "50,000+", "13+", "60+"]) expect(screen.queryByText(t)).toBeNull();
     expect(screen.queryByText(/Scroll to explore/)).toBeNull();
     const hero = h1.closest("section")!;
-    expect(hero.querySelector("video")).toBeNull();
-    expect(container.querySelector("video")).toBeNull();
-    // the artwork is the decorative local hero image, hidden from assistive tech
-    const art = hero.querySelector("img[src='/images/hero/mybhagya-hero-base.webp']")!;
-    expect(art).not.toBeNull();
-    expect(art.closest("[aria-hidden='true']")).not.toBeNull();
+    // no video: the woman is never animated
+    expect(container.querySelectorAll("video")).toHaveLength(0);
+    // the artwork is the decorative local hero scene, hidden from assistive tech: still painting, wheel layer and cloud layers
+    for (const file of ["mybhagya-hero-base.webp", "mybhagya-wheel.png"]) {
+      const art = hero.querySelector(`img[src='/images/hero/${file}']`)!;
+      expect(art, file).not.toBeNull();
+      expect(art.closest("[aria-hidden='true']")).not.toBeNull();
+    }
     expect(container.querySelector("#astrology-tools")).not.toBeNull();
   }, 15000);
 
@@ -396,7 +398,7 @@ describe("site-wide light theme scoping", () => {
     const items = within(seva).getAllByRole("menuitem");
     expect(items.map((a) => a.textContent)).toEqual([
       "Tarot Prediction", "Daily Horoscope", "Janma Kundali", "Love Compatibility",
-      "Hasta Rekha (Palmistry)", "Ratna Jyotish (Lucky Gemstone)", "Namank Jyotish (Lucky Name)", "Baby Name Jyotish", "Lucky Vehicle Number", "Muhurat Finder",
+      "Hasta Rekha · Palmistry", "Ratna Jyotish · Lucky Gemstone", "Namank Jyotish · Lucky Name", "Baby Name Jyotish", "Lucky Vehicle Number", "Muhurat Finder",
     ]);
     expect(items[7]).toHaveAttribute("href", "/baby-name-jyotish");
     expect(items[8]).toHaveAttribute("href", "/lucky-vehicle-number");

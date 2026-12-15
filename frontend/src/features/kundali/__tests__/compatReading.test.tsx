@@ -4,6 +4,7 @@ import GunaMilanPanel from "../GunaMilanPanel";
 import CompatibilityReading, { fallbackName } from "../CompatibilityReading";
 import { AREAS, AREA_ORDER, areaShare, buildPartialReading, buildReading, elementMatch, summaryText } from "../compatReading";
 import PartialReading from "../PartialReading";
+import { gunaPercent } from "../ReadingLayout";
 import { kundaliApi } from "../api";
 import { setLanguage } from "@/i18n";
 import { RASHI_NAMES } from "@/lib/rashiNames";
@@ -86,7 +87,11 @@ describe("CompatibilityReading", () => {
     expect(screen.getByTestId("cr-affection")).toHaveTextContent(/cannot say who loves more/);
     for (const id of AREA_ORDER) expect(screen.getByTestId(`cr-area-${id}`)).toBeInTheDocument();
     expect(screen.getByTestId("cr-guidance")).toBeInTheDocument();
-    expect(document.body.textContent).not.toMatch(/%/);
+    // The only percentage is the Guna share (22 of 36); no person gets one and nothing claims who loves more.
+    expect(document.body.textContent!.match(/\d+%/g)).toEqual(["61%"]);
+    expect(screen.getByTestId("cr-percent")).toHaveTextContent("61%");
+    expect(screen.getByTestId("cr-percent-meaning")).toHaveTextContent(/not the chance of a successful relationship/);
+    expect(screen.getByTestId("cr-affection")).not.toHaveTextContent(/%|shows more love|loves more than/i);
   });
 
   it("sections appear in the required order", () => {
@@ -179,6 +184,29 @@ describe("buildPartialReading: missing birth time or place", () => {
     const r = buildPartialReading(res(36, 36, (i) => [maxes[i], maxes[i]]), "Asha", "Ravi");
     expect(r.strengths.every((a) => a.level !== null)).toBe(true);
   });
+});
+
+describe("the Guna percentage is only the share of 36 points", () => {
+  const person = (timeGiven: boolean, placeGiven: boolean) => ({ timeGiven, placeGiven, moonSigns: ["Leo"], nakshatras: ["Magha"], venusSign: null, chart: null, mangal: null });
+
+  it("rounds an exact score and keeps a range as a range", () => {
+    expect([gunaPercent(18), gunaPercent(24), gunaPercent(30), gunaPercent(0), gunaPercent(36)]).toEqual(["50%", "67%", "83%", "0%", "100%"]);
+    expect(gunaPercent(17.5, 19)).toBe("49–53%");
+  });
+
+  for (const [label, time, place] of [["no birth time", false, true], ["no birthplace", true, false], ["neither", false, false]] as const) {
+    it(`${label}: shows the score and percentage as ranges, with no midpoint`, () => {
+      const res = {
+        mode: "partial" as const, a: person(time, place), b: person(true, true), total: { min: 17.5, max: 19, of: 36 as const },
+        kootas: NAMES.map((koota, i) => ({ koota, max: MAX[i], low: 0, high: MAX[i] })), doshas: [], mangalVerdict: null, limitations: [],
+      };
+      render(<PartialReading res={res} names={["Asha", "Ravi"]} swapped={false} onAddDetails={() => {}} />);
+      expect(screen.getByTestId("cr-percent")).toHaveTextContent("49–53%");
+      expect(screen.getByTestId("cr-bond")).toHaveTextContent("17.5–19 out of 36");
+      expect(document.body.textContent).not.toMatch(/(?<!–)\b51%|18\.25/);
+      expect(screen.getByTestId("cr-profile-1")).toHaveTextContent(/Depends on the missing birth details/); // no Venus sign: said, not guessed
+    });
+  }
 });
 
 describe("the results reading is fully translated in every locale", () => {

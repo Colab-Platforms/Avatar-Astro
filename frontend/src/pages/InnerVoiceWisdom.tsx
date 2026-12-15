@@ -1,3 +1,4 @@
+import { useBackOverride } from "@/context/NavigationContext";
 import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import FeatureFaq from "@/components/FeatureFaq";
@@ -221,6 +222,8 @@ export default function InnerVoiceWisdom() {
     try { return JSON.parse(localStorage.getItem("iv_shlokas") || "[]"); } catch { return []; }
   });
   const [viewingSaved, setViewingSaved] = useState(null);
+  // Back from a shloka returns to the question (what was typed is kept).
+  useBackOverride(result || viewingSaved ? () => { setResult(null); setViewingSaved(null); window.scrollTo({ top: 0 }); } : null, [!!result, !!viewingSaved]);
 
   useEffect(() => {
     const s = document.createElement("style");

@@ -1,3 +1,4 @@
+import { useBackOverride } from "@/context/NavigationContext";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Car } from "lucide-react";
@@ -16,6 +17,9 @@ export default function LuckyVehicleNumber() {
   const [error, setError] = useState("");
   const [shown, setShown] = useState<{ profile: VehicleProfileResult; query: VehicleQuery } | null>(null);
   const run = useRef(0);
+  // The form stays mounted (hidden) behind the results, so Back returns to it as it was filled in; "start again" gives a fresh one.
+  const [formKey, setFormKey] = useState(0);
+  useBackOverride(shown ? () => { setShown(null); window.scrollTo({ top: 0 }); } : null, [!!shown]);
 
   const submit = async (v: VehicleFormValues) => {
     if (busy) return;
@@ -68,18 +72,19 @@ export default function LuckyVehicleNumber() {
         )}
       </header>
 
-      {shown ? (
+      {shown && (
         <>
           <VehicleResults profile={shown.profile} query={shown.query} />
           <div className="mt-10 text-center">
-            <button type="button" onClick={() => { setShown(null); window.scrollTo({ top: 0 }); }} className="rounded-full border border-[#54202e]/40 px-8 py-3 text-sm uppercase tracking-widest text-[#54202e] hover:bg-[#54202e]/10">
+            <button type="button" onClick={() => { setShown(null); setFormKey((k) => k + 1); window.scrollTo({ top: 0 }); }} className="rounded-full border border-[#54202e]/40 px-8 py-3 text-sm uppercase tracking-widest text-[#54202e] hover:bg-[#54202e]/10">
               ✦ {t("common.startAgain")}
             </button>
           </div>
         </>
-      ) : (
-        <VehicleForm onSubmit={submit} busy={busy} serverError={error} />
       )}
+      <div key={formKey} hidden={!!shown}>
+        <VehicleForm onSubmit={submit} busy={busy} serverError={error} />
+      </div>
     </div>
   );
 }
