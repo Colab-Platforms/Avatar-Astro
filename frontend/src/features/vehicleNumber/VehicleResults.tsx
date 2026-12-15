@@ -4,7 +4,7 @@ import i18n from "@/i18n";
 import { useGlossary } from "@/i18n/glossary";
 import { rashiWithVedic } from "@/lib/rashiNames";
 import { useTranslation } from "react-i18next";
-import { ChevronDown, Heart, Plus, Star, X } from "lucide-react";
+import { Heart, Plus, X } from "lucide-react";
 import { birthNumberWorking, lifePathWorking, PLANET_BY_DIGIT, reduceNumber, themeFor } from "@/lib/numerology";
 import NumberCard, { LABEL_STYLE, reducedText } from "./NumberCard";
 import NumberPlate from "./NumberPlate";
@@ -15,13 +15,13 @@ import { useVehicleFavourites } from "./favourites";
 import { VEHICLE_TYPE_LABEL, type VehicleProfileResult, type VehicleQuery } from "./types";
 
 const heading = { fontFamily: "'Astra','Cinzel',Georgia,serif" } as const;
-const FIRST = 5;
+const FIRST = 3; // the first three recommendations are shown prominently; the rest follow below
 const MAX_COMPARE = 3;
-const GRID = "grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3";
+const GRID = "grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3";
 
-const SectionTitle = ({ id, children, sub }: { id: string; children: React.ReactNode; sub?: string }) => (
+const SectionTitle = ({ id, children, sub, upper }: { id: string; children: React.ReactNode; sub?: string; upper?: boolean }) => (
   <div className="mb-5 text-center">
-    <h2 id={id} className="text-2xl font-bold text-[#45232a] sm:text-3xl" style={heading}>{children}</h2>
+    <h2 id={id} className={`text-2xl font-bold text-[#45232a] sm:text-3xl ${upper ? "uppercase tracking-wide" : ""}`} style={heading}>{children}</h2>
     <span aria-hidden="true" className="mx-auto mt-2 block h-0.5 w-16 rounded-full bg-gradient-to-r from-transparent via-[#B96F58] to-transparent" />
     {sub && <p className="mx-auto mt-2 max-w-2xl text-sm italic text-[#805B58]">{sub}</p>}
   </div>
@@ -84,7 +84,7 @@ function ComparePanel({ entries, onRemove, onAdd }: { entries: Entry[]; onRemove
           <div className="min-w-0 flex-1">
             <label htmlFor="veh-cmp-add" className="sr-only">{t("vehicle.compare.addLabel")}</label>
             <input id="veh-cmp-add" value={text} maxLength={20} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} placeholder={t("vehicle.compare.addPlaceholder")} className="w-full rounded-xl border border-[#54202e]/25 bg-white/70 px-4 py-2.5 text-[15px] text-[#45232a] outline-none focus:border-[#54202e]" />
-            {err && <p role="alert" className="mt-1 text-sm text-[#9B2C1D]">⚠ {err}</p>}
+            {err && <p role="alert" className="mt-1 text-sm text-[#9B2C1D]">{err}</p>}
           </div>
           <button type="button" onClick={add} className="inline-flex items-center gap-1.5 rounded-xl bg-[#54202e] px-4 py-2.5 text-sm font-bold text-[#FCEAE1]"><Plus size={14} aria-hidden="true" /> {t("vehicle.compare.add")}</button>
         </div>
@@ -121,7 +121,6 @@ export default function VehicleResults({ profile, query }: { profile: VehiclePro
   const { t } = useTranslation();
   const { g } = useGlossary();
   const fav = useVehicleFavourites();
-  const [more, setMore] = useState(false);
   const bw = useMemo(() => birthNumberWorking(query.dateOfBirth), [query.dateOfBirth]);
   const lw = useMemo(() => lifePathWorking(query.dateOfBirth), [query.dateOfBirth]);
   const person = useMemo(() => ({ birth: bw.result, lifePath: lw.result }), [bw.result, lw.result]);
@@ -152,8 +151,7 @@ export default function VehicleResults({ profile, query }: { profile: VehiclePro
   };
   const removeCompare = (k: string) => setCompare((c) => c.filter((x) => x.key !== k));
 
-  const shown = more ? recs : recs.slice(0, FIRST);
-  const cardFor = (c: (typeof recs)[number]) => (
+  const cardFor = (c: (typeof recs)[number], rank: number) => (
     <NumberCard
       key={c.number}
       number={c.number}
@@ -161,6 +159,7 @@ export default function VehicleResults({ profile, query }: { profile: VehiclePro
       compat={c.compat}
       tag={c.source === "everyday" ? undefined : SOURCE_LABEL[c.source]}
       everyday
+      prominent={rank < FIRST}
       saved={fav.isSaved(c.number)}
       onToggleSave={fav.toggle}
       inCompare={compare.some((x) => x.key === c.number)}
@@ -179,6 +178,72 @@ export default function VehicleResults({ profile, query }: { profile: VehiclePro
 
   return (
     <div data-testid="vehicle-results" className="space-y-12">
+      {/* The recommendations come first when that is what was asked for; a checked or compared number comes first otherwise. */}
+      {/* D. Check an existing vehicle number */}
+      {query.mode === "check" && existing && !("error" in existing) && (
+        <section data-testid="existing-check" aria-labelledby="veh-existing-h" className="rounded-[2rem] border border-[#B96F58]/60 bg-gradient-to-b from-[#FFF4EC] to-[#FFF8F3] p-5 shadow-[0_18px_44px_-30px_rgba(84,32,46,0.5)] sm:p-8">
+          <SectionTitle id="veh-existing-h">{t("vehicle.results.existingTitle")}</SectionTitle>
+          <NumberPlate number={existing.display} size="lg" />
+          <div className="mx-auto mt-5 grid max-w-4xl grid-cols-2 gap-3 md:grid-cols-4">
+            <Fact label={t("vehicle.results.digitsEvaluated")} value={existing.digits} />
+            <Fact label={t("vehicle.results.digitSum")} value={String(existing.ev.total)} sub={working(existing.ev)} />
+            <Fact label={t("vehicle.results.numerologyNumber")} value={reducedText(existing.ev)} sub={existing.ev.master ? t("vehicle.results.masterNumber") : undefined} />
+            <Fact label={t("vehicle.results.planet")} value={`${existing.ev.symbol} ${g("planet", existing.ev.planet)}`} />
+          </div>
+          {existing.note && <p className="mt-3 text-center text-xs text-[#805B58]">{existing.note}</p>}
+          <div className="mx-auto mt-5 max-w-4xl space-y-3 rounded-2xl bg-white/70 p-5">
+            <div className="flex flex-wrap items-center gap-2"><LabelChip compat={existing.compat} /><span className="text-sm font-semibold text-[#54202e]">{existing.ev.theme.keywords}</span></div>
+            <p className="text-[15px] leading-snug text-[#45232a]">{existing.ev.theme.text}</p>
+            <ul className="space-y-1.5 text-[14.5px] leading-snug text-[#45232a]">{explain(existing.ev, existing.compat).map((l) => <li key={l}>{l}</li>)}</ul>
+            <p data-testid="existing-meaning" className="text-[14.5px] leading-relaxed text-[#805B58]">
+              {existing.compat.label === "Strong match" || existing.compat.label === "Good match"
+                ? "Under this method, your number sits comfortably with your Birth Number and Life Path."
+                : existing.compat.label === "Neutral match"
+                  ? "Under this method, your number is neither especially close to nor far from your Birth Number and Life Path."
+                  : `Under this method this number scores below neutral, because ${existing.compat.lines.filter((l) => l.relation === "enemy").map((l) => `your ${l.ref} ${l.refNumber} (${l.refPlanet}) does not regard ${existing.ev.planet} as a natural friend`).join(" and ")}. That is one traditional reading of two numbers. It says nothing about the vehicle itself, and nothing here suggests you should change your number.`}{" "}
+              This is traditional numerology, not a guarantee of any outcome.
+            </p>
+            <div className="flex gap-2">
+              <button type="button" onClick={() => toggleCompare(existing.key)} className="rounded-full border border-[#54202e]/30 px-4 py-1.5 text-sm font-semibold text-[#54202e] hover:bg-[#54202e]/10">{compare.some((x) => x.key === existing.key) ? t("vehicle.results.removeFromComparison") : t("vehicle.results.compareWithOthers")}</button>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Comparison first when that is what the user came to do */}
+      {query.mode === "compare" && <ComparePanel entries={compare} onRemove={removeCompare} onAdd={addByRaw} />}
+
+      {/* C. Your recommended vehicle numbers */}
+      <section aria-labelledby="veh-rec-h">
+        <SectionTitle id="veh-rec-h" sub={t("vehicle.results.recSubFind")} upper>
+          {t("vehicle.results.recTitle")}
+        </SectionTitle>
+        {info.rangeFallback && <p data-testid="range-note" className="mx-auto mb-4 max-w-2xl rounded-xl bg-[#FCEAE1]/70 p-3 text-center text-sm text-[#805B58]">{t("vehicle.results.rangeNote")}</p>}
+        {info.preferredFancy.length > 0 && <p data-testid="preferred-note" className="mx-auto mb-4 max-w-2xl rounded-xl bg-[#FCEAE1]/70 p-3 text-center text-sm text-[#805B58]">Your preferred number {query.preferred} is a special-pattern number ({info.preferredFancy.join(", ").toLowerCase()}). Numbers like this are often premium, so we do not recommend them, but you can still read it with “Check my existing vehicle number” or add it to Compare.</p>}
+        {recs.length === 0 ? (info.rangeFallback ? null : (
+          <p data-testid="rec-none" className="mx-auto max-w-xl rounded-2xl border border-[#54202e]/20 bg-white/70 p-4 text-center text-sm text-[#805B58]">{t("vehicle.results.recNone")}</p>
+        )) : (
+          <>
+            <ul data-testid="rec-list" className={GRID}>{recs.slice(0, FIRST).map((c, i) => cardFor(c, i))}</ul>
+            {recs.length > FIRST && (
+              <>
+                <h3 data-testid="more-heading" className="mb-4 mt-8 text-center text-lg font-bold text-[#54202e]" style={heading}>{t("vehicle.results.moreTitle", { defaultValue: "More recommendations" })}</h3>
+                <ul data-testid="rec-more" className={GRID}>{recs.slice(FIRST).map((c, i) => cardFor(c, FIRST + i))}</ul>
+              </>
+            )}
+            <details data-testid="left-out" className="mx-auto mt-5 max-w-2xl rounded-xl border border-[#54202e]/15 bg-white/50 p-3 text-sm text-[#805B58]">
+              <summary className="cursor-pointer text-center font-semibold text-[#54202e]">{t("vehicle.results.leftOutTitle")}</summary>
+              <p className="mt-2">We suggest everyday numbers. These patterns are often sold as premium or fancy numbers, so we leave them out of the suggestions. You can still check any of them yourself.</p>
+              <ul className="mt-2 grid gap-1 sm:grid-cols-2">{FANCY_RULES.map((r) => <li key={r.id}><span className="font-semibold">{r.label}</span>, {r.description}</li>)}</ul>
+              <p className="mt-2 text-xs text-[#805B58]">A number that simply contains a repeated digit, such as 2655 or 3118, is not left out.</p>
+            </details>
+          </>
+        )}
+        <p data-testid="availability-note" className="mx-auto mt-5 max-w-2xl text-center text-xs leading-relaxed text-[#805B58]">
+          {t("vehicle.results.availability")}
+        </p>
+      </section>
+
       <section data-testid="vehicle-in-short" aria-label={t("vehicle.short.title")} className="rounded-[2rem] border border-[#B96F58]/45 bg-[#FFF8F3] p-5 sm:p-8">
         <h2 className="mb-3 text-xl font-bold text-[#54202e] sm:text-2xl" style={heading}>{t("vehicle.short.title")}</h2>
         <SimpleReading
@@ -258,73 +323,6 @@ export default function VehicleResults({ profile, query }: { profile: VehiclePro
           </p>
           <p className="mx-auto mt-2 max-w-4xl text-center text-xs text-[#FCEAE1]/75">{t("vehicle.results.evaluating", { scope: t(`vehicle.scope.${query.scope}`, { defaultValue: SCOPE_LABEL[query.scope] }).toLowerCase() })} {t("vehicle.results.notGuarantee")}</p>
         </div>
-      </section>
-
-      {/* D. Check an existing vehicle number */}
-      {query.mode === "check" && existing && !("error" in existing) && (
-        <section data-testid="existing-check" aria-labelledby="veh-existing-h" className="rounded-[2rem] border border-[#B96F58]/60 bg-gradient-to-b from-[#FFF4EC] to-[#FFF8F3] p-5 shadow-[0_18px_44px_-30px_rgba(84,32,46,0.5)] sm:p-8">
-          <SectionTitle id="veh-existing-h">{t("vehicle.results.existingTitle")}</SectionTitle>
-          <NumberPlate number={existing.display} size="lg" />
-          <div className="mx-auto mt-5 grid max-w-4xl grid-cols-2 gap-3 md:grid-cols-4">
-            <Fact label={t("vehicle.results.digitsEvaluated")} value={existing.digits} />
-            <Fact label={t("vehicle.results.digitSum")} value={String(existing.ev.total)} sub={working(existing.ev)} />
-            <Fact label={t("vehicle.results.numerologyNumber")} value={reducedText(existing.ev)} sub={existing.ev.master ? t("vehicle.results.masterNumber") : undefined} />
-            <Fact label={t("vehicle.results.planet")} value={`${existing.ev.symbol} ${g("planet", existing.ev.planet)}`} />
-          </div>
-          {existing.note && <p className="mt-3 text-center text-xs text-[#805B58]">{existing.note}</p>}
-          <div className="mx-auto mt-5 max-w-4xl space-y-3 rounded-2xl bg-white/70 p-5">
-            <div className="flex flex-wrap items-center gap-2"><LabelChip compat={existing.compat} /><span className="text-sm font-semibold text-[#54202e]">{existing.ev.theme.keywords}</span></div>
-            <p className="text-[15px] leading-snug text-[#45232a]">{existing.ev.theme.text}</p>
-            <ul className="space-y-1.5 text-[14.5px] leading-snug text-[#45232a]">{explain(existing.ev, existing.compat).map((l) => <li key={l}>{l}</li>)}</ul>
-            <p data-testid="existing-meaning" className="text-[14.5px] leading-relaxed text-[#805B58]">
-              {existing.compat.label === "Strong match" || existing.compat.label === "Good match"
-                ? "Under this method, your number sits comfortably with your Birth Number and Life Path."
-                : existing.compat.label === "Neutral match"
-                  ? "Under this method, your number is neither especially close to nor far from your Birth Number and Life Path."
-                  : `Under this method this number scores below neutral, because ${existing.compat.lines.filter((l) => l.relation === "enemy").map((l) => `your ${l.ref} ${l.refNumber} (${l.refPlanet}) does not regard ${existing.ev.planet} as a natural friend`).join(" and ")}. That is one traditional reading of two numbers. It says nothing about the vehicle itself, and nothing here suggests you should change your number.`}{" "}
-              This is traditional numerology, not a guarantee of any outcome.
-            </p>
-            <div className="flex gap-2">
-              <button type="button" onClick={() => toggleCompare(existing.key)} className="rounded-full border border-[#54202e]/30 px-4 py-1.5 text-sm font-semibold text-[#54202e] hover:bg-[#54202e]/10">{compare.some((x) => x.key === existing.key) ? t("vehicle.results.removeFromComparison") : t("vehicle.results.compareWithOthers")}</button>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Comparison first when that is what the user came to do */}
-      {query.mode === "compare" && <ComparePanel entries={compare} onRemove={removeCompare} onAdd={addByRaw} />}
-
-      {/* C. Your recommended vehicle numbers */}
-      <section aria-labelledby="veh-rec-h">
-        <SectionTitle id="veh-rec-h" sub={query.mode === "find" ? t("vehicle.results.recSubFind") : t("vehicle.results.recSubOther")}>
-          <span className="inline-flex items-center gap-2"><Star size={22} aria-hidden="true" className="text-[#B96F58]" fill="currentColor" /> {t("vehicle.results.recTitle")}</span>
-        </SectionTitle>
-        {info.rangeFallback && <p data-testid="range-note" className="mx-auto mb-4 max-w-2xl rounded-xl bg-[#FCEAE1]/70 p-3 text-center text-sm text-[#805B58]">{t("vehicle.results.rangeNote")}</p>}
-        {info.preferredFancy.length > 0 && <p data-testid="preferred-note" className="mx-auto mb-4 max-w-2xl rounded-xl bg-[#FCEAE1]/70 p-3 text-center text-sm text-[#805B58]">Your preferred number {query.preferred} is a special-pattern number ({info.preferredFancy.join(", ").toLowerCase()}). Numbers like this are often premium, so we do not recommend them, but you can still read it with “Check my existing vehicle number” or add it to Compare.</p>}
-        {recs.length === 0 ? (
-          <p data-testid="rec-none" className="mx-auto max-w-xl rounded-2xl border border-[#54202e]/20 bg-white/70 p-4 text-center text-sm text-[#805B58]">{t("vehicle.results.recNone")}</p>
-        ) : (
-          <>
-            <ul data-testid="rec-list" className={GRID}>{shown.map(cardFor)}</ul>
-            <details data-testid="left-out" className="mx-auto mt-5 max-w-2xl rounded-xl border border-[#54202e]/15 bg-white/50 p-3 text-sm text-[#805B58]">
-              <summary className="cursor-pointer text-center font-semibold text-[#54202e]">{t("vehicle.results.leftOutTitle")}</summary>
-              <p className="mt-2">We suggest everyday numbers. These patterns are often sold as premium or fancy numbers, so we leave them out of the suggestions. You can still check any of them yourself.</p>
-              <ul className="mt-2 grid gap-1 sm:grid-cols-2">{FANCY_RULES.map((r) => <li key={r.id}><span className="font-semibold">{r.label}</span>, {r.description}</li>)}</ul>
-              <p className="mt-2 text-xs text-[#805B58]">A number that simply contains a repeated digit, such as 2655 or 3118, is not left out.</p>
-            </details>
-            {recs.length > FIRST && (
-              <div className="mt-6 text-center">
-                <button type="button" aria-expanded={more} onClick={() => setMore((v) => !v)} className="inline-flex items-center gap-2 rounded-full border-2 border-[#54202e]/50 bg-white/60 px-7 py-2.5 text-sm font-bold uppercase tracking-wide text-[#54202e] transition-colors hover:bg-[#54202e] hover:text-[#FCEAE1]">
-                  {more ? t("vehicle.results.showFewer") : t("vehicle.results.viewMore", { count: recs.length - FIRST })}
-                  <ChevronDown size={16} aria-hidden="true" className={more ? "rotate-180" : ""} />
-                </button>
-              </div>
-            )}
-          </>
-        )}
-        <p data-testid="availability-note" className="mx-auto mt-5 max-w-2xl text-center text-xs leading-relaxed text-[#805B58]">
-          {t("vehicle.results.availability")}
-        </p>
       </section>
 
       {query.mode !== "compare" && compare.length > 0 && <ComparePanel entries={compare} onRemove={removeCompare} onAdd={addByRaw} />}

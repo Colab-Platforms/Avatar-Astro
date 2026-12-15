@@ -305,7 +305,7 @@ describe("results", () => {
   it("has expandable calculation details with Panchang, avoided periods and the ranking", () => {
     render(<MuhuratResults result={result()} saver={saver()} onExpand={() => {}} onAgain={() => {}} />);
     const b = screen.getByTestId("best-muhurat");
-    const d = within(b).getByText("Calculation details").closest("details")!;
+    const d = within(b).getByText("Detailed Panchang & Calculation").closest("details")!;
     expect(d).toHaveTextContent("Sunrise · Sunset"); expect(d).toHaveTextContent("7:09 AM · 6:05 PM"); expect(d).toHaveTextContent("Gulika Kalam: 10:00 AM – 11:26 AM"); expect(d).toHaveTextContent("ranked (");
     expect(d).toHaveTextContent("not a classical grade");
   });
@@ -598,5 +598,65 @@ describe("Astro Seva placement", () => {
     expect(MUHURAT_FEATURE.subtitle).toBe("Find an auspicious time for life's important beginnings.");
     expect(card.image).toBe("/images/tools/muhurat-finder-card.png");
     expect(ASTROLOGY_SEVA_NAV.map((f) => f.path)).toContain("/muhurat-finder");
+  });
+});
+
+describe("Muhurat Finder upgrade: labels, methodology, no-result explanation, personalized form", () => {
+  const METH = { astronomy: "astro text", ayanamsa: "Lahiri (Chitrapaksha) ayanamsa.", convention: "Drik Ganita", location: "Calculated for Mumbai", ruleProfile: "Griha Pravesh profile", personalization: "General Muhurat: nothing here is personalized to you.", disclaimer: "Have the final time confirmed by your family priest." };
+  const PROFILE = { id: "griha-pravesh", label: "Griha Pravesh Muhurat", tradition: "T", confidence: "consensus", mandatory: ["Required one"], preferred: ["Preferred one"], quality: ["Quality one"], reviewNotes: ["Differs by region"] };
+  const withLabels = () => result({ methodology: METH, ruleProfile: PROFILE, personalization: { performed: false, natal: null, evaluated: [], notEvaluated: [] }, best: { ...best, label: "Excellent", maxScore: 100, timezone: "Asia/Kolkata", lagna: [{ sign: "Aries", startLocal: "11:00", endLocal: "12:30" }], applied: ["Rahu Kalam is excluded"], preferences: { met: ["First-choice nakshatra (Revati)"], missed: ["Krishna paksha"] } } });
+  it("shows the suitability label, the methodology and the priest disclaimer, and says the result is general", () => {
+    render(<MuhuratResults result={withLabels()} saver={saver()} onExpand={() => {}} onAgain={() => {}} />);
+    expect(within(screen.getByTestId("best-muhurat")).getByTestId("suitability")).toHaveTextContent("Excellent");
+    expect(screen.getByTestId("methodology")).toHaveTextContent("Lahiri (Chitrapaksha) ayanamsa.");
+    expect(screen.getByTestId("disclaimer")).toHaveTextContent("family priest");
+    expect(screen.getByTestId("mode")).toHaveTextContent("not personalized");
+  });
+  it("the detailed section lists lagna, the cleared required conditions and met / missed preferences", () => {
+    render(<MuhuratResults result={withLabels()} saver={saver()} onExpand={() => {}} onAgain={() => {}} />);
+    const d = within(screen.getByTestId("best-muhurat")).getByText("Detailed Panchang & Calculation").closest("details")!;
+    expect(within(d).getByTestId("lagna")).toHaveTextContent("Aries");
+    expect(within(d).getByTestId("applied")).toHaveTextContent("Rahu Kalam is excluded");
+    expect(within(d).getByTestId("prefs")).toHaveTextContent("✓ First-choice nakshatra (Revati)");
+    expect(within(d).getByTestId("prefs")).toHaveTextContent("✗ Krishna paksha");
+  });
+  it("an empty result explains itself: dates examined, the main conditions, the seasonal restriction, and a clearly labelled broader shortlist", () => {
+    const onRelax = vi.fn();
+    const r = result({
+      best: null, days: [day("2027-01-10", "Sunday", [], ["Kharmas (the Sun is in Dhanu or Meena) is avoided"])], totals: { days: 30, daysWithWindows: 0, windows: 0, festivalDays: 0 }, methodology: METH,
+      noResult: { daysExamined: 30, eliminators: [{ reason: "Kharmas (the Sun is in Dhanu or Meena) is avoided", wholeDays: 26, partDays: 0 }], seasonal: [], restrictiveness: "Kharmas on 26 of 30 dates examined.", issues: [], relaxedPreview: { windows: 12, days: 6 } },
+    });
+    render(<MuhuratResults result={r} saver={saver()} onExpand={() => {}} onAgain={() => {}} onRelax={onRelax} />);
+    const s = screen.getByTestId("no-result-summary");
+    expect(s).toHaveTextContent("30"); expect(s).toHaveTextContent("Kharmas on 26 of 30 dates");
+    expect(screen.getByTestId("eliminators")).toHaveTextContent("26 dates");
+    expect(screen.getByTestId("relax-offer")).toHaveTextContent("12 windows on 6 dates"); expect(screen.getByTestId("relax-offer")).toHaveTextContent("required religious restriction would still apply");
+    fireEvent.click(screen.getByText("Show the broader shortlist"));
+    expect(onRelax).toHaveBeenCalledTimes(1);
+  });
+  it("offers no broader shortlist when relaxing would not help", () => {
+    const r = result({ best: null, days: [], totals: { days: 30, daysWithWindows: 0, windows: 0, festivalDays: 0 }, noResult: { daysExamined: 30, eliminators: [], seasonal: [], restrictiveness: "x", issues: ["2027-01-10: no sunrise or sunset could be calculated at this latitude, so the day was skipped."], relaxedPreview: { windows: 0, days: 0 } } });
+    render(<MuhuratResults result={r} saver={saver()} onExpand={() => {}} onAgain={() => {}} />);
+    expect(screen.queryByText("Show the broader shortlist")).toBeNull();
+    expect(screen.getByTestId("calc-issues")).toHaveTextContent("no sunrise");
+  });
+  it("the form offers 7, 15, 30 and 90 day searches and computes them from today at the event place", () => {
+    const now = new Date("2026-11-07T00:30:00Z");
+    expect(presetRange("7d", "Asia/Kolkata", now)).toEqual({ startDate: "2026-11-07", endDate: "2026-11-13" });
+    expect(presetRange("15d", "Asia/Kolkata", now)).toEqual({ startDate: "2026-11-07", endDate: "2026-11-21" });
+    expect(presetRange("90d", "Asia/Kolkata", now)).toEqual({ startDate: "2026-11-07", endDate: "2027-02-04" });
+    render(<MuhuratForm event={EVENT_CARDS[0]} onBack={() => {}} onSubmit={() => {}} busy={false} />);
+    for (const n of ["Next 7 days", "Next 15 days", "Next 30 days", "Next 90 days", "Custom dates"]) expect(screen.getByText(n)).toBeTruthy();
+    expect(screen.getByTestId("location-note")).toHaveTextContent("not your browser");
+    expect(screen.getByTestId("convention-note")).toHaveTextContent("Lahiri");
+  });
+  it("personalized mode asks for birth details and refuses to submit without any", () => {
+    const onSubmit = vi.fn();
+    render(<MuhuratForm event={EVENT_CARDS[0]} onBack={() => {}} onSubmit={onSubmit} busy={false} />);
+    expect(screen.queryByTestId("personal-fields")).toBeNull();
+    fireEvent.click(screen.getByLabelText("Personalized (my birth details)"));
+    expect(screen.getByTestId("personal-fields")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Find|Calculat|✦/ }));
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 });

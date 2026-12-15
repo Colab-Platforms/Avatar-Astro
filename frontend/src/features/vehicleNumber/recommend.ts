@@ -17,6 +17,8 @@
  * (they read as ordinary), then a fixed shuffle seeded by the person's date of birth, so the list is stable for the same person
  * and different between people.
  *
+ * RANGE: when a range is given, nothing outside it is ever recommended. If it holds only premium-style numbers the list is empty.
+ *
  * Whether a number can be registered depends on the RTO: nothing here checks availability.
  */
 import { evaluateDigits, compatibility, type Compatibility, type Evaluation, type PersonNumbers } from "./vehicleNumerology";
@@ -90,7 +92,7 @@ export interface RecommendOptions {
 
 export interface Recommendations {
   items: Candidate[];
-  /** True when the preferred range held no ordinary numbers, so all four-digit numbers were searched instead. */
+  /** True when the preferred range holds no ordinary numbers. Nothing outside the range is shown, so the list is then empty. */
   rangeFallback: boolean;
   /** Why the preferred number was not used, when it is a premium-style number. Empty otherwise. */
   preferredFancy: string[];
@@ -122,7 +124,7 @@ export function recommendWithInfo(opts: RecommendOptions): Recommendations {
   let rangeFallback = false;
   const useRange = range && Array.from({ length: range.hi - range.lo + 1 }, (_, i) => pad(range.lo + i, 4)).some(ordinary);
   if (range && !useRange) rangeFallback = true;
-  const restrict = (n: string) => (useRange ? inRange(n) : true);
+  const restrict = (n: string) => inRange(n); // a number outside the requested range is never recommended
 
   const pool = new Map<string, Source>();
   const add = (n: string, source: Source) => {
@@ -133,9 +135,9 @@ export function recommendWithInfo(opts: RecommendOptions): Recommendations {
   const preferred = opts.preferred ? opts.preferred.padStart(4, "0") : "";
   if (preferred) add(preferred, "preferred");
   for (const n of birthDateNumbers(opts.dob)) add(n, "birth-date");
-  const lo = useRange ? range!.lo : 1;
-  const hi = useRange ? range!.hi : 9999;
-  for (let i = lo; i <= hi; i++) add(pad(i, 4), useRange ? "range" : "everyday");
+  const lo = range ? range.lo : 1;
+  const hi = range ? range.hi : 9999;
+  for (let i = lo; i <= hi; i++) add(pad(i, 4), range ? "range" : "everyday");
 
   const seed = Number(opts.dob.replace(/\D/g, "")) >>> 0;
   const all = [...pool].flatMap(([number, source]) => {

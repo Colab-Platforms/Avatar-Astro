@@ -11,7 +11,7 @@ import { matchShop } from "./shop.match.js";
 import { buildKundali, parseKundaliInput } from "./kundali.js";
 import { buildBabyName, parseBabyNameInput } from "./babyName.js";
 import { buildVehicleProfile, parseVehicleProfileInput } from "./vehicleNumber.js";
-import { MuhuratInputError, parseMuhuratRequest, searchMuhurat } from "../muhurat/search.js";
+import { MuhuratInputError, parseMuhuratRequest, searchMuhuratCached } from "../muhurat/search.js";
 import { auth } from "../../middleware/authMiddleware.js";
 import { getExecutionId, reserveToolExecution, settleToolExecution, releaseToolExecution } from "../payment/toolBilling.service.js";
 import { TOOL_KEYS } from "../payment/toolKeys.js";
@@ -165,7 +165,7 @@ router.post("/vehicle-number", auth("USER"), limiter(20), (req, res) => {
 /** Muhurat Finder: suitable dates and exact local time windows for an event at a place. Stateless. */
 router.post("/muhurat/search", auth("USER"), limiter(10), (req, res) => {
   try {
-    sendResponse(res, true, searchMuhurat(parseMuhuratRequest(req.body)), "Calculated");
+    sendResponse(res, true, searchMuhuratCached(parseMuhuratRequest(req.body)), "Calculated");
   } catch (e) {
     if (e instanceof MuhuratInputError || e instanceof BirthTimeError) {
       sendResponse(res, false, null, (e as Error).message, STATUS_CODES.BAD_REQUEST);

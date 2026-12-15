@@ -1,5 +1,5 @@
-import { useBackOverride } from "@/context/NavigationContext";
 import { useRef, useState } from "react";
+import { useBackOverride } from "@/context/NavigationContext";
 import { useTranslation } from "react-i18next";
 import { Car } from "lucide-react";
 import { useFeatureTitle } from "@/hooks/useFeatureTitle";
@@ -48,8 +48,17 @@ export default function LuckyVehicleNumber() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1280px] px-4 pb-16 pt-6 sm:px-6 lg:px-8">
-      <header className="mx-auto mb-10 max-w-3xl pt-6 text-center">
+    <div className={shown ? "mx-auto w-full max-w-[1280px] px-4 pb-16 pt-6 sm:px-6 lg:px-8" : "mx-auto w-full max-w-[1200px] px-3 pb-20 pt-14 sm:px-5 sm:pt-6 lg:px-6"}>
+      {!shown && (
+        <header className="mx-auto mb-3 flex max-w-[1150px] flex-col items-center gap-1 text-center sm:mb-4">
+          <p className="flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-[0.3em] text-[#54202e]">
+            <Car size={14} aria-hidden="true" /> <span lang="hi" className="text-sm font-bold normal-case tracking-normal">वाहन अंक ज्योतिष</span>
+          </p>
+          <h1 className="text-3xl leading-tight text-[#45232a] sm:text-4xl" style={{ fontFamily: "'Astra','Cinzel',serif" }}>{t("features.lucky-vehicle-number.name", { defaultValue: LUCKY_VEHICLE_FEATURE.name })}</h1>
+          <p className="max-w-3xl text-sm leading-snug text-[#805B58]">{t("features.lucky-vehicle-number.subtitle", { defaultValue: LUCKY_VEHICLE_FEATURE.subtitle })}</p>
+        </header>
+      )}
+      {shown && <header className="mx-auto mb-10 max-w-3xl pt-6 text-center">
         <div className="relative mx-auto mb-5 aspect-[2/1] w-64 sm:w-80">
           <span aria-hidden="true" className="absolute -inset-6 rounded-[50%] bg-[radial-gradient(ellipse,rgba(185,111,88,0.32),transparent_70%)]" />
           <img
@@ -65,19 +74,14 @@ export default function LuckyVehicleNumber() {
         </p>
         <h1 className="mb-4 text-4xl text-[#45232a] sm:text-6xl" style={{ fontFamily: "'Astra','Cinzel',serif" }}>{t("features.lucky-vehicle-number.name", { defaultValue: LUCKY_VEHICLE_FEATURE.name })}</h1>
         <p className="mx-auto max-w-2xl text-base leading-relaxed text-[#805B58] sm:text-lg">{t("features.lucky-vehicle-number.subtitle", { defaultValue: LUCKY_VEHICLE_FEATURE.subtitle })}</p>
-        {!shown && (
-          <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-[#805B58]">
-            {t("vehicle.page.intro")}
-          </p>
-        )}
-      </header>
+      </header>}
 
       {shown && (
         <>
           <VehicleResults profile={shown.profile} query={shown.query} />
           <div className="mt-10 text-center">
             <button type="button" onClick={() => { setShown(null); setFormKey((k) => k + 1); window.scrollTo({ top: 0 }); }} className="rounded-full border border-[#54202e]/40 px-8 py-3 text-sm uppercase tracking-widest text-[#54202e] hover:bg-[#54202e]/10">
-              ✦ {t("common.startAgain")}
+              {t("common.startAgain")}
             </button>
           </div>
         </>

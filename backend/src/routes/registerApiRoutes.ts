@@ -25,6 +25,7 @@ import publicShopRoutes from "../modules/shop/shop.public.route.js";
 import gemstoneRoutes from "../modules/gemstone/gemstone.route.js";
 import { createKnowledgeRouter } from "../modules/knowledge/knowledge.route.js";
 import { createWalletRouter } from "../modules/payment/wallet.route.js";
+import { createDashaRouter } from "../modules/dasha/dasha.route.js";
 import { createChatRouter } from "../modules/chat/chat.route.js";
 import { createAstrologerChatRouter } from "../modules/chat/chat.astrologer.route.js";
 import { createBlogPublicRouter } from "../modules/blog/blog.public.route.js";
@@ -87,6 +88,8 @@ export function registerApiRoutes(app: Express) {
   // Wallet (mock-gateway recharge) and the real-time astrologer chat REST surface — live
   // message delivery and billing ticks happen over Socket.IO (see realtime/socketServer.ts).
   app.use("/api/wallet", createWalletRouter());
+  // Vimshottari Dasha: calculation + the one-time Rs 49 unlock (reuses the Razorpay payment engine in modules/payment).
+  app.use("/api/dasha", createDashaRouter());
   app.use("/api/chat", createChatRouter());
   app.use("/api/astrologer/chat", createAstrologerChatRouter());
 

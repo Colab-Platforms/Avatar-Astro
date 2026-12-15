@@ -10,15 +10,17 @@
  * Panchang values come from `limbsAt` (the one shared engine in gemstone/panchang.ts); sunrise/sunset from the same engine.
  * Nothing is looked up or invented: a date with no qualifying instant says why.
  */
-import { limbsAt, computePanchang, sunsetOnLocalDate, tithiName, type Limbs } from "../gemstone/panchang.js";
-import { sunriseOnLocalDate } from "../gemstone/date.based.js";
-import { computePlanets, assertValidLocation } from "../gemstone/chart.engine.js";
+import { computePanchang, tithiName, type Limbs } from "../gemstone/panchang.js";
+import { assertValidLocation } from "../gemstone/chart.engine.js";
 import { isValidTimeZone } from "../gemstone/birth.time.js";
 import { FestivalCalendar, FESTIVAL_CONVENTION, type Festival } from "./festivals.js";
 import { dayPanchang, isPanchak, type DayPanchang } from "./calendar.js";
 import { sunTimes } from "./sun.js";
-import { DISHASHOOL, WEEKDAYS, periodsFor, inPeriod, type Direction, type DayPeriods, type Period } from "./periods.js";
-import { EVENT_BY_ID, METHOD, UNIVERSAL, type EventRule } from "./rules.js";
+import { DISHASHOOL, WEEKDAYS, choghadiyaFor, periodsFor, inPeriod, solarNoon, type Direction, type DayPeriods, type Period } from "./periods.js";
+import { CONVENTIONS, DEFAULT_CONVENTION, EVENT_BY_ID, METHOD, UNIVERSAL, type EventRule } from "./rules.js";
+import { limbs as limbsAt, separationFromSun } from "./sky.js";
+import { SIGNS, lagnaIntervals } from "./lagna.js";
+import { PersonalInputError, chandraHouse, parsePersonal, taraOf, GOOD_CHANDRA_HOUSES, type PersonalProfile } from "./personal.js";
 
 export class MuhuratInputError extends Error {}
 
@@ -40,6 +42,14 @@ export interface MuhuratRequest {
   startDate: string;
   endDate: string;
   preferences?: { weekdays?: number[]; timeOfDay?: TimeOfDay; direction?: Direction };
+  /** Drop the user's OWN weekday and time-of-day filters. The event's mandatory restrictions are never dropped. */
+  relaxPreferences?: boolean;
+  /** Which calendar convention to calculate in. Only the ids in CONVENTIONS are accepted. */
+  convention?: string;
+  /** Birth details turned into a natal Moon (null = a general, not personalized, search). */
+  personal?: PersonalProfile | null;
+  /** The current instant: times already past today (at the event place) are not offered. Omitted = nothing is clipped. */
+  now?: Date;
 }
 
 export interface PanchangValues {
@@ -68,7 +78,24 @@ export interface MuhuratWindow {
   /** Elements that change inside the window, in words. */
   changes: string[];
   avoidedPeriods: AvoidedPeriod[];
-  /** Always "suitable": a window is returned only when every required condition holds. There is no partial class. */
+  /**
+   * Excellent / Good / Conditional: the window's score as a share of the best score this event's profile can give (see scoreWindow).
+   * Every window, whatever its label, has cleared every mandatory restriction.
+   */
+  label: "Excellent" | "Good" | "Conditional";
+  maxScore: number;
+  /** Local time zone of every time in this window. */
+  timezone: string;
+  /** The mandatory restrictions that were checked and cleared for this window. */
+  applied: string[];
+  /** Preferred conditions of this event's profile: which the window meets and which it does not. */
+  preferences: { met: string[]; missed: string[] };
+  /** The lagna (rising sign) during the window, with exact local times. Informational. */
+  lagna: { sign: string; startLocal: string; endLocal: string }[];
+  /** Choghadiya at the start of the window (a quality factor, not a restriction). */
+  choghadiya: { name: string; favourable: boolean } | null;
+  /** Personalized evaluation at the start of the window; null in a general search. */
+  personal: { tara: { number: number; name: string; favourable: boolean } | null; chandra: { house: number; favourable: boolean } | null } | null;
   status: "suitable";
   /** Festivals and observances on this date, and Panchak when it overlaps the window. Information only. */
   observances: string[];
@@ -98,6 +125,8 @@ export interface DayResult {
   blockers: string[];
   avoidedPeriods: AvoidedPeriod[];
   abhijit: { startLocal: string; endLocal: string } | null;
+  /** Local day facts: solar noon, day length, the next sunrise and the Choghadiya of the Vedic day. Null where the Sun does not rise or set. */
+  dayInfo: { solarNoon: string; dayLengthMinutes: number; nextSunrise: string | null; choghadiya: { name: string; favourable: boolean; period: "day" | "night"; startLocal: string; endLocal: string }[] } | null;
   /** Festivals and observances calculated for this date and place. */
   festivals: Festival[];
   /** The day Panchang with the exact time each element changes (only for dates that have a suitable window). */
@@ -122,6 +151,53 @@ export interface MuhuratResult {
   days: DayResult[];
   totals: { days: number; daysWithWindows: number; windows: number; festivalDays: number };
   notes: string[];
+  /** The rule profile applied, split into what removes a time, what ranks it and what only adds quality. */
+  ruleProfile: RuleProfile;
+  /** True when the user's own weekday and time-of-day filters were dropped for this result. */
+  relaxed: boolean;
+  /** What was and was not personalized. `performed` is true only when birth-based calculations were actually run. */
+  personalization: { performed: boolean; natal: PersonalProfile["natal"] | null; evaluated: string[]; notEvaluated: string[] };
+  methodology: Methodology;
+  /** Present when there is no window: what was examined and what removed the candidates. Never empty of explanation. */
+  noResult: NoResult | null;
+}
+
+export interface RuleProfile {
+  id: string;
+  label: string;
+  tradition: string;
+  confidence: string;
+  /** A. Each of these removes a time. */
+  mandatory: string[];
+  /** B. These rank windows that already clear A. */
+  preferred: string[];
+  /** C. Smaller quality factors added to the score. */
+  quality: string[];
+  reviewNotes: string[];
+}
+
+export interface Methodology {
+  astronomy: string;
+  ayanamsa: string;
+  convention: string;
+  location: string;
+  ruleProfile: string;
+  personalization: string;
+  disclaimer: string;
+}
+
+export interface NoResult {
+  daysExamined: number;
+  /** Conditions that removed candidate times, most frequent first, with the number of dates each covered entirely. */
+  eliminators: { reason: string; wholeDays: number; partDays: number }[];
+  /** Seasonal restrictions that were in force during the range. */
+  seasonal: string[];
+  /** A plain statement of how restrictive this profile is for this range. */
+  restrictiveness: string;
+  /** Calculation or location-data problems met during the search. Empty when there were none. */
+  issues: string[];
+  /** Whether dropping the user's own filters would give windows, and how many. Null when no such filters were set. */
+  relaxedPreview: { windows: number; days: number } | null;
 }
 
 /* ---------------- dates and local time ---------------- */
@@ -182,17 +258,27 @@ export const parseMuhuratRequest = (raw: unknown, now: Date = new Date()): Muhur
   if (b.endDate < b.startDate) throw new MuhuratInputError("The end date must be on or after the start date.");
   if (daysBetween(b.startDate, b.endDate) + 1 > MAX_DAYS) throw new MuhuratInputError(`Please search at most ${MAX_DAYS} days at a time.`);
   if (b.startDate < todayAt(p.timezone, now)) throw new MuhuratInputError("The start date cannot be in the past at the event location.");
+  if (b.convention != null && !CONVENTIONS.some((c) => c.id === b.convention)) throw new MuhuratInputError(`This calendar convention is not supported. Supported: ${CONVENTIONS.map((c) => c.id).join(", ")}.`);
 
   const pr = (b.preferences ?? {}) as Record<string, unknown>;
   const weekdays = Array.isArray(pr.weekdays) ? [...new Set(pr.weekdays.map(Number).filter((n) => Number.isInteger(n) && n >= 0 && n <= 6))] : undefined;
   const timeOfDay: TimeOfDay = pr.timeOfDay === "morning" || pr.timeOfDay === "afternoon" ? pr.timeOfDay : "any";
   const direction = (["North", "South", "East", "West"] as const).find((d) => d === pr.direction);
+  let personal: PersonalProfile | null = null;
+  try { personal = b.personal == null ? null : parsePersonal(b.personal); } catch (e) {
+    if (e instanceof PersonalInputError) throw new MuhuratInputError(e.message);
+    throw e;
+  }
   return {
     event: b.event,
     place: { name: p.name.trim().slice(0, 80), admin1: typeof p.admin1 === "string" ? p.admin1 : null, country: typeof p.country === "string" ? p.country : null, latitude: lat, longitude: lon, timezone: p.timezone },
     startDate: b.startDate,
     endDate: b.endDate,
     preferences: { weekdays: weekdays?.length ? weekdays : undefined, timeOfDay, direction },
+    relaxPreferences: b.relaxPreferences === true,
+    convention: typeof b.convention === "string" ? b.convention : DEFAULT_CONVENTION,
+    personal,
+    now,
   };
 };
 
@@ -209,13 +295,18 @@ interface DayCtx {
   risePaksha: Limbs["paksha"];
   /** Panchak is excluded for this search (the event rules, or Travel towards the south). */
   panchakAvoid: boolean;
-  /** Reasons that rule out the whole day (weekday, combustion, ...). */
+  /** Reasons that rule out the whole day (weekday, ...). */
   dayFails: string[];
+  /** The user's optional time-of-day filter in force ("any" once relaxed). */
+  timeOfDay: TimeOfDay;
+  personal: PersonalProfile | null;
+  now: Date | null;
 }
 
-const sepDeg = (a: number, b: number) => { const d = Math.abs(((a - b) % 360 + 360) % 360); return d > 180 ? 360 - d : d; };
-
 const needsMonth = (r: EventRule) => r.avoid.adhika || r.avoid.chaturmas || r.avoid.pitruPaksha;
+const isKharmas = (sunLongitude: number) => { const sign = Math.floor((((sunLongitude % 360) + 360) % 360) / 30); return sign === 8 || sign === 11; };
+const KHARMAS_REASON = "Kharmas (the Sun is in Dhanu or Meena) is avoided";
+const ASTA_REASON = { Venus: "Shukra (Venus) is combust (asta)", Jupiter: "Guru (Jupiter) is combust (asta)" } as const;
 
 /** `full`: keep evaluating a date that already failed a day-level rule, so every disqualifier is reported (used for short searches). */
 const dayContext = (rule: EventRule, req: MuhuratRequest, date: string, full = false): DayCtx | { date: string; noSun: true } => {
@@ -227,16 +318,12 @@ const dayContext = (rule: EventRule, req: MuhuratRequest, date: string, full = f
   const weekdayIndex = new Date(Date.UTC(ymd.year, ymd.month - 1, ymd.day)).getUTCDay();
   const dayFails: string[] = [];
 
-  const prefDays = req.preferences?.weekdays;
+  const relax = req.relaxPreferences === true;
+  const prefDays = relax ? undefined : req.preferences?.weekdays;
   if (prefDays && !prefDays.includes(weekdayIndex)) dayFails.push(`${WEEKDAYS[weekdayIndex]} is not one of your preferred weekdays`);
-  if (!rule.weekdays.best.includes(weekdayIndex) && !rule.weekdays.ok.includes(weekdayIndex)) dayFails.push(`${WEEKDAYS[weekdayIndex]} is not a suitable weekday for this event`);
+  if (rule.restricted.weekdays.includes(weekdayIndex)) dayFails.push(`${WEEKDAYS[weekdayIndex]} is a restricted weekday for this event`);
   const dir = req.preferences?.direction;
   if (rule.id === "travel" && dir && DISHASHOOL[weekdayIndex] === dir) dayFails.push(`${WEEKDAYS[weekdayIndex]} is Dishashool for ${dir}: that direction is unfavourable on this weekday`);
-
-  for (const planet of rule.avoid.asta) {
-    const t = computePlanets(rise);
-    if (sepDeg(t[planet].longitude, t.Sun.longitude) < UNIVERSAL.astaDegrees[planet]) dayFails.push(`${planet === "Venus" ? "Shukra" : "Guru"} (${planet}) is combust (asta)`);
-  }
 
   let masaRise: DayCtx["masaRise"] = null;
   let masaSet: DayCtx["masaSet"] = null;
@@ -250,14 +337,16 @@ const dayContext = (rule: EventRule, req: MuhuratRequest, date: string, full = f
       masaSet = { name: q.masa.name, adhika: q.masa.adhika };
     }
   }
+  // Kharmas covering the whole daytime needs no 10-minute scan: the Sun's sign is the same at sunrise and sunset (long searches only;
+  // short searches scan every date so the analysis can show the exact times).
+  if (!full && rule.avoid.kharmas && isKharmas(limbsAt(rise).sunLongitude) && isKharmas(limbsAt(set).sunLongitude)) dayFails.push(KHARMAS_REASON);
   const panchakAvoid = !!rule.avoid.panchak || (rule.id === "travel" && dir === "South");
-  return { date, weekdayIndex, rise, set, periods: periodsFor(weekdayIndex, rise, set), masaRise, masaSet, risePaksha, panchakAvoid, dayFails };
+  return { date, weekdayIndex, rise, set, periods: periodsFor(weekdayIndex, rise, set), masaRise, masaSet, risePaksha, panchakAvoid, dayFails, timeOfDay: relax ? "any" : (req.preferences?.timeOfDay ?? "any"), personal: req.personal ?? null, now: req.now ?? null };
 };
 
 /* ---------------- eligibility ---------------- */
 
 const inWithin = (l: Limbs) => ((l.tithiNumber - 1) % 15) + 1;
-const isKharmas = (sunLongitude: number) => { const sign = Math.floor((((sunLongitude % 360) + 360) % 360) / 30); return sign === 8 || sign === 11; };
 
 /**
  * Chaturmas: Ashadha Shukla Ekadashi (Devshayani) through Kartika Shukla Ekadashi (Prabodhini), by Amanta month, paksha and the
@@ -266,21 +355,32 @@ const isKharmas = (sunLongitude: number) => { const sign = Math.floor((((sunLong
 export const inChaturmas = (masa: string, paksha: "shukla" | "krishna", tithiInPaksha: number): boolean =>
   (masa === "Ashadha" && paksha === "shukla" && tithiInPaksha >= 11) || masa === "Shravana" || masa === "Bhadrapada" || masa === "Ashvina" || (masa === "Kartika" && paksha === "shukla" && tithiInPaksha <= 11);
 
-/** Reasons this instant does NOT qualify. Empty = suitable. */
-export const evaluate = (rule: EventRule, ctx: DayCtx, t: Date, tz: string, timeOfDay: TimeOfDay = "any"): string[] => {
+/**
+ * Reasons this instant does NOT qualify. Empty = every MANDATORY restriction of the event is cleared.
+ * Preferred conditions (weekday, and the nakshatra and tithi lists where the profile does not make them mandatory) never appear here:
+ * they rank a window, they do not remove it.
+ */
+export const evaluate = (rule: EventRule, ctx: DayCtx, t: Date, tz: string): string[] => {
   const l = limbsAt(t);
   const fails: string[] = [];
   const n = inWithin(l);
   const tn = tithiName(l.paksha, n).name;
 
-  if (l.tithiNumber === 30 && UNIVERSAL.avoidAmavasya) fails.push("Amavasya is avoided");
-  else if (rule.tithis.allowed) { if (!rule.tithis.allowed.includes(n)) fails.push(`Tithi ${tn} is not among the suitable tithis`); }
-  else if (((rule.tithis.avoid ?? UNIVERSAL.defaultAvoidTithis) as readonly number[]).includes(n) && !(n === 15)) fails.push(`Tithi ${tn} is a Rikta tithi, which is avoided`);
+  if (ctx.now && t < ctx.now) fails.push("This time has already passed at the event location");
 
-  if (!rule.nakshatras.best.includes(l.nakshatra.name) && !rule.nakshatras.good.includes(l.nakshatra.name)) fails.push(`Nakshatra ${l.nakshatra.name} is not among the suitable nakshatras`);
+  if (l.tithiNumber === 30 && UNIVERSAL.avoidAmavasya) fails.push("Amavasya is avoided");
+  else if (rule.mandatory.tithi && rule.tithis.allowed) { if (!rule.tithis.allowed.includes(n)) fails.push(`Tithi ${tn} is not among the suitable tithis`); }
+  else if (((rule.tithis.avoid ?? UNIVERSAL.defaultAvoidTithis) as readonly number[]).includes(n) && n !== 15) fails.push(`Tithi ${tn} is a Rikta tithi, which is avoided`);
+
+  if (rule.mandatory.nakshatra) {
+    if (!rule.nakshatras.best.includes(l.nakshatra.name) && !rule.nakshatras.good.includes(l.nakshatra.name)) fails.push(`Nakshatra ${l.nakshatra.name} is not among the suitable nakshatras`);
+  } else if (rule.restricted.nakshatras.includes(l.nakshatra.name)) {
+    fails.push(`Nakshatra ${l.nakshatra.name} is a harsh (Ugra or Tikshna) nakshatra, avoided for this event`);
+  }
   if ((UNIVERSAL.avoidYogas as readonly string[]).includes(l.yoga)) fails.push(`Yoga ${l.yoga} is avoided`);
   if ((UNIVERSAL.avoidKaranas as readonly string[]).includes(l.karana)) fails.push("Vishti (Bhadra) karana is avoided");
-  if (rule.avoid.kharmas && isKharmas(l.sunLongitude)) fails.push("Kharmas (the Sun is in Dhanu or Meena) is avoided");
+  if (rule.avoid.kharmas && isKharmas(l.sunLongitude)) fails.push(KHARMAS_REASON);
+  for (const planet of rule.avoid.asta) if (separationFromSun(planet, t) < UNIVERSAL.astaDegrees[planet]) fails.push(ASTA_REASON[planet]);
 
   const masa = ctx.risePaksha === "krishna" && l.paksha === "shukla" ? ctx.masaSet : ctx.masaRise;
   if (masa) {
@@ -296,32 +396,59 @@ export const evaluate = (rule: EventRule, ctx: DayCtx, t: Date, tz: string, time
   if (inPeriod(t, ctx.periods.yamaganda)) fails.push("Yamaganda");
   if (inPeriod(t, ctx.periods.gulika)) fails.push("Gulika Kalam");
 
-  if (timeOfDay !== "any") {
+  const p = ctx.personal;
+  if (p) {
+    if (p.natal.nakshatraIndex != null) {
+      const tara = taraOf(p.natal.nakshatraIndex, l.nakshatra.index);
+      if (!tara.ok) fails.push(`Tara Bala: the Moon is in your ${tara.name} tara (${tara.number}), which is avoided`);
+    }
+    if (p.natal.signIndex != null) {
+      const house = chandraHouse(p.natal.signIndex, SIGNS.indexOf(l.moonSign as (typeof SIGNS)[number]));
+      if (!GOOD_CHANDRA_HOUSES.includes(house)) fails.push(`Chandra Bala: the Moon is in the ${house}th house from your birth Moon sign, which is avoided`);
+    }
+  }
+
+  if (ctx.timeOfDay !== "any") {
     const m = minuteOfDay(tz, t);
-    if (timeOfDay === "morning" && m >= 720) fails.push("Outside your preferred time of day (morning)");
-    if (timeOfDay === "afternoon" && m < 720) fails.push("Outside your preferred time of day (afternoon)");
+    if (ctx.timeOfDay === "morning" && m >= 720) fails.push("Outside your preferred time of day (morning)");
+    if (ctx.timeOfDay === "afternoon" && m < 720) fails.push("Outside your preferred time of day (afternoon)");
   }
   return fails;
 };
 
 /* ---------------- ranking ---------------- */
 
+export interface Extras { abhijit: boolean; choghadiyaFavourable: boolean }
+
 /**
- * Score out of 100 (Bhagya's ordering of windows that ALREADY qualify; not a classical grade):
- *   nakshatra: 30 if in the event's first-choice list, 15 if only accepted
- *   weekday:   20 if first-choice, 8 if only accepted
- *   paksha:    8 for Shukla where the event prefers it
- *   length:    up to 10 (1 point per 18 minutes, capped at 180)
- *   base:      32 for qualifying at all
+ * Score of a window that ALREADY clears every mandatory restriction (Bhagya's own ordering, not a classical grade). Out of 100:
+ *   base       30  clears every mandatory restriction
+ *   nakshatra  25  first-choice for the event (12 if only accepted, 0 if neither)
+ *   weekday    15  first-choice weekday (6 if only accepted, 0 if neither)
+ *   tithi      10  one of the event's favourable tithis (2, 3, 5, 7, 10, 11, 13 by default)
+ *   paksha      8  Shukla, only where the event prefers it
+ *   length      7  1 point per 25 minutes, up to 175
+ *   quality     5  overlaps Abhijit Muhurat (3), starts in a favourable Choghadiya: Amrit, Shubh or Labh (2)
+ * The label is the score as a share of the best this event can reach: Excellent from 85%, Good from 65%, otherwise Conditional.
  * Ties are broken by the earlier date, then the earlier start.
  */
-export const scoreWindow = (rule: EventRule, weekdayIndex: number, l: Limbs, minutes: number): { score: number; parts: { label: string; points: number }[] } => {
-  const parts: { label: string; points: number }[] = [{ label: "Meets every rule for this event", points: 32 }];
-  parts.push({ label: rule.nakshatras.best.includes(l.nakshatra.name) ? `${l.nakshatra.name}: a first-choice nakshatra` : `${l.nakshatra.name}: an accepted nakshatra`, points: rule.nakshatras.best.includes(l.nakshatra.name) ? 30 : 15 });
-  parts.push({ label: rule.weekdays.best.includes(weekdayIndex) ? `${WEEKDAYS[weekdayIndex]}: a first-choice weekday` : `${WEEKDAYS[weekdayIndex]}: an accepted weekday`, points: rule.weekdays.best.includes(weekdayIndex) ? 20 : 8 });
-  if (rule.shuklaPreferred && l.paksha === "shukla") parts.push({ label: "Shukla paksha", points: 8 });
-  parts.push({ label: "Length of the window", points: Math.min(10, Math.floor(Math.min(minutes, 180) / 18)) });
-  return { score: parts.reduce((a, p) => a + p.points, 0), parts };
+export const scoreWindow = (rule: EventRule, weekdayIndex: number, l: Limbs, minutes: number, extras: Extras = { abhijit: false, choghadiyaFavourable: false }) => {
+  const parts: { label: string; points: number }[] = [{ label: "Clears every mandatory restriction for this event", points: 30 }];
+  const nakBest = rule.nakshatras.best.includes(l.nakshatra.name), nakGood = rule.nakshatras.good.includes(l.nakshatra.name);
+  parts.push({ label: nakBest ? `${l.nakshatra.name}: a first-choice nakshatra` : nakGood ? `${l.nakshatra.name}: an accepted nakshatra` : `${l.nakshatra.name}: not in this event's nakshatra lists`, points: nakBest ? 25 : nakGood ? 12 : 0 });
+  const wdBest = rule.weekdays.best.includes(weekdayIndex), wdOk = rule.weekdays.ok.includes(weekdayIndex);
+  parts.push({ label: wdBest ? `${WEEKDAYS[weekdayIndex]}: a first-choice weekday` : wdOk ? `${WEEKDAYS[weekdayIndex]}: an accepted weekday` : `${WEEKDAYS[weekdayIndex]}: not a preferred weekday for this event`, points: wdBest ? 15 : wdOk ? 6 : 0 });
+  const n = inWithin(l);
+  const tithiGood = rule.tithis.allowed ? rule.tithis.allowed.includes(n) : (UNIVERSAL.favourableTithis as readonly number[]).includes(n);
+  parts.push({ label: tithiGood ? `${tithiName(l.paksha, n).name}: a favourable tithi` : `${tithiName(l.paksha, n).name}: not among the favourable tithis`, points: tithiGood ? 10 : 0 });
+  if (rule.shuklaPreferred) parts.push({ label: l.paksha === "shukla" ? "Shukla paksha" : "Krishna paksha (Shukla is preferred)", points: l.paksha === "shukla" ? 8 : 0 });
+  parts.push({ label: "Length of the window", points: Math.min(7, Math.floor(Math.min(minutes, 175) / 25)) });
+  if (extras.abhijit) parts.push({ label: "Overlaps Abhijit Muhurat", points: 3 });
+  if (extras.choghadiyaFavourable) parts.push({ label: "Starts in a favourable Choghadiya", points: 2 });
+  const score = parts.reduce((a, p) => a + p.points, 0);
+  const max = 100 - (rule.shuklaPreferred ? 0 : 8);
+  const ratio = score / max;
+  return { score, max, label: (ratio >= 0.85 ? "Excellent" : ratio >= 0.65 ? "Good" : "Conditional") as MuhuratWindow["label"], parts };
 };
 
 /* ---------------- windows ---------------- */
@@ -374,16 +501,24 @@ const changesWithin = (start: Date, end: Date, tz: string): string[] => {
 
 const fmtPeriod = (label: string, p: Period, tz: string): AvoidedPeriod => ({ label, startLocal: hm(tz, p.start), endLocal: hm(tz, p.end) });
 
-const whyLines = (rule: EventRule, weekdayIndex: number, l: Limbs, w: { tithiChanged: boolean; festivals: Festival[] }): string[] => {
+const whyLines = (rule: EventRule, weekdayIndex: number, l: Limbs, w: { tithiChanged: boolean; festivals: Festival[]; personal: MuhuratWindow["personal"]; choghadiya: string | null; abhijit: boolean }): string[] => {
   const n = inWithin(l);
   const tn = tithiName(l.paksha, n).name;
+  const ev = rule.label.replace(" Muhurat", "").toLowerCase();
   const lines: string[] = [];
-  lines.push(`Nakshatra ${l.nakshatra.name} ${rule.nakshatras.best.includes(l.nakshatra.name) ? "is a first-choice nakshatra" : "is an accepted nakshatra"} for ${rule.label.replace(" Muhurat", "").toLowerCase()}.`);
-  lines.push(rule.tithis.allowed ? `${l.paksha === "shukla" ? "Shukla" : "Krishna"} ${tn} is one of the tithis this tradition accepts for it.` : `${tn} is not a Rikta tithi (4, 9, 14) and is not Amavasya.`);
-  lines.push(`${WEEKDAYS[weekdayIndex]} is ${rule.weekdays.best.includes(weekdayIndex) ? "a first-choice" : "an accepted"} weekday.`);
+  const nakBest = rule.nakshatras.best.includes(l.nakshatra.name), nakGood = rule.nakshatras.good.includes(l.nakshatra.name);
+  lines.push(nakBest ? `Nakshatra ${l.nakshatra.name} is a first-choice nakshatra for ${ev}.` : nakGood ? `Nakshatra ${l.nakshatra.name} is an accepted nakshatra for ${ev}.` : `Nakshatra ${l.nakshatra.name} is not on this event's nakshatra lists, and is not one of the harsh nakshatras that are excluded.`);
+  const tithiGood = rule.tithis.allowed ? rule.tithis.allowed.includes(n) : (UNIVERSAL.favourableTithis as readonly number[]).includes(n);
+  lines.push(tithiGood ? `${l.paksha === "shukla" ? "Shukla" : "Krishna"} ${tn} is one of the tithis this tradition favours for it.` : `${tn} is not a Rikta tithi (4, 9, 14) and is not Amavasya, but it is not among the favoured tithis either.`);
+  const wdBest = rule.weekdays.best.includes(weekdayIndex), wdOk = rule.weekdays.ok.includes(weekdayIndex);
+  lines.push(`${WEEKDAYS[weekdayIndex]} is ${wdBest ? "a first-choice" : wdOk ? "an accepted" : "not a preferred"} weekday.`);
   lines.push(`Yoga ${l.yoga} and the ${l.karana} karana are not among the avoided ones.`);
   lines.push("The window lies outside Rahu Kalam, Yamaganda and Gulika Kalam for this place and date.");
   if (rule.avoid.panchak) lines.push("The Moon is outside Panchak, which this event tradition avoids.");
+  if (w.abhijit) lines.push("The window overlaps Abhijit Muhurat.");
+  if (w.choghadiya) lines.push(`The window starts in ${w.choghadiya} Choghadiya.`);
+  if (w.personal?.tara) lines.push(`Tara Bala: your ${w.personal.tara.name} tara (${w.personal.tara.number}) is favourable.`);
+  if (w.personal?.chandra) lines.push(`Chandra Bala: the Moon is in the ${w.personal.chandra.house}th house from your birth Moon sign, which is favourable.`);
   if (w.tithiChanged) lines.push("The tithi changes inside this window; both tithis are suitable.");
   if (w.festivals.length) lines.push(`${w.festivals.map((f) => f.name).join(", ")} is observed on this date. The event rules were applied as usual: a festival day is not treated as auspicious or inauspicious by itself.`);
   return lines;
@@ -391,18 +526,39 @@ const whyLines = (rule: EventRule, weekdayIndex: number, l: Limbs, w: { tithiCha
 
 /* ---------------- search ---------------- */
 
-export const describeRules = (rule: EventRule, prefs?: MuhuratRequest["preferences"]): string[] => {
-  const out: string[] = [];
-  out.push(`Nakshatra, first choice: ${rule.nakshatras.best.join(", ")}.`);
-  out.push(`Nakshatra, also accepted: ${rule.nakshatras.good.join(", ")}.`);
-  out.push(rule.tithis.allowed ? `Tithi (within each paksha): ${rule.tithis.allowed.join(", ")} only.` : `Tithi: all except ${(rule.tithis.avoid ?? UNIVERSAL.defaultAvoidTithis).join(", ")} (Rikta) and Amavasya.`);
-  out.push(`Weekday, first choice: ${rule.weekdays.best.map((d) => WEEKDAYS[d]).join(", ")}; also accepted: ${rule.weekdays.ok.length ? rule.weekdays.ok.map((d) => WEEKDAYS[d]).join(", ") : "none"}.`);
-  out.push(`Always avoided: ${UNIVERSAL.avoidYogas.join(", ")} yogas; Vishti (Bhadra) karana; Amavasya; ${UNIVERSAL.periods.join(", ")}.`);
-  const seasons = [rule.avoid.kharmas && "Kharmas", rule.avoid.panchak && "Panchak", rule.avoid.adhika && "Adhika masa", rule.avoid.chaturmas && "Chaturmas", rule.avoid.pitruPaksha && "Pitru Paksha", ...rule.avoid.asta.map((p) => `${p === "Venus" ? "Shukra" : "Guru"} asta`)].filter(Boolean);
-  out.push(seasons.length ? `Seasons and conditions avoided: ${seasons.join(", ")}.` : "No seasonal restriction is applied to this event.");
-  if (prefs?.weekdays?.length) out.push(`Your weekday preference: ${prefs.weekdays.map((d) => WEEKDAYS[d]).join(", ")}.`);
-  if (prefs?.timeOfDay && prefs.timeOfDay !== "any") out.push(`Your time of day preference: ${prefs.timeOfDay}.`);
-  if (prefs?.direction) out.push(`Travel direction: ${prefs.direction} (Dishashool applied).`);
+/** The rule profile in three groups: what removes a time, what ranks it, what only adds quality. Built from the rule data, never typed by hand. */
+export const ruleProfile = (rule: EventRule, req?: Pick<MuhuratRequest, "preferences" | "personal">): RuleProfile => {
+  const wd = (a: number[]) => a.map((d) => WEEKDAYS[d]).join(", ");
+  const mandatory: string[] = [];
+  mandatory.push(rule.mandatory.tithi && rule.tithis.allowed ? `Tithi (within each paksha) must be one of: ${rule.tithis.allowed.join(", ")}; Amavasya is excluded.` : `Rikta tithis (${(rule.tithis.avoid ?? UNIVERSAL.defaultAvoidTithis).join(", ")}) and Amavasya are excluded.`);
+  mandatory.push(rule.mandatory.nakshatra ? `Nakshatra must be one of: ${[...rule.nakshatras.best, ...rule.nakshatras.good].join(", ")}.` : rule.restricted.nakshatras.length ? `The harsh (Ugra and Tikshna) nakshatras are excluded: ${rule.restricted.nakshatras.join(", ")}.` : "No nakshatra is excluded outright.");
+  if (rule.restricted.weekdays.length) mandatory.push(`Excluded weekdays: ${wd(rule.restricted.weekdays)}.`);
+  mandatory.push(`Yogas excluded: ${UNIVERSAL.avoidYogas.join(", ")}.`, "Vishti (Bhadra) karana is excluded.", "Rahu Kalam, Yamaganda and Gulika Kalam are excluded.");
+  const seasons = [rule.avoid.kharmas && "Kharmas (Sun in sidereal Dhanu or Meena)", (rule.avoid.panchak || (rule.id === "travel" && req?.preferences?.direction === "South")) && "Panchak", rule.avoid.adhika && "Adhika masa", rule.avoid.chaturmas && "Chaturmas", rule.avoid.pitruPaksha && "Pitru Paksha", ...rule.avoid.asta.map((p) => `${p === "Venus" ? "Shukra" : "Guru"} asta (combustion)`)].filter(Boolean) as string[];
+  mandatory.push(seasons.length ? `Seasonal and planetary restrictions: ${seasons.join(", ")}.` : "No seasonal restriction applies to this event.");
+  if (rule.id === "travel" && req?.preferences?.direction) mandatory.push(`Dishashool for ${req.preferences.direction} is excluded.`);
+  if (req?.personal) {
+    if (req.personal.natal.nakshatraIndex != null) mandatory.push("Tara Bala: the 3rd, 5th and 7th taras from your birth nakshatra are excluded.");
+    if (req.personal.natal.signIndex != null) mandatory.push("Chandra Bala: Moon in the 2nd, 4th, 5th, 8th, 9th or 12th house from your birth Moon sign is excluded.");
+  }
+  const preferred: string[] = [];
+  if (!rule.mandatory.nakshatra) preferred.push(`Nakshatra, first choice: ${rule.nakshatras.best.join(", ")}; also accepted: ${rule.nakshatras.good.join(", ")}.`);
+  if (!rule.mandatory.tithi) preferred.push(`Favourable tithis: ${(rule.tithis.allowed ?? UNIVERSAL.favourableTithis).join(", ")}.`);
+  else preferred.push("Within the allowed tithis, the favourable ones rank higher.");
+  if (rule.mandatory.nakshatra) preferred.push(`Within the allowed nakshatras, first-choice ranks above accepted: ${rule.nakshatras.best.join(", ")}.`);
+  preferred.push(`Weekday, first choice: ${wd(rule.weekdays.best)}; also accepted: ${rule.weekdays.ok.length ? wd(rule.weekdays.ok) : "none"}.`);
+  if (rule.shuklaPreferred) preferred.push("Shukla paksha ranks above Krishna paksha.");
+  const quality = ["Longer windows rank higher (up to about three hours).", "Overlap with Abhijit Muhurat.", "Starting in a favourable Choghadiya (Amrit, Shubh, Labh)."];
+  return { id: rule.id, label: rule.label, tradition: rule.tradition, confidence: rule.confidence, mandatory, preferred, quality, reviewNotes: rule.reviewNotes };
+};
+
+export const describeRules = (rule: EventRule, prefs?: MuhuratRequest["preferences"], relaxed = false): string[] => {
+  const p = ruleProfile(rule, { preferences: prefs, personal: null });
+  const out = [...p.mandatory.map((m) => `Required: ${m}`), ...p.preferred.map((m) => `Preferred: ${m}`)];
+  if (!relaxed) {
+    if (prefs?.weekdays?.length) out.push(`Your weekday filter: ${prefs.weekdays.map((d) => WEEKDAYS[d]).join(", ")}.`);
+    if (prefs?.timeOfDay && prefs.timeOfDay !== "any") out.push(`Your time of day filter: ${prefs.timeOfDay}.`);
+  } else out.push("Your own weekday and time-of-day filters were set aside for this result. Every required restriction above still applies.");
   return out;
 };
 
@@ -411,8 +567,12 @@ export const needsFor = (rule: EventRule, reasons: string[]): string[] => {
   const out = new Set<string>();
   const wd = (a: number[]) => a.map((d) => WEEKDAYS[d]).join(", ");
   for (const r of reasons) {
-    if (/preferred weekdays/.test(r)) out.add("A weekday you have chosen that this event also accepts.");
-    else if (/not a suitable weekday/.test(r)) out.add("A weekday this event accepts: " + wd([...rule.weekdays.best, ...rule.weekdays.ok].sort()) + ".");
+    if (/preferred weekdays/.test(r)) out.add("A weekday you have chosen (or drop your weekday filter).");
+    else if (/restricted weekday/.test(r)) out.add("A weekday that is not restricted for this event.");
+    else if (/harsh \(Ugra/.test(r)) out.add("The Moon outside the harsh nakshatras: " + rule.restricted.nakshatras.join(", ") + ".");
+    else if (/Tara Bala/.test(r)) out.add("A time when the Moon is not in your 3rd, 5th or 7th tara.");
+    else if (/Chandra Bala/.test(r)) out.add("A time when the Moon is in a favourable house (1, 3, 6, 7, 10, 11) from your birth Moon sign.");
+    else if (/already passed/.test(r)) out.add("A later time today, or a later date.");
     else if (/Dishashool/.test(r)) out.add("A weekday on which your direction of travel is not Dishashool.");
     else if (/^Nakshatra .* not among/.test(r)) out.add("The Moon in an accepted nakshatra: " + [...rule.nakshatras.best, ...rule.nakshatras.good].join(", ") + ".");
     else if (/^Tithi/.test(r) || /Amavasya/.test(r)) out.add(rule.tithis.allowed ? "One of the accepted tithis (within each paksha): " + rule.tithis.allowed.join(", ") + ", and not Amavasya." : "A tithi other than the Rikta tithis (4, 9, 14) and Amavasya.");
@@ -480,27 +640,69 @@ const chaturmasEnd = (req: MuhuratRequest, date: string): { local: string; date:
 };
 
 /** What the engine actually looked at for this event: only things that were really evaluated are listed. */
-export const describeEvaluated = (rule: EventRule, prefs?: MuhuratRequest["preferences"]): string[] => {
-  const out = ["Tithi and paksha", "Nakshatra", "Yoga", "Karana", "Vedic weekday (Vara), from local sunrise", "Sunrise and sunset at the event location", "Rahu Kalam", "Yamaganda", "Gulika Kalam"];
+export const describeEvaluated = (rule: EventRule, prefs?: MuhuratRequest["preferences"], personal?: PersonalProfile | null): string[] => {
+  const out = ["Tithi and paksha", "Nakshatra", "Yoga", "Karana", "Vedic weekday (Vara), from local sunrise", "Sunrise, sunset, solar noon and day length at the event location", "Rahu Kalam", "Yamaganda", "Gulika Kalam", "Abhijit Muhurat", "Choghadiya", "Lagna (rising sign) intervals, shown but not used to include or exclude a time"];
   out.push("Bhadra (Vishti karana)");
   out.push("Hindu festivals and observances (information only)");
   if (rule.avoid.kharmas) out.push("Kharmas (the Sun's sidereal sign)");
   if (rule.avoid.panchak || (rule.id === "travel" && prefs?.direction === "South")) out.push("Panchak (the Moon from Dhanishta pada 3 to Revati)");
   if (rule.avoid.adhika || rule.avoid.chaturmas || rule.avoid.pitruPaksha) out.push("Hindu lunar month (Adhika masa" + (rule.avoid.chaturmas ? ", Chaturmas" : "") + (rule.avoid.pitruPaksha ? ", Pitru Paksha" : "") + ")");
-  for (const p of rule.avoid.asta) out.push(`${p === "Venus" ? "Shukra" : "Guru"} (${p}) combustion`);
+  for (const p of rule.avoid.asta) out.push(`${p === "Venus" ? "Shukra" : "Guru"} (${p}) combustion, at every instant of the day`);
   if (rule.id === "travel" && prefs?.direction) out.push("Dishashool for the chosen direction");
+  if (personal) out.push(...personal.evaluated);
   return out;
+};
+
+/* ---------------- result assembly ---------------- */
+
+const methodologyFor = (rule: EventRule, req: MuhuratRequest, profile: RuleProfile, personal: PersonalProfile | null): Methodology => ({
+  astronomy: "Sun and Moon positions are calculated astronomically with the astronomy-engine library (VSOP87 for the Sun, a truncated ELP/MPP02 series for the Moon; about one arcminute accuracy). Every Tithi, Nakshatra, Yoga and Karana boundary is found by bisection to the second and shown to the minute. No Panchang table is stored.",
+  ayanamsa: "Lahiri (Chitrapaksha) ayanamsa, applied to every sidereal longitude.",
+  convention: (CONVENTIONS.find((c) => c.id === (req.convention ?? DEFAULT_CONVENTION)) ?? CONVENTIONS[0]).label,
+  location: `Calculated for ${req.place.name} (${req.place.latitude.toFixed(4)}°, ${req.place.longitude.toFixed(4)}°), time zone ${req.place.timezone}. Sunrise, sunset, Rahu Kalam, Yamaganda, Gulika Kalam, Abhijit, Choghadiya and lagna all follow this place, and every time shown is local to it. Your own browser or the server's time zone is not used.`,
+  ruleProfile: `${profile.label}: ${profile.tradition}. ${rule.confidence === "consensus" ? "The core lists agree across the references consulted." : "No separate classical list was found for this event, so it follows the general Muhurta conventions."}`,
+  personalization: personal
+    ? `Personalized: ${personal.evaluated.join("; ")}.${personal.notEvaluated.length ? ` Not performed: ${personal.notEvaluated.join("; ")}.` : ""}`
+    : "General Muhurat: no birth details were used, so nothing here is personalized to you.",
+  disclaimer: "Traditional Muhurat rules differ between regions, communities and families. For an important ceremony, have the final time confirmed by your family priest or a qualified astrologer. A Muhurat is a traditional timing aid, not a guarantee of any outcome.",
+});
+
+const noResultFor = (req: MuhuratRequest, rule: EventRule, days: DayResult[], seasonNotes: string[], notes: string[], relaxedPreview: NoResult["relaxedPreview"]): NoResult => {
+  const tally = new Map<string, { whole: number; part: number }>();
+  for (const d of days) for (const sc of d.analysis?.scopes ?? []) {
+    const e = tally.get(sc.reason) ?? { whole: 0, part: 0 };
+    if (sc.scope === "whole day") e.whole++; else e.part++;
+    tally.set(sc.reason, e);
+  }
+  const eliminators = [...tally.entries()].map(([reason, v]) => ({ reason, wholeDays: v.whole, partDays: v.part })).sort((a, b) => b.wholeDays - a.wholeDays || b.partDays - a.partDays).slice(0, 8);
+  const seasonal = [...seasonNotes];
+  for (const e of eliminators) if (/Kharmas|Adhika|Pitru Paksha|combust|Panchak/.test(e.reason) && e.wholeDays > 0 && !seasonal.some((x) => x.startsWith(e.reason.split(" (")[0]))) seasonal.push(`${e.reason}: it covers the whole daytime on ${e.wholeDays} of ${days.length} dates.`);
+  const top = eliminators[0];
+  const blockedBySeason = eliminators.filter((e) => /Kharmas|Adhika|Pitru Paksha|Chaturmas|combust/.test(e.reason)).sort((a, b) => b.wholeDays - a.wholeDays)[0];
+  const mandatoryCount = [rule.mandatory.tithi, rule.mandatory.nakshatra].filter(Boolean).length + (rule.avoid.kharmas ? 1 : 0) + (rule.avoid.chaturmas ? 1 : 0) + rule.avoid.asta.length;
+  const restrictiveness = blockedBySeason && blockedBySeason.wholeDays >= days.length / 2
+    ? `${blockedBySeason.reason} on ${blockedBySeason.wholeDays} of ${days.length} dates examined. Nothing in this range can be suitable for ${rule.label.replace(" Muhurat", "").toLowerCase()} until it ends, whatever the other settings.`
+    : `${rule.label} is a restrictive profile: ${mandatoryCount} of its conditions are mandatory.${top ? ` The most frequent obstacle was: ${top.reason}.` : ""} The times that remained each failed at least one required condition.`;
+  return {
+    daysExamined: days.length,
+    eliminators,
+    seasonal,
+    restrictiveness,
+    issues: notes.filter((n) => /no sunrise|skipped/i.test(n)),
+    relaxedPreview,
+  };
 };
 
 export const searchMuhurat = (req: MuhuratRequest): MuhuratResult => {
   const rule = EVENT_BY_ID[req.event];
   if (!rule) throw new MuhuratInputError("Unknown event.");
   const tz = req.place.timezone;
-  const timeOfDay = req.preferences?.timeOfDay ?? "any";
   const count = daysBetween(req.startDate, req.endDate) + 1;
   const days: DayResult[] = [];
   const notes: string[] = [];
   const festCal = new FestivalCalendar(req.place);
+  const personal = req.personal ?? null;
+  const appliedAll = ruleProfile(rule, req).mandatory;
   // A short search lists every disqualifier of every date, interval by interval. A long one keeps the cheaper day-level shortcut.
   const fullAnalysis = count <= 31;
 
@@ -508,14 +710,22 @@ export const searchMuhurat = (req: MuhuratRequest): MuhuratResult => {
     const date = addDays(req.startDate, i);
     const ctx = dayContext(rule, req, date, fullAnalysis);
     if ("noSun" in ctx) {
-      days.push({ date, weekday: WEEKDAYS[new Date(`${date}T00:00:00Z`).getUTCDay()], sunrise: null, sunset: null, windows: [], bestScore: 0, blockers: ["No sunrise or sunset could be calculated here on this date"], avoidedPeriods: [], abhijit: null, festivals: [], panchang: null, analysis: null });
+      days.push({ date, weekday: WEEKDAYS[new Date(`${date}T00:00:00Z`).getUTCDay()], sunrise: null, sunset: null, windows: [], bestScore: 0, blockers: ["No sunrise or sunset could be calculated here on this date"], avoidedPeriods: [], abhijit: null, dayInfo: null, festivals: [], panchang: null, analysis: null });
       notes.push(`${date}: no sunrise or sunset could be calculated at this latitude, so the day was skipped.`);
       continue;
     }
     const avoidedPeriods = [fmtPeriod("Rahu Kalam", ctx.periods.rahuKalam, tz), fmtPeriod("Yamaganda", ctx.periods.yamaganda, tz), fmtPeriod("Gulika Kalam", ctx.periods.gulika, tz)];
     const festivals = festCal.on(date);
+    const next = sunTimes(req.place, addDays(date, 1));
+    const chog = choghadiyaFor(ctx.weekdayIndex, ctx.rise, ctx.set, next?.rise ?? null);
+    const dayInfo: DayResult["dayInfo"] = {
+      solarNoon: hm(tz, solarNoon(ctx.rise, ctx.set)),
+      dayLengthMinutes: Math.round((ctx.set.getTime() - ctx.rise.getTime()) / MIN),
+      nextSunrise: next ? hm(tz, next.rise) : null,
+      choghadiya: chog.map((c) => ({ name: c.name, favourable: c.favourable, period: c.period, startLocal: hm(tz, c.start), endLocal: hm(tz, c.end) })),
+    };
     const base: Omit<DayResult, "windows" | "bestScore" | "blockers" | "panchang" | "analysis"> = {
-      date, weekday: WEEKDAYS[ctx.weekdayIndex], sunrise: hm(tz, ctx.rise), sunset: hm(tz, ctx.set), avoidedPeriods, festivals,
+      date, weekday: WEEKDAYS[ctx.weekdayIndex], sunrise: hm(tz, ctx.rise), sunset: hm(tz, ctx.set), avoidedPeriods, festivals, dayInfo,
       abhijit: { startLocal: hm(tz, ctx.periods.abhijit.start), endLocal: hm(tz, ctx.periods.abhijit.end) },
     };
     if (ctx.dayFails.length && !fullAnalysis) {
@@ -524,12 +734,12 @@ export const searchMuhurat = (req: MuhuratRequest): MuhuratResult => {
       continue;
     }
 
-    const okAt = (t: Date) => evaluate(rule, ctx, t, tz, timeOfDay).length === 0;
+    const okAt = (t: Date) => evaluate(rule, ctx, t, tz).length === 0;
     const failCounts = new Map<string, number>();
     const times: Date[] = [];
     for (let t = ctx.rise.getTime(); t < ctx.set.getTime(); t += SAMPLE_MIN * MIN) times.push(new Date(t));
     times.push(ctx.set);
-    const fails = times.map((t) => [...ctx.dayFails, ...evaluate(rule, ctx, t, tz, timeOfDay)]);
+    const fails = times.map((t) => [...ctx.dayFails, ...evaluate(rule, ctx, t, tz)]);
     for (const f of fails) for (const r of f) failCounts.set(r, (failCounts.get(r) ?? 0) + 1);
     const ok = fails.map((f) => f.length === 0);
 
@@ -546,20 +756,43 @@ export const searchMuhurat = (req: MuhuratRequest): MuhuratResult => {
       if (minutes < MIN_WINDOW_MIN) continue;
       const l = limbsAt(start);
       const changes = changesWithin(start, end, tz);
-      const { score, parts } = scoreWindow(rule, ctx.weekdayIndex, l, minutes);
+      const abhijit = start < ctx.periods.abhijit.end && end > ctx.periods.abhijit.start;
+      const cg = chog.find((c) => c.period === "day" && start >= c.start && start < c.end) ?? null;
+      const { score, max, label, parts } = scoreWindow(rule, ctx.weekdayIndex, l, minutes, { abhijit, choghadiyaFavourable: !!cg?.favourable });
+
+      const n = inWithin(l);
+      const nakBest = rule.nakshatras.best.includes(l.nakshatra.name), nakGood = rule.nakshatras.good.includes(l.nakshatra.name);
+      const wdBest = rule.weekdays.best.includes(ctx.weekdayIndex), wdOk = rule.weekdays.ok.includes(ctx.weekdayIndex);
+      const tithiGood = rule.tithis.allowed ? rule.tithis.allowed.includes(n) : (UNIVERSAL.favourableTithis as readonly number[]).includes(n);
+      const met: string[] = [], missed: string[] = [];
+      (nakBest ? met : nakGood ? met : missed).push(nakBest ? `First-choice nakshatra (${l.nakshatra.name})` : nakGood ? `Accepted nakshatra (${l.nakshatra.name})` : `Nakshatra ${l.nakshatra.name} is not on the event's lists`);
+      (wdBest || wdOk ? met : missed).push(wdBest ? `First-choice weekday (${WEEKDAYS[ctx.weekdayIndex]})` : wdOk ? `Accepted weekday (${WEEKDAYS[ctx.weekdayIndex]})` : `${WEEKDAYS[ctx.weekdayIndex]} is not a preferred weekday`);
+      (tithiGood ? met : missed).push(tithiGood ? `Favourable tithi (${tithiName(l.paksha, n).name})` : `${tithiName(l.paksha, n).name} is not a favoured tithi`);
+      if (rule.shuklaPreferred) (l.paksha === "shukla" ? met : missed).push(l.paksha === "shukla" ? "Shukla paksha" : "Krishna paksha");
+
+      let personalAt: MuhuratWindow["personal"] = null;
+      if (personal) {
+        const tara = personal.natal.nakshatraIndex != null ? taraOf(personal.natal.nakshatraIndex, l.nakshatra.index) : null;
+        const house = personal.natal.signIndex != null ? chandraHouse(personal.natal.signIndex, SIGNS.indexOf(l.moonSign as (typeof SIGNS)[number])) : null;
+        personalAt = { tara: tara ? { number: tara.number, name: tara.name, favourable: tara.ok } : null, chandra: house != null ? { house, favourable: GOOD_CHANDRA_HOUSES.includes(house) } : null };
+      }
       windows.push({
         date, weekday: base.weekday, startLocal: hm(tz, start), endLocal: hm(tz, end), startUtc: start.toISOString(), endUtc: end.toISOString(),
-        durationMinutes: minutes, score, scoreParts: parts, panchang: panchangValues(l), changes, avoidedPeriods,
+        durationMinutes: minutes, score, maxScore: max, label, timezone: tz, scoreParts: parts, panchang: panchangValues(l), changes, avoidedPeriods,
+        applied: appliedAll, preferences: { met, missed },
+        lagna: lagnaIntervals(start, end, req.place.latitude, req.place.longitude).map((x) => ({ sign: x.sign, startLocal: hm(tz, x.start), endLocal: hm(tz, x.end) })),
+        choghadiya: cg ? { name: cg.name, favourable: cg.favourable } : null,
+        personal: personalAt,
         status: "suitable",
         observances: [...festivals.map((f) => f.name), ...(!ctx.panchakAvoid && (isPanchak(l) || isPanchak(limbsAt(end))) ? ["Panchak is running (not excluded for this event)"] : [])],
-        why: whyLines(rule, ctx.weekdayIndex, l, { tithiChanged: changes.some((c) => c.startsWith("Tithi")), festivals }),
+        why: whyLines(rule, ctx.weekdayIndex, l, { tithiChanged: changes.some((c) => c.startsWith("Tithi")), festivals, personal: personalAt && { tara: personalAt.tara?.favourable ? personalAt.tara : null, chandra: personalAt.chandra?.favourable ? personalAt.chandra : null }, choghadiya: cg?.favourable ? cg.name : null, abhijit }),
       });
     }
     windows.sort((x, y) => x.startUtc.localeCompare(y.startUtc)); // every window on a date, in time order
     const blockers = windows.length ? [] : [...failCounts.entries()].sort((x, y) => y[1] - x[1]).slice(0, 3).map(([r]) => r);
     let analysis: DayAnalysis | null = null;
     if (!windows.length) {
-      analysis = analyseDay(times, fails, ctx, tz, (t) => [...ctx.dayFails, ...evaluate(rule, ctx, new Date(t), tz, timeOfDay)].sort().join("|"));
+      analysis = analyseDay(times, fails, ctx, tz, (t) => [...ctx.dayFails, ...evaluate(rule, ctx, new Date(t), tz)].sort().join("|"));
       analysis.needs = needsFor(rule, analysis.scopes.map((x) => x.reason));
     }
     days.push({ ...base, windows, bestScore: windows.length ? Math.max(...windows.map((w) => w.score)) : 0, blockers, panchang: windows.length ? dayPanchang(req.place, date) : null, analysis });
@@ -571,23 +804,63 @@ export const searchMuhurat = (req: MuhuratRequest): MuhuratResult => {
     const end = chaturmasEnd(req, firstChaturmas.date);
     seasonNotes.push(end ? "Chaturmas (Devshayani Ekadashi to Prabodhini Ekadashi) is in force. It ends when Kartika Shukla Ekadashi ends: " + end.local + " local time. Dates after that are free of this restriction." : "Chaturmas (Devshayani Ekadashi to Prabodhini Ekadashi) is in force; its end could not be calculated within a search window of 200 days.");
   }
+  const kharmasDays = days.filter((d) => d.analysis?.scopes.some((x) => /Kharmas/.test(x.reason) && x.scope === "whole day")).length;
+  if (kharmasDays) seasonNotes.push(`Kharmas (the Sun in sidereal Dhanu or Meena) covers ${kharmasDays} of the ${days.length} dates searched. It is a mandatory restriction for this event.`);
+
   const all = days.flatMap((d) => d.windows);
-  const best = [...all].sort((x, y) => y.score - x.score || x.startUtc.localeCompare(y.startUtc))[0] ?? null;
+  // Rank by the share of the best possible score, so profiles with different maxima compare fairly.
+  const best = [...all].sort((x, y) => y.score / y.maxScore - x.score / x.maxScore || x.startUtc.localeCompare(y.startUtc))[0] ?? null;
   const withWindows = days.filter((d) => d.windows.length);
+
+  const profile = ruleProfile(rule, req);
+  const relaxed = req.relaxPreferences === true;
+  let relaxedPreview: NoResult["relaxedPreview"] = null;
+  const hasFilters = !!(req.preferences?.weekdays?.length || (req.preferences?.timeOfDay && req.preferences.timeOfDay !== "any"));
+  if (!best && hasFilters && !relaxed) {
+    const r = searchMuhurat({ ...req, relaxPreferences: true });
+    relaxedPreview = { windows: r.totals.windows, days: r.totals.daysWithWindows };
+  }
+  const noResult = best ? null : noResultFor(req, rule, days, seasonNotes, notes, relaxedPreview);
+  const conv = CONVENTIONS.find((c) => c.id === (req.convention ?? DEFAULT_CONVENTION)) ?? CONVENTIONS[0];
   return {
     event: { id: rule.id, label: rule.label, confidence: rule.confidence, basis: rule.basis, limitations: rule.limitations },
     place: req.place,
     startDate: req.startDate,
     endDate: req.endDate,
-    method: METHOD,
-    evaluated: describeEvaluated(rule, req.preferences),
-    rules: describeRules(rule, req.preferences),
-    convention: { panchang: METHOD, festivals: FESTIVAL_CONVENTION, dayBoundary: "The Vedic day runs from local sunrise to the next local sunrise; times are local to the event place." },
+    method: { ...METHOD, id: conv.id },
+    evaluated: describeEvaluated(rule, req.preferences, personal),
+    rules: describeRules(rule, req.preferences, relaxed),
+    convention: { panchang: { id: conv.id, label: conv.label, note: conv.note }, festivals: FESTIVAL_CONVENTION, dayBoundary: "The Vedic day runs from local sunrise to the next local sunrise; times are local to the event place." },
     best,
     days,
     totals: { days: days.length, daysWithWindows: withWindows.length, windows: all.length, festivalDays: days.filter((d) => d.festivals.length).length },
     notes,
     seasonNotes,
+    ruleProfile: profile,
+    relaxed,
+    personalization: { performed: !!personal && personal.evaluated.length > 0, natal: personal?.natal ?? null, evaluated: personal?.evaluated ?? [], notEvaluated: personal?.notEvaluated ?? [] },
+    methodology: methodologyFor(rule, req, profile, personal),
+    noResult,
   };
 };
 
+/* ---------------- cache ---------------- */
+
+const resultCache = new Map<string, { at: number; value: MuhuratResult }>();
+const CACHE_MS = 10 * 60_000;
+const CACHE_MAX = 60;
+
+/**
+ * The same event, place, range, preferences and personal details give the same result for the rest of the local day, so a repeat
+ * request (page refresh, the same search shared between people) is served from memory. The key holds only what the calculation reads:
+ * nothing supplied by the browser is trusted as a Panchang value, and personal details are in the key but never stored elsewhere.
+ */
+export const searchMuhuratCached = (req: MuhuratRequest, now: Date = new Date()): MuhuratResult => {
+  const key = JSON.stringify([req.event, req.place.latitude, req.place.longitude, req.place.timezone, req.startDate, req.endDate, req.preferences, req.relaxPreferences, req.convention, req.personal?.natal, todayAt(req.place.timezone, now), Math.floor(now.getTime() / CACHE_MS)]);
+  const hit = resultCache.get(key);
+  if (hit && now.getTime() - hit.at < CACHE_MS) return hit.value;
+  const value = searchMuhurat({ ...req, now });
+  if (resultCache.size >= CACHE_MAX) resultCache.delete(resultCache.keys().next().value as string);
+  resultCache.set(key, { at: now.getTime(), value });
+  return value;
+};

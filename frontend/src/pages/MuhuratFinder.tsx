@@ -1,5 +1,5 @@
-import { useBackOverride } from "@/context/NavigationContext";
 import { useRef, useState } from "react";
+import { useBackOverride } from "@/context/NavigationContext";
 import { useTranslation } from "react-i18next";
 import { motion, useReducedMotion } from "framer-motion";
 import { CalendarPlus, Copy, Trash2 } from "lucide-react";
@@ -56,6 +56,8 @@ export default function MuhuratFinder() {
         startDate: v.startDate,
         endDate: v.endDate,
         preferences: v.preferences,
+        personal: v.personal,
+        relaxPreferences: v.relax ? true : undefined,
       });
       if (id !== run.current) return;
       setShown({ result, values: v });
@@ -68,6 +70,8 @@ export default function MuhuratFinder() {
     }
   };
 
+  const formView = Boolean(event) && !shown && !busy; // the input page: kept compact so the whole form is one screen
+  const pickView = !event && !shown && !busy; // the first page: compact so the event cards sit on one screen
   const [formKey, setFormKey] = useState(0);
   const reset = () => { setShown(null); setError(""); window.scrollTo({ top: 0 }); };
   // Back walks the steps: results -> details (as filled in) -> event choice -> the page before.
@@ -78,9 +82,9 @@ export default function MuhuratFinder() {
   const heading = shown ? t("muhurat.page.yourMuhurat") : event ? t(`muhurat.events.${event.id}.label`, { defaultValue: event.label }) : t("features.muhurat-finder.name", { defaultValue: MUHURAT_FEATURE.name });
 
   return (
-    <div className="mx-auto w-full max-w-[1280px] px-4 pb-16 pt-6 sm:px-6 lg:px-8">
-      <header className="mx-auto mb-10 max-w-3xl pt-6 text-center">
-        <div className="relative mx-auto mb-5 aspect-[2/1] w-64 sm:w-80">
+    <div className={`mx-auto w-full max-w-[1280px] px-4 pt-6 sm:px-6 lg:px-8 ${event && !shown ? "pb-20" : "pb-16"} ${pickView ? "min-h-[calc(100svh-4rem)]" : ""}`}>
+      <header className={`mx-auto max-w-3xl text-center ${formView ? "mb-3 pt-14 sm:pt-12" : pickView ? "mb-4 pt-12" : "mb-10 pt-6"}`}>
+        <div className={`relative mx-auto aspect-[2/1] ${formView ? "mb-1 w-28 sm:w-32" : pickView ? "mb-1 w-36 sm:w-40" : "mb-5 w-64 sm:w-80"}`}>
           <span aria-hidden="true" className="absolute -inset-6 rounded-[50%] bg-[radial-gradient(ellipse,rgba(185,111,88,0.32),transparent_70%)]" />
           <img src="/images/tools/muhurat-finder.svg" alt={t("muhurat.page.imageAlt")} width={640} height={320} className="relative h-full w-full rounded-[50%] border-[3px] border-[#B96F58] bg-[#3b1706] object-cover shadow-[0_16px_36px_-14px_rgba(84,32,46,0.65)]" />
         </div>
@@ -88,15 +92,15 @@ export default function MuhuratFinder() {
           src="/images/muhurat-logo.png"
           alt="Bhagya"
           data-testid="muhurat-logo"
-          className="mx-auto mb-3 h-20 w-auto max-w-[60%] object-contain sm:h-24"
+          className={`mx-auto mb-3 h-20 w-auto max-w-[60%] object-contain sm:h-24 ${formView ? "hidden" : ""}`}
           onError={(e) => { e.currentTarget.style.display = "none"; }}
         />
-        <p className="mb-3 flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-[0.3em] text-[#54202e]">
+        <p className={`flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-[0.3em] text-[#54202e] ${formView ? "sr-only" : pickView ? "mb-1 mt-3" : "mb-3"}`}>
           <span lang="hi" className="text-sm font-bold normal-case tracking-normal">शुभ मुहूर्त</span>
         </p>
-        <h1 className="t-h1 mb-4 text-[#45232a]">{heading}</h1>
-        <p className="mx-auto max-w-2xl text-base leading-relaxed text-[#805B58] sm:text-lg">{t("features.muhurat-finder.subtitle", { defaultValue: MUHURAT_FEATURE.subtitle })}</p>
-        {!event && !shown && <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-[#805B58]">{t("muhurat.page.intro")}</p>}
+        <h1 className={`t-h1 text-[#45232a] ${formView ? "mb-1 !text-3xl sm:!text-4xl" : pickView ? "mb-2 !text-3xl sm:!text-4xl" : "mb-4"}`}>{heading}</h1>
+        <p className={`mx-auto max-w-2xl text-base leading-relaxed text-[#805B58] ${pickView ? "" : "sm:text-lg"} ${formView ? "sr-only" : ""}`}>{t("features.muhurat-finder.subtitle", { defaultValue: MUHURAT_FEATURE.subtitle })}</p>
+        {!event && !shown && <p className="sr-only">{t("muhurat.page.intro")}</p>}
       </header>
 
       {shown && (
@@ -105,6 +109,7 @@ export default function MuhuratFinder() {
           saver={saver}
           onAgain={() => { setFormKey((k) => k + 1); reset(); }}
           onExpand={(newEnd) => { if (event) void search(event, { ...shown.values, endDate: newEnd }); }}
+          onRelax={() => { if (event) void search(event, { ...shown.values, relax: true }); }}
         />
       )}
       {event && (

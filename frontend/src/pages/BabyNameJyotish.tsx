@@ -1,5 +1,5 @@
-import { useBackOverride } from "@/context/NavigationContext";
 import { useEffect, useRef, useState } from "react";
+import { useBackOverride } from "@/context/NavigationContext";
 import { useTranslation } from "react-i18next";
 import { Baby } from "lucide-react";
 import { useFeatureTitle } from "@/hooks/useFeatureTitle";
@@ -79,7 +79,7 @@ export default function BabyNameJyotish() {
           <BabyNameResults result={shown.result} preference={shown.preference} preferredName={shown.preferredName} />
           <div className="mt-10 text-center">
             <button type="button" onClick={() => { setShown(null); setFormKey((k) => k + 1); window.scrollTo({ top: 0 }); }} className="rounded-full border border-[#54202e]/40 px-8 py-3 text-sm uppercase tracking-widest text-[#54202e] hover:bg-[#54202e]/10">
-              ✦ {t("babyName.page.another")}
+              {t("babyName.page.another")}
             </button>
           </div>
         </>

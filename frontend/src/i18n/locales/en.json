@@ -492,7 +492,7 @@
       "recSubFind": "Everyday four-digit numbers, best matches first, each worked out with the same rule used to check an existing number.",
       "recSubOther": "Other everyday numbers you could explore, worked out with the same rule.",
       "recTitle": "Your Recommended Vehicle Numbers",
-      "rangeNote": "There are no everyday numbers in your preferred range, so we looked across all four-digit numbers instead.",
+      "rangeNote": "There are no everyday numbers in your preferred range, so none are shown. Numbers outside your range are never suggested; try a wider range.",
       "recNone": "We could not find a number to suggest for this profile.",
       "leftOutTitle": "Which numbers are left out, and why?",
       "showFewer": "Show Fewer Numbers",
@@ -1676,7 +1676,7 @@
       "am": "AM",
       "pm": "PM",
       "timeHint": "Optional, but the Lagna, houses and an exact Moon sign need your birth time. Without it, anything that changes during your birth date is marked uncertain.",
-      "submit": "✦ Show My Profile ✦"
+      "submit": "Show My Profile"
     },
     "loading": {
       "step1": "Finding your Moon sign (Janma Rashi)",
@@ -1702,7 +1702,7 @@
     "results": {
       "chartDetails": "Your Chart Details",
       "disclaimer": "This profile is for personal interest and reflection. It describes traditional themes for your Janma Rashi and Life Path number and is not a prediction or professional advice.",
-      "newProfile": "✦ New Profile"
+      "newProfile": "New Profile"
     },
     "card": {
       "ruler": "Ruler: {{ruler}}",
@@ -2035,7 +2035,7 @@
       "howMadeTitle": "How this match was made",
       "howMadeBody": "Each person's sidereal (Lahiri) Moon position is calculated from their birth date, using the birth time and place where they are given. The Rashi and Nakshatra are found from it, and the eight Kootas are scored from the traditional tables, giving a total out of 36. Mangal Dosha is checked from Mars in each chart. The result uses fixed tables and calculation, with no generated text and no randomness. Names are shown only for display and do not affect the result.",
       "disclaimer": "Guna Milan is a traditional matching method offered for personal interest and reflection. It does not predict whether a relationship will succeed, and couples with any score can have a good relationship.",
-      "compareAnother": "Compare Another Pair ✦"
+      "compareAnother": "Compare Another Pair"
     },
     "vedic": {
       "link": "To see each person's Chandra Rashi and Janma Nakshatra, which are the starting point for Guna Milan, open <kundali>Janma Kundali</kundali> for each of you."
@@ -3207,8 +3207,8 @@
       "luckyNo": "Lucky No.",
       "color": "Color",
       "chakra": "Chakra",
-      "bestActivities": "✨ Best Activities",
-      "avoidToday": "⚠️ Avoid Today",
+      "bestActivities": "Best Activities",
+      "avoidToday": "Avoid Today",
       "spiritualEssence": "Spiritual Essence",
       "karmicLessons": "Karmic Lessons",
       "cosmicReading": "Cosmic Reading",
@@ -3728,7 +3728,7 @@
       "optional": "(Optional)",
       "lastPlaceholder": "e.g. Mehta",
       "dob": "Date of Birth *",
-      "submit": "✦ Show My Namank Jyotish ✦",
+      "submit": "Show My Namank Jyotish",
       "errRequired": "Please enter your first name and date of birth.",
       "errDob": "Please enter a valid date of birth (between 1900 and today).",
       "errFirst": "First name: {{error}}",

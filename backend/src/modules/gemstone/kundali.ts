@@ -190,7 +190,7 @@ export const buildKundali = (input: KundaliInput, now: Date = new Date()): Kunda
         d9: buildHouseInfo(navamsaSignIndex(chart.ascendant.longitude), PLANETS.map((p) => ({ planet: p, signIndex: navamsaSignIndex(chart.planets[p].longitude) }))),
       },
       stableSigns: [],
-      dasha: vimshottari(moon.longitude, inst.utc, now),
+      dasha: vimshottari(moon.longitude, inst.utc, now, timezone),
       panchang,
       timeKnown: true,
       limitations: [

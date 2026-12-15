@@ -183,7 +183,7 @@ const DailyHoroscopes = () => {
         {/* Prompt to select */}
         {tab === 'daily' && !selectedSign && (
           <div className="text-center py-20">
-            <div className="text-6xl mb-6 opacity-30">✨</div>
+            <div className="text-6xl mb-6 opacity-30"></div>
             <p className="text-muted-foreground">{t('horoscope.page.prompt')}</p>
           </div>
         )}

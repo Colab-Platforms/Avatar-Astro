@@ -173,7 +173,7 @@ const DarshanPage = () => {
           <div style={{ maxWidth: 820, margin: '0 auto' }}>
             <div className="flex items-center justify-center gap-2.5 sm:gap-3 mb-4 sm:mb-5">
               <div className="h-px w-8 sm:w-14" style={{ background: 'linear-gradient(to right, transparent, rgba(84, 32, 46,0.35))' }} />
-              <p className="tracking-[0.22em] sm:tracking-[0.32em]" style={{ fontSize: 11, fontWeight: 700, color: '#54202e', textTransform: 'uppercase' }}>✦ Live Streams ✦</p>
+              <p className="tracking-[0.22em] sm:tracking-[0.32em]" style={{ fontSize: 11, fontWeight: 700, color: '#54202e', textTransform: 'uppercase' }}>Live Streams</p>
               <div className="h-px w-8 sm:w-14" style={{ background: 'linear-gradient(to left, transparent, rgba(84, 32, 46,0.35))' }} />
             </div>
 

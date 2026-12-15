@@ -13,7 +13,7 @@ export function useWallet(enabled = true) {
   });
 }
 
-function loadRazorpayScript(): Promise<boolean> {
+export function loadRazorpayScript(): Promise<boolean> {
   return new Promise((resolve) => {
     if (typeof window === "undefined") return resolve(false);
     if ((window as unknown as { Razorpay?: unknown }).Razorpay) return resolve(true);

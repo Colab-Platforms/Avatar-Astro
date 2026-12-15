@@ -6,7 +6,7 @@ import { CELEBRITY_NAME_CHANGES, celebKey } from "../lib/celebrityData";
 import { changeText } from "../lib/engineText";
 import { describeChange, numbersFor } from "@/lib/nameSpelling";
 
-const AUTO_PLAY_MS = 6000;
+const AUTO_PLAY_MS = 4000;
 
 // Slide in 0.5s, out 0.22s (mode "wait"): about 0.7s per change, no overlap and no flicker.
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -15,13 +15,6 @@ const variants = {
   center: { opacity: 1, x: 0, transition: { duration: 0.5, ease: EASE } },
   exit: (dir: number) => ({ opacity: 0, x: dir > 0 ? -36 : 36, transition: { duration: 0.22, ease: "easeIn" } }),
 };
-
-/** A few slow golden stars around the heading; never over the card or the form. */
-const STARS: { top: string; left?: string; right?: string; size: number; delay: number }[] = [
-  { top: "2px", right: "6%", size: 10, delay: 0 },
-  { top: "38px", right: "1%", size: 7, delay: 1.8 },
-  { top: "-6px", left: "52%", size: 6, delay: 3.1 },
-];
 
 const reducedMotion = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
@@ -50,7 +43,7 @@ export default function CelebrityCarousel({ inColumn = false }: { inColumn?: boo
 
   // Re-armed on every index change, so autoplay never collides with a manual click or swipe.
   useEffect(() => {
-    if (paused || reducedMotion()) return;
+    if (paused) return;
     const t = setTimeout(() => {
       setDirection(1);
       setIndex((i) => (i + 1) % items.length);
@@ -76,11 +69,6 @@ export default function CelebrityCarousel({ inColumn = false }: { inColumn?: boo
 
   return (
     <section data-testid="celebrity-section" aria-labelledby="celeb-h" className={`relative px-1 py-4 sm:px-2 sm:py-6 ${inColumn ? "lg:px-0 lg:py-0" : "lg:py-2"}`}>
-      {STARS.map((st, i) => (
-        <svg key={i} aria-hidden="true" viewBox="0 0 10 10" className="nd-star" style={{ top: st.top, left: st.left, right: st.right, width: st.size, height: st.size, animationDelay: `${st.delay}s` }}>
-          <path d="M5 0C5.4 3.6 6.4 4.6 10 5C6.4 5.4 5.4 6.4 5 10C4.6 6.4 3.6 5.4 0 5C3.6 4.6 4.6 3.6 5 0Z" fill="currentColor" />
-        </svg>
-      ))}
       <h2 id="celeb-h" className={`t-h2 mb-2 text-center text-[#45232a] ${inColumn ? "lg:text-left" : ""}`}>
         {t("namank.celeb.heading")}
       </h2>
@@ -91,7 +79,7 @@ export default function CelebrityCarousel({ inColumn = false }: { inColumn?: boo
         {t("namank.celeb.sub2")}
       </p>
 
-      <div className={`relative mx-auto max-w-[400px] sm:max-w-[720px] ${inColumn ? "lg:max-w-none" : ""}`} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocusCapture={() => setPaused(true)} onBlurCapture={() => setPaused(false)} onTouchStart={() => setPaused(true)} onTouchEnd={() => setPaused(false)}>
+      <div className={`relative mx-auto max-w-[400px] sm:max-w-[720px] ${inColumn ? "lg:max-w-none" : ""}`} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onTouchStart={() => setPaused(true)} onTouchEnd={() => setPaused(false)}>
         <button type="button" onClick={prev} aria-label={t("namank.celeb.prev")} className={`${arrowBtn} left-1 sm:-left-5`}>
           <ChevronLeft size={20} />
         </button>

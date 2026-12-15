@@ -90,7 +90,7 @@ const ShopPage = () => {
                   gap: 6,
                 }}
               >
-                <span>✦</span> Divine Store <span>✦</span>
+                Divine Store 
               </p>
               <div
                 style={{

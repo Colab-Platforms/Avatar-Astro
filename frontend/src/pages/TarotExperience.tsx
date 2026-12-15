@@ -474,17 +474,13 @@ const QuestionSelectScene = ({ onSelect }: { onSelect: (q: string) => void }) =>
                   +'radial-gradient(ellipse 45% 30% at 15% 90%, rgba(120,60,20,0.05) 0%, transparent 70%),'
                   +'radial-gradient(ellipse 45% 30% at 85% 90%, rgba(80,40,110,0.045) 0%, transparent 70%)'}}/>
 
-      <svg style={{position:'absolute',bottom:0,left:0,width:'100%',height:'32%',pointerEvents:'none',zIndex:1}} preserveAspectRatio="none">
-        <defs><linearGradient id="qsMtW" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#0a0530" stopOpacity="0.5"/><stop offset="100%" stopColor="#030818" stopOpacity="0.95"/></linearGradient></defs>
-        <rect x="0" y="68%" width="100%" height="32%" fill="url(#qsMtW)"/>
-      </svg>
 
       <div style={{position:'relative',zIndex:10,width:'100%',maxWidth:1300,padding:'0 clamp(14px, 4vw, 20px)',boxSizing:'border-box'}}>
         <div style={{textAlign:'center',marginBottom:'clamp(32px, 5vw, 50px)'}}>
           <div style={{display:'flex',alignItems:'center',justifyContent:'center',flexWrap:'wrap',gap:'8px 12px',marginBottom:18,padding:'0 8px'}}>
             <div style={{width:'clamp(16px,5vw,52px)',height:1,background:'linear-gradient(to right,transparent,#FFF8F3)'}}/>
             <p style={{fontFamily:"'DM Sans', system-ui, sans-serif",fontWeight:600,fontSize:12,letterSpacing:'clamp(0.12em,1vw,0.35em)',color:'#54202e',textTransform:'uppercase',margin:0,textAlign:'center'}}>
-              ✦&nbsp; {FEATURES.tarot.name} &nbsp;✦
+              {FEATURES.tarot.name} 
             </p>
             <div style={{width:'clamp(16px,5vw,52px)',height:1,background:'linear-gradient(to left,transparent,#FFF8F3)'}}/>
           </div>
@@ -515,22 +511,6 @@ const QuestionSelectScene = ({ onSelect }: { onSelect: (q: string) => void }) =>
                 animate={{ y: isHov ? -8 : 0 }}
                 transition={{ duration: 0.3, ease: 'easeOut' }}
                 style={{width:232,flexShrink:0,position:'relative',cursor:'pointer'}}>
-                <motion.div
-                  animate={{ y: [0, -4, 0] }}
-                  transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut', delay: (idx % 4) * 0.25 }}
-                  style={{
-                    position:'absolute',top:-23,left:'50%',x:'-50%',zIndex:4,
-                    width:46,height:46,borderRadius:'50%',
-                    background:m.bg,
-                    border:`1.5px solid ${isHov ? m.color : '#54202e'}`,
-                    boxShadow:isHov?`0 0 22px ${m.color}66,0 0 8px ${m.color}33`:`0 0 10px rgba(201,139,42,0.18)`,
-                    display:'flex',alignItems:'center',justifyContent:'center',
-                    fontSize:19,transition:'border-color 0.3s,box-shadow 0.3s',
-                  }}>
-                  {m.icon==='✦'
-                    ? <span style={{color:'#54202e',fontSize:17}}>✦</span>
-                    : <span>{m.icon}</span>}
-                </motion.div>
                 <div style={{
                   borderRadius:16,overflow:'hidden',
                   border:`1px solid ${isHov ? m.color+'bb' : 'rgba(201,139,42,0.3)'}`,
@@ -602,9 +582,9 @@ const QuestionSelectScene = ({ onSelect }: { onSelect: (q: string) => void }) =>
         `}</style>
 
         <div style={{textAlign:'center',marginTop:'clamp(36px, 5vw, 50px)'}}>
-          <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:'clamp(8px, 3vw, 14px)',opacity:0.62}}>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:'clamp(8px, 3vw, 14px)',opacity:0.9}}>
             <div style={{width:'clamp(18px, 8vw, 55px)',height:1,background:'linear-gradient(to right,transparent,rgba(84, 32, 46,0.55))'}}/>
-            <span style={{fontFamily:"'DM Sans', system-ui, sans-serif",fontSize:14,color:'rgba(84, 32, 46,0.78)',letterSpacing:'clamp(0.08em, 0.4vw, 0.2em)',textAlign:'center'}}>{t('tarot.page.question.within')}</span>
+            <span style={{fontFamily:"'DM Sans', system-ui, sans-serif",fontSize:14,color:'#54202e',letterSpacing:'clamp(0.08em, 0.4vw, 0.2em)',textAlign:'center'}}>{t('tarot.page.question.within')}</span>
             <div style={{width:'clamp(18px, 8vw, 55px)',height:1,background:'linear-gradient(to left,transparent,rgba(84, 32, 46,0.55))'}}/>
           </div>
         </div>
@@ -922,7 +902,7 @@ const CardSpreadScene = ({ numCards, positions, question, onComplete }: { numCar
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'clamp(8px, 3vw, 14px)', marginBottom: 14 }}>
           <div style={{ width: 'clamp(14px, 5vw, 44px)', height: 1, background: 'linear-gradient(to right,transparent,#FFF8F3)' }} />
           <p style={{ letterSpacing: 'clamp(0.1em, 1vw, 0.35em)', fontSize: '12px', color: '#54202e', textTransform: 'uppercase', fontFamily: "'DM Sans', system-ui, sans-serif", margin: 0, textAlign: 'center' }}>
-            ✦&nbsp; {t('tarot.page.spread.cardsSelected', { selected: selected.length, total: numCards })} &nbsp;✦
+            {t('tarot.page.spread.cardsSelected', { selected: selected.length, total: numCards })} 
           </p>
           <div style={{ width: 'clamp(14px, 5vw, 44px)', height: 1, background: 'linear-gradient(to left,transparent,#FFF8F3)' }} />
         </div>

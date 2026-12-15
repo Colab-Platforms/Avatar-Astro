@@ -283,7 +283,7 @@ export const TimelineResult: React.FC<{ cards: TarotCard[]; reading: AIReading; 
         <SectionTitle title={t("tarot.result.stepsTitle")} hint={t("tarot.result.stepsHint")} />
         <div className="trr-guide-grid">
           <GuidanceCard icon="🌱" title={t("tarot.result.guide.stage.title")} question={t("tarot.result.guide.stage.question")} value={reading.currentLifeStage} />
-          <GuidanceCard icon="✨" title={t("tarot.result.guide.helping.title")} question={t("tarot.result.guide.helping.question")} value={reading.mainOpportunity} />
+          <GuidanceCard icon="" title={t("tarot.result.guide.helping.title")} question={t("tarot.result.guide.helping.question")} value={reading.mainOpportunity} />
           <GuidanceCard icon="🌫" title={t("tarot.result.guide.blocking.title")} question={t("tarot.result.guide.blocking.question")} value={reading.hiddenChallenge} />
           <GuidanceCard icon="🧭" title={t("tarot.result.guide.theme.title")} question={t("tarot.result.guide.theme.question")} value={reading.nextMajorTurningPoint} />
           <GuidanceCard icon="👣" title={t("tarot.result.guide.step.title")} question={t("tarot.result.guide.step.question")} value={reading.recommendedAction} tone="soft" />

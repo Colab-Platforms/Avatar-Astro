@@ -37,7 +37,7 @@ describe("promoteDetectedLines", () => {
   });
 
   it("leaves a detected line with an unmeasurable path un-promoted", () => {
-    const bad = { status: "DETECTED", provenance: "AUTOMATICALLY_DETECTED", confidence: 0.4, path: [{ u: 0.5, v: 0.5 }] } as const;
+    const bad = { status: "DETECTED" as const, provenance: "AUTOMATICALLY_DETECTED" as const, confidence: 0.4, path: [{ u: 0.5, v: 0.5 }] };
     const out = promoteDetectedLines({ head: bad }, 1);
     expect(out.head).toEqual(bad); // measureTrace throws → untouched
   });

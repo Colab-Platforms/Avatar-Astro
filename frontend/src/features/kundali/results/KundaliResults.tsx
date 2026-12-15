@@ -9,6 +9,7 @@ import { AtAGlance, ChartsSection, GrahaTable, KundaliTimeNotice, PanchangSectio
 import ResultsHero from "./ResultsHero";
 import GrahaEffects from "./GrahaEffects";
 import ZoneB_Profile from "./ZoneB_Profile";
+import VimshottariDasha from "@/features/dasha/VimshottariDasha";
 import { injectResultsCss } from "./results.css";
 import type { ChartData } from "./types";
 
@@ -47,6 +48,8 @@ export default function KundaliResults({ data, onReset }: KundaliResultsProps) {
           <KundaliSummary k={kundali} />
         </>
       )}
+
+      {kundali && <VimshottariDasha data={data} />}
 
       <ZoneB_Profile name={name} zodiac={zodiac} lifePath={lifePath} dob={dob} kundali={kundali} />
 

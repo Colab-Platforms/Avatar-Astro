@@ -366,7 +366,7 @@ export default function CosmicCursor() {
         setZodiacSymbol("");
       } else if (isZodiac) {
         const sign = (isZodiac as HTMLElement).dataset.zodiac || "";
-        setZodiacSymbol(ZODIAC_SYMBOLS[sign.toLowerCase()] || "✨");
+        setZodiacSymbol(ZODIAC_SYMBOLS[sign.toLowerCase()] || "");
         setHoverType("zodiac");
       } else if (isPlanet) {
         setHoverType("planet");
@@ -541,7 +541,7 @@ export default function CosmicCursor() {
             letterSpacing: "0.15em", fontFamily: "monospace",
             textTransform: "uppercase",
           }}>
-            ✦ {theme.name} constellation
+            {theme.name} constellation
           </div>
         )}
       </div>
