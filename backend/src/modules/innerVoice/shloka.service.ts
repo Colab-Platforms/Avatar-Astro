@@ -27,7 +27,12 @@ export interface ShlokaRequest {
 }
 
 export interface ShlokaDeps {
-  /** Published KB passage overrides keyed by entry key (optional). */
+  /**
+   * Published knowledge base verses closest to the situation (optional). When there are any, the reflection is built on
+   * them; the built-in list is used only when there are none.
+   */
+  searchVerses?: (situation: string, scripture: string) => Promise<Shloka[]>;
+  /** Published KB passage overrides keyed by entry key (optional), used with the built-in list. */
   publishedVerses?: () => Promise<Map<string, Partial<Shloka>>>;
   complete: (messages: { role: "system" | "user" | "assistant"; content: string }[], maxTokens: number) => Promise<string>;
   reject: (reason: string) => void;
@@ -45,15 +50,18 @@ export function parseShlokaRequest(body: unknown, language?: ResponseLanguage): 
   return { situation, scripture, language };
 }
 
+const MAX_MEANING_CHARS = 260;
+
 function catalogFor(scripture: string, catalog: Shloka[]): Shloka[] {
   if (!scripture) return catalog;
-  const filtered = catalog.filter((s) => s.source === scripture);
+  const wanted = scripture.toLowerCase();
+  const filtered = catalog.filter((s) => s.source.toLowerCase().includes(wanted));
   return filtered.length ? filtered : catalog;
 }
 
 export function buildShlokaPrompt(scripture: string, catalog: Shloka[], language?: ResponseLanguage): string {
   const list = catalogFor(scripture, catalog)
-    .map((s) => `- id: ${s.id} | ${s.source} ${s.reference} | themes: ${s.themes.join(", ")} | ${s.meaning}`)
+    .map((s) => `- id: ${s.id} | ${s.source} ${s.reference} ${s.themes.length ? ` | themes: ${s.themes.join(", ")}` : ""} | ${s.meaning.slice(0, MAX_MEANING_CHARS)}`)
     .join("\n");
   const langRule = language
     ? `${languageDirective(language)}`
@@ -114,7 +122,7 @@ export function parseShlokaReply(raw: string, byId: Record<string, Shloka>): Wis
  * reference in the model's own words could be wrong, so such a reflection is not shown.
  */
 export function citesOtherVerse(r: WisdomResult): boolean {
-  const m = /^bg-(\d{1,2})-(\d{1,3})$/.exec(r.id);
+  const m = /chapter\s*(\d{1,3})\D+verse\s*(\d{1,3})/i.exec(r.chapter) ?? /^bg-(\d{1,2})-(\d{1,3})$/.exec(r.id);
   const allowed = m ? [`${m[1]}.${m[2]}`] : [];
   const written = [r.application, r.deeperWisdom, r.action, r.reflectionQuestion].filter(Boolean).join("\n");
   return findUnverifiedReferences(written, allowed).length > 0;
@@ -126,8 +134,9 @@ function inChosenLanguage(r: WisdomResult, language: ResponseLanguage): boolean 
 }
 
 export async function answerShloka(req: ShlokaRequest, deps: ShlokaDeps): Promise<ShlokaOutcome> {
-  const overrides = await deps.publishedVerses?.().catch(() => new Map<string, Partial<Shloka>>());
-  const catalog = SHLOKAS.map((s) => {
+  const published = ((await deps.searchVerses?.(req.situation, req.scripture).catch(() => [])) ?? []).filter((v) => v.devanagari && v.meaning);
+  const overrides = published.length ? undefined : await deps.publishedVerses?.().catch(() => new Map<string, Partial<Shloka>>());
+  const catalog = published.length ? published : SHLOKAS.map((s) => {
     const o = overrides?.get(s.id);
     return o
       ? {

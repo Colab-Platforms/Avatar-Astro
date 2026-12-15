@@ -6,6 +6,7 @@ import { TOOL_KEYS } from "../payment/toolKeys.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { groqChat } from "../../utils/groqChat.js";
 import { requestLanguage } from "../../utils/responseLanguage.js";
+import { searchKnowledge } from "../knowledge/knowledge.service.js";
 import { answerShloka, parseShlokaRequest, type ShlokaDeps } from "./shloka.service.js";
 
 /**
@@ -30,6 +31,23 @@ export async function shlokaReply(req: Request, res: Response) {
   }
 
   const deps: ShlokaDeps = {
+    // Published verses of every book in the knowledge base, found by the situation (by meaning when search vectors exist).
+    searchVerses: async (situation, scripture) => {
+      const found = await searchKnowledge({ query: situation, types: ["PASSAGE"], lang: language, limit: 8, perBook: 8 });
+      const wanted = scripture.toLowerCase();
+      return found
+        .filter((v) => v.originalText && v.meaning && (!wanted || v.source.title.toLowerCase().includes(wanted)))
+        .map((v) => ({
+          id: v.key,
+          source: v.source.title,
+          reference: v.citation ?? v.title,
+          devanagari: v.originalText!,
+          transliteration: v.transliteration ?? "",
+          meaning: v.meaning,
+          context: v.note ?? "",
+          themes: [],
+        }));
+    },
     publishedVerses: async () => {
       const keys = SHLOKAS.map((s) => s.id);
       const rows = await prisma.kbEntry.findMany({

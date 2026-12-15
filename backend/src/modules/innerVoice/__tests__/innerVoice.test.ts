@@ -105,6 +105,41 @@ describe("shloka.service", () => {
     assert.equal(parseShlokaReply(JSON.stringify({ id: "bg-99-99", application: "x" }), byId), null);
   });
 
+  it("builds the reflection on published knowledge base verses when there are any, and checks references against that verse", async () => {
+    const seen: string[] = [];
+    const verse = {
+      id: "gita-3-35", source: "Bhagavad Gita (test edition)", reference: "Chapter 3, Verse 35", devanagari: "श्रेयान्स्वधर्मो विगुणः",
+      transliteration: "śreyān svadharmo viguṇaḥ", meaning: "Better is one's own duty, even if imperfect.", context: "", themes: [],
+    };
+    const make = (application: string): ShlokaDeps => ({
+      searchVerses: async () => [verse],
+      publishedVerses: async () => { throw new Error("built-in overrides must not be read when published verses exist"); },
+      complete: async (msgs) => { seen.push(msgs[0].content); return JSON.stringify({ id: "gita-3-35", application }); },
+      reject: () => {},
+    });
+    const req = parseShlokaRequest({ situation: "should I follow my own path", scripture: "" }, "en");
+    assert.ok(typeof req !== "string");
+    const ok = await answerShloka(req, make("It speaks of your own duty."));
+    assert.ok(ok.ok && ok.result.id === "gita-3-35" && ok.result.chapter === "Chapter 3, Verse 35");
+    assert.match(seen[0], /gita-3-35/);
+    assert.doesNotMatch(seen[0], /bg-2-47/);
+    // Only the chosen verse may be named; another chapter and verse is refused.
+    const other = await answerShloka(req, make("Compare this with chapter 2, verse 47."));
+    assert.equal(other.ok, false);
+  });
+
+  it("falls back to the built-in verses when no published verse is found", async () => {
+    const deps: ShlokaDeps = {
+      searchVerses: async () => [],
+      complete: async () => JSON.stringify({ id: "bg-2-47", application: "Focus on effort." }),
+      reject: () => {},
+    };
+    const req = parseShlokaRequest({ situation: "exam stress", scripture: "" }, "en");
+    assert.ok(typeof req !== "string");
+    const out = await answerShloka(req, deps);
+    assert.ok(out.ok && out.result.id === "bg-2-47");
+  });
+
   it("uses published KB overrides when present and retries wrong language once", async () => {
     const calls: any[] = [];
     let n = 0;
