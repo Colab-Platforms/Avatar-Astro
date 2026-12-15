@@ -1,9 +1,14 @@
 import "dotenv/config";
 import { Resend } from "resend";
+import { escapeHtml } from "./inquiry.js";
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const FROM_EMAIL = process.env.SMTP_FROM_EMAIL;
 const APP_NAME = process.env.APP_NAME || "Bhagya";
+// Email clients can't resolve relative paths, so the logo needs an absolute URL.
+// Same SITE_URL convention as the JSON-LD logo in blog.public.route.ts.
+const SITE_URL = (process.env.SITE_URL || "https://www.mybhagya.in").replace(/\/+$/, "");
+const LOGO_URL = `${SITE_URL}/bhagya-logo.png`;
 
 if (!RESEND_API_KEY || !FROM_EMAIL) {
   console.warn(
@@ -265,6 +270,38 @@ export async function sendAstrologerAdminAlertEmail(subject: string, heading: st
   } catch (err) {
     console.error(`[mailer] Error sending astrologer admin alert to ${to}:`, err);
   }
+}
+
+/**
+ * Pure template for the "thanks for contacting us" auto-reply sent to a contact-form
+ * submitter. Kept separate from Resend-calling code so the inquiry route can build the
+ * content and send it through its own injectable mail seam (see inquiryRoutes.ts).
+ */
+export function renderContactThankYouEmail(name: string): { subject: string; html: string; text: string } {
+  const safeName = escapeHtml(name.trim() || "there");
+  const subject = `We've received your message — ${APP_NAME}`;
+  const html = `
+        <div style="font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #f8fafc; padding: 40px 20px;">
+        <div style="background-color: #ffffff; border-radius: 24px; padding: 40px; box-shadow: 0 4px 24px rgba(0,0,0,0.06); border: 1px solid #e2e8f0;">
+    <div style="text-align: center; margin-bottom: 32px;">
+        <img src="${LOGO_URL}" alt="${APP_NAME}" style="height: 36px; width: auto;" />
+    </div>
+
+    <h2 style="color: #0f172a; font-size: 22px; font-weight: 700; margin-top: 0; margin-bottom: 12px; line-height: 1.3;">Thanks for reaching out, ${safeName}!</h2>
+    <p style="color: #64748b; font-size: 15px; line-height: 1.7; margin-top: 0; margin-bottom: 28px;">
+        We've received your message and our team will get back to you shortly. If your query is urgent, you can reply directly to this email.
+    </p>
+
+    <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 24px 0;" />
+
+    <p style="color: #94a3b8; font-size: 12px; text-align: center; margin: 0; line-height: 1.5;">
+        This is an automatic confirmation that your message was received — no action is needed from you right now.
+    </p>
+     </div>
+    </div>
+        `;
+  const text = `Thanks for reaching out, ${name.trim() || "there"}!\n\nWe've received your message and our team will get back to you shortly. If your query is urgent, you can reply directly to this email.`;
+  return { subject, html, text };
 }
 
 export async function sendAstrologerStatusEmail(email: string, status: AstrologerNotificationStatus, reason?: string | null): Promise<void> {
