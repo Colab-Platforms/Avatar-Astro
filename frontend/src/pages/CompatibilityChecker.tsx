@@ -1048,7 +1048,7 @@ import AskDivyaSection from "@/features/guru/AskDivyaSection";
 import { Link } from "react-router-dom";
 import FullScreenLoader from "@/components/Loader/FullScreenLoader";
 import { useBackOverride } from "../context/NavigationContext";
-import { User, CalendarDays, Clock, MapPin, Sparkles, ShieldCheck } from "lucide-react";
+import { User, CalendarDays, Clock, MapPin, Sparkles, ShieldCheck, RefreshCw } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
 import i18n from "@/i18n";
 import { useGlossary } from "@/i18n/glossary";
@@ -1647,37 +1647,56 @@ type Result = { p1: Person; p2: Person };
 function Results({ result, onReset, onAddDetails }: { result: Result; onReset: () => void; onAddDetails: () => void }) {
   const { t } = useTranslation();
   const { p1, p2 } = result;
-  const cardStyle: CSSProperties = { background:"#FFF8F3", border:"1px solid rgba(84, 32, 46,0.2)", borderRadius:16, padding:28 };
-  const label: CSSProperties = { color:"#805B58", fontWeight:700, fontSize:13, letterSpacing:"0.08em", textTransform:"uppercase", marginBottom:10 };
+  const wide = "mx-auto w-full max-w-[1440px] px-3 sm:w-[94%] sm:px-0";
   return (
-    <div data-testid="cc-results" style={{maxWidth:1100, margin:"0 auto", padding:"20px 20px 100px", color:"#45232a", fontFamily:"'DM Sans', system-ui, sans-serif"}}>
-      <style>{formCss}</style>
-      <div style={{textAlign:"center", marginBottom:24, paddingTop:20}}>
-        <h1 style={{fontFamily:"'DM Sans', system-ui, sans-serif", fontSize:"clamp(24px,4.5vw,40px)", color:"#45232a", fontWeight:700, letterSpacing:"0.04em", wordBreak:"break-word"}}>
+    <div data-testid="cc-results" className="relative overflow-hidden pb-24 text-[#45232a]" style={{ fontFamily: "'DM Sans', system-ui, sans-serif", background: "linear-gradient(180deg,#FBEAF1 0%,#FDF3EC 340px,#FBF0F4 100%)" }}>
+      {/* Small astrology ornaments; purely decorative. */}
+      <svg aria-hidden="true" viewBox="0 0 200 200" className="pointer-events-none absolute -left-24 -top-16 h-80 w-80 text-[#C79A4B] opacity-30" fill="none" stroke="currentColor" strokeWidth="0.8">
+        <circle cx="100" cy="100" r="96" /><circle cx="100" cy="100" r="72" /><circle cx="100" cy="100" r="42" />
+        {Array.from({ length: 12 }, (_, i) => <line key={i} x1="100" y1="4" x2="100" y2="28" transform={`rotate(${i * 30} 100 100)`} />)}
+        <path d="M100 58l10 32 32 10-32 10-10 32-10-32-32-10 32-10z" />
+      </svg>
+      <svg aria-hidden="true" viewBox="0 0 200 160" className="pointer-events-none absolute -right-6 top-6 hidden h-48 w-60 md:block" fill="none">
+        <circle cx="86" cy="82" r="46" stroke="#C24E7E" strokeOpacity="0.35" strokeWidth="3" />
+        <circle cx="128" cy="82" r="46" stroke="#7B4BA0" strokeOpacity="0.35" strokeWidth="3" />
+        <path d="M107 30c-13-8-9-17-3-15 2 .6 3 2.4 3 4 0-1.6 1-3.4 3-4 6-2 10 7-3 15z" fill="#C24E7E" fillOpacity="0.55" />
+        {[[24, 30], [176, 24], [184, 128], [30, 132]].map(([x, y]) => <path key={`${x}-${y}`} d={`M${x} ${y - 8}l2 6 6 2-6 2-2 6-2-6-6-2 6-2z`} fill="#C79A4B" fillOpacity="0.6" />)}
+      </svg>
+
+      <div className="relative px-4 pb-6 pt-14 text-center">
+        <h1 className="font-home-serif text-[clamp(28px,4.6vw,50px)] font-bold leading-tight text-[#4B1747] [overflow-wrap:anywhere]">
           {t("features.compatibility.name", { defaultValue: FEATURES.compatibility.name })}
         </h1>
-        <div style={{color:"#B96F58", fontWeight:600, fontSize:14, letterSpacing:"0.18em", textTransform:"uppercase", marginTop:8}}>
-          {t("compatReading.ui.readingForTwo")}
+        <svg aria-hidden="true" viewBox="0 0 160 14" className="mx-auto mt-2 h-3 w-40" fill="none">
+          <path d="M0 7h62M98 7h62" stroke="#C79A4B" />
+          <path d="M80 12C70 6 73 1 77 2c2 .4 3 2 3 3 0-1 1-2.6 3-3 4-1 7 4-3 10z" fill="#C24E7E" />
+        </svg>
+        <p className="mt-2 text-base text-[#7A5A70] sm:text-lg">{t("compatReading.ui.readingForTwo")}</p>
+      </div>
+
+      <div className="relative">
+        <GunaMilanPanel people={[p1,p2]} onAddDetails={onAddDetails}/>
+
+        <div className={wide}>
+          <div className="grid items-stretch gap-5 lg:grid-cols-2 lg:gap-6">
+            <div className="min-w-0 rounded-3xl border border-[#D9B36C]/30 bg-[#FFFBF8] p-5 sm:p-6">
+              <h2 className="font-home-serif text-xl font-semibold text-[#4B1747]">{t("compat.results.howMadeTitle")}</h2>
+              <p className="mt-2 text-[15px] leading-relaxed text-[#5C3F53]">{t("compat.results.howMadeBody")}</p>
+              <p className="mt-2 text-[15px] leading-relaxed text-[#5C3F53]">
+                <Trans i18nKey="compat.vedic.link" components={{ kundali: <Link to="/birth-chart" className="font-bold text-[#4B1747] underline">x</Link> }} />
+              </p>
+            </div>
+            <AskDivyaSection wide className="!mt-0 !rounded-3xl !border-[#7B4BA0]/25 !bg-gradient-to-br !from-[#FFFBF8] !to-[#F4EBFB] sm:!p-6" feature="compatibility" context={`${p1.name} and ${p2.name}. Vedic Ashtakoota Guna Milan from both people's sidereal Moon sign and Nakshatra, with Mangal Dosha: see the result on this page. It is traditional guidance for reflection, not a prediction.`} />
+          </div>
+
+          <p className="mx-auto mb-6 mt-6 max-w-[760px] text-center text-sm italic leading-relaxed text-[#7A5A70]">
+            {t("compat.results.disclaimer")}
+          </p>
+          <button type="button" onClick={onReset} className="mx-auto flex max-w-full items-center gap-2 rounded-full border-2 border-[#4B1747] bg-[#FFFBF8] px-8 py-3.5 text-base font-bold text-[#4B1747] transition-colors hover:bg-[#4B1747] hover:text-[#FFF4F8]">
+            <RefreshCw size={18} aria-hidden="true" className="shrink-0" />{t("compat.results.compareAnother")}
+          </button>
         </div>
       </div>
-
-      <GunaMilanPanel people={[p1,p2]} onAddDetails={onAddDetails}/>
-
-      <div className="r-note" style={{...cardStyle, marginBottom:40, borderColor:"rgba(84, 32, 46,0.35)"}}>
-        <div style={{...label, color:"#54202e"}}>{t("compat.results.howMadeTitle")}</div>
-        <p style={{fontSize:16, lineHeight:1.7, color:"#805B58"}}>{t("compat.results.howMadeBody")}</p>
-        <p style={{fontSize:15, lineHeight:1.7, color:"#805B58", margin:"10px 0 0"}}>
-          <Trans i18nKey="compat.vedic.link" components={{ kundali: <Link to="/birth-chart" style={{color:"#54202e", fontWeight:700}}>x</Link> }} />
-        </p>
-      </div>
-
-      <p style={{maxWidth:680, margin:"0 auto 28px", textAlign:"center", fontSize:14, lineHeight:1.7, fontStyle:"italic", color:"#805B58"}}>
-        {t("compat.results.disclaimer")}
-      </p>
-      <AskDivyaSection feature="compatibility" context={`${p1.name} and ${p2.name}. Vedic Ashtakoota Guna Milan from both people's sidereal Moon sign and Nakshatra, with Mangal Dosha: see the result on this page. It is traditional guidance for reflection, not a prediction.`} />
-      <button onClick={onReset} style={{display:"block", margin:"28px auto 0", padding:"16px 44px", background:"#54202e", border:"none", borderRadius:40, color:"#FCEAE1", fontWeight:700, fontSize:16, cursor:"pointer"}}>
-        {t("compat.results.compareAnother")}
-      </button>
     </div>
   );
 }

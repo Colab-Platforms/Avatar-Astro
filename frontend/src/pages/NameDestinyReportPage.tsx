@@ -46,6 +46,8 @@ export default function NameDestinyReportPage() {
   const [submitting, setSubmitting] = useState(false);
   useBackOverride(profile ? () => { setProfile(null); window.scrollTo({ top: 0 }); } : null, [Boolean(profile)]);
   const pageRef = useRef<HTMLDivElement>(null);
+  // Back from a report returns to the name form (still filled in).
+  useBackOverride(profile ? () => { setProfile(null); window.scrollTo({ top: 0 }); } : null, [!!profile]);
   // Result sections, Ask Divya and the About section fade up once as they scroll into view.
   useScrollReveal(
     pageRef,

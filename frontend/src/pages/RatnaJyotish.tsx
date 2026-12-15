@@ -195,7 +195,7 @@ const RatnaJyotish = () => {
 
     if (outcome.kind === "ok") {
       saveResult(outcome.result);
-      navigate("/ratna-jyotish/result", { state: { result: outcome.result } });
+      navigate("/ratna-jyotish/result", { state: { result: outcome.result, fromForm: true } });
     } else {
       setApiError(
         (outcome.error as Error)?.message ||
@@ -208,7 +208,7 @@ const RatnaJyotish = () => {
   return (
     <>
       {loading && <RatnaLoader />}
-      <section className="mx-auto w-full max-w-[1560px] px-4 pb-6 pt-[100px] sm:px-6 lg:px-10 lg:pt-[108px]" aria-hidden={loading}>
+      <section className="mx-auto w-full max-w-[1560px] px-4 pb-6 pt-[148px] sm:px-6 lg:px-10 lg:pt-[136px]" aria-hidden={loading}>
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,55fr)_minmax(0,45fr)] lg:gap-8 xl:gap-12">
         {/* ── Intro + gemstone collage (about 40%) ── */}
         <header className="relative">

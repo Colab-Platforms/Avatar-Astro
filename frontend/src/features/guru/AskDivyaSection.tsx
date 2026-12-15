@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { FEATURES, type FeatureKey } from "@/data/featureCatalog";
 import { requireSignIn } from "@/lib/authedFetch";
@@ -24,6 +25,7 @@ interface Props {
  */
 const AskDivyaSection = ({ feature, context, className = "", wide = false }: Props) => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [question, setQuestion] = useState("");
   const [error, setError] = useState("");
 
@@ -36,7 +38,7 @@ const AskDivyaSection = ({ feature, context, className = "", wide = false }: Pro
     e.preventDefault();
     const q = question.trim();
     if (q.length < MIN_CHARS) {
-      setError("Please write your question first.");
+      setError(t("askDivya.tooShort"));
       return;
     }
     setError("");
@@ -51,14 +53,14 @@ const AskDivyaSection = ({ feature, context, className = "", wide = false }: Pro
       className={`mx-auto mt-8 w-full ${wide ? "max-w-none" : "max-w-3xl"} rounded-2xl border border-[#54202e]/20 bg-[#FFF8F3] p-5 text-left shadow-[0_6px_24px_rgba(84,32,46,0.06)] ${className}`}
     >
       <h2 id={`ask-divya-${feature}`} className="font-home-serif text-xl font-semibold text-[#54202e] sm:text-2xl">
-        Need More Guidance?
+        {t("askDivya.title")}
       </h2>
       <p className="mt-1 text-base text-[#805B58]">
-        Have more questions about your reading? Connect with Divya Margdarshak for deeper guidance.
+        {t("askDivya.body")}
       </p>
       <form onSubmit={submit} className="mt-3 flex flex-col gap-2 sm:flex-row" noValidate>
         <label htmlFor={`ask-divya-q-${feature}`} className="sr-only">
-          Your question
+          {t("askDivya.label")}
         </label>
         <input
           id={`ask-divya-q-${feature}`}
@@ -69,7 +71,7 @@ const AskDivyaSection = ({ feature, context, className = "", wide = false }: Pro
             setQuestion(e.target.value);
             setError("");
           }}
-          placeholder="Ask a question about your result..."
+          placeholder={t("askDivya.placeholder")}
           aria-invalid={!!error}
           aria-describedby={error ? `ask-divya-err-${feature}` : undefined}
           className="min-w-0 flex-1 rounded-lg border border-[#54202e]/30 bg-white px-4 py-3 text-base text-[#45232a] placeholder:text-[#805B58]/80 focus:border-[#B96F58] focus:outline-none focus:ring-2 focus:ring-[#B96F58]/40"
@@ -78,7 +80,7 @@ const AskDivyaSection = ({ feature, context, className = "", wide = false }: Pro
           type="submit"
           className="rounded-lg bg-[#54202e] px-6 py-3 text-base font-semibold text-[#FCEAE1] transition-colors hover:bg-[#722E40] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B96F58]"
         >
-          Ask Divya
+          {t("askDivya.button")}
         </button>
       </form>
       {error && (

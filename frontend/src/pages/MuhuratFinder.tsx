@@ -72,12 +72,13 @@ export default function MuhuratFinder() {
 
   const formView = Boolean(event) && !shown && !busy; // the input page: kept compact so the whole form is one screen
   const pickView = !event && !shown && !busy; // the first page: compact so the event cards sit on one screen
-  // Back steps through the page first: results -> form -> event list; only then does it leave the page.
-  useBackOverride(
-    shown ? () => { run.current++; setShown(null); setError(""); window.scrollTo({ top: 0 }); } : event ? () => { run.current++; setBusy(false); setEvent(null); setError(""); window.scrollTo({ top: 0 }); } : null,
-    [Boolean(shown), Boolean(event)],
-  );
+  const [formKey, setFormKey] = useState(0);
   const reset = () => { setShown(null); setError(""); window.scrollTo({ top: 0 }); };
+  // Back walks the steps: results -> details (as filled in) -> event choice -> the page before.
+  useBackOverride(
+    shown ? reset : event ? () => { run.current++; setBusy(false); setError(""); setEvent(null); window.scrollTo({ top: 0 }); } : null,
+    [!!shown, event?.id],
+  );
   const heading = shown ? t("muhurat.page.yourMuhurat") : event ? t(`muhurat.events.${event.id}.label`, { defaultValue: event.label }) : t("features.muhurat-finder.name", { defaultValue: MUHURAT_FEATURE.name });
 
   return (
@@ -102,19 +103,23 @@ export default function MuhuratFinder() {
         {!event && !shown && <p className="sr-only">{t("muhurat.page.intro")}</p>}
       </header>
 
-      {shown ? (
+      {shown && (
         <MuhuratResults
           result={shown.result}
           saver={saver}
-          onAgain={reset}
+          onAgain={() => { setFormKey((k) => k + 1); reset(); }}
           onExpand={(newEnd) => { if (event) void search(event, { ...shown.values, endDate: newEnd }); }}
           onRelax={() => { if (event) void search(event, { ...shown.values, relax: true }); }}
         />
-      ) : busy ? (
-        <Calculating />
-      ) : event ? (
-        <MuhuratForm event={event} onBack={() => setEvent(null)} onSubmit={(v) => void search(event, v)} busy={busy} serverError={error} />
-      ) : (
+      )}
+      {event && (
+        // Kept mounted (hidden) while calculating and behind the results, so Back returns to the details as typed.
+        <div key={`${event.id}:${formKey}`} hidden={!!shown || busy}>
+          <MuhuratForm event={event} onBack={() => setEvent(null)} onSubmit={(v) => void search(event, v)} busy={busy} serverError={error} />
+        </div>
+      )}
+      {!shown && busy && <Calculating />}
+      {!shown && !busy && !event && (
         <>
           <EventPicker onPick={(e) => { setEvent(e); window.scrollTo({ top: 0 }); }} />
           {saver.saved.length > 0 && (

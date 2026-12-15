@@ -18,8 +18,9 @@ export default function BabyNameJyotish() {
   const [error, setError] = useState("");
   const [shown, setShown] = useState<{ result: BabyNameResult; preference: NamePreference; preferredName: string } | null>(null);
   const run = useRef(0);
-  // Back from the results returns to the form instead of leaving the tool.
-  useBackOverride(shown ? () => { run.current++; setBusy(false); setShown(null); window.scrollTo({ top: 0 }); } : null, [Boolean(shown)]);
+  // The form stays mounted (hidden) behind the results, so Back returns to it as it was filled in; "start again" gives a fresh one.
+  const [formKey, setFormKey] = useState(0);
+  useBackOverride(shown ? () => { setShown(null); window.scrollTo({ top: 0 }); } : null, [!!shown]);
   useEffect(preloadBabyNameLoader, []);
 
   const submit = async (v: BabyNameFormValues) => {
@@ -73,20 +74,19 @@ export default function BabyNameJyotish() {
         )}
       </header>
 
-      {shown ? (
+      {shown && (
         <>
           <BabyNameResults result={shown.result} preference={shown.preference} preferredName={shown.preferredName} />
           <div className="mt-10 text-center">
-            <button type="button" onClick={() => { setShown(null); window.scrollTo({ top: 0 }); }} className="rounded-full border border-[#54202e]/40 px-8 py-3 text-sm uppercase tracking-widest text-[#54202e] hover:bg-[#54202e]/10">
+            <button type="button" onClick={() => { setShown(null); setFormKey((k) => k + 1); window.scrollTo({ top: 0 }); }} className="rounded-full border border-[#54202e]/40 px-8 py-3 text-sm uppercase tracking-widest text-[#54202e] hover:bg-[#54202e]/10">
               {t("babyName.page.another")}
             </button>
           </div>
         </>
-      ) : (
-        <div className="hl-rise" style={{ animationDelay: "0.12s" }}>
-          <BabyNameForm onSubmit={submit} busy={busy} serverError={error} />
-        </div>
       )}
+      <div key={formKey} className="hl-rise" hidden={!!shown} style={{ animationDelay: "0.12s" }}>
+        <BabyNameForm onSubmit={submit} busy={busy} serverError={error} />
+      </div>
       </div>
     </div>
     </>
