@@ -41,6 +41,31 @@ export function createKnowledgeAdminRouter(): Router {
     sendResponse(res, true, await prisma.kbSource.upsert({ where: { slug }, create: { slug, ...data }, update: data }));
   }));
 
+  // A source that still has entries is refused unless the caller says the entries go too (the screen asks first).
+  // The entries' edit history goes with them.
+  router.delete("/sources/:slug", wrap(async (req, res) => {
+    const source = await prisma.kbSource.findUnique({ where: { slug: req.params.slug }, include: { _count: { select: { entries: true } } } });
+    if (!source) throw new ApiError("Source not found", STATUS_CODES.NOT_FOUND);
+    const entries = source._count.entries;
+    if (entries > 0 && req.query.withEntries !== "true") {
+      throw bad(`This source still has ${entries} entries. Delete them with the source, or remove them first.`);
+    }
+    await prisma.$transaction([
+      prisma.kbEntry.deleteMany({ where: { sourceId: source.id } }),
+      prisma.kbSource.delete({ where: { id: source.id } }),
+    ]);
+    forgetPublished();
+    sendResponse(res, true, { deleted: true, entries });
+  }));
+
+  router.delete("/entries/:id", wrap(async (req, res) => {
+    const existing = await prisma.kbEntry.findUnique({ where: { id: req.params.id }, select: { id: true } });
+    if (!existing) throw new ApiError("Entry not found", STATUS_CODES.NOT_FOUND);
+    await prisma.kbEntry.delete({ where: { id: existing.id } });
+    forgetPublished();
+    sendResponse(res, true, { deleted: true });
+  }));
+
   router.get("/entries", wrap(async (req, res) => {
     const status = KB_STATUSES.find((s) => s === req.query.status);
     const type = KB_TYPES.find((t) => t === req.query.type);

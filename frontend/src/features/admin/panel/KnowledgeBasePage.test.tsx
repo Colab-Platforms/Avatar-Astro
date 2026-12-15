@@ -62,3 +62,23 @@ describe("Knowledge Base forms", () => {
       expect.objectContaining({ key: "rule-planet-saturn-house-2", type: "ASTRO_RULE", factKey: "planet:saturn:house:2", sourceSlug: "gita", themes: [] })));
   });
 });
+
+describe("Knowledge Base delete", () => {
+  afterEach(() => { cleanup(); send.mockClear(); vi.restoreAllMocks(); });
+  it("deletes an entry only after the admin confirms", async () => {
+    const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
+    page();
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    expect(send).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    await waitFor(() => expect(send).toHaveBeenCalledWith("DELETE", "/knowledge/entries/e1"));
+    expect(confirm).toHaveBeenCalledTimes(2);
+  });
+  it("deletes a source, with its entries only when it has some", async () => {
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    page();
+    fireEvent.click(screen.getByRole("button", { name: "Sources" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete source" }));
+    await waitFor(() => expect(send).toHaveBeenCalledWith("DELETE", "/knowledge/sources/gita"));
+  });
+});

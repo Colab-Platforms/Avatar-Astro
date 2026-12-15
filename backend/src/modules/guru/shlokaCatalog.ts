@@ -8,7 +8,8 @@
  */
 export interface Shloka {
   id: string;
-  source: "Bhagavad Gita" | "Upanishads";
+  /** "Bhagavad Gita" or "Upanishads" for the built-in verses; the source title for a published knowledge base verse. */
+  source: string;
   reference: string;
   devanagari: string;
   transliteration: string;
