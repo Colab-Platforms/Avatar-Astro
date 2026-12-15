@@ -23,10 +23,15 @@ describe("KundaliResults", () => {
     const root = screen.getByTestId("bc-results");
     const html = root.innerHTML;
 
-    // Zone A chart appears before Zone B "Your Profile", which appears before Zone C "Go deeper"
-    expect(html.indexOf('data-testid="kundali-panels"')).toBeLessThan(html.indexOf("Your Profile"));
-    expect(html.indexOf("Your Profile")).toBeLessThan(html.indexOf('data-testid="growth-guide"'));
-    expect(html.indexOf('data-testid="growth-guide"')).toBeLessThan(html.indexOf("Go deeper"));
+    // New order: charts first, then graha->house breakdown, then chart-in-short,
+    // then the profile zone, then technical details, then "Go deeper".
+    const at = (sel: string) => html.indexOf(sel);
+    expect(at('data-testid="chart-d1"')).toBeGreaterThan(-1);
+    expect(at('data-testid="chart-d1"')).toBeLessThan(at('data-testid="graha-effects"'));
+    expect(at('data-testid="graha-effects"')).toBeLessThan(at('data-testid="kundali-summary"'));
+    expect(at('data-testid="kundali-summary"')).toBeLessThan(at('data-testid="growth-guide"'));
+    expect(at('data-testid="growth-guide"')).toBeLessThan(at('data-testid="zone-technical"'));
+    expect(at('data-testid="zone-technical"')).toBeLessThan(at('data-testid="zone-deeper"'));
     expect(screen.getByTestId("lp-working")).toBeInTheDocument();
     expect(screen.getByTestId("ask-divya-mock")).toBeInTheDocument();
 

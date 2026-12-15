@@ -116,6 +116,30 @@ const parseProfile = (body: any): PersonalProfile => {
   return { fullName: name, gender: body.gender, weightKg };
 };
 
+/** A birthplace picked from the suggestions. Also used by Love Compatibility, where the whole place may be left out. */
+export const parsePlace = (p: any): CalculateInput["place"] => {
+  if (
+    !p ||
+    typeof p.name !== "string" ||
+    !p.name.trim() ||
+    p.name.length > 120 ||
+    typeof p.timezone !== "string" ||
+    typeof p.latitude !== "number" ||
+    typeof p.longitude !== "number"
+  ) {
+    throw new ValidationError("Please select your birthplace from the suggestions.");
+  }
+  const str = (v: unknown) => (typeof v === "string" ? v.slice(0, 120) : null);
+  return {
+    name: p.name.trim(),
+    admin1: str(p.admin1),
+    country: str(p.country),
+    latitude: p.latitude,
+    longitude: p.longitude,
+    timezone: p.timezone,
+  };
+};
+
 export const parseInput = (body: any, opts: { requireProfile?: boolean } = {}): CalculateInput => {
   if (!body || typeof body !== "object") throw new ValidationError("Request body is required.");
   const dm = typeof body.dateOfBirth === "string" ? DATE_RE.exec(body.dateOfBirth) : null;
@@ -129,19 +153,7 @@ export const parseInput = (body: any, opts: { requireProfile?: boolean } = {}): 
     }
     timeOfBirth = body.timeOfBirth;
   }
-  const p = body.place;
-  if (
-    !p ||
-    typeof p.name !== "string" ||
-    !p.name.trim() ||
-    p.name.length > 120 ||
-    typeof p.timezone !== "string" ||
-    typeof p.latitude !== "number" ||
-    typeof p.longitude !== "number"
-  ) {
-    throw new ValidationError("Please select your birthplace from the suggestions.");
-  }
-  const str = (v: unknown) => (typeof v === "string" ? v.slice(0, 120) : null);
+  const place = parsePlace(body.place);
   // Checked after the birth details so their errors keep their existing precedence.
   const profile = opts.requireProfile === false ? undefined : parseProfile(body);
   return {
@@ -149,14 +161,7 @@ export const parseInput = (body: any, opts: { requireProfile?: boolean } = {}): 
     dateOfBirth,
     timeOfBirth,
     timeUnknown,
-    place: {
-      name: p.name.trim(),
-      admin1: str(p.admin1),
-      country: str(p.country),
-      latitude: p.latitude,
-      longitude: p.longitude,
-      timezone: p.timezone,
-    },
+    place,
   };
 };
 

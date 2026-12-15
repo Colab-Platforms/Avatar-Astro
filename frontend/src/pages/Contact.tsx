@@ -87,7 +87,7 @@ const Contact = () => {
     if (errors[k]) setErrors((e) => ({ ...e, [k]: undefined }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (isSubmitting) return;
     const found = validate(form);
@@ -100,12 +100,13 @@ const Contact = () => {
     }
     setIsSubmitting(true);
     try {
-      // The contact API has no category field, so the category leads the subject line the team receives.
       const result = await submitContact({
         name: form.name.trim(),
         email: form.email.trim(),
         ...(form.phone.trim() ? { phone: form.phone.trim() } : {}),
-        subject: `${form.category} – ${form.subject.trim()}`,
+        category: form.category,
+        subject: form.subject.trim(),
+        website: String(new FormData(e.currentTarget).get("website") ?? ""),
         message: form.message.trim(),
       });
       if (result.ok) {
@@ -114,7 +115,7 @@ const Contact = () => {
       } else {
         // Keep what the visitor typed so they can fix it or retry; show server field errors where they belong.
         const f = (result.fields ?? {}) as Errors;
-        setErrors({ name: f.name, email: f.email, phone: f.phone, subject: f.subject, message: f.message });
+        setErrors({ category: f.category, name: f.name, email: f.email, phone: f.phone, subject: f.subject, message: f.message });
         setServerError(result.message || "We couldn't send your message. Please try again.");
       }
     } finally {
@@ -222,6 +223,7 @@ const Contact = () => {
               <form onSubmit={handleSubmit} noValidate aria-busy={isSubmitting} className="space-y-3">
                 <div>
                   <label htmlFor="contact-name" className={labelCls}>Your Name *</label>
+                  <input type="text" name="website" autoComplete="off" tabIndex={-1} hidden />
                   <input {...fieldProps('name')} type="text" autoComplete="name" maxLength={MAX.name} className={inputCls} value={form.name} onChange={(e) => set('name', cleanNameInput(e.target.value))} />
                   {err('name')}
                 </div>

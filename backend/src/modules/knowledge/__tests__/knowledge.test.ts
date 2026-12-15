@@ -49,9 +49,29 @@ test("seed data is complete and checksums are stable", () => {
 test("search by meaning ranks close entries first, ignores far ones and falls back to themes", () => {
   const e = (key: string, embedding: number[], themes: string[] = [], type = "PASSAGE") => ({ key, type, themes, factKey: null, embedding, embeddingModel: "m" });
   const entries = [e("near", [1, 0.1]), e("far", [0, 1]), e("themed", [0, 1], ["fear"]), e("rule", [1, 0], [], "ASTRO_RULE")];
-  assert.deepEqual(rankHybrid(entries, "I am scared", [1, 0], "m", 0.5).map((x) => x.key), ["near", "themed"]);
+  assert.deepEqual(rankHybrid(entries, "I am scared", [1, 0], "m", 0.5).map((x) => x.key), ["near"]);
   assert.deepEqual(rankHybrid(entries, "I am scared", null, "m", 0.5).map((x) => x.key), ["themed"]);
   assert.deepEqual(rankHybrid(entries, "blue sky", [1, 0], "other-model", 0.5), []);
+});
+
+test("unlabelled passages are found by meaning, and a shared theme only lifts a close one", () => {
+  const e = (key: string, embedding: number[], themes: string[] = []) => ({ key, type: "PASSAGE", themes, factKey: null, embedding, embeddingModel: "m" });
+  const keys = (entries: ReturnType<typeof e>[]) => rankHybrid(entries, "I am scared", [1, 0], "m", 0.5).map((x) => x.key);
+  assert.deepEqual(keys([e("bare", [1, 0.1])]), ["bare"]);
+  assert.deepEqual(keys([e("bare", [1, 0.3]), e("themed", [1, 0.35], ["fear"])]), ["themed", "bare"]);
+  assert.deepEqual(keys([e("bare", [1, 0.1]), e("themed", [1, 1], ["fear"])]), ["bare", "themed"]);
+  assert.deepEqual(keys([e("bare", [1, 0.1]), e("themed", [0, 1], ["fear"])]), ["bare"]);
+});
+
+test("no book takes more than three places, and theme ties go to the closer passage", () => {
+  const e = (key: string, sourceId: string, embedding: number[], themes: string[] = []) =>
+    ({ key, sourceId, type: "PASSAGE", themes, factKey: null, embedding, embeddingModel: "m" });
+  const big = [1, 2, 3, 4, 5].map((n) => e(`big-${n}`, "big", [1, n / 100]));
+  const other = e("small-1", "small", [1, 0.5]);
+  assert.deepEqual(rankHybrid([...big, other], "blue sky", [1, 0], "m", 0.5, [], 5).map((x) => x.key), ["big-1", "big-2", "big-3", "small-1"]);
+  // Nothing is close enough: theme matches are used, the closer one first although its key sorts last.
+  const themed = [e("a", "x", [0.1, 1], ["fear"]), e("z", "x", [0.4, 1], ["fear"])];
+  assert.deepEqual(rankHybrid(themed, "I am scared", [1, 0], "m", 0.9).map((x) => x.key), ["z", "a"]);
 });
 
 test("embeddings are off unless switched on, so nothing is sent", async () => {

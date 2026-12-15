@@ -2,6 +2,8 @@ export interface GuruReply {
   type?: string;
   message?: string;
   guidance?: string;
+  /** Present on a live reply: what it was based on. */
+  basis?: { keys?: string[] };
   progress?: number;
   readyForDiagnosis?: boolean;
 }

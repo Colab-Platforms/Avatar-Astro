@@ -14,8 +14,8 @@ import { API_BASE_URL } from "@/lib/api";
 import { authedFetch, requireSignIn, SignInRequiredError } from "@/lib/authedFetch";
 import { publishedScriptureForFocus, scriptureForFocus } from "@/lib/lifePathScripture";
 import { usePrefill } from "@/features/profile/usePrefill";
-import { toPlaceResult, type ProfileNeed } from "@/features/profile/profile";
-import LocationPicker from "@/features/ratna/LocationPicker";
+import BirthDateTimePlaceFields from "@/features/profile/BirthDateTimePlaceFields";
+import { toPlaceResult } from "@/features/profile/profile";
 import type { PlaceResult } from "@/features/ratna/types";
 import "@/features/ratna/ratna.css";
 
@@ -125,6 +125,7 @@ export default function FutureLifePath() {
   const reduce = useReducedMotion();
   const [dob, setDob] = useState("");
   const [tob, setTob] = useState("");
+  const [timeUnknown, setTimeUnknown] = useState(false);
   // The place is chosen from a searchable list of real places, so it is spelled and identified correctly.
   const [place, setPlace] = useState<PlaceResult | null>(null);
   const [focus, setFocus] = useState("general");
@@ -142,7 +143,8 @@ export default function FutureLifePath() {
   // Saved birth details fill the empty fields; the user can still change them for this reading.
   const { saveNew } = usePrefill(["dateOfBirth", "birthTime", "birthPlace"], (p) => {
     if (p.dateOfBirth) setDob((v) => v || p.dateOfBirth!);
-    if (p.birthTime) setTob((v) => v || p.birthTime!);
+    if (p.birthTimeUnknown) setTimeUnknown(true);
+    else if (p.birthTime) setTob((v) => v || p.birthTime!);
     if (p.birthPlace) setPlace((v) => v ?? toPlaceResult(p.birthPlace));
   });
 
@@ -169,7 +171,8 @@ export default function FutureLifePath() {
     }
     if (!requireSignIn(() => { void generate(); })) return; // signed out: ask first, keep the form
     setError("");
-    saveNew({ fullName: "", gender: "", dateOfBirth: dob, birthTime: tob, birthTimeUnknown: false, birthPlace: place });
+    const effectiveTob = timeUnknown ? "" : tob;
+    saveNew({ fullName: "", gender: "", dateOfBirth: dob, birthTime: effectiveTob, birthTimeUnknown: timeUnknown, birthPlace: place });
     setLoading(true);
     try {
       const res = await authedFetch(`${API_BASE_URL}/inner-voice/life-path`, {
@@ -177,7 +180,7 @@ export default function FutureLifePath() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           dob,
-          tob: tob || undefined,
+          tob: effectiveTob || undefined,
           pob: place?.label || undefined,
           // The coordinates and time zone of the chosen place decide the birth Panchang.
           place: place ? { latitude: place.latitude, longitude: place.longitude, timezone: place.timezone } : undefined,
@@ -289,34 +292,27 @@ export default function FutureLifePath() {
               aria-busy={loading}
             >
               <div className="grid gap-5 md:grid-cols-3">
-                <div>
-                  <label htmlFor="flp-dob" className={labelCls}>
-                    {t("innerVoice.life.form.dob")} <span className="font-bold text-[#8E4F43]">{t("innerVoice.life.form.required")}</span>
-                  </label>
-                  <input
-                    id="flp-dob"
-                    type="date"
-                    required
-                    min="1900-01-01"
-                    max={today}
-                    value={dob}
-                    onChange={(e) => setDob(e.target.value)}
-                    className={inputCls}
-                    aria-describedby={error ? "flp-error" : undefined}
-                  />
-                </div>
-                <div>
-                  <label htmlFor="flp-tob" className={labelCls}>
-                    {t("innerVoice.life.form.tob")} <span className="font-normal text-[#3B1E10]/65">{t("innerVoice.life.form.optional")}</span>
-                  </label>
-                  <input id="flp-tob" type="time" value={tob} onChange={(e) => setTob(e.target.value)} className={inputCls} />
-                </div>
-                <div>
-                  <span id="flp-pob-label" className={labelCls}>
-                    {t("innerVoice.life.form.pob")} <span className="font-normal text-[#3B1E10]/65">{t("innerVoice.life.form.optional")}</span>
-                  </span>
-                  <LocationPicker value={place} onSelect={setPlace} disabled={loading} />
-                </div>
+                <BirthDateTimePlaceFields
+                  dob={dob}
+                  onDobChange={setDob}
+                  time={tob}
+                  onTimeChange={setTob}
+                  timeUnknown={timeUnknown}
+                  onTimeUnknownChange={(u) => { setTimeUnknown(u); if (u) setTob(""); }}
+                  place={place}
+                  onPlaceChange={setPlace}
+                  maxDate={today}
+                  disabled={loading}
+                  dobId="flp-dob"
+                  timeId="flp-tob"
+                  dobRequired
+                  dobDescribedBy={error ? "flp-error" : undefined}
+                  inputClassName={inputCls}
+                  labelClassName={labelCls}
+                  dobLabel={<>{t("innerVoice.life.form.dob")} <span className="font-bold text-[#8E4F43]">{t("innerVoice.life.form.required")}</span></>}
+                  timeLabel={<>{t("innerVoice.life.form.tob")} <span className="font-normal text-[#3B1E10]/65">{t("innerVoice.life.form.optional")}</span></>}
+                  placeLabel={<>{t("innerVoice.life.form.pob")} <span className="font-normal text-[#3B1E10]/65">{t("innerVoice.life.form.optional")}</span></>}
+                />
                 <div className="md:col-span-3">
                   <span id="flp-focus-label" className={labelCls}>
                     {t("innerVoice.life.form.focus")} <span className="font-normal text-[#3B1E10]/65">{t("innerVoice.life.form.optional")}</span>

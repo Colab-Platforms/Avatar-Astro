@@ -143,6 +143,18 @@ const ayanamsaPair = (date: Date): { mean: number; true: number } => {
   return { mean, true: mean + nutationInLongitude(date) };
 };
 
+/**
+ * Other ayanamsas, as a fixed offset from Lahiri. Values follow the Swiss Ephemeris definitions at J1900 (Raman 21.014722°,
+ * Krishnamurti 22.363889°), which precess at the same rate as Lahiri, so the offset stays constant.
+ */
+export type Ayanamsa = "lahiri" | "raman" | "kp";
+const J1900 = new Date(Date.UTC(1899, 11, 31, 12));
+const AYANAMSA_J1900: Record<Exclude<Ayanamsa, "lahiri">, number> = { raman: 21.014722, kp: 22.363889 };
+
+/** Ayanamsa (degrees) for an instant in the chosen system; Lahiri is the default and what the app shows. */
+export const ayanamsaFor = (date: Date, system: Ayanamsa = "lahiri"): number =>
+  system === "lahiri" ? lahiriAyanamsa(date) : lahiriAyanamsa(date) + (AYANAMSA_J1900[system] - lahiriAyanamsa(J1900));
+
 const toPosition = (
   longitude: number,
 ): { longitude: number; sign: Sign; signIndex: number; degreeInSign: number } => {
@@ -205,7 +217,21 @@ export interface PlanetOptions {
   node?: "mean" | "true";
   /** Accepted for API compatibility only: both values use the same corrected Lahiri calculation (see AyanamsaMode). */
   ayanamsa?: AyanamsaMode;
+  /** Ayanamsa system; Lahiri by default. */
+  system?: Ayanamsa;
+  /**
+   * Moon seen from the birthplace (topocentric) instead of the Earth's centre (geocentric, the default). Parallax moves the
+   * Moon by up to about 1°, which can change the nakshatra near a boundary.
+   */
+  moonFrom?: { latitude: number; longitude: number };
 }
+
+/** Tropical longitude of the Moon as seen from a place on the Earth's surface. */
+const topocentricMoonTropical = (date: Date, latitude: number, longitude: number): number => {
+  const time = Astronomy.MakeTime(date);
+  const eq = Astronomy.Equator(Astronomy.Body.Moon, time, new Astronomy.Observer(latitude, longitude, 0), false, true); // false: J2000 frame, which Ecliptic() expects
+  return norm(Astronomy.Ecliptic(eq.vec).elon);
+};
 
 /** Tropical Ascendant (degrees) for an instant and geographic location. */
 export const tropicalAscendant = (
@@ -255,9 +281,14 @@ export const siderealPlanetLongitude = (planet: Planet, date: Date): number => {
   return norm(tropicalLongitudeOfDate(body, date) - lahiriAyanamsaTrue(date));
 };
 
+/** How far the chosen system sits from Lahiri (0 for Lahiri). */
+const systemOffset = (date: Date, system: Ayanamsa): number =>
+  system === "lahiri" ? 0 : ayanamsaFor(date, system) - lahiriAyanamsa(date);
+
 /** Sidereal positions of the nine grahas (no houses). */
-export const computePlanets = (date: Date, { node = "mean" }: PlanetOptions = {}): Record<Planet, PlanetPosition> => {
+export const computePlanets = (date: Date, { node = "mean", system = "lahiri", moonFrom }: PlanetOptions = {}): Record<Planet, PlanetPosition> => {
   const ayan = ayanamsaPair(date);
+  const offset = systemOffset(date, system);
   const out = {} as Record<Planet, PlanetPosition>;
   for (const [name, body] of Object.entries(BODIES) as [
     Planet,
@@ -265,11 +296,15 @@ export const computePlanets = (date: Date, { node = "mean" }: PlanetOptions = {}
   ][]) {
     out[name] = {
       planet: name,
-      ...toPosition(tropicalLongitudeOfDate(body, date) - ayan.true), // true-equinox longitude: true ayanamsa
+      ...toPosition(
+        (name === "Moon" && moonFrom
+          ? topocentricMoonTropical(date, moonFrom.latitude, moonFrom.longitude)
+          : tropicalLongitudeOfDate(body, date)) - ayan.true - offset, // true-equinox longitude: true ayanamsa
+      ),
     };
   }
   // Mean node: mean-equinox longitude, MEAN ayanamsa. True node: true-equinox longitude, TRUE ayanamsa (nutation cancels either way).
-  const rahu = node === "true" ? trueNodeTropical(date) - ayan.true : meanNodeTropical(date) - ayan.mean;
+  const rahu = (node === "true" ? trueNodeTropical(date) - ayan.true : meanNodeTropical(date) - ayan.mean) - offset;
   out.Rahu = { planet: "Rahu", ...toPosition(rahu) };
   out.Ketu = { planet: "Ketu", ...toPosition(rahu + 180) };
   return out;
@@ -279,15 +314,16 @@ export const computeBirthChart = (
   date: Date,
   latitude: number,
   longitude: number,
-  { node = "mean", ayanamsa = "icrc" }: PlanetOptions = {},
+  { node = "mean", system = "lahiri", topocentricMoon }: PlanetOptions & { topocentricMoon?: boolean } = {},
 ): BirthChart => {
   assertValidLocation(latitude, longitude);
   const ayan = ayanamsaPair(date);
+  const offset = systemOffset(date, system);
   return {
     instant: date,
-    ayanamsa: ayan.mean, // the MEAN value (quoted as ayanamsaDegrees); the TRUE value is used for the planets and the Ascendant
-    ascendant: toPosition(tropicalAscendant(date, latitude, longitude) - ayan.true),
-    planets: computePlanets(date, { node }),
+    ayanamsa: ayan.mean + offset, // the MEAN value (quoted as ayanamsaDegrees); the TRUE value is used for the planets and the Ascendant
+    ascendant: toPosition(tropicalAscendant(date, latitude, longitude) - ayan.true - offset),
+    planets: computePlanets(date, { node, system, ...(topocentricMoon ? { moonFrom: { latitude, longitude } } : {}) }),
   };
 };
 

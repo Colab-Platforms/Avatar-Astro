@@ -20,9 +20,10 @@ export interface SunSignLifePathCardsProps {
 }
 
 const cardStyle: CSSProperties = {
-  background: "rgba(255, 248, 243, 0.85)",
-  border: "1px solid rgba(84, 32, 46, 0.16)",
+  background: "#FFF8F3",
+  border: "1px solid rgba(84, 32, 46, 0.22)",
   borderRadius: 16,
+  boxShadow: "0 2px 14px rgba(84, 32, 46, 0.06)",
   padding: 28,
 };
 

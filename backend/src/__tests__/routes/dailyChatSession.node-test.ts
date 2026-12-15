@@ -15,6 +15,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import jwt from "jsonwebtoken";
 import pg from "pg";
 
+process.env.LEGACY_AI_ROUTES = "true"; // retired routes still serve as fixtures here
 const TEST_DB = process.env.TEST_DATABASE_URL || "";
 const isLocal = /@(127\.0\.0\.1|localhost)(:|\/)/.test(TEST_DB);
 const skip = !isLocal ? "set TEST_DATABASE_URL to a disposable localhost Postgres to run" : false;

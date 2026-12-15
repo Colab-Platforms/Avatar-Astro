@@ -1,13 +1,17 @@
 import { Router, Request, Response } from "express";
 import express from "express";
 import { createRateLimiter } from "../utils/rateLimit.js";
-import { validateInquiry, renderInquiry, type InquiryKind } from "../utils/inquiry.js";
+import { validateInquiry, renderInquiry, type InquiryKind, type InquiryInput } from "../utils/inquiry.js";
 
-/**
- * Public inquiry forms (contact + partnership). A submission is only reported as
- * successful once the mail provider has accepted the message for delivery to
- * SUPPORT_EMAIL. Nothing is stored in a database.
- */
+
+async function saveContact({ name, email, phone, category, subject, message }: InquiryInput) {
+  const { default: prisma } = await import("../../prisma.js");
+  await prisma.contactMessage.create({
+    data: { name, email, phone: phone || null, category, subject: subject!, message },
+    select: { id: true },
+  });
+}
+
 export type SendInquiryMail = (msg: { to: string; replyTo: string; subject: string; html: string; text: string }) => Promise<void>;
 
 async function defaultSend(msg: Parameters<SendInquiryMail>[0]): Promise<void> {
@@ -26,9 +30,9 @@ async function defaultSend(msg: Parameters<SendInquiryMail>[0]): Promise<void> {
   console.log(`[inquiry] accepted by mail provider, id=${data?.id}`);
 }
 
-export function createInquiryRouter(send: SendInquiryMail = defaultSend): Router {
+export function createInquiryRouter(send: SendInquiryMail = defaultSend, save = saveContact): Router {
   const router = Router();
-  router.use(express.json({ limit: "20kb" }));
+  const json = express.json({ limit: "20kb" });
   const limiter = createRateLimiter({ windowMs: 60_000, max: 5, message: "Too many submissions. Please wait a minute and try again." });
 
   const handle = (kind: InquiryKind) => async (req: Request, res: Response) => {
@@ -40,6 +44,23 @@ export function createInquiryRouter(send: SendInquiryMail = defaultSend): Router
     if (!parsed.ok) return res.status(400).json({ success: false, error: "Please check the highlighted fields.", fields: parsed.errors });
 
     const to = process.env.SUPPORT_EMAIL;
+    if (kind === "contact") {
+      try {
+        await save(parsed.value);
+      } catch {
+        console.error("[contact] Could not save message");
+        return res.status(503).json({ success: false, error: "We couldn't save your message. Please try again later." });
+      }
+      // The inbox is authoritative. A failed notification must not prompt a duplicate submission.
+      if (to) {
+        try {
+          await send({ to, replyTo: parsed.value.email, ...renderInquiry(kind, parsed.value) });
+        } catch {
+          console.error("[contact] Support notification failed");
+        }
+      }
+      return res.json({ success: true, message: "Message received successfully" });
+    }
     if (!to) {
       console.error(`[inquiry:${kind}] SUPPORT_EMAIL is not configured`);
       return res.status(503).json({ success: false, error: "We can't accept submissions right now. Please try again later." });
@@ -60,15 +81,13 @@ export function createInquiryRouter(send: SendInquiryMail = defaultSend): Router
       message:
         kind === "partnership"
           ? "Thank you. Our team has received your partnership enquiry."
-          : kind === "newsletter"
-            ? "Thanks, we have received your subscription request."
-            : "Message sent successfully",
+          : "Thanks, we have received your subscription request.",
     });
   };
 
-  router.post("/contact/send", limiter, handle("contact"));
-  router.post("/partnership", limiter, handle("partnership"));
-  router.post("/newsletter/subscribe", limiter, handle("newsletter"));
+  router.post("/contact/send", limiter, json, handle("contact"));
+  router.post("/partnership", limiter, json, handle("partnership"));
+  router.post("/newsletter/subscribe", limiter, json, handle("newsletter"));
   return router;
 }
 

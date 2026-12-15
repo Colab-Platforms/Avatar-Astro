@@ -6,6 +6,15 @@ import { createRateLimiter } from "../utils/rateLimit.js";
 import { validateObservation, generateStandardReport } from "../modules/palmistry/index.js";
 import { toolLimitGate } from "../services/toolLimits.js";
 import type { PalmObservation } from "../modules/palmistry/observation.js";
+import { buildNarrativePrompt, parseNarrative, narrativeStubAllowed } from "../modules/palmistry/narrative.js";
+import { TOOL_KEYS } from "../modules/payment/toolKeys.js";
+import { getExecutionId, getActiveToolPrice, reserveToolExecution, settleToolExecution, releaseToolExecution } from "../modules/payment/toolBilling.service.js";
+import { getOrCreateWallet } from "../modules/payment/wallet.service.js";
+import { generateInLanguage, languageRule, requestLanguage, tokenBudget, WrongLanguageError } from "../utils/responseLanguage.js";
+import { OPENROUTER_MODEL } from "../config/aiModels.js";
+import { ApiError } from "../utils/ApiError.js";
+
+class ProviderDown extends Error {}
 
 const router = Router();
 
@@ -79,6 +88,99 @@ router.post(
   (_req: Request, res: Response<unknown, { observation: PalmObservation; warnings: string[] }>) => {
     const report = generateStandardReport(res.locals.observation);
     return res.json({ success: true, data: report, warnings: res.locals.warnings });
+  },
+);
+
+// ── Palmistry AI narrative (opt-in, coin-billed) ──────────────────────────────────────────────────
+// A SEPARATE endpoint from /standard-report (which stays usedLLM:false). The client sends the validated
+// observation; the server re-computes the deterministic report and feeds ONLY that to the LLM, so the AI can
+// never be fed client-injected text. Billing uses the reserve/settle/release pattern: no active ToolPrice ⇒
+// skip (free); a failed/unconfigured provider releases the hold and never charges. Grounding/safety live in
+// modules/palmistry/narrative.ts.
+
+// Reports the coin cost + the user's balance so the report UI can label the button before charging.
+router.get(
+  "/api/palm-reading/ai-narrative/price",
+  localPreviewOnly,
+  featureGate("palm-reading"),
+  auth("USER"),
+  async (req: Request, res: Response) => {
+    const userId = req.user?.id;
+    if (!userId) return res.status(401).json({ success: false });
+    const price = await getActiveToolPrice(TOOL_KEYS.PALM_NARRATIVE);
+    const wallet = await getOrCreateWallet(userId);
+    const coins = price ? price.coinPriceSubunits / 100 : null;
+    const canAfford = !price || wallet.balancePaise >= price.coinPriceSubunits;
+    return res.json({ success: true, data: { priced: Boolean(price), coins, walletCoins: wallet.balancePaise / 100, canAfford } });
+  },
+);
+
+router.post(
+  "/api/palm-reading/ai-narrative",
+  localPreviewOnly,
+  limitObservationBody,
+  createRateLimiter({ windowMs: 60_000, max: 20 }),
+  trackFeature("palm-reading"),
+  featureGate("palm-reading"),
+  auth("USER"),
+  express.json({ limit: "120kb" }),
+  (req: Request, res: Response, next: NextFunction) => {
+    const v = validateObservation(req.body?.observation);
+    if (!v.ok || !v.value) return res.status(400).json({ success: false, error: "Invalid palm observation", details: v.errors });
+    res.locals.observation = v.value;
+    next();
+  },
+  async (req: Request, res: Response<unknown, { observation: PalmObservation }>) => {
+    const userId = req.user?.id;
+    const executionId = getExecutionId(req);
+    let billed: Awaited<ReturnType<typeof reserveToolExecution>> | null = null;
+    const release = async () => { if (userId && billed && !billed.skip) await releaseToolExecution(executionId, "RELEASED").catch(() => {}); };
+    try {
+      if (userId) {
+        billed = await reserveToolExecution(userId, TOOL_KEYS.PALM_NARRATIVE, executionId);
+        if (billed.alreadySettled) return res.json({ success: true, data: billed.execution!.resultPayload });
+      }
+      // DEVELOPMENT-ONLY test seam: a canned narrative so the money path can be exercised without a live LLM.
+      // narrativeStubAllowed is gated on NODE_ENV==="development", so it can never fire in production.
+      const stub = narrativeStubAllowed(process.env, req.headers["x-palm-narrative-stub"]);
+      const apiKey = process.env.OPENROUTER_API_KEY;
+      if (!apiKey && !stub) { await release(); return res.status(503).json({ success: false, code: "NARRATIVE_UNAVAILABLE" }); }
+
+      const report = generateStandardReport(res.locals.observation);
+      const prompt = buildNarrativePrompt(report);
+
+      let raw: string;
+      if (stub) {
+        raw = JSON.stringify({ overview: "A grounded reflective overview of your reading.", sections: [{ title: "Mind", body: "Your head line suggests a focused, practical turn of thought." }], closing: "Hold these reflections gently." });
+      } else {
+        const lang = requestLanguage(req);
+        try {
+          raw = await generateInLanguage(lang, async (retryNote) => {
+            const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}`, "X-Title": "Palm AI Reading" },
+              body: JSON.stringify({ model: OPENROUTER_MODEL, max_tokens: tokenBudget(900, lang), messages: [{ role: "user", content: prompt + languageRule(lang, "") + retryNote }] }),
+            });
+            const data = (await response.json()) as any;
+            if (data.error) throw new ProviderDown();
+            return data.choices?.[0]?.message?.content || "";
+          });
+        } catch (e) {
+          if (e instanceof WrongLanguageError || e instanceof ProviderDown) { await release(); return res.status(502).json({ success: false, error: "The AI reading is unavailable right now" }); }
+          throw e;
+        }
+      }
+
+      const parsed = parseNarrative(raw);
+      if (!parsed.ok) { await release(); return res.status(502).json({ success: false, error: "The AI reading is unavailable right now" }); }
+      const data = { usedLLM: true as const, narrative: parsed.value };
+      if (userId && billed && !billed.skip) await settleToolExecution(executionId, data);
+      return res.json({ success: true, data });
+    } catch (err) {
+      await release();
+      if (err instanceof ApiError) return res.status(err.statusCode).json({ success: false, error: err.message });
+      return res.status(500).json({ success: false, error: "Failed to generate the AI reading" });
+    }
   },
 );
 

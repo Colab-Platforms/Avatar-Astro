@@ -47,13 +47,15 @@ export interface Publishable {
   type: string;
   themes: string[];
   originalText: string | null;
+  translation?: string | null;
   checksum: string | null;
 }
 
 /** Why an entry must be held back from a bulk status change, or null when it is fine. */
 export function holdReason(e: Publishable, checksum: string | null): string | null {
-  if (e.type === "PASSAGE" && !e.originalText) return "No original text.";
-  if (e.type !== "ASTRO_RULE" && !e.themes.length) return "No themes, so it would never be found.";
+  if (e.type === "PASSAGE" && !e.originalText && !e.translation) return "No original text.";
+  // Passages are found by meaning, so their themes are optional. Other entries are still found by theme.
+  if (e.type !== "PASSAGE" && e.type !== "ASTRO_RULE" && !e.themes.length) return "No themes, so it would never be found.";
   if (e.checksum !== checksum) return "The original text does not match its checksum.";
   return null;
 }

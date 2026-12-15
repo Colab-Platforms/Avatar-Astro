@@ -38,30 +38,6 @@ interface NarrativeRequest {
   topVariant?: { spelling: string; score: number; planet: string };
 }
 
-function mockNarrative(body: NarrativeRequest) {
-  const { name, lifePath, destiny, lifePathPlanet, destinyPlanet, overallScore, topVariant } = body;
-  return {
-    frictionExplanation: `Your current name "${name}" resonates with Destiny Number ${destiny}, ruled by ${destinyPlanet}. Your Life Path Number is ${lifePath}, ruled by ${lifePathPlanet}. ${
-      destinyPlanet === lifePathPlanet
-        ? `Since both are ruled by ${destinyPlanet}, your name and birth energy tend to reinforce each other.`
-        : `This creates a subtle interplay between the two energies — not a conflict, but a dynamic worth understanding as you grow.`
-    } Your overall alignment score is ${overallScore}%.`,
-    wealthPotential: `With a Destiny Number of ${destiny}, your name carries a vibration that may support steady financial growth when paired with consistent effort.`,
-    relationshipEnergy: `Numbers linked to ${destinyPlanet} often bring warmth and depth in close relationships, though this varies with life experience.`,
-    careerAlignment: `A ${destinyPlanet}-ruled Destiny Number ${destiny} tends to align with roles that reward clarity, structure, and communication.`,
-    remedies: [
-      "Chant your ruling planet's mantra on its corresponding weekday.",
-      "Wear a gemstone associated with your Destiny Number after consulting a practitioner.",
-      "Keep your lucky color visible in your workspace.",
-      "Practice a short daily gratitude or meditation ritual.",
-    ],
-    signatureAnalysisNote: `A signature with an upward slant and a confident underline may help reinforce your Destiny Number ${destiny} energy.`,
-    topVariantExplanation: topVariant
-      ? `The spelling "${topVariant.spelling}" may tend to align more closely with your birth energy, shifting resonance toward ${topVariant.planet}, though this is a directional signal rather than a guarantee.`
-      : "Exploring alternate spellings may reveal a stronger alignment with your birth energy.",
-  };
-}
-
 router.post("/narrative", retiredRoute, async (req: Request, res: Response) => {
   const userId = req.user?.id;
   const executionId = getExecutionId(req);
@@ -82,9 +58,9 @@ router.post("/narrative", retiredRoute, async (req: Request, res: Response) => {
 
     const apiKey = process.env.OPENROUTER_API_KEY;
     if (!apiKey) {
-      // No AI was used — never charge for the mock fallback.
+      // No AI means no reading: never serve canned text as one, and never charge.
       if (userId && billed && !billed.skip) await releaseToolExecution(executionId, "RELEASED");
-      return res.json(mockNarrative(body));
+      return res.status(503).json({ error: "The reading service is not configured" });
     }
 
     const {
@@ -147,7 +123,7 @@ Respond ONLY with valid JSON (no markdown, no code fences) in EXACTLY this struc
 
         const data = (await response.json()) as any;
         if (data.error) {
-          console.warn("Name analysis narrative: OpenRouter error, using fallback.", data.error?.message);
+          console.warn("Name analysis narrative: provider error");
           throw new ProviderDown();
         }
         return data.choices?.[0]?.message?.content || "";
@@ -156,7 +132,7 @@ Respond ONLY with valid JSON (no markdown, no code fences) in EXACTLY this struc
       if (e instanceof WrongLanguageError) return res.status(502).json({ error: e.message, code: e.code, language: e.language });
       if (e instanceof ProviderDown) {
         if (userId && billed && !billed.skip) await releaseToolExecution(executionId, "RELEASED");
-        return res.json(mockNarrative(body));
+        return res.status(502).json({ error: "The reading service is unavailable right now" });
       }
       throw e;
     }
@@ -167,19 +143,15 @@ Respond ONLY with valid JSON (no markdown, no code fences) in EXACTLY this struc
       if (userId && billed && !billed.skip) await settleToolExecution(executionId, parsed);
       return res.json(parsed);
     } catch {
-      console.warn("Name analysis narrative: failed to parse AI JSON, using fallback.");
+      console.warn("Name analysis narrative: failed to parse AI JSON");
       if (userId && billed && !billed.skip) await releaseToolExecution(executionId, "RELEASED");
-      return res.json(mockNarrative(body));
+      return res.status(502).json({ error: "The reading service is unavailable right now" });
     }
   } catch (err: any) {
     if (userId && billed && !billed.skip) await releaseToolExecution(executionId, "RELEASED").catch(() => {});
     if (err instanceof ApiError) return res.status(err.statusCode).json({ error: err.message });
     logError("Name analysis narrative error:", err);
-    try {
-      return res.json(mockNarrative(req.body as NarrativeRequest));
-    } catch {
-      return res.status(500).json({ error: "Failed to generate name analysis narrative" });
-    }
+    return res.status(500).json({ error: "Failed to generate name analysis narrative" });
   }
 });
 

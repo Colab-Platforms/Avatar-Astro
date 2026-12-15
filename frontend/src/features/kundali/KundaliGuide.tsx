@@ -11,21 +11,21 @@ import { buildKundaliGuide, type Insight } from "./kundaliInsights";
 const Block = ({ title, question, items, testId }: { title: string; question: string; items: Insight[]; testId: string }) => {
   const { t } = useTranslation();
   return (
-  <section className="rounded-2xl border border-[#54202e]/20 bg-[#FFF8F3] p-4 sm:p-5" data-testid={testId} aria-label={title}>
-    <h3 className="text-lg font-semibold text-[#54202e] sm:text-xl">{title}</h3>
-    <p className="mb-3 text-sm italic text-[#805B58]">{question}</p>
+  <section data-testid={testId} aria-label={title}>
+    <h3 className="font-home-serif text-base font-semibold text-[#54202e]">{title}</h3>
+    <p className="mb-2 text-sm italic text-[#805B58]">{question}</p>
     {items.length === 0 ? (
       <p className="text-base text-[#805B58]">{t("kundali.guide.emptyGroup")}</p>
     ) : (
-      <ul className="space-y-3">
+      <div className="bc-grid-2">
         {items.map((it) => (
-          <li key={it.title} className="rounded-xl border border-[#54202e]/15 bg-[#FCEAE1]/60 p-3">
-            <p className="font-semibold text-[#45232a]">{it.title}</p>
-            <p className="mt-1 text-[15.5px] leading-relaxed text-[#45232a]"><span className="mr-1 rounded bg-[#54202e] px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#FCEAE1]">{t("kundali.guide.inYourChart")}</span>{it.fact}</p>
-            <p className="mt-1.5 text-[15.5px] leading-relaxed text-[#805B58]"><span className="mr-1 rounded bg-[#B96F58] px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#45232a]">{t("kundali.guide.traditionally")}</span>{it.meaning}</p>
-          </li>
+          <div key={it.title} className="bc-item">
+            <h4 className="m-0 mb-1.5 text-[15.5px] font-semibold text-[#45232a]">{it.title}</h4>
+            <p className="text-[15px] leading-relaxed text-[#45232a]"><span className="bc-lab bc-lab--chart">{t("kundali.guide.inYourChart")}</span>{it.fact}</p>
+            <p className="mt-1.5 text-[15px] leading-relaxed text-[#805B58]"><span className="bc-lab bc-lab--trad">{t("kundali.guide.traditionally")}</span>{it.meaning}</p>
+          </div>
         ))}
-      </ul>
+      </div>
     )}
   </section>
   );
@@ -47,25 +47,25 @@ export const KundaliGuide = ({ k }: { k: KundaliResult }) => {
   }, [facts, lang]);
   const g = buildKundaliGuide(k, reviewed.key === `${lang}|${facts}` ? reviewed.rules : {});
   return (
-    <div className="space-y-4" data-testid="kundali-guide">
-      <section className="rounded-2xl border border-[#B96F58]/50 bg-[#FFF4EC] p-4 sm:p-5" data-testid="kundali-intro">
-        <h2 className="text-xl font-semibold text-[#54202e] sm:text-2xl">{t("kundali.guide.introTitle")}</h2>
-        <p className="mt-2 text-base leading-relaxed text-[#45232a]">
+    <section className="bc-card space-y-5" data-testid="kundali-guide">
+      <div data-testid="kundali-intro">
+        <h2 className="bc-title">{t("kundali.guide.introTitle")}</h2>
+        <p className="mt-1 text-sm leading-relaxed text-[#805B58]">
           {t("kundali.guide.introBody")}
           <strong> {t("kundali.guide.inYourChartBold")}</strong> {t("kundali.guide.introMid")} <strong>{t("kundali.guide.traditionallyBold")}</strong> {t("kundali.guide.introEnd")}
         </p>
-      </section>
+      </div>
 
       <Block testId="kundali-personality" title={t("kundali.guide.personality.title")} question={t("kundali.guide.personality.question")} items={g.personality} />
       <Block testId="kundali-important" title={t("kundali.guide.important.title")} question={t("kundali.guide.important.question")} items={g.important} />
 
       {g.notes.length > 0 && (
-        <ul className="list-disc space-y-1 rounded-2xl border border-[#54202e]/20 bg-[#FFF8F3] p-4 pl-8 text-[15.5px] text-[#45232a]" data-testid="kundali-guide-notes">
+        <ul className="list-disc space-y-1 pl-5 text-[15px] text-[#805B58]" data-testid="kundali-guide-notes">
           {g.notes.map((n) => <li key={n}>{n}</li>)}
         </ul>
       )}
 
-    </div>
+    </section>
   );
 };
 

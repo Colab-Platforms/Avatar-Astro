@@ -70,6 +70,10 @@ model User {
   otpVerifications OtpVerification[]
   passwordResets   PasswordResetToken[]
   dailyChatUsages  DailyChatUsage[]
+  ivProfile        IvProfile?
+  ivPracticeDays   IvPracticeDay[]
+  ivDailyReadings  IvDailyReading[]
+  guruFeedback     GuruFeedback[]
 
   // Wallet + astrologer chat — additive, see payment.prisma / chat.prisma.
   wallet              Wallet?

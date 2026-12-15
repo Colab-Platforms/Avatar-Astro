@@ -13,6 +13,8 @@ export const TOOL_KEYS = {
   CHAT_KARMA: "chat.karma",
   CHAT_GURU: "chat.guru",
   CHAT_SHLOKA: "chat.shloka",
+  CHAT_VOICE: "chat.voice",
+  REPORT_GURU: "report.guru",
   IV_DIAGNOSE: "iv.diagnose",
   IV_GURU_CHAT: "iv.guru-chat",
   IV_JOURNAL: "iv.journal",
@@ -20,6 +22,7 @@ export const TOOL_KEYS = {
   IV_LIFE_PATH: "iv.life-path",
   TTS_MAIN: "tts.main",
   TTS_INNER_VOICE: "tts.inner-voice",
+  PALM_NARRATIVE: "palm.narrative",
 } as const;
 
 export type ToolKey = (typeof TOOL_KEYS)[keyof typeof TOOL_KEYS];
@@ -30,7 +33,8 @@ export type ToolKey = (typeof TOOL_KEYS)[keyof typeof TOOL_KEYS];
  * daily asset per user request would charge for something that cost nothing marginal to serve.
  *
  * palm.reading is deliberately NOT included: confirmed dormant (Section "Finalized decisions") —
- * excluded from initial launch.
+ * excluded from initial launch. palm.narrative IS wired (the opt-in AI reading over the deterministic
+ * palm report) — its ToolPrice defaults inactive, so it runs free until a superadmin activates a price.
  *
  * birthchart.analyze/chat, compat.analyze, and name.narrative ARE wired below despite being on
  * routes explicitly commented as dormant/not-called-by-the-current-frontend ("do not build on it") —
