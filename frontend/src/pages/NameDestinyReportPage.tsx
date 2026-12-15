@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useBackOverride } from "@/context/NavigationContext";
 import { Loader2 } from "lucide-react";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import { useTranslation } from "react-i18next";
@@ -43,6 +44,7 @@ export default function NameDestinyReportPage() {
   const [profile, setProfile] = useState<NameProfile | null>(null);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  useBackOverride(profile ? () => { setProfile(null); window.scrollTo({ top: 0 }); } : null, [Boolean(profile)]);
   const pageRef = useRef<HTMLDivElement>(null);
   // Result sections, Ask Divya and the About section fade up once as they scroll into view.
   useScrollReveal(
@@ -144,7 +146,7 @@ export default function NameDestinyReportPage() {
 
             {error && (
               <div role="alert" style={{ background: "rgba(248,113,113,0.08)", border: "1px solid rgba(248,113,113,0.3)", borderRadius: 10, padding: "12px 16px", color: "#9B2C1D", fontSize: 14, marginBottom: 14, textAlign: "center" }}>
-                ⚠ {error}
+                {error}
               </div>
             )}
 

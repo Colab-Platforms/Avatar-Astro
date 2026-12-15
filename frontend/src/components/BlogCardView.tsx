@@ -9,7 +9,7 @@ function Cover({ src, alt }: { src: string | null; alt: string }) {
   if (!src || failed) {
     return (
       <div className="flex aspect-[16/9] items-center justify-center bg-gradient-to-br from-[#FCEAE1] to-[#E9B887]" role="img" aria-label={alt || "Article"}>
-        <span className="text-5xl text-[#54202e]" aria-hidden="true">✦</span>
+        
       </div>
     );
   }

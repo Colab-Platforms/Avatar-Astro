@@ -1438,7 +1438,7 @@ function PersonForm({ idp, title, accentColor, data, onChange }: { idp: string; 
   return (
     <div style={{background:"#FFF8F3", border:`1px solid ${accentColor}33`, borderRadius:20, padding:"28px 24px"}}>
       <div style={{display:"flex", alignItems:"center", gap:14, marginBottom:24}}>
-        <div aria-hidden="true" style={{width:44, height:44, borderRadius:"50%", background:`${accentColor}22`, display:"flex", alignItems:"center", justifyContent:"center", color:accentColor, fontSize:20, flexShrink:0}}>✦</div>
+        <div aria-hidden="true" style={{width:44, height:44, borderRadius:"50%", background:`${accentColor}22`, display:"flex", alignItems:"center", justifyContent:"center", color:accentColor, fontSize:20, flexShrink:0}}></div>
         <h2 style={{fontFamily:"'DM Sans', system-ui, sans-serif", fontSize:20, fontWeight:700, color:"#45232a", textTransform:"uppercase", letterSpacing:"0.05em"}}>{title}</h2>
       </div>
 
@@ -1510,7 +1510,7 @@ function Results({ result, onReset, onAddDetails }: { result: Result; onReset: (
       <style>{formCss}</style>
       <div style={{textAlign:"center", marginBottom:20, paddingTop:20}}>
         <h1 style={{fontFamily:"'DM Sans', system-ui, sans-serif", fontSize:"clamp(26px,5vw,48px)", color:"#45232a", fontWeight:700, letterSpacing:"0.04em", wordBreak:"break-word"}}>
-          {p1.name} <span style={{color:"#54202e"}}>✦</span> {p2.name}
+          {p1.name} {p2.name}
         </h1>
         <div style={{color:"#54202e", fontWeight:600, fontSize:15, letterSpacing:"0.05em", textTransform:"uppercase", marginTop:10}}>
           {t("features.compatibility.name", { defaultValue: FEATURES.compatibility.name })} · {t("compat.vedicTitle")}
@@ -1626,7 +1626,7 @@ export default function App() {
             <style>{formCss}</style>
             <div style={{textAlign:"center", padding:"60px 20px 40px"}}>
               <div style={{color:"#45232a", fontStyle:"italic", fontSize:15, letterSpacing:"0.1em", textTransform:"uppercase", marginBottom:24}}>
-                <span style={{color:"#54202e"}}>✦</span> {t("features.compatibility.name", { defaultValue: FEATURES.compatibility.name })} <span style={{color:"#54202e"}}>✦</span>
+                {t("features.compatibility.name", { defaultValue: FEATURES.compatibility.name })} 
               </div>
               <h1 style={{fontFamily:"'DM Sans', system-ui, sans-serif", fontSize:"clamp(28px,5vw,48px)", fontWeight:700, color:"#45232a", letterSpacing:"0.05em", textTransform:"uppercase", lineHeight:1.25, marginBottom:20}}>
                 {t("features.compatibility.name", { defaultValue: FEATURES.compatibility.name })}<br/><span style={{color:"#54202e"}}>{t("compat.vedicTitle")}</span>
@@ -1635,7 +1635,7 @@ export default function App() {
               <p style={{color:"#45232a", fontStyle:"italic", fontSize:16, maxWidth:560, margin:"0 auto"}}>{t("compat.form.intro")}</p>
             </div>
             <div style={{maxWidth:1000, margin:"0 auto", padding:"20px 24px 80px"}}>
-              {error && <div role="alert" style={{background:"rgba(248,113,113,0.08)", border:"1px solid rgba(248,113,113,0.3)", borderRadius:10, padding:"12px 16px", color:"#9B2C1D", fontSize:14, marginBottom:24, textAlign:"center"}}>⚠ {error}</div>}
+              {error && <div role="alert" style={{background:"rgba(248,113,113,0.08)", border:"1px solid rgba(248,113,113,0.3)", borderRadius:10, padding:"12px 16px", color:"#9B2C1D", fontSize:14, marginBottom:24, textAlign:"center"}}>{error}</div>}
               <div className="cc-forms">
                 <PersonForm idp="cc1" title={t("compat.form.person1")} accentColor="#60a5fa" data={p1} onChange={setP1}/>
                 <PersonForm idp="cc2" title={t("compat.form.person2")} accentColor="#54202e" data={p2} onChange={setP2}/>

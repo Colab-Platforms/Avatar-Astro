@@ -193,7 +193,7 @@ function BcDivider(){
   return (
     <div style={{display:"flex", alignItems:"center", gap:12, margin:"9px 0"}}>
       <div style={{flex:1, height:1, background:"rgba(84, 32, 46,0.3)"}}></div>
-      <span style={{color:"#54202e", fontSize:14}}>✦</span>
+      
       <div style={{flex:1, height:1, background:"rgba(84, 32, 46,0.3)"}}></div>
     </div>
   );
@@ -314,7 +314,7 @@ export default function App(){
               <div style={{display:"flex", alignItems:"center", justifyContent:"center", gap:16, marginBottom:12}}>
                 <div className="bc-orn" style={{width:80, height:1, background:"linear-gradient(90deg, transparent, rgba(84, 32, 46,0.6))"}}></div>
                 <div className="bc-eyebrow" style={{color:"#45232a", fontStyle:"italic", whiteSpace:"nowrap"}}>
-                  <span style={{color:"#54202e"}}>✦</span> {FEATURES.birthChart.name} <span style={{color:"#54202e"}}>✦</span>
+                  {FEATURES.birthChart.name} 
                 </div>
                 <div className="bc-orn" style={{width:80, height:1, background:"linear-gradient(90deg, rgba(84, 32, 46,0.6), transparent)"}}></div>
               </div>
@@ -325,7 +325,7 @@ export default function App(){
               <p className="bc-intro" style={{color:"#45232a", fontStyle:"italic"}}>{t("birthChart.form.intro")}</p>
             </div>
 
-            {error&&<div role="alert" style={{background:"rgba(248,113,113,0.08)", border:"1px solid rgba(248,113,113,0.3)", borderRadius:10, padding:"10px 16px", color:"#9B2C1D", fontSize:14, marginBottom:14, textAlign:"center"}}>⚠ {error}</div>}
+            {error&&<div role="alert" style={{background:"rgba(248,113,113,0.08)", border:"1px solid rgba(248,113,113,0.3)", borderRadius:10, padding:"10px 16px", color:"#9B2C1D", fontSize:14, marginBottom:14, textAlign:"center"}}>{error}</div>}
 
             <div style={{display:"grid", gridTemplateColumns:"1fr 1fr", gap:14, marginBottom:4}}>
               <div>

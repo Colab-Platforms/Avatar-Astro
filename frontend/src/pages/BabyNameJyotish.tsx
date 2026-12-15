@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useBackOverride } from "@/context/NavigationContext";
 import { useTranslation } from "react-i18next";
 import { Baby } from "lucide-react";
 import { useFeatureTitle } from "@/hooks/useFeatureTitle";
@@ -17,6 +18,8 @@ export default function BabyNameJyotish() {
   const [error, setError] = useState("");
   const [shown, setShown] = useState<{ result: BabyNameResult; preference: NamePreference; preferredName: string } | null>(null);
   const run = useRef(0);
+  // Back from the results returns to the form instead of leaving the tool.
+  useBackOverride(shown ? () => { run.current++; setBusy(false); setShown(null); window.scrollTo({ top: 0 }); } : null, [Boolean(shown)]);
   useEffect(preloadBabyNameLoader, []);
 
   const submit = async (v: BabyNameFormValues) => {
@@ -75,7 +78,7 @@ export default function BabyNameJyotish() {
           <BabyNameResults result={shown.result} preference={shown.preference} preferredName={shown.preferredName} />
           <div className="mt-10 text-center">
             <button type="button" onClick={() => { setShown(null); window.scrollTo({ top: 0 }); }} className="rounded-full border border-[#54202e]/40 px-8 py-3 text-sm uppercase tracking-widest text-[#54202e] hover:bg-[#54202e]/10">
-              ✦ {t("babyName.page.another")}
+              {t("babyName.page.another")}
             </button>
           </div>
         </>

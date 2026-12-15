@@ -165,9 +165,9 @@ const PujaPage = () => {
               color: '#54202e', textTransform: 'uppercase', fontFamily: "'DM Sans', system-ui, sans-serif",
               display: 'flex', alignItems: 'center', gap: 6,
             }}>
-              <span style={{ color: '#54202e' }}>✦</span>
+              
               Sacred Rituals
-              <span style={{ color: '#54202e' }}>✦</span>
+              
             </p>
             <div style={{ height: 1, width: 56, background: 'linear-gradient(to left, transparent, #FFF8F3)' }} />
           </div>

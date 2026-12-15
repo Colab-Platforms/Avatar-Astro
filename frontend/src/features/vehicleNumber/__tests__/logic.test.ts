@@ -317,7 +317,7 @@ describe("recommendations are ordinary, scored by the existing rule, and diverse
     for (const c of r.items) { const n = Number(c.number); expect(n >= 2000 && n <= 2999).toBe(true); expect(isFancy(c.number)).toBe(false); }
     const none = recommendWithInfo({ person: { birth: 5, lifePath: 4 }, dob: "1990-07-14", range: { min: 1111, max: 1111 } });
     expect(none.rangeFallback).toBe(true);
-    expect(none.items.length).toBeGreaterThanOrEqual(5);
+    expect(none.items).toHaveLength(0); // never anything outside the range
   });
 
   it("never claims a number is available or will be allotted", () => {

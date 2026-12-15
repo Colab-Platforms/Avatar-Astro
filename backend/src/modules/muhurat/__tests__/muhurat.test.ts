@@ -80,16 +80,20 @@ describe("every event searches and every window truly qualifies", () => {
           assert.ok(w.durationMinutes >= 20);
           assert.ok(w.startUtc < w.endUtc);
           assert.ok(w.startLocal >= day.sunrise! && w.endLocal <= day.sunset!, `${day.date} ${w.startLocal}-${w.endLocal} within ${day.sunrise}-${day.sunset}`);
-          assert.ok(EVENT_BY_ID[e.id].weekdays.best.concat(EVENT_BY_ID[e.id].weekdays.ok).includes(WEEKDAYS.indexOf(w.weekday as never)));
-          // The nakshatra at the very start of the window is one the rule accepts.
+          // Weekday is a preference: it ranks a window, it never removes one, unless the profile lists the weekday as restricted.
+          assert.ok(!EVENT_BY_ID[e.id].restricted.weekdays.includes(WEEKDAYS.indexOf(w.weekday as never)));
+          // Nakshatra at the start of the window: on the event's lists where the profile makes them mandatory, otherwise not a harsh one.
           const l = limbsAt(new Date(w.startUtc));
-          assert.ok([...e.nakshatras.best, ...e.nakshatras.good].includes(l.nakshatra.name), `${w.date} ${l.nakshatra.name}`);
+          if (e.mandatory.nakshatra) assert.ok([...e.nakshatras.best, ...e.nakshatras.good].includes(l.nakshatra.name), `${w.date} ${l.nakshatra.name}`);
+          else assert.ok(!e.restricted.nakshatras.includes(l.nakshatra.name), `${w.date} ${l.nakshatra.name} is restricted`);
+          assert.ok(["Excellent", "Good", "Conditional"].includes(w.label));
+          assert.equal(w.scoreParts.reduce((a, p) => a + p.points, 0), w.score);
           assert.notEqual(l.tithiNumber, 30);
           // Windows never overlap Rahu Kalam, Yamaganda or Gulika.
           for (const p of w.avoidedPeriods) assert.ok(w.endLocal <= p.startLocal || w.startLocal >= p.endLocal, `${w.date} ${w.startLocal}-${w.endLocal} overlaps ${p.label} ${p.startLocal}-${p.endLocal}`);
         }
       }
-      if (r.best) assert.ok(r.days.every((d) => d.windows.every((w) => w.score <= r.best!.score)), "best is the highest score of every window");
+      if (r.best) assert.ok(r.days.every((d) => d.windows.every((w) => w.score / w.maxScore <= r.best!.score / r.best!.maxScore + 1e-9)), "best is the highest-scoring window");
     });
   }
 });

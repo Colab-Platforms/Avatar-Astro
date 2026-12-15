@@ -37,6 +37,14 @@ enum PaymentOrderStatus {
   EXPIRED
 }
 
+/// What a PaymentOrder pays for. WALLET_RECHARGE credits the wallet (the original, default behaviour);
+/// DASHA_REPORT is a one-time unlock of the Vimshottari Dasha report for one birth profile (purposeRef = profile key)
+/// and NEVER touches the wallet: settlement creates a DashaEntitlement instead.
+enum PaymentPurpose {
+  WALLET_RECHARGE
+  DASHA_REPORT
+}
+
 enum PaymentRefundKind {
   REFUND
   DISPUTE
@@ -220,13 +228,19 @@ model PaymentOrder {
   providerOrderId   String? @unique @map("provider_order_id")
   providerPaymentId String? @unique @map("provider_payment_id")
 
+  purpose    PaymentPurpose @default(WALLET_RECHARGE)
+  /// For DASHA_REPORT: the birth-profile key the unlock is for (set by the server, never by the client).
+  purposeRef String?        @map("purpose_ref")
+
   createdAt   DateTime  @default(now()) @map("created_at")
   completedAt DateTime? @map("completed_at")
 
-  refunds PaymentRefund[]
+  refunds           PaymentRefund[]
+  dashaEntitlement  DashaEntitlement?
 
   @@index([userId, status])
   @@index([providerOrderId])
+  @@index([userId, purpose, purposeRef, status])
   @@map("payment_orders")
 }
 
@@ -268,4 +282,21 @@ model PaymentWebhookEvent {
 
   @@index([provider, eventType])
   @@map("payment_webhook_events")
+}
+
+/// One-time unlock of the Vimshottari Dasha report for ONE birth profile of ONE user. profileKey is a SHA-256 of the
+/// canonical birth details (date, exact time, place coordinates, time zone) computed on the server, so a different or
+/// edited birth profile is a different key and is not covered. Created only by verified payment settlement; the unique
+/// paymentOrderId makes settlement idempotent and the (userId, profileKey) unique stops duplicate entitlements.
+model DashaEntitlement {
+  id             String       @id @default(cuid())
+  userId         String       @map("user_id")
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  profileKey     String       @map("profile_key")
+  paymentOrderId String       @unique @map("payment_order_id")
+  paymentOrder   PaymentOrder @relation(fields: [paymentOrderId], references: [id], onDelete: NoAction)
+  createdAt      DateTime     @default(now()) @map("created_at")
+
+  @@unique([userId, profileKey])
+  @@map("dasha_entitlements")
 }

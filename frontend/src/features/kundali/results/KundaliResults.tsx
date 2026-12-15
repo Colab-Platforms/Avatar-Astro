@@ -6,6 +6,7 @@ import ResultsHero from "./ResultsHero";
 import ZoneA_Chart from "./ZoneA_Chart";
 import ZoneB_Profile from "./ZoneB_Profile";
 import ZoneDivider from "./ZoneDivider";
+import VimshottariDasha from "@/features/dasha/VimshottariDasha";
 import { injectResultsCss } from "./results.css";
 import type { ChartData } from "./types";
 
@@ -50,6 +51,8 @@ export default function KundaliResults({ data, onReset }: KundaliResultsProps) {
       />
 
       <ZoneA_Chart kundali={kundali} />
+
+      {kundali && <VimshottariDasha data={data} />}
 
       <ZoneB_Profile
         name={name}

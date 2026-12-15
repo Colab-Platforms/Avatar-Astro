@@ -65,7 +65,7 @@ describe("Love Compatibility is Vedic Ashtakoota matching", () => {
     const stub = await screen.findByTestId("guna-milan-stub", undefined, { timeout: 5000 });
     expect(stub).toHaveTextContent("Asha@10:00@place|Ravi@06:30@place");
     expect(checkCalls.some((u) => u.endsWith("/compatibility/check"))).toBe(true);
-    expect(screen.getByTestId("cc-results")).toHaveTextContent(/Asha\s*✦\s*Ravi/);
+    expect(screen.getByTestId("cc-results")).toHaveTextContent(/Asha\s*Ravi/);
     expect(screen.getByTestId("cc-results")).toHaveTextContent(/Ashtakoota Guna Milan/i);
     expect(screen.getByText(/How this match was made/i)).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(WESTERN);

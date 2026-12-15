@@ -341,7 +341,7 @@ export default function InnerVoiceWisdom() {
                   🕉 &nbsp; {t("innerVoice.wisdom.receive")}
                 </button>
               )}
-              {error && <div className="ivw-err">⚠ {error}</div>}
+              {error && <div className="ivw-err">{error}</div>}
             </div>
 
             {/* Saved shlokas */}

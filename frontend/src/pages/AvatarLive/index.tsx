@@ -427,7 +427,7 @@ const AvatarLivePage = () => {
             }}>
               <div style={{ position: 'absolute', top: -40, left: -40, width: 180, height: 180, borderRadius: '50%', background: 'rgba(84, 32, 46,0.2)' }} />
               <div style={{ position: 'absolute', bottom: -30, right: -30, width: 140, height: 140, borderRadius: '50%', background: 'rgba(84, 32, 46,0.2)' }} />
-              <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.3em', color: '#45232a', textTransform: 'uppercase', marginBottom: 14 }}>✦ FOR FAMILIES & TEMPLES ✦</p>
+              <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.3em', color: '#45232a', textTransform: 'uppercase', marginBottom: 14 }}>FOR FAMILIES & TEMPLES</p>
               <h2 className="font-display font-bold tracking-wide uppercase" style={{ fontSize: 'clamp(26px, 4vw, 42px)', color: '#45232a', marginBottom: 14 }}>
                 Bring Your Sacred Moments Online
               </h2>

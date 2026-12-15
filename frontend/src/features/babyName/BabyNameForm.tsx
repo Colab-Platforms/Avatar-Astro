@@ -59,7 +59,7 @@ export default function BabyNameForm({ onSubmit, busy, serverError }: { onSubmit
     onSubmit({ preferredName: preferredName.trim(), dateOfBirth, timeOfBirth, timeApproximate, place, preference });
   };
 
-  const err = (k: string) => errors[k] && <p role="alert" id={`baby-${k}-err`} className="mt-1.5 text-sm text-[#9B2C1D]">⚠ {errors[k]}</p>;
+  const err = (k: string) => errors[k] && <p role="alert" id={`baby-${k}-err`} className="mt-1.5 text-sm text-[#9B2C1D]">{errors[k]}</p>;
 
   return (
     <form id="baby-form" onSubmit={submit} noValidate className="mx-auto w-full max-w-[720px] rounded-3xl border border-[#54202e]/20 bg-[#FCEAE1] p-5 shadow-[0_14px_40px_-24px_rgba(84,32,46,0.45)] sm:p-6 lg:max-w-none">
@@ -68,7 +68,7 @@ export default function BabyNameForm({ onSubmit, busy, serverError }: { onSubmit
         <h2 className="t-h2 text-[#45232a]">{t("babyName.form.title")}</h2>
       </div>
 
-      {serverError && <div role="alert" className="mb-4 rounded-xl border border-[#9B2C1D]/30 bg-[#9B2C1D]/5 px-4 py-3 text-center text-sm text-[#9B2C1D]">⚠ {serverError}</div>}
+      {serverError && <div role="alert" className="mb-4 rounded-xl border border-[#9B2C1D]/30 bg-[#9B2C1D]/5 px-4 py-3 text-center text-sm text-[#9B2C1D]">{serverError}</div>}
 
       <div className="mb-4">
         <label htmlFor="baby-name" className={label}>{t("babyName.form.preferredName")} <span className="font-normal opacity-60">({t("common.optional")})</span></label>
@@ -97,7 +97,7 @@ export default function BabyNameForm({ onSubmit, busy, serverError }: { onSubmit
       <div className="mb-4">
         <span id="baby-place-label" className={label}>{t("common.placeOfBirth")} *</span>
         <LocationPicker value={place} onSelect={setPlace} error={errors.place} />
-        {errors.place && !place && <p role="alert" className="mt-1.5 text-sm text-[#9B2C1D]">⚠ {errors.place}</p>}
+        {errors.place && !place && <p role="alert" className="mt-1.5 text-sm text-[#9B2C1D]">{errors.place}</p>}
       </div>
 
       <fieldset className="mb-5">
@@ -113,7 +113,7 @@ export default function BabyNameForm({ onSubmit, busy, serverError }: { onSubmit
       </fieldset>
 
       <button type="submit" disabled={busy} className="w-full rounded-full bg-[#54202e] px-6 py-3.5 text-[15px] font-extrabold uppercase tracking-wider text-[#FCEAE1] shadow-[0_0_30px_rgba(84,32,46,0.35)] disabled:opacity-60">
-        {busy ? t("common.calculating") : `✦ ${t("babyName.form.submit")} ✦`}
+        {busy ? t("common.calculating") : `${t("babyName.form.submit")}`}
       </button>
     </form>
   );

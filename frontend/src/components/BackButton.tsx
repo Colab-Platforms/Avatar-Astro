@@ -29,11 +29,26 @@ const PARENT_ROUTES: Record<string, string> = {
   '/avatar-live':           '/',
   '/avatar-live/darshan':   '/avatar-live',
   '/avatar-live/family':    '/avatar-live',
+  '/muhurat-finder':        '/',
+  '/lucky-vehicle-number':  '/',
+  '/baby-name-jyotish':     '/',
+  '/gemstone-calculator':   '/',
+  '/solar-system':          '/',
+  '/faq':                   '/',
+  '/devotion':              '/',
+  '/books-and-mantras':     '/',
+  '/devotion/books':        '/devotion',
+  '/devotion/mantras-chants': '/devotion',
+  '/inner-voice/journal':   '/inner-voice',
+  '/ratna-jyotish/result':  '/ratna-jyotish',
 };
 
 // Nested/dynamic routes: the first matching prefix decides the logical parent.
 const NESTED_PARENTS: [string, string][] = [
   ['/zodiac/', '/zodiac'],
+  ['/blog/', '/blog'],
+  ['/devotion/', '/devotion'],
+  ['/inner-voice/', '/inner-voice'],
   ['/avatar-live/darshan/', '/avatar-live/darshan'],
   ['/ratna-jyotish/', '/ratna-jyotish'],
   ['/puja/', '/puja'],

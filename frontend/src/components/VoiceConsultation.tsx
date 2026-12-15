@@ -562,14 +562,14 @@ export default function VoiceConsultation() {
 
   // ── Display ───────────────────────────────────────────────────────────────
   const MIC_ICONS: Record<MicState, string> = {
-    idle: "🎤", listening: "🔴", processing: "🔮", speaking: "🕉️", error: "⚠️",
+    idle: "🎤", listening: "🔴", processing: "🔮", speaking: "🕉️", error: "",
   };
   const MIC_COLORS: Record<MicState, string> = {
     idle: "rgba(84, 32, 46,.75)", listening: "#fda4af",
     processing: "#54202e", speaking: "#54202e", error: "#f87171",
   };
   const micLabel =
-    micState === "error"      ? (errorMsg || `⚠️ ${t("voice.micTryAgain")}`) :
+    micState === "error"      ? (errorMsg || `${t("voice.micTryAgain")}`) :
     micState === "idle"       ? `🎤 ${t("voice.micIdle")}` :
     micState === "listening"  ? `🌟 ${t("voice.micListening")}` :
     micState === "processing" ? `🔮 ${t("voice.micProcessing")}` :
