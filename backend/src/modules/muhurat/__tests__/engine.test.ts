@@ -5,7 +5,7 @@ import { choghadiyaFor, solarNoon, periodsFor } from "../periods.js";
 import { lagnaIntervals, SIGNS } from "../lagna.js";
 import { chandraHouse, parsePersonal, taraOf, PersonalInputError } from "../personal.js";
 import { EVENTS, EVENT_BY_ID, CONVENTIONS } from "../rules.js";
-import { MuhuratInputError, parseMuhuratRequest, ruleProfile, scoreWindow, searchMuhurat, searchMuhuratCached, type MuhuratPlace } from "../search.js";
+import { MuhuratInputError, parseMuhuratRequest, ruleProfile, scoreWindow, searchMuhurat, searchMuhuratCached, type MuhuratPlace, type MuhuratRequest } from "../search.js";
 import { dayPanchang } from "../calendar.js";
 
 const P = (name: string, latitude: number, longitude: number, timezone = "Asia/Kolkata"): MuhuratPlace => ({ name, admin1: null, country: null, latitude, longitude, timezone });
@@ -156,7 +156,7 @@ describe("personalized Muhurat", () => {
 
 describe("relaxing the user's own filters", () => {
   it("a weekday filter with no match gives no result, reports what relaxing would give, and relaxing returns windows without touching mandatory rules", () => {
-    const req = { event: "vehicle-purchase", place: MUMBAI, startDate: "2026-12-14", endDate: "2026-12-19", preferences: { weekdays: [0] } } as const; // Mon-Sat: no Sunday
+    const req: MuhuratRequest = { event: "vehicle-purchase", place: MUMBAI, startDate: "2026-12-14", endDate: "2026-12-19", preferences: { weekdays: [0] } }; // Mon-Sat: no Sunday
     const r = searchMuhurat(req);
     assert.equal(r.best, null);
     assert.ok(r.noResult!.relaxedPreview && r.noResult!.relaxedPreview.windows > 0);
