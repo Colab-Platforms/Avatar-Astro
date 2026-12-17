@@ -9,11 +9,14 @@ import TermInfo, { ExplainTerms } from "@/components/astrology/TermInfo";
 import { findTerms } from "@/lib/astroGlossary";
 import { kundaliApi } from "./api";
 import { D1Chart } from "./BirthChartDiagram";
-import type { KootaScore, MatchResult } from "./types";
+import type { KootaScore, MatchResult, PartialMatchResult } from "./types";
 import { tb, tbCell, tbName } from "./backendText";
+import { VEDIC_BOX, VedicSummary } from "./ReadingLayout";
+import CompatibilityReading from "./CompatibilityReading";
+import PartialReading from "./PartialReading";
 
 // Love Compatibility: the real Ashtakoota (Guna Milan) score for the two people already entered above. It is calculated by the
-// server from each person's Moon sign and Nakshatra, which need an exact birth time and place, so those are asked for here.
+// server from each person's Moon sign and Nakshatra. Without a birth time or place it returns a range, not a single score.
 // If anything is missing or the calculation fails, an "unavailable" state is shown: a score is never estimated or invented.
 
 export interface MatchPersonInput {
@@ -43,11 +46,12 @@ const helpOf = (t: TFunction, koota: string, field: "measures" | "low") =>
   t(`gunaMilan.koota.${KOOTA_KEY[koota] ?? koota}.${field}`, { defaultValue: KOOTA_HELP[koota]?.[field] ?? "" });
 
 const pad = (v: string) => String(v).padStart(2, "0");
-const toReq = (p: MatchPersonInput, time: string, place: PlaceResult) => ({
-  dateOfBirth: `${p.year}-${pad(p.month)}-${pad(p.day)}`,
-  timeOfBirth: time,
-  timeUnknown: false,
-  place: { name: place.name, admin1: place.admin1, country: place.country, latitude: place.latitude, longitude: place.longitude, timezone: place.timezone },
+// A missing time or place is sent as missing. Nothing is substituted.
+const toReq = ({ year, month, day, time, place }: MatchPersonInput) => ({
+  dateOfBirth: `${year}-${pad(month)}-${pad(day)}`,
+  timeOfBirth: time || null,
+  timeUnknown: !time,
+  place: place ? { name: place.name, admin1: place.admin1, country: place.country, latitude: place.latitude, longitude: place.longitude, timezone: place.timezone } : null,
 });
 
 const ScoreRing = ({ total }: { total: number }) => {
@@ -96,18 +100,16 @@ const GunaMilanPanel = ({ people, onAddDetails }: { people: [MatchPersonInput, M
   const ordered: [MatchPersonInput, MatchPersonInput] = swap ? [people[1], people[0]] : people;
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
   const [error, setError] = useState("");
-  const [res, setRes] = useState<MatchResult | null>(null);
+  const [out, setRes] = useState<MatchResult | PartialMatchResult | null>(null);
+  const res = out && !("mode" in out) ? out : null;
+  const partial = out && "mode" in out ? out : null;
 
-  // Both birth times and places come from the main form. Without both, no request is made and no score is shown.
-  const ready = people.every((p) => p.time && p.place);
   const started = useRef(false);
   const run = async () => {
-    if (!ready) return;
     setState("loading");
     setError("");
     try {
-      const out = await kundaliApi.match(toReq(ordered[0], ordered[0].time, ordered[0].place!), toReq(ordered[1], ordered[1].time, ordered[1].place!));
-      setRes(out);
+      setRes(await kundaliApi.match(toReq(ordered[0]), toReq(ordered[1])));
       setState("idle");
     } catch (e) {
       setRes(null);
@@ -116,19 +118,18 @@ const GunaMilanPanel = ({ people, onAddDetails }: { people: [MatchPersonInput, M
     }
   };
   useEffect(() => {
-    if (ready && !started.current) {
+    if (!started.current) {
       started.current = true;
       void run();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready]);
+  }, []);
 
   const box = "rounded-2xl border border-[#54202e]/20 bg-[#FFF8F3] p-4 sm:p-5";
   const insight = res ? interpret(t, res.ashtakoota.kootas, ordered[0].name, ordered[1].name) : null;
 
-  return (
-    <section className="mx-auto mb-10 max-w-[1100px] space-y-4 px-5 text-[#45232a]" data-testid="guna-milan" aria-label={t("gunaMilan.ariaLabel")}>
-      <div className={box + " border-[#B96F58]/50 bg-[#FFF4EC]"}>
+  const introBox = (
+      <div className={box + " border-[#B96F58]/50 bg-[#FFF4EC] max-[359px]:px-3"}>
         <h2 className="text-xl font-semibold text-[#54202e] sm:text-2xl">
           <Trans i18nKey="gunaMilan.title" components={{ ashta: <TermInfo term="Ashtakoota">x</TermInfo> }} />
         </h2>
@@ -138,14 +139,6 @@ const GunaMilanPanel = ({ people, onAddDetails }: { people: [MatchPersonInput, M
             components={{ gm: <TermInfo term="Guna Milan">x</TermInfo>, moon: <TermInfo term="Chandra Rashi">x</TermInfo>, nak: <TermInfo term="Nakshatra">x</TermInfo> }}
           />
         </p>
-        {!ready && (
-          <div className="mt-3 space-y-2" data-testid="guna-needs-details">
-            <p className="rounded-lg border border-[#B96F58]/50 bg-[#FFF8F3] p-3 text-base">
-              <Trans i18nKey="gunaMilan.needsDetails" components={{ lagna: <TermInfo term="Lagna">x</TermInfo> }} />
-            </p>
-            <button type="button" onClick={onAddDetails} className="rounded-full bg-[#54202e] px-6 py-2.5 text-base font-semibold text-[#FCEAE1]">{t("gunaMilan.addDetails")}</button>
-          </div>
-        )}
         {state === "loading" && <p className="mt-3 text-base" role="status">{t("gunaMilan.calculating")}</p>}
         {state === "error" && (
           <div role="alert" className="mt-3 rounded-lg border border-[#9B2C1D]/40 bg-[#9B2C1D]/10 p-3 text-[#7A2216]" data-testid="guna-unavailable">
@@ -154,9 +147,22 @@ const GunaMilanPanel = ({ people, onAddDetails }: { people: [MatchPersonInput, M
           </div>
         )}
       </div>
+  );
+
+  return (
+    <section className="mx-auto mb-6 w-full max-w-[1440px] space-y-5 px-3 text-[#45232a] sm:w-[94%] sm:px-0" data-testid="guna-milan" aria-label={t("gunaMilan.ariaLabel")}>
+      {!out && introBox}
+
+      {partial && <PartialReading res={partial} names={[ordered[0].name, ordered[1].name]} swapped={swap} onAddDetails={onAddDetails} />}
 
       {res && insight && (
-        <div className="space-y-4" data-testid="guna-result">
+        <div className="space-y-6" data-testid="guna-result">
+          <CompatibilityReading res={res} names={[ordered[0].name, ordered[1].name]} swapped={swap} />
+
+          <details className={VEDIC_BOX} data-testid="vedic-details">
+            <VedicSummary title={t("compatReading.vedic.title")} desc={t("compatReading.vedic.desc")} />
+          <div className="mt-5 space-y-4">
+          {introBox}
           <div className={box + " flex flex-col items-center gap-4 sm:flex-row"}>
             <ScoreRing total={res.ashtakoota.total} />
             <div>
@@ -236,6 +242,8 @@ const GunaMilanPanel = ({ people, onAddDetails }: { people: [MatchPersonInput, M
             <ul className="mt-2 list-disc space-y-1 pl-5 text-[15px]">{res.ashtakoota.method.map((m) => <li key={m}>{tb(t, g, m)}</li>)}</ul>
             <ExplainTerms terms={findTerms(res.ashtakoota.method.join(" "))} label={t("gunaMilan.method.terms")} />
             <p className="mt-2 text-sm text-[#805B58]">{t("gunaMilan.method.disclaimer")}</p>
+          </details>
+          </div>
           </details>
         </div>
       )}

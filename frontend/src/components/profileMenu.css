@@ -1,0 +1,39 @@
+/* Header profile control (on the burgundy bar) and its cream menu. The menu is rendered in a portal, so it is never
+   clipped by the sticky bar and is styled here by its own classes. */
+.profile-trigger {
+  display: inline-flex; align-items: center; gap: 0.5rem; min-height: 40px; padding: 3px 10px 3px 4px; border-radius: 999px;
+  border: 1px solid rgba(232, 192, 120, 0.32); background: rgba(255, 244, 236, 0.07); color: #fff4ec;
+  font: 600 0.8125rem/1 "DM Sans", system-ui, sans-serif; white-space: nowrap; cursor: pointer;
+  transition: background-color 200ms ease, border-color 200ms ease;
+}
+.profile-trigger:hover, .profile-trigger[data-state="open"] { background: rgba(255, 244, 236, 0.15); border-color: rgba(240, 207, 142, 0.7); }
+nav.navbar-gerua .profile-trigger:focus-visible { outline: 2px solid #f0cf8e; outline-offset: 2px; }
+.profile-name { display: none; max-width: 9.5rem; overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 1360px) { .profile-name { display: inline-block; line-height: 1.4; } }
+.profile-chevron { color: #f0cf8e; transition: transform 200ms ease; }
+
+.profile-avatar {
+  display: inline-flex; flex: none; align-items: center; justify-content: center; width: 32px; height: 32px; overflow: hidden; border-radius: 999px;
+  border: 1px solid rgba(232, 192, 120, 0.8); background: linear-gradient(160deg, #f6e3c6, #e9bfa6); color: #54202e;
+  font: 700 0.75rem/1 "DM Sans", system-ui, sans-serif; letter-spacing: 0.02em;
+}
+.profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.profile-avatar-lg { width: 42px; height: 42px; font-size: 0.875rem; }
+
+.profile-menu.profile-menu {
+  z-index: 70; width: 17rem; max-width: calc(100vw - 1rem); padding: 0.5rem; border-radius: 18px;
+  border: 1px solid rgba(185, 111, 88, 0.35); background: #fff8f3; color: #45232a;
+  box-shadow: 0 22px 48px -18px rgba(54, 16, 32, 0.5); font-family: "DM Sans", system-ui, sans-serif;
+}
+.profile-menu-head { display: flex; align-items: center; gap: 0.7rem; padding: 0.4rem 0.5rem 0.5rem; }
+.profile-menu-name { display: block; overflow-wrap: anywhere; font-weight: 700; font-size: 0.9rem; color: #54202e; }
+.profile-menu-email { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.75rem; color: #805b58; }
+.profile-menu-rule.profile-menu-rule { margin: 0.25rem 0.25rem; background: rgba(185, 111, 88, 0.25); }
+.profile-menu-item.profile-menu-item { gap: 0.65rem; min-height: 42px; padding: 0 0.65rem; border-radius: 12px; font-size: 0.875rem; font-weight: 600; color: #45232a; cursor: pointer; }
+.profile-menu-item.profile-menu-item:focus, .profile-menu-item.profile-menu-item[data-highlighted] { background: #f5dcd0; color: #54202e; outline: 2px solid #b96f58; outline-offset: -2px; }
+.profile-menu-signout.profile-menu-signout { color: #8c2f3f; }
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-trigger, .profile-chevron { transition: none; }
+  .profile-menu.profile-menu { animation: none !important; }
+}

@@ -306,10 +306,17 @@ export interface DashaResult {
 }
 
 const YEAR_MS = 365.25 * 86_400_000;
-const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+const isoUtc = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+/** Calendar date (YYYY-MM-DD) of an instant in an IANA zone; the UTC date when no zone is given. */
+const dateIn = (timeZone?: string) => {
+  if (!timeZone) return isoUtc;
+  const f = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" });
+  return (ms: number) => f.format(new Date(ms));
+};
 
 /** Vimshottari mahadasha and antardasha running at `now`, from the Moon's sidereal longitude at birth. */
-export const vimshottari = (moonLongitude: number, birth: Date, now: Date): DashaResult | null => {
+export const vimshottari = (moonLongitude: number, birth: Date, now: Date, timeZone?: string): DashaResult | null => {
+  const iso = dateIn(timeZone); // dates are shown as the calendar date at the birthplace when its zone is known
   const nak = nakshatraOf(moonLongitude);
   const startIdx = DASHA_ORDER.indexOf(nak.lord);
   // The first mahadasha began before birth by the elapsed share of its period.

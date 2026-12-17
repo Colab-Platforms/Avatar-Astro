@@ -23,6 +23,8 @@ export interface KbEntryInput {
   note: string | null;
   themes: ThemeId[];
   factKey: string | null;
+  translation?: string;
+  situations?: string[];
 }
 
 const text = (v: unknown, max: number): string | null => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
@@ -52,6 +54,9 @@ export function parseEntryInput(body: any): KbEntryInput {
     note: text(body.note, 1000),
     themes: [...new Set(themes as ThemeId[])],
     factKey: text(body.factKey, 120),
+    // Only set when given, so an edit that does not send them keeps what a book import stored.
+    ...(text(body.translation, 4000) ? { translation: text(body.translation, 4000)! } : {}),
+    ...(Array.isArray(body.situations) ? { situations: body.situations.map((s: unknown) => text(s, 120)).filter(Boolean).slice(0, 6) as string[] } : {}),
   };
 }
 

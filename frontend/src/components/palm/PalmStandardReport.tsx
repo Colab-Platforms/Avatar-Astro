@@ -2,6 +2,9 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { PALM_LINES, PalmPhoto, type PalmPhotoData } from "./PalmPhoto";
 import { measureTrace } from "@/lib/palmAnalysis/tracing";
+import { Loader2 } from "lucide-react";
+import { useAiNarrative } from "./useAiNarrative";
+import RechargeModal from "@/features/wallet/components/RechargeModal";
 import type { PalmObservation } from "../../../../backend/src/modules/palmistry/observation";
 import type { StandardReport } from "../../../../backend/src/modules/palmistry/report";
 
@@ -15,10 +18,24 @@ interface ReportProps {
 
 export function PalmStandardReport({ report, photo, observation, onRetake, onEdit }: ReportProps) {
   const { t, i18n } = useTranslation();
+  const ai = useAiNarrative(observation);
   const geometry = photo.frame.geometry;
   const paths = Object.fromEntries(PALM_LINES.map((id) => [id, observation.lines[id]?.path]));
   const locale = i18n.resolvedLanguage ?? "en";
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+
+  // Withhold the whole report until the reading settles (ready, withheld for coins, or failed), so only the
+  // loader shows in the content area. Navbar and footer come from the page layout and stay visible.
+  const readingSettled = Boolean(ai.narrative || ai.error || ai.blockedNoCoins);
+  if (!readingSettled) {
+    return (
+      <div data-testid="palm-report-loader" role="status" aria-live="polite"
+        className="flex min-h-[60vh] flex-col items-center justify-center gap-4 text-center">
+        <Loader2 className="h-10 w-10 animate-spin text-[#54202e]" aria-hidden="true" />
+        <p className="text-base text-[#805B58]">{t("palm.standard.readingLoading", { defaultValue: "Writing your reading…" })}</p>
+      </div>
+    );
+  }
 
   return (
     <article data-testid="palm-results" className="space-y-6 sm:space-y-8">
@@ -57,8 +74,27 @@ export function PalmStandardReport({ report, photo, observation, onRetake, onEdi
       </div>
       <section className="space-y-4 rounded-2xl border border-[#54202e]/15 bg-[#FFF8F3] p-5 shadow-sm sm:p-6">
         <h2 className="t-h2 text-xl text-[#45232a] sm:text-2xl">{t("palm.standard.linesTitle")}</h2>
+        {/* Previous behavior: listed all four lines regardless of detection — kept for future use.
         <dl className="divide-y divide-[#54202e]/10">
           {PALM_LINES.map((id) => {
+            const line = observation.lines[id];
+            const status = report.observedLines[id] ?? "NOT_OBSERVED";
+            const measure = line?.status === "DETECTED" && line.path
+              ? measureTrace(line.path, geometry.palmWidthToLengthRatio)
+              : undefined;
+            return <div key={id} className="py-3.5 first:pt-1 last:pb-1">
+              ...
+            </div>;
+          })}
+        </dl>
+        */}
+        {(() => {
+          const shownLines = PALM_LINES.filter((id) =>
+            observation.lines[id]?.status === "DETECTED" || observation.lines[id]?.status === "UNCERTAIN");
+          if (shownLines.length === 0)
+            return <p className="text-sm text-[#805B58]">{t("palm.standard.noAutoLines", { defaultValue: "No lines were detected." })}</p>;
+          return <dl className="divide-y divide-[#54202e]/10">
+          {shownLines.map((id) => {
             const line = observation.lines[id];
             const status = report.observedLines[id] ?? "NOT_OBSERVED";
             const measure = line?.status === "DETECTED" && line.path
@@ -82,35 +118,31 @@ export function PalmStandardReport({ report, photo, observation, onRetake, onEdi
               </dd>
             </div>;
           })}
-        </dl>
+        </dl>;
+        })()}
       </section>
-      <section className="space-y-5" aria-label={t("palm.standard.traditionalTitle")}>
-        <h2 className="t-h2 text-xl text-[#45232a] sm:text-2xl">{t("palm.standard.traditionalTitle")}</h2>
-        {report.sections.length === 0 && <p className="text-sm text-[#805B58]">{t("palm.standard.noRules")}</p>}
-        {report.sections.map(({ category, items }) => (
-          <section key={category} className="space-y-3">
-            <h3 className="text-base font-semibold text-[#54202e]">{t(`palm.standard.categories.${category}`, { defaultValue: category.replace(/-/g, " ") })}</h3>
-            <ul className="space-y-3">
-              {items.map((item) => {
-                const hindi = (item as typeof item & { textHi?: string }).textHi;
-                return <li key={item.ruleId} className="space-y-1.5 rounded-2xl border border-[#54202e]/15 bg-[#FFF8F3] p-4 shadow-sm sm:p-5">
-                  <p className="leading-relaxed text-[#45232a]">{locale === "hi" && hindi ? hindi : t(item.localeKey, { defaultValue: item.text })}</p>
-                  {item.modifiers.map((note) => <p className="text-sm text-[#805B58]" key={note}>{note}</p>)}
-                  {item.limitations && <p className="text-sm text-[#805B58]">{item.limitations}</p>}
-                  <p className="text-xs text-[#805B58]">
-                    {item.source}{" · "}{t(`palm.standard.schools.${item.school}`, { defaultValue: item.school })}
-                    {item.expertReviewStatus === "unreviewed" && <span>{" · "}{t("palm.standard.unreviewed")}</span>}
-                  </p>
-                </li>;
-              })}
-            </ul>
-          </section>
-        ))}
+      <section className="space-y-4 rounded-2xl border border-[#54202e]/15 bg-[#FFF8F3] p-5 shadow-sm sm:p-6" aria-label={t("palm.standard.yourReadingTitle", { defaultValue: "Your reading" })}>
+        <h2 className="t-h2 text-xl text-[#45232a] sm:text-2xl">{t("palm.standard.yourReadingTitle", { defaultValue: "Your reading" })}</h2>
+        {ai.narrative ? <div data-testid="palm-ai-reading" className="space-y-3">
+          <p className="leading-relaxed text-[#45232a]">{ai.narrative.overview}</p>
+          {ai.narrative.sections.map((s) => <div key={s.title} className="space-y-1">
+            <h3 className="text-base font-semibold text-[#54202e]">{s.title}</h3>
+            <p className="leading-relaxed text-[#805B58]">{s.body}</p>
+          </div>)}
+          <p className="leading-relaxed text-[#805B58]">{ai.narrative.closing}</p>
+        </div>
+        : ai.blockedNoCoins ? <div data-testid="palm-ai-topup" className="space-y-2">
+          <p className="text-sm leading-relaxed text-[#805B58]">{t("palm.standard.topUpToUnlock", { coins: ai.price?.coins ?? 0, defaultValue: "Top up your wallet to unlock your full written reading ({{coins}} coins)." })}</p>
+          <Button type="button" className="min-h-11 rounded-xl px-5" onClick={() => ai.setNeedsRecharge(true)}>{t("palm.standard.topUp", { defaultValue: "Top up coins" })}</Button>
+        </div>
+        : ai.error ? <div className="space-y-2">
+          <p data-testid="palm-ai-error" role="alert" className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{t("palm.standard.ai.error", { defaultValue: "Your reading could not be generated right now." })}</p>
+          <Button type="button" data-testid="palm-ai-retry" variant="outline" className="min-h-11 rounded-xl px-5" onClick={() => void ai.generate()}>{t("palm.standard.retry", { defaultValue: "Try again" })}</Button>
+        </div>
+        : null}
       </section>
-      <section className="space-y-2 rounded-2xl border border-[#54202e]/15 bg-[#FFF8F3] p-5 shadow-sm sm:p-6">
-        <h2 className="t-h2 text-xl text-[#45232a] sm:text-2xl">{t("palm.standard.guidanceTitle")}</h2>
-        <p className="leading-relaxed text-[#805B58]">{t("palm.standard.guidance")}</p>
-      </section>
+      <RechargeModal open={ai.needsRecharge} onOpenChange={(open) => ai.setNeedsRecharge(open)}
+        onSuccess={() => { ai.setNeedsRecharge(false); void ai.generate(); }} />
       <section className="space-y-3 rounded-2xl border border-[#54202e]/15 bg-[#FFF8F3] p-5 shadow-sm sm:p-6">
         <h2 className="t-h2 text-xl text-[#45232a] sm:text-2xl">{t("palm.standard.limitationsTitle")}</h2>
         <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-[#805B58]">

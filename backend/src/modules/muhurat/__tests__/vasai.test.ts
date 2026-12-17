@@ -66,9 +66,9 @@ describe("why the search returns zero, and that it is right", () => {
     assert.deepEqual(r.days.map((d) => d.festivals.map((f) => f.id)), [["govardhan-puja"], ["bhai-dooj"], []]);
     for (const d of r.days) { assert.ok(d.analysis); assert.ok(d.analysis!.intervals.length >= 1); assert.ok(d.analysis!.needs.length >= 1); }
   });
-  it("10 Nov (Tuesday): Tuesday is not accepted for Mundan, for the whole date, and Chaturmas also applies", () => {
+  it("10 Nov (Tuesday): Tuesday is only a ranking preference, so it is NOT a reason; Chaturmas covers the whole date", () => {
     const sc = r.days[0].analysis!.scopes;
-    assert.equal(sc.find((s) => /Tuesday/.test(s.reason))!.scope, "whole day");
+    assert.ok(!sc.some((s) => /Tuesday/.test(s.reason)), "a weekday is not a mandatory restriction for Mundan");
     assert.equal(sc.find((s) => /Chaturmas/.test(s.reason))!.scope, "whole day");
     assert.equal(sc.find((s) => /Tithi Pratipada/.test(s.reason))!.scope, "part of the day", "Pratipada is not an accepted tithi, and it runs only until 14:01");
   });
@@ -95,13 +95,14 @@ describe("why the search returns zero, and that it is right", () => {
     const last = a.intervals.find((i) => i.reasons.some((x) => /Mula/.test(x)))!;
     close(last.startLocal, "14:19", "Mula starts", 1);
   });
-  it("is NOT because of Chaturmas alone: with the Chaturmas rule switched off the result is still zero", () => {
+  it("Chaturmas is what blocks 10 Nov; 11 and 12 Nov stay empty without it (Atiganda all day; Jyeshtha and Mula)", () => {
     const rule = EVENT_BY_ID["mundan"]; const keep = rule.avoid.chaturmas;
     rule.avoid.chaturmas = false;
     try {
       const x = run();
-      assert.equal(x.totals.windows, 0);
-      assert.ok(x.days.every((d) => d.analysis!.scopes.every((s) => !/Chaturmas/.test(s.reason))));
+      assert.ok(x.days.every((d) => !(d.analysis?.scopes ?? []).some((s) => /Chaturmas/.test(s.reason))));
+      assert.ok(x.days[0].windows.length > 0, "without Chaturmas, 10 Nov (Dwitiya after 14:00, Anuradha, Shobhana) has a window: Chaturmas was the only mandatory block");
+      assert.equal(x.days[1].windows.length, 0); assert.equal(x.days[2].windows.length, 0);
       assert.ok(x.days[1].analysis!.scopes.some((s) => /Atiganda/.test(s.reason) && s.scope === "whole day"));
     } finally { rule.avoid.chaturmas = keep; }
   });
@@ -178,7 +179,7 @@ describe("zero-result behaviour", () => {
     const r = run();
     assert.equal(r.best, null);
     const needs = r.days.flatMap((d) => d.analysis!.needs).join(" ");
-    assert.match(needs, /after Chaturmas ends/); assert.match(needs, /accepts: Monday, Wednesday, Thursday, Friday/); assert.match(needs, /yoga outside the nine avoided/);
+    assert.match(needs, /after Chaturmas ends/); assert.match(needs, /Moon in an accepted nakshatra/); assert.match(needs, /yoga outside the nine avoided/);
     assert.doesNotMatch(needs, /ignore|remove the rule|relax/i);
   });
   it("a long search keeps the cheaper day-level shortcut but still explains every date", () => {

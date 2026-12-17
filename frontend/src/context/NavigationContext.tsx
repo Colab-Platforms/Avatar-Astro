@@ -32,7 +32,6 @@ export const NavigationProvider = ({ children }: { children: ReactNode }) => {
     const current = location.pathname;
     if (prevPathRef.current !== null && prevPathRef.current !== current) {
       setHistoryStack(prev => [...prev, prevPathRef.current!]);
-      setOnBackOverride(null);
     }
     prevPathRef.current = current;
   }, [location.pathname]);

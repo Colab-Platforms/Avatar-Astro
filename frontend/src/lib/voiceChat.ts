@@ -19,11 +19,13 @@ export async function askPandit(history: VoiceTurn[], language: LocaleCode): Pro
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ history, language }),
     });
-  } catch {
+  } catch (e) {
+    console.warn("[voice] request did not reach the server:", (e as Error)?.name, (e as Error)?.message);
     throw new VoiceChatError(i18n.t("voice.replyFailed", { lng: language }));
   }
   const data = await res.json().catch(() => null);
   if (!res.ok || !data?.success) {
+    console.warn("[voice] reply failed: HTTP", res.status, data?.code ?? data?.error ?? "no body");
     if (data?.code === "WRONG_LANGUAGE") throw new VoiceChatError(i18n.t("guru.errors.wrongLanguage", { lng: language }));
     // Voice shares the AI Guru free daily timer.
     if (res.status === 429 || data?.code === "DAILY_CHAT_LIMIT_REACHED") throw new VoiceChatError(i18n.t("guru.limit.reached", { lng: language }));

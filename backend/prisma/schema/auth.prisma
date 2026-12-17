@@ -73,6 +73,7 @@ model User {
   ivProfile        IvProfile?
   ivPracticeDays   IvPracticeDay[]
   ivDailyReadings  IvDailyReading[]
+  guruFeedback     GuruFeedback[]
 
   // Wallet + astrologer chat — additive, see payment.prisma / chat.prisma.
   wallet              Wallet?
@@ -81,6 +82,7 @@ model User {
   chatFreeTrialUsages ChatFreeTrialUsage[]
   chatFreeAllowance   ChatFreeAllowance?
   signupBonusGrant    SignupBonusGrant?
+  dashaEntitlements   DashaEntitlement[]
 
   @@index([email])
   @@index([isActive])

@@ -18,7 +18,22 @@ export interface MuhuratSearchRequest {
   startDate: string;
   endDate: string;
   preferences?: { weekdays?: number[]; timeOfDay?: TimeOfDay; direction?: Direction };
+  /** Set aside the user's own weekday and time-of-day filters. Mandatory restrictions are never set aside. */
+  relaxPreferences?: boolean;
+  convention?: string;
+  /** Birth details for a personalized Muhurat; omit for a general one. */
+  personal?: PersonalDetails;
 }
+
+export interface PersonalDetails {
+  birthDate?: string;
+  birthTime?: string;
+  birthPlace?: { name: string; latitude: number; longitude: number; timezone: string };
+  nakshatra?: string;
+  moonSign?: string;
+}
+
+export type SuitabilityLabel = "Excellent" | "Good" | "Conditional";
 
 export interface PanchangValues {
   tithi: string;
@@ -62,6 +77,14 @@ export interface MuhuratWindow {
   changes: string[];
   avoidedPeriods: AvoidedPeriod[];
   status: "suitable";
+  label?: SuitabilityLabel;
+  maxScore?: number;
+  timezone?: string;
+  applied?: string[];
+  preferences?: { met: string[]; missed: string[] };
+  lagna?: { sign: string; startLocal: string; endLocal: string }[];
+  choghadiya?: { name: string; favourable: boolean } | null;
+  personal?: { tara: { number: number; name: string; favourable: boolean } | null; chandra: { house: number; favourable: boolean } | null } | null;
   observances: string[];
   why: string[];
 }
@@ -83,6 +106,7 @@ export interface DayResult {
   blockers: string[];
   avoidedPeriods: AvoidedPeriod[];
   abhijit: { startLocal: string; endLocal: string } | null;
+  dayInfo?: { solarNoon: string; dayLengthMinutes: number; nextSunrise: string | null; choghadiya: { name: string; favourable: boolean; period: "day" | "night"; startLocal: string; endLocal: string }[] } | null;
   festivals: Festival[];
   panchang: DayPanchang | null;
 }
@@ -101,4 +125,20 @@ export interface MuhuratResult {
   days: DayResult[];
   totals: { days: number; daysWithWindows: number; windows: number; festivalDays: number };
   notes: string[];
+  ruleProfile?: RuleProfile;
+  relaxed?: boolean;
+  personalization?: { performed: boolean; natal: { nakshatra: string | null; sign: string | null; source: string } | null; evaluated: string[]; notEvaluated: string[] };
+  methodology?: Methodology;
+  noResult?: NoResult | null;
+}
+
+export interface RuleProfile { id: string; label: string; tradition: string; confidence: string; mandatory: string[]; preferred: string[]; quality: string[]; reviewNotes: string[] }
+export interface Methodology { astronomy: string; ayanamsa: string; convention: string; location: string; ruleProfile: string; personalization: string; disclaimer: string }
+export interface NoResult {
+  daysExamined: number;
+  eliminators: { reason: string; wholeDays: number; partDays: number }[];
+  seasonal: string[];
+  restrictiveness: string;
+  issues: string[];
+  relaxedPreview: { windows: number; days: number } | null;
 }

@@ -135,12 +135,12 @@ describe("carousel scrolls by itself", () => {
     expect(shown()).toBe(2);
   });
 
-  it("does not auto-advance when the visitor prefers reduced motion", () => {
+  it("still auto-advances when the visitor prefers reduced motion (slides only, no animation)", () => {
     vi.useFakeTimers();
     vi.stubGlobal("matchMedia", () => ({ matches: true, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} }));
     render(<CelebrityCarousel />);
     act(() => { vi.advanceTimersByTime(30000); });
-    expect(screen.getAllByRole("tab")[0]).toHaveAttribute("aria-selected", "true");
+    expect(screen.getAllByRole("tab")[0]).toHaveAttribute("aria-selected", "false");
   });
 });
 

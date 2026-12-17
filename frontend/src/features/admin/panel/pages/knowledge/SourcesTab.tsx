@@ -3,6 +3,7 @@ import { panelSend } from "../../api";
 import { Badge, Card, Field, ghostBtn, inputClass, primaryBtn } from "../../ui";
 import { uniqueSlug } from "@/lib/knowledgeForm";
 import type { Run, Source } from "./types";
+import BookTools from "./BookTools";
 
 const FIELDS = [
   { id: "title", label: "Title", hint: "Name of the book or collection" },
@@ -27,6 +28,14 @@ function SourceFields({ idPrefix, form, onChange }: { idPrefix: string; form: Fo
 
 function SourceItem({ source, run }: { source: Source; run: Run }) {
   const [form, setForm] = useState<Form>({ title: source.title, edition: source.edition ?? "", licence: source.licence ?? "", url: source.url ?? "" });
+  const count = source._count?.entries ?? 0;
+  const remove = () => {
+    const text = count > 0
+      ? `Delete "${source.title}" together with its ${count} entries and their edit history? Published entries stop being used by the Guru right away. This cannot be undone.`
+      : `Delete the source "${source.title}"? This cannot be undone.`;
+    if (!window.confirm(text)) return;
+    return run(() => panelSend("DELETE", `/knowledge/sources/${source.slug}${count > 0 ? "?withEntries=true" : ""}`));
+  };
   return (
     <li className="py-3">
       <details>
@@ -37,7 +46,11 @@ function SourceItem({ source, run }: { source: Source; run: Run }) {
         </summary>
         <div className="mt-3 space-y-3">
           <SourceFields idPrefix={source.slug} form={form} onChange={setForm} />
-          <button type="button" className={ghostBtn} disabled={!form.title.trim()} onClick={() => run(() => panelSend("PUT", `/knowledge/sources/${source.slug}`, form))}>Save changes</button>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className={ghostBtn} disabled={!form.title.trim()} onClick={() => run(() => panelSend("PUT", `/knowledge/sources/${source.slug}`, form))}>Save changes</button>
+            <button type="button" className={ghostBtn} onClick={remove}>Delete source</button>
+          </div>
+          <BookTools source={source} run={run} />
         </div>
       </details>
     </li>

@@ -1,10 +1,13 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { BrandMark } from "@/components/BrandMark";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Menu, X, ChevronDown, LogIn, LogOut, User } from "lucide-react";
+import { Menu, X, ChevronDown, LogIn, LogOut } from "lucide-react";
+import ProfileMenu, { ProfileAvatar } from "@/components/ProfileMenu";
+import { useScrolledPast } from "@/hooks/useScrolledPast";
 import gsap from "gsap";
 import { useTranslation } from "react-i18next";
 import LanguageSelector from "@/components/LanguageSelector";
+import { SevaMenuItem } from "@/components/SevaMenuItem";
 import {
   ASTROLOGY_SEVA_LABEL,
   ASTROLOGY_SEVA_NAV,
@@ -73,6 +76,7 @@ interface DropdownProps {
   twoColumns?: boolean;
 }
 
+/** Every header dropdown uses this one component and the shared look in sevaMenu.css (icons, secondary labels, motion). */
 const NavDropdown = ({
   label,
   menuId,
@@ -86,7 +90,21 @@ const NavDropdown = ({
   const ref = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Set while the menu is open only because a mouse is over it, so the click that follows keeps it open instead of closing it.
+  const openedByHover = useRef(false);
   const isActive = items.some((i) => i.path === currentPath);
+  // The panel is centred under its button; where the longer Indian-language labels put the button close to a screen edge,
+  // slide it back inside so it is never clipped.
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [shift, setShift] = useState(0);
+  useLayoutEffect(() => {
+    if (!open || !wrapRef.current) return;
+    const r = wrapRef.current.getBoundingClientRect();
+    const base = r.left - shift;
+    const margin = 8;
+    const next = base < margin ? margin - base : base + r.width > window.innerWidth - margin ? window.innerWidth - margin - (base + r.width) : 0;
+    if (Math.abs(next - shift) > 0.5) setShift(next);
+  }, [open, shift]);
 
   const openMenu = () => {
     if (closeTimer.current) {
@@ -96,8 +114,37 @@ const NavDropdown = ({
     setOpen(true);
   };
   const scheduleClose = () => {
-    closeTimer.current = setTimeout(() => setOpen(false), 180);
+    closeTimer.current = setTimeout(() => {
+      openedByHover.current = false;
+      setOpen(false);
+    }, 180);
   };
+  const toggleByClick = () => {
+    if (openedByHover.current) {
+      openedByHover.current = false;
+      setOpen(true);
+    } else setOpen((v) => !v);
+  };
+  // A touch also raises "mouse enter", just before its click; only a real mouse may open the menu by hovering.
+  const hover = {
+    onPointerEnter: (e: React.PointerEvent) => {
+      if (e.pointerType === "touch") return;
+      if (!open) openedByHover.current = true;
+      openMenu();
+    },
+    onPointerLeave: (e: React.PointerEvent) => {
+      if (e.pointerType !== "touch") scheduleClose();
+    },
+  };
+  // Escape closes the menu even when it was opened with the mouse and nothing inside it has focus.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
 
   useEffect(
     () => () => {
@@ -188,8 +235,10 @@ const NavDropdown = ({
     <div
       ref={ref}
       className="relative"
-      onMouseEnter={openMenu}
-      onMouseLeave={scheduleClose}
+      {...hover}
+      onBlur={(e) => {
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false);
+      }}
     >
       <button
         ref={triggerRef}
@@ -197,7 +246,7 @@ const NavDropdown = ({
         aria-expanded={open}
         aria-controls={menuId}
         onKeyDown={onTriggerKey}
-        onClick={() => setOpen((v) => !v)}
+        onClick={toggleByClick}
         className={`relative flex items-center gap-1.5 whitespace-nowrap font-astra text-sm font-semibold tracking-wide transition-colors duration-300
           focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B96F58] focus-visible:ring-offset-2
           focus-visible:ring-offset-background rounded-sm
@@ -213,26 +262,30 @@ const NavDropdown = ({
       </button>
 
       <div
-        className={`absolute top-full left-1/2 -translate-x-1/2 pt-3 ${twoColumns ? "w-[36rem] max-w-[calc(100vw-2rem)]" : "w-52"} ${open ? "pointer-events-auto" : "pointer-events-none"}`}
+        ref={wrapRef}
+        style={shift ? { marginLeft: shift } : undefined}
+        className={`absolute top-full left-1/2 -translate-x-1/2 pt-3 ${twoColumns ? "w-[46rem]" : "w-[20rem]"} max-w-[calc(100vw-2rem)] ${open ? "pointer-events-auto" : "pointer-events-none"}`}
       >
         <div
           id={menuId}
           role="menu"
           aria-label={label}
-          className={`glass-card rounded-xl border border-border/30 shadow-xl overflow-hidden transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none
-            ${open ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-1.5"}`}
+          className={`seva-panel overflow-hidden rounded-2xl ${open ? "is-open" : ""}`}
         >
-          <div className={twoColumns ? "grid gap-x-3 gap-y-0.5 p-3" : "py-2"} style={twoColumns ? { gridTemplateColumns: "repeat(2, minmax(0, 1fr))" } : undefined}>
+          <div className={`grid gap-y-1 p-3 pt-4 ${twoColumns ? "gap-x-2" : ""}`} style={twoColumns ? { gridTemplateColumns: "repeat(2, minmax(0, 1fr))" } : undefined}>
             {items.map((item, i) => (
               <Link
                 key={item.path} to={item.path} role="menuitem"
                 tabIndex={open ? 0 : -1} onKeyDown={(e) => onItemKey(e, i)}
-                className={`block font-body text-sm tracking-wide transition-colors duration-200
-                  focus:outline-none focus-visible:bg-[#B96F58]/10
-                  ${twoColumns ? "flex min-w-0 items-center whitespace-normal break-words rounded-lg px-4 py-2.5 leading-snug" : "px-4 py-2.5"}
-                  ${currentPath === item.path ? "text-[#B96F58] bg-[#B96F58]/10" : "text-foreground/70 hover:text-[#B96F58] hover:bg-[#B96F58]/10"}`}
+                aria-current={currentPath === item.path ? "page" : undefined}
+                onClick={(e) => {
+                  openedByHover.current = false;
+                  setOpen(false);
+                  if (e.detail === 0) triggerRef.current?.focus(); // chosen with the keyboard
+                }}
+                className="seva-item font-body"
               >
-                {item.name}
+                <SevaMenuItem path={item.path} name={item.name} />
               </Link>
             ))}
           </div>
@@ -276,19 +329,16 @@ const MobileAccordion = ({
         />
       </button>
       {open && (
-        <div className="mt-1 ml-4 flex flex-col gap-1 border-l border-border/30 pl-4">
+        <div className={`mt-1 flex flex-col gap-1 border-l border-border/30 ml-2 pl-2`}>
           {items.map((item) => (
             <Link
               key={item.path}
               to={item.path}
               onClick={onNavigate}
-              className={`block font-display text-sm py-1.5 transition-colors duration-300 whitespace-normal break-words ${
-                currentPath === item.path
-                  ? "text-[#B96F58]"
-                  : "text-foreground/70 hover:text-[#B96F58]"
-              }`}
+              aria-current={currentPath === item.path ? "page" : undefined}
+              className="seva-mobile-item font-display"
             >
-              {item.name}
+              <SevaMenuItem path={item.path} name={item.name} />
             </Link>
           ))}
         </div>
@@ -355,6 +405,9 @@ const Navbar = () => {
   ].some((p) => location.pathname.startsWith(p));
   const isHome = location.pathname === "/";
   const lightNav = isDevotionPage || isHome;
+  // Home only: the floating bar docks to the top edge at full width once the page is scrolled.
+  const [scrollMarker, docked] = useScrolledPast(isHome);
+  const profile = { name: displayName, email: user?.email, image: user?.profileImage };
 
   const desktopLinkCls = (active: boolean) =>
     `relative whitespace-nowrap font-astra text-sm font-semibold tracking-wide transition-colors duration-300 ${
@@ -366,6 +419,8 @@ const Navbar = () => {
     }`;
 
   return (
+    <>
+    {isHome && <div ref={scrollMarker} aria-hidden="true" data-testid="header-marker" className="pointer-events-none absolute left-0 top-0 h-10 w-px" />}
     <nav
       // One fixed height at every scroll position: the bar used to shrink (py-5 -> py-3) and gain a card border
       // after 50px of scroll, which made headings and ornaments under it jump. Only colours animate now.
@@ -373,8 +428,8 @@ const Navbar = () => {
         isDevotionPage
           ? "py-4 border-b"
           : isHome
-            ? "py-3 border-b"
-            : "py-4"
+            ? `navbar-float py-3 border ${docked ? "is-docked" : ""}`
+            : "py-5"
       }`}
     >
       <div className="mx-auto w-full max-w-[1536px] px-4 md:px-6 min-[1536px]:max-w-none min-[1536px]:px-[7vw]">
@@ -465,27 +520,8 @@ const Navbar = () => {
             ))}
 
             {isAuthenticated ? (
-              <div className="flex shrink-0 items-center gap-3 whitespace-nowrap pl-4 2xl:pl-6 border-l border-border/30">
-                <Link
-                  to="/dashboard"
-                  title={`${t("nav.openDashboard")}: ${displayName}`}
-                  className={`flex items-center gap-1.5 whitespace-nowrap font-display text-xs tracking-wider hover:underline ${lightNav ? "text-[#45232A]/70" : "text-foreground/70"}`}
-                >
-                  <User size={14} className="text-[#B96F58]" />
-                  <span className="hidden max-w-[9rem] truncate 2xl:inline">
-                    {displayName}
-                  </span>
-                  <span className="sr-only 2xl:hidden">{displayName}</span>
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => setShowLogoutConfirm(true)}
-                  disabled={logoutMutation.isPending}
-                  className="inline-flex items-center gap-1.5 whitespace-nowrap font-display text-xs font-semibold tracking-wider text-[#B96F58] transition-opacity hover:opacity-80 disabled:opacity-50"
-                >
-                  <LogOut size={14} />
-                  {t("nav.signOut")}
-                </button>
+              <div className="flex shrink-0 items-center border-l border-border/30 pl-4 2xl:pl-6">
+                <ProfileMenu user={profile} onSignOut={() => setShowLogoutConfirm(true)} signingOut={logoutMutation.isPending} />
               </div>
             ) : (
               <Link
@@ -604,26 +640,32 @@ const Navbar = () => {
                 })}
               </Link>
 
-              {isAuthenticated && (
-                <Link
-                  to="/dashboard"
-                  onClick={() => setIsOpen(false)}
-                  className="mobile-nav-link font-display text-base font-medium px-2 py-2 rounded-lg text-[#B96F58]"
-                >
-                  {t("nav.myDashboard")}
-                </Link>
-              )}
               {isAuthenticated ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsOpen(false);
-                    setShowLogoutConfirm(true);
-                  }}
-                  className="mobile-nav-link font-display text-base font-medium px-2 py-2 rounded-lg text-[#B96F58] text-left"
-                >
-                  {t("nav.signOut")} ({displayName})
-                </button>
+                <div className="mobile-nav-link mt-2 border-t border-border/30 pt-3" data-testid="mobile-profile">
+                  <div className="flex items-center gap-3 px-2 pb-2">
+                    <ProfileAvatar user={profile} className="profile-avatar-lg" />
+                    <span className="min-w-0">
+                      <span className="block truncate font-display text-base font-semibold text-foreground/80">{displayName}</span>
+                      {user?.email && <span className="block truncate font-body text-xs text-foreground/70">{user.email}</span>}
+                    </span>
+                  </div>
+                  <Link to="/dashboard" onClick={() => setIsOpen(false)} className="block rounded-lg px-2 py-2.5 font-display text-base font-medium text-[#B96F58]">
+                    {t("nav.myDashboard")}
+                  </Link>
+                  <Link to="/dashboard/profile" onClick={() => setIsOpen(false)} className="block rounded-lg px-2 py-2.5 font-display text-base font-medium text-foreground/70">
+                    {t("nav.profileSettings", { defaultValue: "Profile & Settings" })}
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsOpen(false);
+                      setShowLogoutConfirm(true);
+                    }}
+                    className="flex w-full items-center gap-2 rounded-lg px-2 py-2.5 text-left font-display text-base font-medium text-[#B96F58]"
+                  >
+                    <LogOut size={16} aria-hidden="true" /> {t("nav.signOut")}
+                  </button>
+                </div>
               ) : (
                 <Link
                   to="/login"
@@ -670,6 +712,7 @@ const Navbar = () => {
         </AlertDialog>
       </div>
     </nav>
+    </>
   );
 };
 

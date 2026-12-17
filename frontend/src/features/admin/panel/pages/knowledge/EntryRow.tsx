@@ -13,6 +13,11 @@ export default function EntryRow({ entry, themes, reviewer, run, selected, onSel
     en: entry.meanings.en ?? "", hi: entry.meanings.hi ?? "", note: entry.note ?? "", themes: entry.themes,
   }));
   const setStatus = (status: Status) => run(() => panelSend("PATCH", `/knowledge/entries/${entry.id}/status`, { status, reviewedBy: reviewer }));
+  const remove = () => {
+    const live = entry.status === "PUBLISHED" ? " It is published, so the Guru will stop using it right away." : "";
+    if (!window.confirm(`Delete "${entry.title}" (${entry.key}) and its edit history? This cannot be undone.${live}`)) return;
+    return run(() => panelSend("DELETE", `/knowledge/entries/${entry.id}`));
+  };
   const save = async () => {
     const { en, hi, ...rest } = form;
     const ok = await run(() => panelSend("PUT", `/knowledge/entries/${entry.id}`, {
@@ -60,7 +65,7 @@ export default function EntryRow({ entry, themes, reviewer, run, selected, onSel
           {entry.transliteration && <p className="whitespace-pre-wrap italic">{entry.transliteration}</p>}
           {Object.entries(entry.meanings).map(([lang, text]) => <p key={lang}><span className="text-xs uppercase text-[#6B6259]">{lang}</span> {text}</p>)}
           {entry.note && <p className="text-[#6B6259]">{entry.note}</p>}
-          {entry.type !== "ASTRO_RULE" && <p className="text-xs text-[#6B6259]">Themes: {entry.themes.join(", ") || "none (this entry will never be found)"}</p>}
+          {entry.type !== "ASTRO_RULE" && <p className="text-xs text-[#6B6259]">Themes: {entry.themes.join(", ") || (entry.type === "PASSAGE" ? "none (found by meaning only)" : "none (this entry will never be found)")}</p>}
         </div>
       )}
       <div className="flex flex-wrap gap-2">
@@ -75,6 +80,7 @@ export default function EntryRow({ entry, themes, reviewer, run, selected, onSel
             {entry.status === "DRAFT" && <button type="button" className={ghostBtn} disabled={!reviewer} onClick={() => setStatus("REVIEWED")}>Mark reviewed</button>}
             {entry.status !== "PUBLISHED" && <button type="button" className={primaryBtn} disabled={!reviewer} onClick={() => setStatus("PUBLISHED")}>Publish</button>}
             {entry.status !== "DRAFT" && <button type="button" className={ghostBtn} onClick={() => setStatus("DRAFT")}>Back to draft</button>}
+            <button type="button" className={ghostBtn} onClick={remove}>Delete</button>
           </>
         )}
       </div>

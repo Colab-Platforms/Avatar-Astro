@@ -44,6 +44,10 @@ model KbEntry {
   /// Meaning or retelling per language code: { "en": "...", "hi": "..." }.
   meanings       Json
   note           String?
+  /// Imported books: the source translation word for word; `meanings.en` then holds a plain-language version.
+  translation    String?
+  /// Everyday situations the passage helps with, used to find it.
+  situations     String[] @default([])
   themes         String[]
   /// Computed chart fact an ASTRO_RULE applies to, e.g. "planet:saturn:house:7".
   factKey        String? @map("fact_key")

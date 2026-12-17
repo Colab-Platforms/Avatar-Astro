@@ -8,6 +8,7 @@ import { KB_STATUSES, KB_TYPES, KbValidationError, checkStatusChange, checksumOf
 import { checkImport, holdReason } from "./knowledge.bulk.js";
 import { createVectors, forgetPublished } from "./knowledge.service.js";
 import { THEME_IDS } from "./themes.js";
+import { createBookAdminRouter } from "./book.admin.route.js";
 
 const bad = (m: string) => new ApiError(m, STATUS_CODES.BAD_REQUEST);
 const checked = <T>(fn: () => T): T => {
@@ -25,6 +26,8 @@ async function toData(body: unknown) {
 export function createKnowledgeAdminRouter(): Router {
   const router = Router();
 
+  router.use("/books", createBookAdminRouter());
+
   router.get("/themes", (_req, res) => sendResponse(res, true, THEME_IDS));
 
   router.get("/sources", wrap(async (_req, res) => sendResponse(res, true, await prisma.kbSource.findMany({ orderBy: { title: "asc" }, include: { _count: { select: { entries: true } } } }))));
@@ -36,6 +39,31 @@ export function createKnowledgeAdminRouter(): Router {
     if (!/^[a-z0-9-]{1,80}$/.test(slug) || !title) throw bad("A lower-case slug and a title are required.");
     const data = { title, edition: field(req.body.edition), licence: field(req.body.licence), url: field(req.body.url) };
     sendResponse(res, true, await prisma.kbSource.upsert({ where: { slug }, create: { slug, ...data }, update: data }));
+  }));
+
+  // A source that still has entries is refused unless the caller says the entries go too (the screen asks first).
+  // The entries' edit history goes with them.
+  router.delete("/sources/:slug", wrap(async (req, res) => {
+    const source = await prisma.kbSource.findUnique({ where: { slug: req.params.slug }, include: { _count: { select: { entries: true } } } });
+    if (!source) throw new ApiError("Source not found", STATUS_CODES.NOT_FOUND);
+    const entries = source._count.entries;
+    if (entries > 0 && req.query.withEntries !== "true") {
+      throw bad(`This source still has ${entries} entries. Delete them with the source, or remove them first.`);
+    }
+    await prisma.$transaction([
+      prisma.kbEntry.deleteMany({ where: { sourceId: source.id } }),
+      prisma.kbSource.delete({ where: { id: source.id } }),
+    ]);
+    forgetPublished();
+    sendResponse(res, true, { deleted: true, entries });
+  }));
+
+  router.delete("/entries/:id", wrap(async (req, res) => {
+    const existing = await prisma.kbEntry.findUnique({ where: { id: req.params.id }, select: { id: true } });
+    if (!existing) throw new ApiError("Entry not found", STATUS_CODES.NOT_FOUND);
+    await prisma.kbEntry.delete({ where: { id: existing.id } });
+    forgetPublished();
+    sendResponse(res, true, { deleted: true });
   }));
 
   router.get("/entries", wrap(async (req, res) => {
@@ -146,6 +174,11 @@ export function createKnowledgeAdminRouter(): Router {
   router.get("/rejections", wrap(async (_req, res) => {
     const rows = await prisma.kbRejection.groupBy({ by: ["feature", "reason"], where: { createdAt: { gte: new Date(Date.now() - 30 * 86_400_000) } }, _count: { _all: true } });
     sendResponse(res, true, rows.map((r) => ({ feature: r.feature, reason: r.reason, count: r._count._all })));
+  }));
+
+  // Disliked replies, newest first, without who sent them.
+  router.get("/feedback", wrap(async (_req, res) => {
+    sendResponse(res, true, await prisma.guruFeedback.findMany({ where: { rating: -1 }, orderBy: { createdAt: "desc" }, take: 50, select: { id: true, reason: true, keys: true, question: true, reply: true, createdAt: true } }));
   }));
 
   router.patch("/entries/:id/status", wrap(async (req, res) => {

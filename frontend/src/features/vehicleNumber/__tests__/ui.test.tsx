@@ -39,9 +39,6 @@ const query = (over: Partial<VehicleQuery> = {}): VehicleQuery => ({
 
 beforeEach(() => { localStorage.clear(); profileApi.mockReset(); window.scrollTo = vi.fn(); HTMLCanvasElement.prototype.getContext = (() => null) as never; });
 
-/** The submit button: inside the calculator dialog on the page, or on its own when only the form is rendered. */
-const submitButton = () => within(screen.queryByRole("dialog", { hidden: true }) ?? document.body).getByRole("button", { name: /Calculate My Lucky Number/ });
-
 const filled = { name: "", dateOfBirth: "1990-07-14", timeOfBirth: "06:45", place: delhi, mode: "find" as const, existing: "", compare: ["", "", ""], preferred: "", rangeMin: "", rangeMax: "" };
 
 describe("form validation", () => {
@@ -79,7 +76,7 @@ describe("form validation", () => {
   it("an empty submit shows the three required errors and sends nothing", () => {
     const onSubmit = vi.fn();
     render(<VehicleForm onSubmit={onSubmit} busy={false} />);
-    fireEvent.click(submitButton());
+    fireEvent.click(screen.getByRole("button", { name: /Find My Lucky Numbers/ }));
     expect(screen.getAllByRole("alert")).toHaveLength(3);
     expect(onSubmit).not.toHaveBeenCalled();
   });
@@ -103,7 +100,7 @@ describe("form validation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Pick Delhi" }));
     fireEvent.click(screen.getByLabelText("Two-wheeler"));
     fireEvent.change(screen.getByLabelText(/Preferred number/), { target: { value: "7" } });
-    fireEvent.click(submitButton());
+    fireEvent.click(screen.getByRole("button", { name: /Find My Lucky Numbers/ }));
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ dateOfBirth: "1990-07-14", timeOfBirth: "06:45", place: delhi, vehicleType: "two-wheeler", mode: "find", scope: "number", preferred: "0007", range: null }));
   });
 
@@ -145,14 +142,52 @@ describe("results: recommended numbers", () => {
   const cards = () => screen.getAllByTestId("number-card");
   const plate = (c: HTMLElement) => within(c).getByTestId("plate-number").textContent!;
 
-  it("shows the best five first, then View More Numbers reveals up to eight", () => {
+  it("shows the first three prominently and the remaining five below, eight in all", () => {
     render(<VehicleResults profile={profile} query={query()} />);
-    expect(cards()).toHaveLength(5);
-    const more = screen.getByRole("button", { name: /View More Numbers \(3\)/ });
-    fireEvent.click(more);
+    expect(within(screen.getByTestId("rec-list")).getAllByTestId("number-card")).toHaveLength(3);
+    expect(screen.getByTestId("more-heading")).toHaveTextContent("More recommendations");
+    expect(within(screen.getByTestId("rec-more")).getAllByTestId("number-card")).toHaveLength(5);
     expect(cards()).toHaveLength(8);
-    fireEvent.click(screen.getByRole("button", { name: /Show Fewer Numbers/ }));
-    expect(cards()).toHaveLength(5);
+    expect(new Set(cards().map(plate)).size).toBe(8); // no duplicates
+  });
+
+  it("opens with the recommendations heading and subtitle before every other section", () => {
+    render(<VehicleResults profile={profile} query={query()} />);
+    const first = screen.getByTestId("vehicle-results").firstElementChild as HTMLElement;
+    expect(first.tagName).toBe("SECTION");
+    expect(within(first).getByRole("heading", { level: 2 })).toHaveTextContent("Your Recommended Vehicle Numbers");
+    expect(first).toHaveTextContent("Everyday four-digit numbers, best matches first, each worked out with the same rule used to check an existing number.");
+    expect(first.querySelectorAll('[data-testid="number-card"]').length).toBe(8);
+    expect(screen.getByTestId("vehicle-results").querySelectorAll('[data-testid="number-card"]').length).toBe(8); // every card lives inside that first section
+  });
+
+  it("lays the cards out three to a row on desktop, two on tablet and one on mobile", () => {
+    render(<VehicleResults profile={profile} query={query()} />);
+    const cls = screen.getByTestId("rec-list").className;
+    expect(cls).toMatch(/grid-cols-1/);
+    expect(cls).toMatch(/md:grid-cols-2/);
+    expect(cls).toMatch(/lg:grid-cols-3/);
+  });
+
+  it("a checked number is shown before the recommendations, because that is what was asked for", () => {
+    render(<VehicleResults profile={profile} query={query({ mode: "check", existing: "MH 12 AB 0007" })} />);
+    expect((screen.getByTestId("vehicle-results").firstElementChild as HTMLElement).getAttribute("data-testid")).toBe("existing-check");
+  });
+
+  it("every card shows its planet, keywords, a short meaning, the score line and the convention used", () => {
+    render(<VehicleResults profile={profile} query={query()} />);
+    for (const c of cards()) {
+      const ev = evaluateDigits(plate(c))!;
+      const comp = compatibility(ev, { birth: 5, lifePath: 4 });
+      expect(c).toHaveTextContent(ev.planet);
+      expect(c.textContent).toContain(ev.theme.keywords);
+      expect(c.textContent).not.toMatch(/The shadow side/); // kept short
+      expect(within(c).getByTestId("planet-convention")).toHaveTextContent("common Indian numerology table");
+      expect(within(c).getByTestId("score-line")).toHaveTextContent((comp.points > 0 ? "+" : "") + comp.points + " (each line");
+      expect(within(c).getByTestId("score-line")).toHaveTextContent(comp.label);
+      expect(c).toHaveTextContent("Birth Number 5");
+      expect(c).toHaveTextContent("Life Path 4");
+    }
   });
 
   it("each card has the number, total, numerology number, interpretation, reasons and a label, all from the rule used for an existing number", () => {
@@ -192,7 +227,6 @@ describe("results: recommended numbers", () => {
 
   it("every recommendation is an everyday number: labelled so, and never a premium or fancy pattern", () => {
     render(<VehicleResults profile={profile} query={query()} />);
-    fireEvent.click(screen.getByRole("button", { name: /View More Numbers/ }));
     for (const c of cards()) {
       expect(within(c).getByTestId("everyday-label")).toHaveTextContent("Everyday Number");
       expect(c).toHaveTextContent("Practical number");
@@ -235,6 +269,7 @@ describe("results: recommended numbers", () => {
     unmount();
     render(<VehicleResults profile={profile} query={query({ range: { min: 1111, max: 1111 } })} />);
     expect(screen.getByTestId("range-note")).toHaveTextContent(/no everyday numbers in your preferred range/);
+    expect(screen.queryAllByTestId("number-card")).toHaveLength(0); // nothing outside the range is ever shown
   });
 });
 
@@ -389,7 +424,7 @@ describe("page flow", () => {
     fireEvent.change(screen.getByLabelText(/Date of Birth/), { target: { value: "1990-07-14" } });
     fireEvent.change(screen.getByLabelText(/Exact Time of Birth/), { target: { value: "06:45" } });
     fireEvent.click(screen.getByRole("button", { name: "Pick Delhi" }));
-    fireEvent.click(submitButton());
+    fireEvent.click(screen.getByRole("button", { name: /Find My Lucky Numbers/ }));
     await waitFor(() => expect(screen.getByTestId("vehicle-results")).toBeInTheDocument());
     expect(profileApi).toHaveBeenCalledWith({
       dateOfBirth: "1990-07-14", timeOfBirth: "06:45",
@@ -406,7 +441,7 @@ describe("page flow", () => {
     fireEvent.change(screen.getByLabelText(/Date of Birth/), { target: { value: "1990-07-14" } });
     fireEvent.change(screen.getByLabelText(/Exact Time of Birth/), { target: { value: "06:45" } });
     fireEvent.click(screen.getByRole("button", { name: "Pick Delhi" }));
-    fireEvent.click(submitButton());
+    fireEvent.click(screen.getByRole("button", { name: /Find My Lucky Numbers/ }));
     expect(await screen.findByText(/exact time of birth/i)).toBeInTheDocument();
     expect(screen.queryByTestId("vehicle-results")).toBeNull();
     expect(screen.getByLabelText(/Date of Birth/)).toHaveValue("1990-07-14");

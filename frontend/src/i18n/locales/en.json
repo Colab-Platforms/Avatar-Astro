@@ -65,6 +65,7 @@
     "account": "Account",
     "openDashboard": "Open your dashboard",
     "myDashboard": "My Dashboard",
+    "profileSettings": "Profile & Settings",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "confirmLogoutTitle": "Confirm Logout",
@@ -492,7 +493,7 @@
       "recSubFind": "Everyday four-digit numbers, best matches first, each worked out with the same rule used to check an existing number.",
       "recSubOther": "Other everyday numbers you could explore, worked out with the same rule.",
       "recTitle": "Your Recommended Vehicle Numbers",
-      "rangeNote": "There are no everyday numbers in your preferred range, so we looked across all four-digit numbers instead.",
+      "rangeNote": "There are no everyday numbers in your preferred range, so none are shown. Numbers outside your range are never suggested; try a wider range.",
       "recNone": "We could not find a number to suggest for this profile.",
       "leftOutTitle": "Which numbers are left out, and why?",
       "showFewer": "Show Fewer Numbers",
@@ -881,6 +882,15 @@
       "cannotCheck": "Could not check today's chat session.",
       "cannotReach": "Could not reach the chat session service.",
       "reached": "Your daily astrology chat limit has been reached."
+    },
+    "feedback": {
+      "up": "Helpful",
+      "down": "Not helpful",
+      "offTopic": "Off topic",
+      "notUseful": "Not useful",
+      "wrong": "Wrong",
+      "share": "Also send my message and this reply",
+      "send": "Send"
     },
     "errors": {
       "network": "We couldn't reach Divya Margdarshak. Check your connection and try again.",
@@ -1667,12 +1677,7 @@
       "am": "AM",
       "pm": "PM",
       "timeHint": "Optional, but the Lagna, houses and an exact Moon sign need your birth time. Without it, anything that changes during your birth date is marked uncertain.",
-      "submit": "Generate My Kundali",
-      "cardTitle": "Generate Your Kundali",
-      "cardIntro": "Enter your birth details to discover your Vedic birth chart.",
-      "groupName": "Name",
-      "groupDob": "Date of birth",
-      "groupTime": "Time of birth"
+      "submit": "Show My Profile"
     },
     "loading": {
       "step1": "Finding your Moon sign (Janma Rashi)",
@@ -1698,7 +1703,7 @@
     "results": {
       "chartDetails": "Your Chart Details",
       "disclaimer": "This profile is for personal interest and reflection. It describes traditional themes for your Janma Rashi and Life Path number and is not a prediction or professional advice.",
-      "newProfile": "✦ New Profile"
+      "newProfile": "New Profile"
     },
     "card": {
       "ruler": "Ruler: {{ruler}}",
@@ -1976,7 +1981,7 @@
   },
   "compat": {
     "form": {
-      "intro": "Enter the name, date, exact time and place of birth of both people. The match is calculated from each person's Moon sign and Nakshatra.",
+      "intro": "Enter each person's name and date of birth. Add the exact birth time and place, if you know them, for a precise result.",
       "person1": "Person 1",
       "person2": "Person 2",
       "name": "Name *",
@@ -1994,8 +1999,20 @@
       "birthTime": "Birth Time",
       "birthPlace": "Birth Place",
       "forGuna": "(required)",
-      "whyAsk": "Why we ask: Guna Milan uses the Moon's Nakshatra, which changes about every day, so the exact birth time and place of both people are required. Without them no score is calculated.",
-      "compare": "Calculate Guna Milan"
+      "whyAsk": "Your birth details are used to calculate traditional Vedic compatibility. Adding the exact birth time and place gives the most precise result.",
+      "compare": "Reveal Our Compatibility",
+      "heading": "Discover Your Connection",
+      "subheading": "Explore the harmony between two birth charts through Vedic astrology.",
+      "about": "About",
+      "birthDetails": "Birth details",
+      "checkDetails": "A few details are still needed. Please check the highlighted fields.",
+      "errName": "Please enter a name.",
+      "errDob": "Please choose the day, month and year of birth.",
+      "yours": "Your Details",
+      "partners": "Partner's Details",
+      "yourName": "Enter your name",
+      "theirName": "Enter their name",
+      "errPlacePick": "Pick the birthplace from the list, or clear the box to leave it out."
     },
     "gender": {
       "male": "Male",
@@ -2035,9 +2052,9 @@
     },
     "results": {
       "howMadeTitle": "How this match was made",
-      "howMadeBody": "Each person's sidereal (Lahiri) Moon position is calculated from the exact birth date, time and place. The Rashi and Nakshatra are found from it, and the eight Kootas are scored from the traditional tables, giving a total out of 36. Mangal Dosha is checked from Mars in each chart. The result uses fixed tables and calculation, with no generated text and no randomness. Names are shown only for display and do not affect the result.",
+      "howMadeBody": "Each person's sidereal (Lahiri) Moon position is calculated from their birth date, using the birth time and place where they are given. The Rashi and Nakshatra are found from it, and the eight Kootas are scored from the traditional tables, giving a total out of 36. Mangal Dosha is checked from Mars in each chart. The result uses fixed tables and calculation, with no generated text and no randomness. Names are shown only for display and do not affect the result.",
       "disclaimer": "Guna Milan is a traditional matching method offered for personal interest and reflection. It does not predict whether a relationship will succeed, and couples with any score can have a good relationship.",
-      "compareAnother": "Compare Another Pair ✦"
+      "compareAnother": "Compare Another Pair"
     },
     "vedic": {
       "link": "To see each person's Chandra Rashi and Janma Nakshatra, which are the starting point for Guna Milan, open <kundali>Janma Kundali</kundali> for each of you."
@@ -2049,13 +2066,13 @@
         "heading": "What Is Vedic Compatibility Matching?",
         "p": {
           "0": "In Vedic astrology, compatibility is traditionally judged by Ashtakoota Guna Milan, also called Kundali Matching. It compares the Moon sign (Rashi) and Janma Nakshatra of the two people and scores eight factors, called Kootas, out of a total of 36 points.",
-          "1": "The Moon is used because it stands for the mind and moves into a new Nakshatra about every day, so the result depends on the exact birth time and place of both people. This Seva also checks Mangal Dosha from Mars in each chart."
+          "1": "The Moon is used because it stands for the mind and moves into a new Nakshatra about every day, so the exact birth time and place of both people give the most precise result. Mangal Dosha is checked only when both are known."
         }
       },
       "how": {
         "heading": "How Does Love Compatibility Work?",
         "list": {
-          "0": "Enter the name, date, exact time and place of birth of both people. Both birth times are required: without them no score is calculated.",
+          "0": "Enter the name and date of birth of both people. Birth time and place are optional: without them you may see a range of possible scores instead of one score.",
           "1": "The Seva calculates each person's sidereal (Lahiri) Moon position and finds their Rashi and Nakshatra.",
           "2": "The eight Kootas are scored from the traditional tables and added to a total out of 36. Mangal Dosha is shown separately."
         }
@@ -2114,7 +2131,7 @@
   "gunaMilan": {
     "ariaLabel": "Guna Milan",
     "title": "Vedic Guna Milan (<ashta>Ashtakoota</ashta>)",
-    "intro": "Traditional Indian matching, called <gm>Guna Milan</gm>, scores eight factors out of 36 from each person's <moon>Moon sign</moon> and <nak>Nakshatra</nak>. The Moon moves to a new Nakshatra about every day, so this uses each person's exact birth time and place from the form above.",
+    "intro": "Traditional Indian matching, called <gm>Guna Milan</gm>, scores eight factors out of 36 from each person's <moon>Moon sign</moon> and <nak>Nakshatra</nak>. The Moon moves to a new Nakshatra about every day, so the exact birth time and place give the most precise score.",
     "needsDetails": "No Guna score was calculated because the birth time and birth place of both people were not entered. They are required: the Moon moves to a new Nakshatra about every day, and the place sets the time zone and the <lagna>Lagna</lagna>.",
     "addDetails": "Add birth time and place",
     "calculating": "Calculating the Moon positions and Guna scores…",
@@ -3209,8 +3226,8 @@
       "luckyNo": "Lucky No.",
       "color": "Color",
       "chakra": "Chakra",
-      "bestActivities": "✨ Best Activities",
-      "avoidToday": "⚠️ Avoid Today",
+      "bestActivities": "Best Activities",
+      "avoidToday": "Avoid Today",
       "spiritualEssence": "Spiritual Essence",
       "karmicLessons": "Karmic Lessons",
       "cosmicReading": "Cosmic Reading",
@@ -3609,7 +3626,7 @@
         },
         "1": {
           "question": "Which details are needed for both partners?",
-          "answer": "A name, date of birth, exact birth time and birth place for each person. Gender is optional; if one partner is male and the other female it is used only to order the partners for the directional Kootas."
+          "answer": "A name and date of birth for each person. Birth time and birth place are optional and make the result precise; without them a range of possible scores is shown. Gender is optional; if one partner is male and the other female it is used only to order the partners for the directional Kootas."
         },
         "2": {
           "question": "What parts of a relationship does it explore?",
@@ -3741,7 +3758,7 @@
       "optional": "(Optional)",
       "lastPlaceholder": "e.g. Mehta",
       "dob": "Date of Birth *",
-      "submit": "✦ Show My Namank Jyotish ✦",
+      "submit": "Show My Namank Jyotish",
       "errRequired": "Please enter your first name and date of birth.",
       "errDob": "Please enter a valid date of birth (between 1900 and today).",
       "errFirst": "First name: {{error}}",
@@ -5153,6 +5170,15 @@
       "linesTitle": "Major palm lines",
       "traditionalTitle": "Traditional interpretations",
       "noRules": "The confirmed details do not match a source rule available in this preview.",
+      "coinNotice": "Generating your reading uses AI and consumes coins from your wallet.",
+      "yourReadingTitle": "Your reading",
+      "readingLoading": "Writing your reading…",
+      "topUpToUnlock": "Top up your wallet to unlock your full written reading ({{coins}} coins).",
+      "topUp": "Top up coins",
+      "retry": "Try again",
+      "ai": {
+        "error": "Your reading could not be generated right now."
+      },
       "guidanceTitle": "Reflect on your reading",
       "guidance": "Pick one theme that feels relevant and consider a specific experience that supports it or challenges it.",
       "limitationsTitle": "Sources and limitations",
@@ -5934,10 +5960,6 @@
       "report": {
         "title": "Diagnosis & Remedy Report",
         "generated": "Generated: {{date}} · Divya Margdarshak",
-        "preparingPdf": "Preparing PDF...",
-        "downloadPdf": "Download PDF Report",
-        "downloadFullPdf": "Download Full PDF Report",
-        "pdfFailed": "PDF download failed. Please try again.",
         "sections": {
           "diagnosis": "Astrological Diagnosis",
           "forecast": "Forecast & Auspicious Dates",
@@ -6419,6 +6441,675 @@
       "consult": "Before buying or wearing a gemstone, check with a qualified Vedic astrologer. Customs differ between traditions.",
       "advMethod": "Method used",
       "advReason": "Why this gemstone"
+    }
+  },
+  "compatReading": {
+    "area": {
+      "emotional": {
+        "title": "Emotional connection",
+        "strong": "Your Moon signs fit together easily, so feeling understood and safe with each other tends to come naturally.",
+        "steady": "There is a solid emotional base. Some moments may need a little more openness, but the bond has room to deepen.",
+        "growing": "You may process feelings quite differently. The bond grows through patience and by saying what you feel, rather than hoping it is guessed."
+      },
+      "communication": {
+        "title": "Communication",
+        "strong": "The rulers of your Moon signs are friendly, which usually means talking things through feels easy and natural.",
+        "steady": "Conversation generally works, though you may sometimes need to explain yourselves more than you expect to.",
+        "growing": "You may express and hear things in different ways. Slowing down, asking questions and checking what was meant helps a great deal."
+      },
+      "attraction": {
+        "title": "Attraction",
+        "strong": "There is a strong natural pull and a comfortable ease in closeness between you.",
+        "steady": "The attraction is real and can grow with time, shared experiences and attention to each other.",
+        "growing": "Attraction may build gradually rather than instantly. Time spent together and affection shown in small ways keeps it alive."
+      },
+      "understanding": {
+        "title": "Mutual understanding",
+        "strong": "Your temperaments and birth stars sit well together, so you tend to read each other's moods and intentions accurately.",
+        "steady": "You understand each other in many ways, and curiosity about the rest will take you further.",
+        "growing": "Your temperaments differ, so assumptions can slip in. Asking rather than guessing makes the difference."
+      },
+      "harmony": {
+        "title": "Relationship harmony",
+        "strong": "Your charts point to an easy shared rhythm, supportive for everyday life together.",
+        "steady": "Day to day life together is workable, and small routines you build as a couple will strengthen it.",
+        "growing": "Your daily rhythms and energy may not match automatically. Agreeing on routines and giving each other space helps you stay in step."
+      }
+    },
+    "moon": {
+      "Aries": {
+        "feels": "feels things quickly and directly, then moves on",
+        "needs": "honesty, room to act, and a partner who matches their energy"
+      },
+      "Taurus": {
+        "feels": "feels steady, loyal and slow to change",
+        "needs": "calm, comfort and reliability they can trust"
+      },
+      "Gemini": {
+        "feels": "works through feelings by talking and staying curious",
+        "needs": "conversation, lightness and variety"
+      },
+      "Cancer": {
+        "feels": "feels deeply and cares protectively",
+        "needs": "emotional safety and gentle reassurance"
+      },
+      "Leo": {
+        "feels": "feels warmly and generously",
+        "needs": "to feel appreciated, chosen and celebrated"
+      },
+      "Virgo": {
+        "feels": "feels through care, attention and a wish to help",
+        "needs": "order, kindness and not being rushed"
+      },
+      "Libra": {
+        "feels": "feels most settled when there is harmony and partnership",
+        "needs": "fairness, peace and a sense of balance together"
+      },
+      "Scorpio": {
+        "feels": "feels intensely and privately",
+        "needs": "deep trust and honest emotional depth"
+      },
+      "Sagittarius": {
+        "feels": "feels optimistic and open-hearted",
+        "needs": "freedom, honesty and shared adventure or meaning"
+      },
+      "Capricorn": {
+        "feels": "feels seriously and opens up slowly",
+        "needs": "reliability, respect and a partner who follows through"
+      },
+      "Aquarius": {
+        "feels": "feels independently and values friendship first",
+        "needs": "space, mental connection and being accepted as they are"
+      },
+      "Pisces": {
+        "feels": "feels gently and absorbs the mood around them",
+        "needs": "tenderness, compassion and a calm emotional space"
+      }
+    },
+    "venus": {
+      "Aries": "directly and passionately, often by taking the first step",
+      "Taurus": "through steady presence, touch, comfort and small thoughtful treats",
+      "Gemini": "through words, humour, messages and playful curiosity",
+      "Cancer": "by nurturing, looking after the home and offering emotional support",
+      "Leo": "generously, with warm gestures and by making their partner feel special",
+      "Virgo": "through practical help, thoughtful details and quiet attentiveness",
+      "Libra": "with charm, consideration and romantic, balanced gestures",
+      "Scorpio": "with devotion and intensity, giving their whole heart once they trust",
+      "Sagittarius": "with enthusiasm, honesty and by sharing adventures",
+      "Capricorn": "through loyalty, effort and dependable, long-term commitment",
+      "Aquarius": "as a friend first, through ideas, shared interests and respect for independence",
+      "Pisces": "tenderly and romantically, with imaginative, selfless gestures"
+    },
+    "band": {
+      "veryStrong": "a very strong traditional match",
+      "good": "a good traditional match",
+      "workable": "a workable match with a solid base",
+      "patience": "a match that rewards patience and understanding"
+    },
+    "guide": {
+      "emotional": "Set aside regular time to share how you each really feel, without trying to fix it straight away.",
+      "communication": "When something matters, say it plainly and then ask your partner to say it back in their own words.",
+      "attraction": "Keep small gestures of affection and time together a priority, not just something for special days.",
+      "understanding": "Ask \"what do you need from me right now?\" more often than you assume the answer.",
+      "harmony": "Agree a few shared routines and also protect some time apart, so neither of you feels crowded or neglected."
+    },
+    "patienceArea": {
+      "emotional": "One of you may need more reassurance, or more quiet, than the other expects. Patience with each other's emotional pace goes a long way.",
+      "communication": "Misunderstandings are more likely to come from different styles of speaking than from different intentions.",
+      "attraction": "Closeness may need to be built gradually. Go at the pace that feels comfortable for both of you.",
+      "understanding": "You may read the same situation differently. Give each other the benefit of the doubt before reacting.",
+      "harmony": "Daily habits and energy levels may not line up at first. Small compromises help you settle into a shared rhythm."
+    },
+    "misunderstand": {
+      "emotional": "One of you may want to talk about a feeling while the other wants time first, and that can look like distance.",
+      "communication": "A short or blunt remark can be heard very differently from how it was meant.",
+      "attraction": "You may show and notice interest in different ways, so affection can go unnoticed.",
+      "understanding": "It is easy to assume the other person thinks as you do, and be surprised when they do not.",
+      "harmony": "Plans, rest and daily routines can become small points of friction."
+    },
+    "element": {
+      "different": "{{first}} and {{second}} tend to process feelings at a different pace. Neither is wrong, and it can feel like a misunderstanding until you notice it.",
+      "same": "{{first}} and {{second}} share a similar emotional rhythm, which usually makes it easier to feel understood.",
+      "supportive": "{{first}} and {{second}} have emotional styles that tend to complement each other."
+    },
+    "challenge": {
+      "nadi": "Traditional matching notes a difference in energy and wellbeing patterns here. It is not a verdict, and looking after your health and routines together helps.",
+      "bhakoot": "Traditional matching notes that your Moon signs sit in a position that can bring differing priorities around family and money. Talking openly about these early helps.",
+      "mangal": "Only one of the two charts has what tradition calls Mangal Dosha. It is one traditional factor, not a verdict. The Vedic details below explain it, and an astrologer can check the exceptions.",
+      "none": "Nothing stands out as a difficulty in what could be calculated. Every couple still has to keep listening to each other as life changes.",
+      "noneIncomplete": "Without the missing birth details we cannot say where difficulties may lie. Every couple still has to keep listening to each other as life changes."
+    },
+    "guidance": {
+      "talk": "Treat this reading as a conversation starter: share with each other what resonated and what did not.",
+      "appreciate": "Make time to appreciate one thing about each other every day. Appreciation keeps a strong match strong.",
+      "appreciateIncomplete": "Make time to appreciate one thing about each other every day."
+    },
+    "patience": {
+      "none": "Even with an easy match, stressful periods can strain communication. Be patient and kind with each other at those times.",
+      "noneIncomplete": "Stressful periods can strain any couple's communication. Be patient and kind with each other at those times."
+    },
+    "partial": {
+      "unknownArea": "This depends on the birth details that are missing, so we have not guessed it.",
+      "summaryExact": "{{first}} and {{second}} score {{total}} out of 36 in traditional Vedic matching. The score comes out the same for every birth time and place still possible from what you entered.",
+      "summaryRange": "{{first}} and {{second}} score somewhere between {{min}} and {{max}} out of 36. Some birth details are missing, so we show the range instead of picking one number.",
+      "moonUnknown": "{{name}}’s Moon could be in {{signs}} on this date, so their emotional style is not described. Adding their birth time and place settles it.",
+      "or": "{{a}} or {{b}}",
+      "notice": "This is not a full-precision reading. Guna Milan is based on the Moon, which moves through the day, and birth charts need both time and place. Nothing has been assumed for what you left out.",
+      "needsDetails": "Needs birth details",
+      "range": "{{low}} to {{high}}",
+      "noChart": "No birth chart: it needs both birth time and place."
+    },
+    "summary": {
+      "total": "{{first}} and {{second}} score {{total}} out of 36 in traditional Vedic matching, which is {{band}}.",
+      "strongestOne": "Your strongest area is {{areas}}.",
+      "strongestMany": "Your strongest areas are {{areas}}.",
+      "nurtureOne": "{{areas}} is where patience and care will help most.",
+      "nurtureMany": "{{areas}} are where patience and care will help most.",
+      "and": "{{a}} and {{b}}"
+    },
+    "level": {
+      "strong": "Strong",
+      "steady": "Steady",
+      "growing": "Growing"
+    },
+    "ui": {
+      "partner": "Partner {{n}}",
+      "bondAria": "{{first}} and {{second}}: {{total}} out of 36 in Vedic matching",
+      "outOf36": "out of 36",
+      "overline": "Your relationship reading",
+      "scoreMeaning": "This is the traditional Guna Milan score: eight factors drawn from each person's Moon sign and birth star, out of 36. It describes how your two Moons traditionally blend. It is not a measure of love, and it does not predict how your relationship will turn out.",
+      "affectionOverline": "How each of you loves",
+      "affectionTitle": "Affection and emotional style",
+      "affectionNote": "These are tendencies based on each person's Moon sign (emotional needs) and Venus sign (how affection is shown). They are not measurements of real feelings, and astrology cannot say who loves more.",
+      "affectionNotePartial": "These are tendencies from each person’s Moon and Venus signs. They are not measurements of real feelings, and astrology cannot say who loves more.",
+      "moonIn": "Moon in {{sign}}",
+      "venusIn": "Venus in {{sign}}",
+      "howTheyFeel": "How they feel",
+      "feelsLoved": "Feels loved when there is",
+      "showsAffection": "Tends to show affection",
+      "showsAffectionVenus": "Tends to show affection (Venus in {{sign}})",
+      "feelsLine": "{{name}} {{feels}}.",
+      "sentence": "{{text}}.",
+      "connectOverline": "Where you connect",
+      "strengthsTitle": "Relationship strengths",
+      "guidanceOverline": "Growing together",
+      "guidanceTitle": "Challenges and guidance",
+      "colMisunderstand": "Where misunderstandings can start",
+      "colPatience": "Where patience helps",
+      "colBond": "Ways to strengthen your bond",
+      "readingForTwo": "A reading for two",
+      "percentLabel": "of Guna Milan points",
+      "percentMeaning": "The percentage is the share of the 36 traditional Guna Milan points that this match earns. It is not the chance of a successful relationship or marriage, or of happiness.",
+      "scoreOutOf": "{{total}} out of 36 Guna points",
+      "viewDetails": "View detailed analysis",
+      "hideDetails": "Hide detailed analysis"
+    },
+    "vedic": {
+      "title": "Explore your Vedic compatibility",
+      "desc": "Guna Milan, the eight Kootas, Doshas, both birth charts and how it was calculated. Optional, for those who like the detail.",
+      "descPartial": "The eight Kootas, Doshas, any charts that could be drawn and what could not be calculated.",
+      "kootaHeading": "Ashtakoota: possible points",
+      "doshas": "Doshas",
+      "mangal": "Mangal Dosha",
+      "mangalNeeds": "Needs birth time and place for both people.",
+      "absent": "Not present",
+      "present": "Present",
+      "cancelled": "Present, with a classical exception",
+      "uncertain": "Depends on the missing birth details"
+    },
+    "limit": {
+      "both": "{{name}}: birth time and birthplace were not given.",
+      "time": "{{name}}: birth time was not given.",
+      "place": "{{name}}: birthplace was not given.",
+      "covers": "The score covers every moment each birth could have happened. No time or place was assumed.",
+      "chartNeeds": "The Ascendant, houses, birth chart and Mangal Dosha are calculated only for a person with both a birth time and a birthplace."
+    }
+  },
+  "askDivya": {
+    "title": "Need More Guidance?",
+    "body": "Have more questions about your reading? Connect with Divya Margdarshak for deeper guidance.",
+    "label": "Your question",
+    "placeholder": "Ask a question about your result...",
+    "button": "Ask Divya",
+    "tooShort": "Please write your question first."
+  },
+  "ratnaResult": {
+    "eyebrow": "YOUR PERSONAL RATNA",
+    "title": "Your Ratna Jyotish Reading",
+    "recommended": "Your Recommended Ratna",
+    "planet": "Associated planet",
+    "weekday": "Weekday",
+    "ruleBased": "Traditional rule-based suggestion",
+    "basisLagna": "Your Lagna is calculated from your birth details. Choosing this stone for its ruling planet is a traditional rule, not a proven result.",
+    "basisWeekday": "This stone comes from the traditional ruler of your birth weekday. It is not based on a full birth chart.",
+    "weekdayOnly": "General weekday association, not a Kundali-based recommendation.",
+    "weekdayWhy": "It uses your birth weekday ({{day}}, ruled by {{planet}}) because no birth time was given.",
+    "useBirthTime": "Calculate with your birth time",
+    "source": {
+      "calc": "Calculated",
+      "trad": "Traditional interpretation",
+      "unsure": "Uncertain",
+      "none": "Not calculated"
+    },
+    "method": "Method: {{name}}",
+    "why": {
+      "title": "Why This Gemstone",
+      "facts": "From your birth details",
+      "rules": "The traditional rules applied",
+      "full": "Full explanation",
+      "englishOnly": "This detailed paragraph is available in English.",
+      "sourceAi": "Wording generated from your calculated details and checked against them. The Ratna itself comes from the calculation rules, not the generated text.",
+      "sourceRules": "Explanation generated from your calculated details using fixed rules."
+    },
+    "chart": {
+      "title": "Your Birth-Chart Insights",
+      "used": "Birth details used",
+      "date": "Date",
+      "time": "Birth time",
+      "notProvided": "Not provided",
+      "place": "Birthplace",
+      "timeZone": "Time zone",
+      "lagna": "Lagna (Ascendant)",
+      "rashi": "Rashi (Moon sign)",
+      "nakshatra": "Nakshatra",
+      "dasha": "Current dasha",
+      "needsTime": "Needs your exact birth time",
+      "panchang": "Panchang on your birth date",
+      "atSunrise": "Reckoned at sunrise, so values that change during the day are not certain.",
+      "planets": "Planetary positions",
+      "planetsHint": "{{planet}}, the planet behind your Ratna, is highlighted.",
+      "noPlanets": "Planet houses and positions are not shown because they need your exact birth time."
+    },
+    "retrograde": "Retrograde",
+    "combust": "Combust (close to the Sun)",
+    "accuracy": {
+      "title": "Calculation Accuracy",
+      "calcChart": "Lagna, houses, planet positions and the running dasha, from your birth date, time and place.",
+      "calcDate": "Your birth weekday and the Panchang details, from your birth date and place.",
+      "trad": "The choice of stone, its meaning and the wearing customs come from Jyotish tradition.",
+      "noneUncertain": "Nothing was flagged as uncertain for these birth details.",
+      "needTime": "These need your exact birth time:",
+      "missing": {
+        "lagna": "Lagna (Ascendant) and the twelve houses",
+        "houses": "Which house each planet sits in, and which houses it rules",
+        "moonDasha": "The exact Moon sign and nakshatra when the Moon changes sign that day, and the start of the dasha"
+      },
+      "noneMissing": "Nothing further to list.",
+      "noPercent": "No accuracy percentage is given: a gemstone suggestion cannot be verified as a score."
+    },
+    "significance": {
+      "title": "Traditional Significance",
+      "belief": "These are traditional beliefs and symbolic meanings, not scientifically established outcomes."
+    },
+    "wearing": {
+      "title": "Wearing Guidance (Traditional)",
+      "intro": "Traditional customs, not a personal prescription or a promise of any result. Customs differ between lineages.",
+      "metal": "Metal",
+      "finger": "Finger",
+      "nextSunrise": "Next {{day}} sunrise",
+      "weight": "Weight (your weight: {{weight}} kg):",
+      "precautions": "Precautions for this chart",
+      "consult": "For any important decision, please consult a qualified Vedic astrologer."
+    },
+    "details": "View Calculation Details",
+    "notice": "Ratna associations and wearing practices are traditional astrological interpretations. There is no established scientific evidence that a gemstone changes life outcomes, and no outcome is guaranteed. Buying or wearing any Ratna is optional.",
+    "back": "Back to Birth Details",
+    "again": "Calculate Again",
+    "empty": {
+      "title": "No Ratna Jyotish result yet",
+      "body": "Enter your birth details to see the Ratna traditionally associated with your birth chart.",
+      "cta": "Calculate My Ratna"
+    },
+    "alternatives": {
+      "title": "Alternative Ratnas",
+      "none": "No alternative Ratna is supported by this chart. The 5th and 9th house lords are either the Lagna lord already or also rule a 6th, 8th or 12th house."
+    },
+    "cautioned": {
+      "title": "Ratnas that require caution",
+      "intro": "These are not recommended for this chart under this method. Strengthening a planet is not always helpful, so each reason below comes from your calculated chart.",
+      "noBasis": "No chart-specific basis for or against: {{list}}."
+    },
+    "how": {
+      "title": "How this was calculated",
+      "zodiac": "Zodiac",
+      "ayanamsa": "Ayanamsa",
+      "houses": "Houses",
+      "nodes": "Lunar nodes",
+      "engine": "Engine",
+      "dateAndPlace": "Birth date and place",
+      "instant": "Birth instant",
+      "tableCaption": "Traditional weekday rulers and Ratnas",
+      "planet": "Planet",
+      "ratna": "Ratna",
+      "sign": "Sign",
+      "degree": "Degree",
+      "house": "House",
+      "sunriseOnDate": "Local sunrise on your birth date: {{time}} ({{zone}}).",
+      "background": "Background only: planets that stayed in one sidereal sign for your whole birth date.",
+      "steadyLabel": "Planetary signs steady across the date",
+      "planetInSign": "{{planet}} in {{sign}}",
+      "ascendant": "Your Ascendant is {{sign}}; its ruler {{planet}} is traditionally associated with {{stone}}.",
+      "dasha": "Vimshottari dasha (from the Moon in {{nakshatra}}) as of {{date}}: {{maha}} Mahadasha ({{mahaFrom}} to {{mahaTo}}), {{antar}} Antardasha ({{antarFrom}} to {{antarTo}}).",
+      "marks": "(R) retrograde, (C) combust. Whole-sign houses.",
+      "limitations": "Limitations and alternate interpretations"
+    },
+    "guide": {
+      "title": "How to read this result",
+      "calc": "your chart details (Lagna, graha positions, Dasha) come from your birth date, time and place.",
+      "trad": "what each Ratna stands for, and the rules used to choose one, come from Jyotish tradition.",
+      "guidanceLabel": "Guidance",
+      "guidance": "wearing advice and cautions are general. No gemstone is promised to change health, money or luck, and a qualified astrologer can advise you in person.",
+      "terms": "Terms explained simply",
+      "term": {
+        "ratna": "Ratna",
+        "lagna": "Lagna",
+        "graha": "Graha",
+        "dasha": "Dasha",
+        "dignity": "Dignity"
+      },
+      "def": {
+        "ratna": "A gemstone used in Jyotish. Each Ratna is traditionally linked with one graha (planet).",
+        "lagna": "Your rising sign at birth. Its ruling graha is the usual starting point for choosing a Ratna.",
+        "graha": "A planet or point in Jyotish, such as the Sun, Moon, Jupiter or Saturn.",
+        "dasha": "A long planetary period in your life, counted from the Moon's nakshatra. It is checked before a Ratna is suggested.",
+        "dignity": "How comfortable a graha is in its sign: for example in its own sign, exalted, or in a weaker sign."
+      }
+    },
+    "facts": {
+      "label": "{{stone}} planet details",
+      "sign": "Planet's sign",
+      "house": "Planet's house",
+      "lordship": "House lordship",
+      "noSign": "Owns no sign",
+      "dignity": "Dignity",
+      "dignityNodes": "Not assessed for the lunar nodes",
+      "motion": "Motion",
+      "dasha": "Current dasha relevance",
+      "notRunning": "Not running now"
+    },
+    "card": {
+      "alternative": "Alternative Ratna",
+      "caution": "Requires caution",
+      "lordOf": "{{planet}}, lord of the {{houses}} house",
+      "ownsNoSign": "{{planet}}, owns no sign",
+      "view": "View Details",
+      "hide": "Hide Details",
+      "why": "Why this Ratna",
+      "whyCaution": "Why caution",
+      "concerns": "Chart-specific concerns",
+      "disclaimer": "A traditional interpretation, not a guaranteed outcome. Please consult a qualified Vedic astrologer before acting on {{stone}}."
+    },
+    "profile": {
+      "title": "Personal profile",
+      "name": "Name",
+      "gender": "Gender",
+      "genders": {
+        "Female": "Female",
+        "Male": "Male"
+      },
+      "weight": "Weight"
+    },
+    "panchang": {
+      "title": "Panchang birth details",
+      "samvat": "Vikram Samvat",
+      "masa": "Hindu month (Masa)",
+      "paksha": "Paksha",
+      "tithi": "Tithi",
+      "nakshatra": "Nakshatra",
+      "yoga": "Yoga",
+      "karana": "Karana",
+      "weekday": "Vara (weekday)",
+      "sunTimes": "Sunrise / sunset",
+      "convention": "Calendar convention",
+      "purnimanta": "In the Purnimanta system this month is called",
+      "tithiSpan": "Your tithi ran from {{from}} to {{to}} (local time at your birthplace, {{zone}}).",
+      "uncertain": "Uncertain without an exact birth time"
+    },
+    "rashi": {
+      "title": "Rashi and Nakshatra",
+      "stable": "The Moon stayed in {{sign}} (sidereal) throughout your birth date, but the nakshatra pada and dasha need an exact birth time.",
+      "changed": "The Moon changed sign during your birth date, so your Rashi cannot be stated without an exact birth time. Nakshatra and dasha are not calculated.",
+      "atSunrise": "At sunrise the Moon was in {{sign}} ({{nakshatra}}); treat this as uncertain."
+    },
+    "limits": {
+      "title": "Calculation limitations",
+      "unknownTime": "Birth time unknown: these are not calculated, and none is assumed.",
+      "missing": {
+        "lagna": "Lagna (Ascendant) and the twelve houses",
+        "placement": "The house placement of every planet and the Lagna lord",
+        "lordship": "Which houses each planet rules, so functional benefic/malefic status",
+        "moon": "The exact Moon sign and nakshatra when the Moon changes sign that day, and the Vimshottari dasha start point"
+      }
+    }
+  },
+  "ratnaText": {
+    "and": "and",
+    "pada": "pada {{n}}",
+    "house": "{{house}} house",
+    "stone": {
+      "ruby": "Ruby",
+      "pearl": "Pearl",
+      "coral": "Red Coral",
+      "emerald": "Emerald",
+      "yellowSapphire": "Yellow Sapphire",
+      "diamond": "Diamond or White Sapphire",
+      "blueSapphire": "Blue Sapphire",
+      "hessonite": "Hessonite (Gomed)",
+      "catsEye": "Cat's Eye (Lehsunia)"
+    },
+    "dignity": {
+      "exalted": "exalted",
+      "mooltrikona": "mooltrikona",
+      "own sign": "own sign",
+      "friendly sign": "friendly sign",
+      "neutral sign": "neutral sign",
+      "enemy sign": "enemy sign",
+      "debilitated": "debilitated"
+    },
+    "houseKind": {
+      "kendra": "kendra",
+      "trikona": "trikona",
+      "dusthana": "dusthana",
+      "upachaya": "upachaya",
+      "neutral house": "neutral house"
+    },
+    "theme": {
+      "sun1": "Confidence and self-belief",
+      "sun2": "Leadership and authority",
+      "sun3": "Purpose and direction",
+      "moon1": "Calm and emotional balance",
+      "moon2": "Care and nurturing",
+      "moon3": "Intuition and imagination",
+      "mars1": "Courage and initiative",
+      "mars2": "Energy and drive",
+      "mars3": "Determination",
+      "mercury1": "Communication",
+      "mercury2": "Learning and study",
+      "mercury3": "Analysis and reasoning",
+      "jupiter1": "Wisdom and guidance",
+      "jupiter2": "Learning and teaching",
+      "jupiter3": "Optimism and goodwill",
+      "venus1": "Harmony and relationships",
+      "venus2": "Beauty, art and refinement",
+      "venus3": "Comfort and enjoyment",
+      "saturn1": "Discipline",
+      "saturn2": "Patience and perseverance",
+      "saturn3": "Responsibility and hard work",
+      "standingT": "Dignity and standing",
+      "standingN": "Connected in the texts with reputation and the respect of others.",
+      "peaceT": "Peaceful temperament",
+      "peaceN": "Often described as a symbol of serenity and a gentle outlook.",
+      "actionT": "Decisive action",
+      "actionN": "The classical significator of practical, decisive action.",
+      "tradeT": "Commerce and trade",
+      "tradeN": "The classical significator of business, accounts and exchange.",
+      "growthT": "Growth and prosperity",
+      "growthN": "The classical significator of expansion and good fortune, as a symbol only.",
+      "luxuryT": "Prosperity and luxury",
+      "luxuryN": "Connected in the texts with material well-being, as a symbol only.",
+      "carefulT": "A careful approach",
+      "carefulN": "Traditional sources advise caution with this stone and often suggest a gentle trial.",
+      "ambitionT": "Ambition and worldly pursuits",
+      "ambitionN": "Rahu is linked with ambition, novelty and the pull of worldly goals.",
+      "unconvT": "Unconventional thinking",
+      "unconvN": "Associated with unusual paths and thinking outside the norm.",
+      "detachT": "Detachment and introspection",
+      "detachN": "Ketu is linked with turning inward and letting go.",
+      "seekT": "Spiritual curiosity",
+      "seekN": "Associated with renunciation and the search for deeper meaning."
+    },
+    "note": {
+      "sun1": "The Sun is linked with self-assurance and a strong sense of identity.",
+      "sun2": "Associated with responsibility, recognition and positions of authority.",
+      "sun3": "Traditionally linked with clarity of purpose and personal direction.",
+      "moon1": "The Moon is linked with the mind, mood and emotional sensitivity.",
+      "moon2": "Associated with the mother, the home and caring relationships.",
+      "moon3": "Traditionally linked with intuition, receptivity and imagination.",
+      "mars1": "Mars is linked with boldness and the willingness to act.",
+      "mars2": "Associated with stamina, motivation and physical vigour.",
+      "mars3": "Traditionally linked with resolve and a competitive spirit.",
+      "mercury1": "Mercury is linked with speech, writing and how ideas are expressed.",
+      "mercury2": "Traditionally associated with curiosity, education and quick understanding.",
+      "mercury3": "Linked with logic, discrimination and practical problem-solving.",
+      "jupiter1": "Jupiter is linked with counsel, teachers and thoughtful judgement.",
+      "jupiter2": "Associated with higher learning, philosophy and the sharing of knowledge.",
+      "jupiter3": "Traditionally linked with generosity, faith and a hopeful outlook.",
+      "venus1": "Venus is linked with affection, partnership and getting along with others.",
+      "venus2": "Associated with the arts, aesthetics and a cultivated taste.",
+      "venus3": "Traditionally linked with pleasure, comfort and life's finer things.",
+      "saturn1": "Saturn is linked with structure, routine and self-control.",
+      "saturn2": "Associated with steady effort sustained over a long time.",
+      "saturn3": "Traditionally linked with duty, diligence and endurance."
+    },
+    "sig": {
+      "sun1": "Traditionally associated with the Sun, linked in Vedic texts with vitality, authority and self-confidence.",
+      "sun2": "Often worn in the belief that it supports a sense of purpose and leadership.",
+      "moon1": "Traditionally associated with the Moon, linked with the mind, emotions and calm.",
+      "moon2": "Often worn in the belief that it supports emotional steadiness and a peaceful temperament.",
+      "mars1": "Traditionally associated with Mars, linked with energy, courage and drive.",
+      "mars2": "Often worn in the belief that it supports determination and confidence.",
+      "mercury1": "Traditionally associated with Mercury, linked with communication, learning and analysis.",
+      "mercury2": "Often worn in the belief that it supports clear expression and intellectual focus.",
+      "jupiter1": "Traditionally associated with Jupiter, linked with wisdom, learning and goodwill.",
+      "jupiter2": "Often worn in the belief that it supports reflection, guidance and optimism.",
+      "venus1": "Traditionally associated with Venus, linked with harmony, aesthetics and relationships.",
+      "venus2": "Often worn in the belief that it supports appreciation of beauty and balance. White sapphire is the customary, more accessible alternative.",
+      "saturn1": "Traditionally associated with Saturn, linked with discipline, patience and perseverance.",
+      "saturn2": "Traditional sources treat it as a stone to be approached with care, often on a trial basis, because Saturn's influence is considered strong.",
+      "rahu1": "Traditionally associated with Rahu, the ascending lunar node.",
+      "ketu1": "Traditionally associated with Ketu, the descending lunar node."
+    },
+    "t": {
+      "ascendantRule": "Your Ascendant is {{sign}}, ruled by {{planet}}. The Lagna lord stands for the chart as a whole, so its Ratna is the traditional starting point.",
+      "placement": "{{planet}} is in {{sign}} ({{degree}}°) in the {{house}} house ({{kind}}), in {{nakshatra}} nakshatra, pada {{pada}}.",
+      "placementDignity": "Dignity: {{dignity}}.",
+      "placementRetro": "The planet is retrograde.",
+      "aspect": "{{planet}} receives the aspect of {{list}}.",
+      "shares": "{{planet}} shares {{sign}} with {{list}}.",
+      "noSign": "{{planet}} owns no sign, so it has no house lordship.",
+      "yogakaraka": "{{planet}} rules the {{houses}} houses, a kendra and a trikona together (yogakaraka).",
+      "benefic": "{{planet}} rules the {{houses}} house(s), with no 6th, 8th or 12th lordship.",
+      "mixed": "{{planet}} rules the {{houses}} houses: a Lagna/trikona lordship together with the {{dusthana}} house.",
+      "eighthOnly": "{{planet}} rules only the 8th house, which many Parashari teachers treat as no fault for the Sun and Moon.",
+      "malefic": "{{planet}} rules the {{houses}} house(s); of these, {{dusthana}} is a dusthana (6th, 8th or 12th).",
+      "mildlyUnfavourable": "{{planet}} rules only the {{houses}} house, which is classed as mildly unfavourable.",
+      "neutral": "{{planet}} rules the {{houses}} house(s) (kendra or maraka only), which gives no clear benefic or malefic character.",
+      "debilitated": "{{planet}} is in {{sign}}, its sign of debilitation. Cancellation of debilitation (neecha-bhanga) is not calculated here, so a qualified astrologer should judge it.",
+      "enemySign": "{{planet}} is in {{sign}}, a sign ruled by a natural enemy.",
+      "inDusthana": "{{planet}} sits in the {{house}} house, a dusthana; schools differ on how this affects its stone.",
+      "combust": "{{planet}} is within the traditional combustion distance of the Sun.",
+      "conjunct": "{{planet}} is conjunct {{list}}, traditionally malefic planets.",
+      "maleficAspect": "{{planet}} receives the aspect of {{list}}, traditionally malefic planets.",
+      "nearBoundary": "Your Ascendant is only {{degrees}}° from a sign boundary. A birth-time error of a few minutes could change the Ascendant sign, and with it this recommendation.",
+      "trikonaLord": "{{planet}} rules the {{house}} house ({{sign}}) and owns no 6th, 8th or 12th house.",
+      "alreadyLagnaLord": "{{planet}} rules the {{house}} house and is already the Lagna lord.",
+      "excluded": "{{planet}} rules the {{house}} house but also owns the {{dusthana}} house, so it is excluded.",
+      "nodeNoBasis": "{{planet}} owns no sign, so this method has no house-lordship basis for {{stone}}. In this chart {{planet}} is in the {{house}} house in {{sign}}.",
+      "summaryLagna": "Your Ascendant is {{sign}}; its ruler {{planet}} is traditionally associated with {{stone}} under the Parashari Lagna-lord method.",
+      "summaryWeekday": "Using your local birth date (a {{day}}) and birthplace, the Birth-Date & Place Ratna Method identifies {{stone}}, traditionally associated with {{planet}}, as your Ratna association.",
+      "weekdayRule": "Weekday-ruler rule: the planet ruling the local weekday of birth gives the Ratna traditionally associated with that planet. {{day}} is ruled by {{planet}}, whose traditional Ratna is {{stone}}.",
+      "classicalSunrise": "Classical Vedic reckoning begins each weekday at local sunrise, which was {{time}} at your birthplace on that date. If you were born before then, strict reckoning would count the previous weekday, {{day}} ({{planet}}). Because your birth time is unknown, this method uses the local calendar weekday.",
+      "sunriseNote": "Sunrise on the next {{day}} at your birthplace, calculated astronomically. Morning is customarily preferred, but this is a convention, not a guarantee of any outcome. It may differ from sunrise where you live now.",
+      "noSunrise": "No exact time was calculated; only the traditional weekday ({{day}}) is shown.",
+      "birthplaceLabel": "{{place}} (your birthplace)",
+      "weight": "A commonly quoted traditional rule of thumb is about one ratti (roughly 0.9 carat) for every 10 kg of body weight. For {{weight}} kg that is about {{ratti}} ratti (roughly {{carat}} carat) of {{stone}}. Practitioners and lineages differ, and many prefer a fixed minimum weight instead.",
+      "dashaMaha": "{{planet}}'s Vimshottari Mahadasha is running (to {{date}}).",
+      "dashaAntar": "{{planet}}'s Antardasha is running (to {{date}}).",
+      "dashaBoth": "{{planet}}'s Vimshottari Mahadasha (to {{date}}) and Antardasha (to {{antar}}) are running.",
+      "period": "{{maha}} Mahadasha / {{antar}} Antardasha (as of {{date}})",
+      "allDay": "In {{sign}} all day (sidereal)",
+      "placementOf": "{{planet}} placement",
+      "nakshatraOf": "{{planet}} nakshatra",
+      "onThatDate": "{{planet}} on that date",
+      "nearLimb": "Near a boundary: the {{items}} changes within {{minutes}} minutes of this birth time, so check that the time is exact."
+    },
+    "fixed": {
+      "methodLagna": "Parashari Lagna-lord method",
+      "methodDate": "Birth-Date & Place Ratna Method",
+      "sidereal": "Sidereal",
+      "siderealContext": "Sidereal (used only for the planetary context shown)",
+      "lahiri": "Lahiri (Chitrapaksha)",
+      "wholeSign": "Whole sign",
+      "housesNone": "Not calculated: the Ascendant and houses need an exact birth time",
+      "meanNode": "Mean lunar node",
+      "meanNodeContext": "Mean lunar node (context only)",
+      "engineInstant": "astronomy-engine ephemeris, computed for the exact birth instant",
+      "engineDay": "astronomy-engine ephemeris, sampled across the whole local birth date at your birthplace",
+      "summaryLagnaMethod": "The Ascendant, planetary signs, nakshatras and the Vimshottari dasha are calculated from your birth date, time and place. The Lagna lord's Ratna is the primary traditional recommendation. The 5th and 9th house rulers give alternatives unless they also rule the 6th, 8th or 12th house. Planets whose Ratna is cautioned are listed with chart-specific reasons. Rahu and Ketu own no sign, so Hessonite (Gomed) and Cat's Eye (Lehsunia) are shown only as cautions under this method.",
+      "summaryDateMethod": "Without a birth time the Ascendant cannot be found, so this method uses the traditional weekday-ruler convention instead. The local calendar weekday at your birthplace is taken from your birth date; the planet that rules that weekday gives the Ratna traditionally associated with it (Sunday: Sun, Ruby; Monday: Moon, Pearl; Tuesday: Mars, Red Coral; Wednesday: Mercury, Emerald; Thursday: Jupiter, Yellow Sapphire; Friday: Venus, Diamond or White Sapphire; Saturday: Saturn, Blue Sapphire). Real planetary positions across that date are checked, and any planet that stays in one sign all day is noted as context. No Ascendant, houses or Lagna lord are claimed.",
+      "limSchool": "This is one school of Vedic astrology; other methods (Moon-sign, dasha-led, Shadbala-based) can give different results.",
+      "limStrength": "Numeric planetary strength (Shadbala, Ashtakavarga), divisional charts and the aspects of Rahu and Ketu are not calculated.",
+      "limBelief": "Ratna associations are traditional beliefs. There is no scientific evidence that a Ratna changes life outcomes.",
+      "limGeocentric": "Planetary positions are geocentric; the Ascendant changes about 1° every 4 minutes, so an inaccurate birth time can change the result.",
+      "limDateBased": "This is a date-based interpretation. It is less specific than a full birth-chart reading, which needs your exact birth time.",
+      "limSunrise": "The local calendar weekday is used. Classical reckoning starts a weekday at sunrise, so a birth shortly after midnight but before sunrise can belong to the previous weekday.",
+      "limConvention": "The weekday-ruler Ratna is one traditional convention; other methods (Lagna-lord, Moon-sign, dasha-based) can suggest a different stone.",
+      "ncStrength": "Shadbala / Ashtakavarga (numeric planetary strength)",
+      "ncDivisional": "Divisional charts (Navamsa and others)",
+      "ncFriendship": "Temporal friendship and neecha-bhanga (cancellation of debilitation)",
+      "ncNodes": "Aspects cast by Rahu and Ketu",
+      "saturnCaution": "Blue Sapphire is traditionally treated with particular caution; many practitioners suggest a trial period under qualified guidance.",
+      "nodeGuidance": "Traditional sources generally advise using a node's Ratna only under qualified guidance.",
+      "mixedCaution": "Strengthening this planet would also strengthen its dusthana results, so it is cautioned rather than recommended.",
+      "saturnAlways": "Saturn's Ratna is treated with particular caution in traditional sources, whatever the chart.",
+      "classicalNoSunrise": "Classical Vedic reckoning begins each weekday at local sunrise. A sunrise could not be calculated at your birthplace's latitude on that date, so this method uses the local calendar weekday.",
+      "ambiguous": "Your local birth time occurred twice at your birthplace because of a clock change; the earlier occurrence was used.",
+      "customNote": "Metal, finger and weekday are customs commonly cited in the Vedic tradition; they differ between lineages and are not scientifically established.",
+      "weightDisclaimer": "This is traditional guidance only. It is not a scientific formula, was not used to choose your Ratna, and makes no claim about health or any life outcome. Please consult a qualified gemologist and astrologer before buying.",
+      "metalGoldCopper": "Gold or copper",
+      "metalSilver": "Silver",
+      "metalGoldSilver": "Gold or silver",
+      "metalGold": "Gold",
+      "metalPlatinumSilver": "Platinum or silver",
+      "metalSilverAlloy": "Silver or panchdhatu",
+      "fingerRing": "Ring finger",
+      "fingerLittle": "Little finger",
+      "fingerIndex": "Index finger",
+      "fingerMiddleRing": "Middle or ring finger",
+      "fingerMiddle": "Middle finger",
+      "fAscendant": "Ascendant (Lagna)",
+      "fLagnaLord": "Lagna lord",
+      "fDignity": "Dignity",
+      "fMoon": "Moon (Janma Rashi)",
+      "fPeriod": "Current Vimshottari period",
+      "fBirthDate": "Local birth date",
+      "fPlaceZone": "Birthplace and time zone",
+      "fRuler": "Weekday ruler",
+      "fRatna": "Traditional Ratna",
+      "fBirthTime": "Birth time",
+      "fNotUsed": "Not used (unknown)",
+      "convAmanta": "Amanta months · Vikram Samvat (Chaitradi) · Lahiri sidereal",
+      "convAmantaNote": "Months run new moon to new moon and the year begins at Chaitra Shukla Pratipada (the Drik / Maharashtra-South convention). The Purnimanta month name is shown beside it.",
+      "convPurnimanta": "Purnimanta months · Vikram Samvat (Chaitradi) · Lahiri sidereal",
+      "convPurnimantaNote": "Months run full moon to full moon and the year begins at Chaitra Shukla Pratipada. The Purnimanta month is shown as the month."
+    },
+    "limb": {
+      "tithi": "tithi",
+      "nakshatra": "nakshatra",
+      "pada": "nakshatra pada",
+      "moonSign": "Moon sign",
+      "yoga": "yoga",
+      "karana": "karana"
     }
   }
 }

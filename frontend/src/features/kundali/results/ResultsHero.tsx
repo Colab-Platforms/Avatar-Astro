@@ -46,33 +46,32 @@ export default function ResultsHero({ name, zodiac, lifePath, dob, time, place, 
       : t("birthChart.hero.surya", { rashi: rashiName.toUpperCase() });
 
   return (
-    <div className="r-sec bcp-hero">
+    <div className="r-sec bc-card bc-hero">
       <div>
-        <div style={{ color: "#805B58", fontWeight: 700, fontSize: 14, letterSpacing: "0.15em", marginBottom: 12 }}>
+        <div className="bc-eyebrow">
           {t("birthChart.hero.eyebrow", { feature: FEATURES.birthChart.name.toUpperCase() })}
         </div>
         <h1
           style={{
-            fontFamily: "'DM Sans', system-ui, sans-serif",
-            fontSize: "clamp(30px,5vw,52px)",
+            fontFamily: "Cinzel, Georgia, serif",
+            fontSize: "clamp(28px,4.4vw,44px)",
             color: "#45232a",
-            fontWeight: 700,
-            textTransform: "uppercase",
-            letterSpacing: "0.04em",
-            marginBottom: 16,
-            lineHeight: 1.1,
+            fontWeight: 600,
+            letterSpacing: "0.01em",
+            marginBottom: 12,
+            lineHeight: 1.08,
             wordBreak: "break-word",
           }}
         >
           {name}
         </h1>
-        <div style={{ color: "#54202e", fontWeight: 700, fontSize: 18, marginBottom: 20 }}>
+        <div style={{ color: "#54202e", fontWeight: 600, fontSize: 17, marginBottom: 14 }}>
           {rashiLine} &nbsp;•&nbsp; {t("birthChart.hero.lifePath", { n: lifePath })}
         </div>
-        <p style={{ fontSize: 18, fontStyle: "italic", lineHeight: 1.7, color: "#45232a", marginBottom: 28 }}>
+        <p style={{ fontSize: 16, fontStyle: "italic", lineHeight: 1.7, color: "#45232a", marginBottom: 20, maxWidth: "46ch" }}>
           {heroDesc}
         </p>
-        <div className="bcp-facts">
+        <div className="bc-facts">
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <div style={{ width: 44, height: 44, borderRadius: "50%", background: "rgba(84, 32, 46,0.12)", display: "flex", alignItems: "center", justifyContent: "center" }}>
               <Calendar size={20} color="#54202e" />
@@ -99,17 +98,8 @@ export default function ResultsHero({ name, zodiac, lifePath, dob, time, place, 
           </div>
         </div>
       </div>
-      <div className="bcp-hero-art">
-        <div
-          style={{
-            position: "absolute",
-            inset: "2%",
-            borderRadius: "50%",
-            background: "radial-gradient(circle,rgba(84, 32, 46,0.18),transparent 70%)",
-            filter: "blur(20px)",
-          }}
-        />
-        <img src={zodiacImg} alt={t("birthChart.hero.symbolAlt", { sign: g("rashi", zodiac) })} style={{ position: "relative" }} />
+      <div className="bc-hero-art">
+        <img src={zodiacImg} alt={t("birthChart.hero.symbolAlt", { sign: g("rashi", zodiac) })} />
       </div>
     </div>
   );

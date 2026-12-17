@@ -184,7 +184,7 @@ export const ScrollytellingHero = () => {
               textShadow: "0 0 24px rgba(255,200,80,0.5)",
             }}
           >
-            ✦ Click a planet to discover today's cosmic influence ✦
+            Click a planet to discover today's cosmic influence 
           </p>
           <div className="flex flex-col items-center gap-2">
             <span className="text-xs text-muted-foreground font-display tracking-widest uppercase">

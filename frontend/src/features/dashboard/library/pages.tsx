@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { BackLink } from "@/components/BackPill";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, BookOpenText, CalendarHeart, Clock, Compass, MessageCircleHeart, PackageOpen, ScrollText, ShieldCheck, Sparkles, Sun, Trash2 } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Bookmark, BookOpenText, CalendarHeart, Clock, Compass, MessageCircleHeart, PackageOpen, ScrollText, ShieldCheck, Sparkles, Sun, Trash2 } from "lucide-react";
 import { useAuthStore } from "@/store/authStore";
 import { useFeatureFlags } from "@/lib/featureFlags";
 import { isAdminUser } from "@/features/admin/utils/roles";
@@ -250,7 +251,7 @@ export function ReadingDetail() {
   const save = useToggleSave();
   const del = useDeleteReading();
   const [confirm, setConfirm] = useState(false);
-  const back = <Link to="/dashboard/readings" className="mb-5 inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-[#7A2E0A] hover:underline"><ArrowLeft className="h-4 w-4" aria-hidden="true" />My Readings</Link>;
+  const back = <BackLink to="/dashboard/readings" label="My Readings" className="mb-5" />;
   if (q.isLoading) return <>{back}<Loading /></>;
   if (q.error || !q.data) return <>{back}<ErrorBox error={q.error} /></>;
   const r = q.data;
@@ -384,7 +385,7 @@ export function ConversationDetail() {
   const q = useConversation(id);
   const del = useDeleteConversation();
   const [confirm, setConfirm] = useState(false);
-  const back = <Link to="/dashboard/conversations" className="mb-5 inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-[#7A2E0A] hover:underline"><ArrowLeft className="h-4 w-4" aria-hidden="true" />My Conversations</Link>;
+  const back = <BackLink to="/dashboard/conversations" label="My Conversations" className="mb-5" />;
   if (q.isLoading) return <>{back}<Loading /></>;
   if (q.error || !q.data) return <>{back}<ErrorBox error={q.error} /></>;
   const c = q.data;

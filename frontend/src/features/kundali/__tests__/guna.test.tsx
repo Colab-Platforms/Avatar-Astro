@@ -64,32 +64,43 @@ describe("GunaMilanPanel", () => {
   };
   beforeEach(() => vi.restoreAllMocks());
 
-  it("makes no request and shows no score when birth time and place are missing, and offers a way back to enter them", () => {
-    const spy = vi.spyOn(kundaliApi, "match");
+  const partial = {
+    mode: "partial" as const,
+    a: { timeGiven: false, placeGiven: false, moonSigns: ["Leo", "Virgo"], nakshatras: ["Magha"], venusSign: "Taurus", chart: null, mangal: null },
+    b: { timeGiven: false, placeGiven: false, moonSigns: ["Scorpio"], nakshatras: ["Anuradha"], venusSign: null, chart: null, mangal: null },
+    total: { min: 14, max: 23, of: 36 as const },
+    kootas: kootas.map((k) => ({ koota: k.koota, max: k.max, low: 0, high: k.max })),
+    doshas: [{ name: "Nadi Dosha" as const, status: "uncertain" as const }, { name: "Bhakoot Dosha" as const, status: "absent" as const }],
+    mangalVerdict: null,
+    limitations: ["First person: birth time and birthplace were not given."],
+  };
+
+  it("sends a missing time and place as missing, never with a default, and shows a range with its limits", async () => {
+    const spy = vi.spyOn(kundaliApi, "match").mockResolvedValue(partial);
     const back = vi.fn();
     render(<GunaMilanPanel people={mk()} onAddDetails={back} />);
-    expect(screen.getByTestId("guna-needs-details")).toHaveTextContent(/birth time and birth place of both people/);
+    expect(await screen.findByTestId("partial-reading")).toBeInTheDocument();
+    for (const sent of spy.mock.calls[0]) expect(sent).toMatchObject({ timeOfBirth: null, timeUnknown: true, place: null });
+    expect(screen.getByTestId("cr-summary")).toHaveTextContent(/between 14 and 23 out of 36/);
+    expect(screen.getByTestId("partial-notice")).toHaveTextContent(/not a full-precision reading/);
+    expect(screen.getByTestId("cr-profile-2")).toHaveTextContent(/Moon could be in Leo \(Simha Rashi\) or Virgo/); // Ravi: two possible Moon signs
+    expect(screen.getByTestId("cr-profile-1")).toHaveTextContent(/Moon in Scorpio/);      // Asha: certain even without a time
+    expect(screen.getByTestId("cr-strengths")).toHaveTextContent(/Needs birth details/);
+    expect(screen.getByTestId("vedic-details")).toHaveTextContent(/Depends on the missing birth details/);
+    expect(screen.getByTestId("vedic-details")).toHaveTextContent(/No birth chart/);
+    expect(screen.getByTestId("guna-table").querySelectorAll("tbody tr")).toHaveLength(8);
+    expect(document.body.textContent).not.toMatch(/unknown/i);
+    expect(document.body.textContent!.match(/\d+(–\d+)?%/g)).toEqual(["39–64%"]); // 14–23 of 36 Guna points, still a range
     fireEvent.click(screen.getByRole("button", { name: /add birth time and place/i }));
     expect(back).toHaveBeenCalled();
-    expect(spy).not.toHaveBeenCalled();
-    expect(screen.queryByTestId("guna-result")).toBeNull();
   });
 
-  it("a time without a place (or a place without a time) never triggers a calculation or a score", () => {
-    const spy = vi.spyOn(kundaliApi, "match");
-    const { unmount } = render(<GunaMilanPanel people={mk([{ time: "10:30", place }, { time: "18:15", place: null }])} onAddDetails={() => {}} />);
-    expect(screen.queryByTestId("guna-result")).toBeNull();
-    unmount();
-    render(<GunaMilanPanel people={mk([{ time: "10:30", place }, { time: "", place }])} onAddDetails={() => {}} />);
-    expect(screen.queryByTestId("guna-result")).toBeNull();
-    expect(screen.queryByText(/\/ 36 Guna/)).toBeNull();
-    expect(spy).not.toHaveBeenCalled();
-  });
-
-  it("needs both people: one person's details alone does not trigger a calculation", () => {
-    const spy = vi.spyOn(kundaliApi, "match");
-    render(<GunaMilanPanel people={mk([{ time: "10:30", place }, {}])} onAddDetails={() => {}} />);
-    expect(spy).not.toHaveBeenCalled();
+  it("sends the complete person in full and the partial one as entered", async () => {
+    const spy = vi.spyOn(kundaliApi, "match").mockResolvedValue(partial);
+    render(<GunaMilanPanel people={mk([{ time: "18:15", place }, { time: "10:30", place: null }])} onAddDetails={() => {}} />);
+    await screen.findByTestId("partial-reading");
+    expect(spy.mock.calls[0][0]).toMatchObject({ dateOfBirth: "1991-11-22", timeOfBirth: "10:30", place: null }); // Ravi (male) first
+    expect(spy.mock.calls[0][1]).toMatchObject({ timeOfBirth: "18:15", timeUnknown: false, place: { timezone: "Asia/Kolkata" } });
   });
 
   it("shows an unavailable state with retry, not a score, when the calculation fails", async () => {

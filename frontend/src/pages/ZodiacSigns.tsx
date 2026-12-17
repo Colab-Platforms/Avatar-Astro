@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { motion } from "framer-motion";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, Check } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -23,7 +24,22 @@ const ZodiacSigns = () => {
   const z = useZodiacText();
   const [params, setParams] = useSearchParams();
   const sign = useMemo(() => findRashi(params.get("rashi") ?? "") ?? zodiacSigns[0], [params]);
-  const select = (key: string) => setParams((p) => { const q = new URLSearchParams(p); q.set("rashi", key); return q; }, { replace: true });
+  // Auto mode, as before: the Rashis step on by themselves every 2.5 s; a click pauses it and it resumes after 10 s of no activity.
+  const [auto, setAuto] = useState(true);
+  const idx = zodiacSigns.findIndex((x) => x.name === sign.name);
+  const go = (key: string) => setParams((p) => { const q = new URLSearchParams(p); q.set("rashi", key); return q; }, { replace: true });
+  useEffect(() => {
+    if (!auto) return;
+    const id = window.setTimeout(() => go(zodiacSigns[(idx + 1) % zodiacSigns.length].rashi), 2500);
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auto, idx]);
+  useEffect(() => {
+    if (auto) return;
+    const id = window.setTimeout(() => setAuto(true), 10000);
+    return () => window.clearTimeout(id);
+  }, [auto, idx]);
+  const select = (key: string) => { setAuto(false); go(key); };
 
   return (
     <div className="relative z-10 min-h-screen pb-12 pt-24 md:pt-28" data-testid="daily-horoscope-page">
@@ -37,14 +53,16 @@ const ZodiacSigns = () => {
 
         {/* B. Selected Rashi + Daily Streak */}
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]" data-testid="landing-top">
-          <RashiProfileCard
-            sign={sign}
-            action={
-              <Link to={rashiPath(sign)} data-testid="read-full-profile" className="inline-flex min-h-[48px] items-center gap-2 rounded-lg bg-[#54202e] px-6 text-sm font-semibold text-[#FCEAE1] hover:bg-[#722E40] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B96F58]">
-                {t("zodiac.page.readFullProfile")} <ArrowRight className="h-4 w-4" aria-hidden />
-              </Link>
-            }
-          />
+            <motion.div key={sign.name} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.35 }}>
+              <RashiProfileCard
+                sign={sign}
+                action={
+                  <Link to={rashiPath(sign)} data-testid="read-full-profile" className="inline-flex min-h-[48px] items-center gap-2 rounded-lg bg-[#54202e] px-6 text-sm font-semibold text-[#FCEAE1] hover:bg-[#722E40] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B96F58]">
+                    {t("zodiac.page.readFullProfile")} <ArrowRight className="h-4 w-4" aria-hidden />
+                  </Link>
+                }
+              />
+            </motion.div>
           <HoroscopeStreakPanel />
         </div>
 

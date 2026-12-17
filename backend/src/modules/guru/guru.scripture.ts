@@ -97,9 +97,19 @@ export function wantsCalendar(question: string): boolean {
   return /\b(tithi|nakshatra|panchang|panchangam|paksha|yoga today|karana|ekadashi|amavasya|purnima|pournami|poornima|festival|muhurat|muhurta|auspicious|shubh|subh|aaj ka din|today'?s (date|day|calendar)|hindu calendar|hindu date|which day is today|what day is today)\b/i.test(question);
 }
 
+export interface Teaching {
+  key?: string;
+  book: string;
+  meaning: string;
+}
+
 export interface Grounding {
   verses: VerifiedVerse[];
+  /** Passages from other published books. They are named by book only, never by number. */
+  teachings?: Teaching[];
   story: BhagavataStory | null;
+  /** The relevance check found no passage that speaks directly to the question. */
+  loose?: boolean;
   /** Only set when the user asked about the calendar. */
   calendar: TodayCalendar | null;
   calendarAsked: boolean;
@@ -122,7 +132,18 @@ export function groundingPrompt(g: Grounding): string {
     parts.push(
       `Verified Bhagavad Gita verse${g.verses.length > 1 ? "s" : ""} you may use (references and meanings are checked; do not change them):\n` +
         g.verses.map((v) => `- Bhagavad Gita, ${v.reference}: ${v.meaning} (${v.context})`).join("\n") +
-        `\nUse only those that really fit the question; one is often enough. For each you use, write its full reference in the reply language (Bhagavad Gita, chapter number and verse number, in words), never the short form such as 6.5, and explain it in simple words.`,
+        `\nThe first one is the closest to their question: use it as the main one, and another only as support. Use only those that really fit; one is often enough. For each you use, write its full reference in the reply language (Bhagavad Gita, then the words for chapter and verse, each with its number in digits), never the short form such as 6.5 and never a number spelled out in words, and explain it in simple words.`,
+    );
+  }
+  if (g.loose) {
+    parts.push(
+      `No passage in our books speaks directly to this question. Do not assign it a verse, and do not say any book or "the Gita" answers it. Answer in your own words; if they ask what scripture says, tell them honestly that you do not have a passage directly about it.` +
+        (g.teachings?.length ? ` These are only loosely related; mention an idea only as a related thought, or ignore them:\n${g.teachings.map((t) => `- ${t.meaning}`).join("\n")}` : ""),
+    );
+  } else if (g.teachings?.length) {
+    parts.push(
+      `Teachings from other books you may use (checked). You may name the book, but never give a chapter, verse or sutra number for these:\n` +
+        g.teachings.map((t) => `- ${t.book}: ${t.meaning}`).join("\n"),
     );
   }
   if (g.story) {
@@ -139,7 +160,12 @@ export function groundingPrompt(g: Grounding): string {
   }
   // The base prompt already forbids invented verses and calendar facts; this block only says what was supplied.
   if (!parts.length) return "";
-  parts.push(`These are optional. Use at most one, only if it directly answers their latest message; otherwise ignore them.`);
+  if (!g.loose && (g.verses.length || g.teachings?.length)) {
+    parts.push(
+      `When a teaching above fits their latest message, build your advice on it: say its idea in your own simple words, applied to their situation. Naming the book or verse is not needed every time. If none fits, ignore them all and never stretch one to fit. Say a verse or book says only what its text above says; keep your own advice clearly yours.`,
+    );
+  }
+  if (g.story || g.calendarAsked) parts.push(`The story and calendar facts are optional: use them only if they directly answer their latest message.`);
   return parts.join("\n\n");
 }
 
@@ -226,4 +252,27 @@ export function expandShortReferences(text: string, allowed: string[], language:
   return text
     .replace(/\(\s*(?:(?:Bhagavad\s+Gita|Gita|BG)[\s,]*)?(\d{1,2})\s*[.:]\s*(\d{1,3})\s*\)/gi, (m, c, v) => (ok.has(`${c}.${v}`) ? `(${full(c, v)})` : m))
     .replace(/\b(?:Bhagavad\s+Gita|Gita|BG)[\s,]+(\d{1,2})\s*[.:]\s*(\d{1,3})\b/gi, (m, c, v) => (ok.has(`${c}.${v}`) ? full(c, v) : m));
+}
+
+/** Verses the person asks for by number, as "chapter.verse", in any reply language. The last one mentioned comes first. */
+export function askedReferences(input: string): string[] {
+  const text = toAsciiDigits(input);
+  const chapter = `(?:${CHAPTER_WORDS}|ch\\.)`;
+  const verse = `(?:${VERSE_WORDS}|shlok|slok)`;
+  // "अध्याय 6 का श्लोक 5", "chapter 2, verse 47", "verse 47 of chapter 2", "2nd chapter 47th verse".
+  const gap = "[\\s,;:.\\-–]*(?:(?:का|के|की|ka|ke|ki|of|and|in|में|चा|ના|ની|নং)\\s+)?";
+  const nth = "(?:st|nd|rd|th)?";
+  const found: [number, string][] = [];
+  const add = (pattern: string, c: number, v: number) => {
+    for (const m of text.matchAll(new RegExp(pattern, "giu"))) found.push([m.index ?? 0, `${Number(m[c])}.${Number(m[v])}`]);
+  };
+  add(`${chapter}\\s*(\\d{1,2})${gap}${verse}\\s*(\\d{1,3})`, 1, 2);
+  add(`${verse}\\s*(\\d{1,3})${gap}${chapter}\\s*(\\d{1,2})`, 2, 1);
+  add(`(\\d{1,2})${nth}\\s+${chapter}${gap}(\\d{1,3})${nth}\\s+${verse}`, 1, 2);
+  // A bare "2.47" counts only just after the word Gita, so "6.5 hours" is never read as a verse.
+  for (const m of text.matchAll(/(\d{1,2})\s*[.:]\s*(\d{1,3})(?!\d)/g)) {
+    const before = text.slice(Math.max(0, (m.index ?? 0) - 30), m.index ?? 0);
+    if (/gita|geeta|\bbg\b|गीता|கீதை|గీత|ગીતા|গীতা|ಗೀತೆ|ഗീത|ਗੀਤਾ/i.test(before)) found.push([m.index ?? 0, `${Number(m[1])}.${Number(m[2])}`]);
+  }
+  return [...new Set(found.sort((a, b) => b[0] - a[0]).map((x) => x[1]))].slice(0, 3);
 }

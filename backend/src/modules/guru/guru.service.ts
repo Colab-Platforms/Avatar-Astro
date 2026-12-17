@@ -30,6 +30,7 @@ import {
   type GuruTurn,
 } from "./guru.request.js";
 import type { TodayCalendar } from "./guru.calendar.js";
+import { judgeMessages, parseJudged, type Judged } from "./guru.relevance.js";
 
 export type ChatMessage = {
   role: "system" | "user" | "assistant";
@@ -45,6 +46,8 @@ export interface KbHit {
   citation: string | null;
   meaning: string;
   note: string | null;
+  /** The book's own words, when it was imported from a book. */
+  translation?: string | null;
 }
 
 /** Everything the reply needs from outside: injected, so the logic is tested without a database or a provider. */
@@ -55,7 +58,11 @@ export interface GuruDeps {
     types: string[];
     factKeys?: string[];
     limit: number;
+    /** The most passages one book may supply; the search default when not given. */
+    perBook?: number;
   }) => Promise<KbHit[]>;
+  /** One model call that rates how directly candidate passages answer. Without it, search order is used. */
+  judge?: (messages: ChatMessage[]) => Promise<string>;
   /** The user's chart, calculated from their saved birth details. Only called when they switched it on. */
   chart: () => Promise<GuruChart | null>;
   calendar: () => Promise<TodayCalendar | null>;
@@ -72,12 +79,18 @@ export type GuruOutcome =
       code: "WRONG_LANGUAGE" | "UNREADABLE" | "UNVERIFIED" | "UNAVAILABLE";
     };
 
+/** Any common spelling of the title, so "Bhagvad Gita Book" is still cited by verse number. */
+const GITA_CITATION = /(?:bhagavad|bhagvad|bhagwad|bhagavat)[\s-]*(?:g[iī]ta|geeta)[^,]*,\s*(chapter (\d+), verse (\d+))/i;
+/** How many candidates the relevance check reads. */
+export const CANDIDATES = 20;
+
 /** Prefers published knowledge base verses and stories over the built-in lists; unchanged when nothing is published or search fails. */
 export async function withKnowledge(
   question: string,
   lang: string,
   base: Grounding,
   search: GuruDeps["search"],
+  judge?: GuruDeps["judge"],
 ): Promise<Grounding> {
   let hits: KbHit[];
   try {
@@ -85,18 +98,33 @@ export async function withKnowledge(
       query: question,
       lang,
       types: ["PASSAGE", "STORY"],
-      limit: 5,
+      limit: judge ? CANDIDATES : 5,
+      ...(judge ? { perBook: CANDIDATES } : {}),
     });
   } catch {
     return base;
   }
+  const passages = hits.filter((h) => h.type === "PASSAGE");
+  let judged: Judged | null = null;
+  if (judge && passages.length) {
+    // A failed or unreadable check leaves the search order as it is.
+    judged = await judge(judgeMessages(question, passages))
+      .then((raw) => parseJudged(raw, passages.map((h) => h.key)))
+      .catch(() => null);
+  }
+  const loose = !!judged && !judged.direct.length;
+  const byKey = new Map(passages.map((h) => [h.key, h]));
+  // Direct passages first, with at most one nearby one as support. Nearby ones alone are never presented as the answer.
+  const chosen = judged
+    ? (loose ? judged.related.slice(0, 2) : [...judged.direct, ...judged.related.slice(0, 1)]).map((k) => byKey.get(k)!)
+    : passages;
   const verses: VerifiedVerse[] = [];
-  for (const h of hits) {
+  const teachings: { key: string; book: string; meaning: string }[] = [];
+  for (const h of chosen) {
     // Only Gita verses: the reply checker recognises their "chapter.verse" references.
-    const m =
-      h.type === "PASSAGE"
-        ? /bhagavad gita, (chapter (\d+), verse (\d+))/i.exec(h.citation ?? "")
-        : null;
+    const m = loose ? null : GITA_CITATION.exec(h.citation ?? "");
+    // The same verse can be stored twice (an early draft and the whole book).
+    if (m && verses.some((v) => v.key === `${m[2]}.${m[3]}`)) continue;
     if (m && verses.length < MAX_VERSES)
       verses.push({
         id: h.key,
@@ -106,11 +134,16 @@ export async function withKnowledge(
         context: h.note ?? "",
         themes: [],
       });
+    else if (!m && h.citation && teachings.length < 2)
+      teachings.push({ key: h.key, book: h.citation.split(",")[0], meaning: h.meaning });
   }
   const story = hits.find((h) => h.type === "STORY");
   return {
     ...base,
-    verses: verses.length ? verses : base.verses,
+    // Another book may answer better than the built-in Gita list, which is only a fallback.
+    verses: verses.length ? verses : teachings.length || judged ? [] : base.verses,
+    ...(loose ? { loose: true } : {}),
+    ...(teachings.length ? { teachings } : {}),
     story: story
       ? {
           id: story.key,
@@ -270,6 +303,7 @@ export async function answerGuru(
       req.language,
       buildGrounding(searchQuery, calendar, asksCalendar),
       deps.search,
+      deps.judge,
     ),
     chartBlock(req, deps, searchQuery),
   ]);
@@ -287,6 +321,7 @@ export async function answerGuru(
   const basis: GuruBasis = {
     sources: [
       ...(grounding.verses.length ? ["Verified Bhagavad Gita verses"] : []),
+      ...(grounding.teachings ?? []).map((t) => t.book),
       ...(grounding.story ? ["Traditional Bhagavata story"] : []),
       ...(grounding.calendar ? ["Calculated Hindu calendar (Panchang)"] : []),
       ...(chartInfo.facts.length
@@ -303,6 +338,7 @@ export async function answerGuru(
         }
       : {}),
     chartFacts: chartInfo.facts.map((f) => f.text),
+    keys: [...grounding.verses.map((v) => v.id), ...(grounding.teachings ?? []).flatMap((t) => (t.key ? [t.key] : []))],
   };
 
   const once = async (retryNote: string): Promise<GuruOutcome> => {

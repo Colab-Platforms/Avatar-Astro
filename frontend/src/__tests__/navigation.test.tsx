@@ -91,12 +91,24 @@ describe("navbar visibility", () => {
   });
 });
 
-// The floating Back button has been removed from every page (the browser's own back and the navbar remain).
+// Every feature page has the Back button; only the full-screen chat has its own instead.
+const BACK_ROUTES = FEATURE_ROUTES.filter((r) => r !== "/inner-voice/chat");
+
 describe("Back button", () => {
-  it.each(FEATURE_ROUTES.filter((r) => r !== "/inner-voice/chat"))("is not shown on %s", async (route) => {
-    mount(["/", "/blog"], 1);
+  it.each(BACK_ROUTES)("returns to the actual previous page from %s", async (route) => {
+    mount(["/", "/blog"], 1); // arrived from /blog, not the homepage
     await go(route);
-    expect(screen.queryByRole("button", { name: /go back to previous page/i })).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: /^back$/i }, { timeout: 5000 }));
+    await settle();
+    expect(path).toBe("/blog");
+  });
+
+  it.each(BACK_ROUTES)("uses the feature's parent when %s is opened directly", async (route) => {
+    mount([route]);
+    await settle();
+    fireEvent.click(await screen.findByRole("button", { name: /^back$/i }, { timeout: 5000 }));
+    await settle();
+    expect(path).toBe(getFallback(route));
   });
 
   it("falls back to the right parent for nested pages and never loops", () => {

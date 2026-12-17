@@ -102,6 +102,37 @@ export async function createRechargeOrder(userId: string, amountPaise: number) {
   };
 }
 
+/** The fixed price of the Vimshottari Dasha unlock: Rs 49, in paise. Never taken from the client. */
+export const DASHA_PRICE_PAISE = 4900;
+
+/**
+ * Creates (or re-uses) the Rs 49 order for one birth profile. An unpaid CREATED order of the same user, profile and
+ * price is returned again, so retries and double clicks never pile up orders or charges.
+ */
+export async function createDashaOrder(userId: string, profileKey: string) {
+  const { provider } = assertPaymentsAvailable();
+  const active = provider === "MOCK" ? mockPaymentProvider : getPaymentProvider();
+
+  const existing = await prisma.paymentOrder.findFirst({
+    where: { userId, purpose: "DASHA_REPORT", purposeRef: profileKey, status: "CREATED", amountPaise: DASHA_PRICE_PAISE, providerOrderId: { not: null } },
+    orderBy: { createdAt: "desc" },
+  });
+  if (existing && Date.now() - existing.createdAt.getTime() < 30 * 60_000) {
+    return { order: existing, keyId: active.getPublishableKey(), reused: true };
+  }
+
+  const order = await prisma.paymentOrder.create({
+    data: { userId, amountPaise: DASHA_PRICE_PAISE, provider, status: "CREATED", purpose: "DASHA_REPORT", purposeRef: profileKey },
+  });
+  const res = await active.createOrder({
+    amountPaise: DASHA_PRICE_PAISE,
+    receipt: order.id,
+    notes: { internalOrderId: order.id, userId, purpose: "DASHA_REPORT" },
+  });
+  const updated = await prisma.paymentOrder.update({ where: { id: order.id }, data: { providerOrderId: res.providerOrderId } });
+  return { order: updated, keyId: active.getPublishableKey(), reused: false };
+}
+
 export interface CreditOrderResult {
   order: PaymentOrder;
   balancePaise: number;
@@ -143,6 +174,8 @@ export async function creditOrderOnce(
         status,
         provider_order_id AS "providerOrderId",
         provider_payment_id AS "providerPaymentId",
+        purpose,
+        purpose_ref AS "purposeRef",
         created_at AS "createdAt",
         completed_at AS "completedAt"
       FROM payment_orders
@@ -202,6 +235,21 @@ export async function creditOrderOnce(
           : {}),
       },
     });
+
+    // 3b. A Dasha unlock never touches the wallet: the verified payment creates the entitlement instead.
+    // ON CONFLICT DO NOTHING on both unique keys (payment order, user+profile) keeps this idempotent and race-safe.
+    if (order.purpose === "DASHA_REPORT") {
+      if (!order.purposeRef) throw new ApiError("Order is missing its report reference", STATUS_CODES.SERVER_ERROR);
+      const entId = "dse_" + crypto.randomUUID().replace(/-/g, "");
+      await tx.$executeRaw`
+        INSERT INTO dasha_entitlements (id, user_id, profile_key, payment_order_id, created_at)
+        VALUES (${entId}, ${order.userId}, ${order.purposeRef}, ${order.id}, NOW())
+        ON CONFLICT DO NOTHING
+      `;
+      await recordWebhookEventIfPresent();
+      const existing = await tx.wallet.findUnique({ where: { userId: order.userId } });
+      return { order: updatedOrder, balancePaise: existing?.balancePaise ?? 0, alreadyCredited: false };
+    }
 
     // 4. Credit wallet into PURCHASED bucket with idempotency key
     const wallet = await getOrCreateWallet(order.userId, tx);
