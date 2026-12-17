@@ -424,7 +424,8 @@
       "removeCompare": "Remove {{number}} from comparison",
       "compareNumber": "Compare {{number}}",
       "added": "Added",
-      "compare": "Compare"
+      "compare": "Compare",
+      "details": "Details"
     },
     "source": {
       "Your preferred number": "Your preferred number",
@@ -1658,10 +1659,10 @@
       "heading2": "Life Path Profile",
       "intro": "Enter your birth details to see your Janma Rashi (Chandra Rashi), Surya Rashi, Nakshatra and Panchang.",
       "firstName": "First Name *",
-      "firstNamePh": "e.g. Luna",
+      "firstNamePh": "e.g. Aarav",
       "lastName": "Last Name",
       "optional": "(Optional)",
-      "lastNamePh": "e.g. Starlight",
+      "lastNamePh": "e.g. Sharma",
       "day": "Day *",
       "month": "Month *",
       "year": "Year *",
@@ -1775,6 +1776,24 @@
         },
         "after": {
           "0": "Read these as traditional descriptions for reflection. Nothing here can tell you what will happen."
+        }
+      },
+      "eyebrow": "The Wisdom of Vedic Astrology",
+      "heading": "Understanding Your Janma Kundali",
+      "intro": "Your Janma Kundali is a map of the sky at the moment you were born. It shows where the Moon, Sun and planets stood, and Vedic astrology reads that map for reflection and self-understanding.",
+      "cardsLabel": "Key parts of a Janma Kundali",
+      "cards": {
+        "rashi": {
+          "title": "Janma Rashi",
+          "text": "The zodiac sign the Moon was in at your birth. In Indian astrology it is the main sign used to describe the mind and temperament."
+        },
+        "nakshatra": {
+          "title": "Nakshatra",
+          "text": "The lunar mansion the Moon was in: one of 27 divisions of the sky, each split into four padas."
+        },
+        "planets": {
+          "title": "Planetary Positions",
+          "text": "Where the Sun, Moon and planets stood in the signs and houses at your birth, when you give an exact birth time."
         }
       }
     },
@@ -3634,7 +3653,18 @@
       "play": "Play audio",
       "progress": "Audio progress",
       "speed": "Playback speed",
-      "playFailed": "The audio could not be played. Please try again."
+      "playFailed": "The audio could not be played. Please try again.",
+      "guideTitle": "Listen to this guide",
+      "guideHint": "Hear this explained in your language.",
+      "guideChecking": "Preparing the audio guide…",
+      "buffering": "Loading audio…",
+      "nowPlaying": "Playing in {{language}}",
+      "guideUnavailable": "The audio guide in {{language}} is not available yet. You can read the guide below in the meantime.",
+      "guideCheckFailed": "We couldn't load the audio guide right now. Please check your connection and try again.",
+      "guidePlayFailed": "We couldn't play this audio. Please try again.",
+      "volume": "Volume",
+      "mute": "Mute",
+      "unmute": "Unmute"
     }
   },
   "panchangText": {

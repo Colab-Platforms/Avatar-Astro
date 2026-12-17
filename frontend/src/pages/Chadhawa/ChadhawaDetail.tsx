@@ -207,7 +207,7 @@ const ChadhawaDetail = () => {
 
   return (
     <DevotionLayout>
-    <div className="pt-24 pb-32 lg:pb-16 relative z-10">
+    <div className="page-top pb-32 lg:pb-8 relative z-10">
 
       {/* ── Breadcrumb ────────────────────────────────────────────────────── */}
       <div className="border-b border-border/20">

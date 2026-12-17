@@ -1,5 +1,7 @@
 import { useTranslation } from "react-i18next";
-import EducationSection, { EducationBlock } from "@/components/EducationSection";
+import { Moon, Orbit, Sparkles } from "lucide-react";
+import type { EducationBlock } from "@/components/EducationSection";
+import AstrologyGuideSection from "@/components/astrology/guide/AstrologyGuideSection";
 import { FEATURES } from "@/data/featureCatalog";
 import { FEATURE_FAQS } from "@/data/featureFaqs";
 
@@ -70,5 +72,28 @@ export default function BirthChartEducation() {
     list: b.list?.map((p, j) => tx(`birthChart.education.b${i}.list.${j}`, p as string)),
     after: b.after?.map((p, j) => tx(`birthChart.education.b${i}.after.${j}`, p)),
   }));
-  return <EducationSection audioToolSlug={FEATURES.birthChart.id} idPrefix="birthchart" title={tx("birthChart.education.title", "About Janma Kundali")} blocks={translated} faqs={faqs} disclaimer={tx("birthChart.education.disclaimer", DISCLAIMER)} />;
+  const cards = [
+    { id: "rashi", icon: Moon, title: tx("birthChart.education.cards.rashi.title", "Janma Rashi"), text: tx("birthChart.education.cards.rashi.text", "The zodiac sign the Moon was in at your birth. In Indian astrology it is the main sign used to describe the mind and temperament.") },
+    { id: "nakshatra", icon: Sparkles, title: tx("birthChart.education.cards.nakshatra.title", "Nakshatra"), text: tx("birthChart.education.cards.nakshatra.text", "The lunar mansion the Moon was in: one of 27 divisions of the sky, each split into four padas.") },
+    { id: "planets", icon: Orbit, title: tx("birthChart.education.cards.planets.title", "Planetary Positions"), text: tx("birthChart.education.cards.planets.text", "Where the Sun, Moon and planets stood in the signs and houses at your birth, when you give an exact birth time.") },
+  ];
+  return (
+    <AstrologyGuideSection
+      idPrefix="birthchart"
+      eyebrow={tx("birthChart.education.eyebrow", "The Wisdom of Vedic Astrology")}
+      heading={tx("birthChart.education.heading", "Understanding Your Janma Kundali")}
+      intro={tx("birthChart.education.intro", "Your Janma Kundali is a map of the sky at the moment you were born. It shows where the Moon, Sun and planets stood, and Vedic astrology reads that map for reflection and self-understanding.")}
+      cardsLabel={tx("birthChart.education.cardsLabel", "Key parts of a Janma Kundali")}
+      cards={cards}
+      audioToolSlug={FEATURES.birthChart.id}
+      blocks={translated}
+      faqs={faqs}
+      faqHeading={t("gunaText.faq.heading")}
+      faqText={(f) => ({
+        question: f.id ? t(`${f.id}.question`, { defaultValue: f.question }) : f.question,
+        answer: f.id ? t(`${f.id}.answer`, { defaultValue: f.answer }) : f.answer,
+      })}
+      disclaimer={tx("birthChart.education.disclaimer", DISCLAIMER)}
+    />
+  );
 }

@@ -611,7 +611,8 @@
       "removeCompare": "{{number}} ਨੂੰ ਤੁਲਨਾ ਵਿੱਚੋਂ ਹਟਾਓ",
       "compareNumber": "{{number}} ਦੀ ਤੁਲਨਾ ਕਰੋ",
       "added": "ਸ਼ਾਮਲ ਕੀਤਾ",
-      "compare": "ਤੁਲਨਾ ਕਰੋ"
+      "compare": "ਤੁਲਨਾ ਕਰੋ",
+      "details": "ਵੇਰਵੇ"
     },
     "source": {
       "Your preferred number": "ਤੁਹਾਡਾ ਪਸੰਦੀਦਾ ਨੰਬਰ",

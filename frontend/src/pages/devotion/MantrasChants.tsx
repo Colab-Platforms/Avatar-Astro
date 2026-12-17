@@ -68,7 +68,7 @@ export default function MantrasChantsPage() {
 
   return (
     <DevotionLayout>
-      <div className="relative z-10 mx-auto w-full max-w-[1500px] px-3 pb-12 pt-28 sm:px-6 sm:pt-24 lg:w-[90%] lg:px-0">
+      <div className="relative z-10 mx-auto w-full max-w-[1500px] px-3 page-top pb-8 sm:px-6 lg:w-[90%] lg:px-0">
         <div className="mx-auto mb-5 max-w-2xl text-center">
           <span className="mb-2 inline-block font-home-sans text-[0.75rem] font-bold uppercase tracking-[0.2em] text-home-gerua">{t("mantras.eyebrow")}</span>
           <h1 className="hl-serif t-h1 mb-3 text-home-ink">{t("mantras.title")}</h1>
