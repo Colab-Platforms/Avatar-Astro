@@ -35,7 +35,7 @@ export default function BecomeAstrologerPage() {
       : `View application (${STATUS_LABELS[application.status]})`;
 
   return (
-    <section className="mx-auto w-full max-w-5xl px-4 pb-16 pt-10 sm:px-6">
+    <section className="page-top mx-auto w-full max-w-5xl px-4 pb-6 sm:px-6 md:pb-8">
       <header className="rounded-2xl border border-[#54202e]/20 bg-[#FFF8F3] p-8 text-center sm:p-12">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#54202e]/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#54202e]">
           <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Join Bhagya
@@ -71,7 +71,7 @@ export default function BecomeAstrologerPage() {
         ))}
       </div>
 
-      <section className="mt-12" aria-labelledby="how-it-works-h">
+      <section className="mt-[var(--space-section)]" aria-labelledby="how-it-works-h">
         <h2 id="how-it-works-h" className="font-home-serif text-2xl font-semibold text-[#54202e]">How onboarding works</h2>
         <ol className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((step, i) => (
@@ -84,7 +84,7 @@ export default function BecomeAstrologerPage() {
         </ol>
       </section>
 
-      <section className="mt-12 grid gap-6 sm:grid-cols-2">
+      <section className="mt-[var(--space-section)] grid gap-4 sm:grid-cols-2 md:gap-6">
         <div>
           <h2 className="font-home-serif text-2xl font-semibold text-[#54202e]">Eligibility</h2>
           <ul className="mt-4 space-y-2 text-base text-[#805B58]">

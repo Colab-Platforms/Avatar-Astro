@@ -4,7 +4,7 @@
  * never from the server's or the browser's local clock.
  */
 import prisma from "@root/prisma.js";
-import { DAILY_CHAT_TIMEZONE, dailyChatSeconds } from "@/config/dailyChatLimit.js";
+import { DAILY_CHAT_TIMEZONE, dailyChatSeconds, dailyChatTimerOn } from "@/config/dailyChatLimit.js";
 
 interface Ymd {
   year: number;
@@ -129,6 +129,7 @@ async function findActiveConversationId(userId: string, since: Date): Promise<st
 
 /** Read-only: never creates a row. Opening the chat page must never start the timer. */
 export async function getDailyChatStatus(userId: string, now: Date): Promise<DailyChatSessionView> {
+  if (!dailyChatTimerOn()) return viewFromSession(null, now);
   const usageDate = currentUsageDateKey(now);
   const session = await prisma.dailyChatUsage.findUnique({
     where: { userId_usageDate: { userId, usageDate } },
@@ -146,6 +147,8 @@ export async function getDailyChatStatus(userId: string, now: Date): Promise<Dai
  * nothing here can extend a session.
  */
 export async function consumeDailyChatSession(userId: string, now: Date): Promise<DailyChatSessionView> {
+  // Timer switched off (developer machine only): always allowed, nothing stored, and the page shows no countdown.
+  if (!dailyChatTimerOn()) return viewFromSession(null, now);
   const usageDate = currentUsageDateKey(now);
   const startedAt = now;
   const expiresAt = new Date(Math.min(startedAt.getTime() + dailyChatSeconds() * 1000, nextMidnightUtc(now).getTime()));

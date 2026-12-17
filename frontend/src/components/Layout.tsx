@@ -29,7 +29,7 @@ const Layout = ({ children }: LayoutProps) => {
 
       <div className="relative z-20">
         {!chromeless && <Navbar />}
-        <main className="pt-8">
+        <main className="pt-8 pb-[clamp(24px,3.4vw,52px)]">
           {children}
         </main>
 

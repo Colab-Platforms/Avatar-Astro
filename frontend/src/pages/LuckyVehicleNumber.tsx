@@ -14,10 +14,21 @@ import { useScrollReveal } from "@/hooks/useScrollReveal";
 import "@/features/vehicleNumber/vehicle.css";
 import type { VehicleProfileResult, VehicleQuery } from "@/features/vehicleNumber/types";
 
+// The last number this visitor calculated, kept on their own device so the illustration on the landing page can show it again.
+const LAST_KEY = "bhagya.vehicle.lastNumber";
+/** Shown on the landing-page plate until the visitor has calculated a number of their own. It is a sample, not a result. */
+const EXAMPLE_PLATE = "0007";
+const readLast = () => { try { return localStorage.getItem(LAST_KEY) ?? ""; } catch { return ""; } };
+
 export default function LuckyVehicleNumber() {
   const { t } = useTranslation();
   useFeatureTitle(LUCKY_VEHICLE_FEATURE);
   const [open, setOpen] = useState(false);
+  const [plate, setPlate] = useState(readLast);
+  const onHeadline = useCallback((n: string) => {
+    setPlate(n);
+    if (n) { try { localStorage.setItem(LAST_KEY, n); } catch { /* storage unavailable: the plate simply is not remembered */ } }
+  }, []);
   const closeDialog = useCallback(() => setOpen(false), []);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -66,7 +77,7 @@ export default function LuckyVehicleNumber() {
 
   if (shown) {
     return (
-      <div ref={pageRef} className="mx-auto w-full max-w-[1360px] px-4 pb-14 pt-[72px] sm:px-6 sm:pt-24 lg:px-10">
+      <div ref={pageRef} className="mx-auto w-full max-w-[1360px] px-4 page-top pb-6 sm:px-6 lg:px-10">
         <header className="veh-fade mb-8 grid items-center gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,17rem)] md:gap-8">
           <div className="min-w-0">
             <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-[#F5DCD0] px-4 py-1.5 text-[0.78rem] font-semibold uppercase tracking-[0.14em] text-[#54202E]">
@@ -75,10 +86,10 @@ export default function LuckyVehicleNumber() {
             <h1 className="text-[clamp(1.75rem,1.15rem+2.2vw,2.8rem)] font-semibold leading-[1.15] tracking-[0.01em] text-[#54202E] [text-wrap:balance]" style={{ fontFamily: "Cinzel, Georgia, serif" }}>{title}</h1>
             <p className="mt-3 max-w-xl text-base leading-relaxed text-[#722E40] sm:text-[1.0625rem]">{subtitle}</p>
           </div>
-          <div className="mx-auto w-full max-w-[13rem] md:max-w-none"><VehicleHeroArt label={imageAlt} className="mx-auto" /></div>
+          <div className="mx-auto w-full max-w-[13rem] md:max-w-none"><VehicleHeroArt label={imageAlt} plate={plate} className="mx-auto" /></div>
         </header>
         <div ref={resultsRef} className="scroll-mt-24">
-          <VehicleResults profile={shown.profile} query={shown.query} />
+          <VehicleResults profile={shown.profile} query={shown.query} onHeadline={onHeadline} />
           <div className="mt-10 text-center">
             <button
               type="button"
@@ -95,7 +106,7 @@ export default function LuckyVehicleNumber() {
 
   return (
     <div ref={pageRef} className="w-full overflow-x-clip">
-      <VehicleHero imageAlt={imageAlt} onOpen={() => setOpen(true)} />
+      <VehicleHero imageAlt={imageAlt} plate={plate || EXAMPLE_PLATE} example={!plate} onOpen={() => setOpen(true)} />
       <WhyMatters />
 
       <NumberMeanings />

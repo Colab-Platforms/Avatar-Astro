@@ -1,0 +1,30 @@
+/* Janma Kundali illustration: very slow, restrained motion (transform / opacity only). All of it off for reduced motion. */
+.ka { overflow: visible; }
+.ka-ring { transform-origin: 260px 260px; animation: ka-spin 300s linear infinite; }
+.ka-orbit { transform-origin: 260px 260px; animation: ka-spin 420s linear infinite reverse; }
+.ka-sweep { transform-origin: 260px 260px; animation: ka-spin 22s linear infinite; }
+.ka-halo { transform-origin: 260px 260px; animation: ka-breathe 11s ease-in-out infinite; }
+.ka-glyph-ring { transform-box: view-box; animation: ka-spin 300s linear infinite reverse; }
+.ka-glyph-orbit { transform-box: view-box; animation: ka-spin 420s linear infinite; }
+.ka-twinkle { transform-box: fill-box; transform-origin: center; animation: ka-twinkle 6s ease-in-out infinite; }
+
+@keyframes ka-spin { to { transform: rotate(360deg); } }
+@keyframes ka-breathe { 0%, 100% { opacity: 0.7; transform: scale(0.97); } 50% { opacity: 1; transform: scale(1.03); } }
+@keyframes ka-twinkle { 0%, 100% { opacity: 0.35; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.15); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ka-ring, .ka-orbit, .ka-sweep, .ka-halo, .ka-glyph-ring, .ka-glyph-orbit, .ka-twinkle { animation: none; }
+  .ka-sweep { display: none; }
+  .ka-twinkle { opacity: 0.8; }
+}
+
+/* Lower information section: quiet hover states only */
+.kl-house, .kl-graha-m, .kl-house-n { transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.25s ease; }
+.kl-house:hover { background-color: rgba(255, 244, 236, 0.7); }
+.kl-house:hover .kl-house-n { border-color: #B96F58; background-color: #F5DCD0; }
+.kl-graha:hover .kl-graha-m { transform: translateY(-3px); }
+@media (prefers-reduced-motion: reduce) { .kl-house, .kl-graha-m, .kl-house-n { transition: none; } .kl-graha:hover .kl-graha-m { transform: none; } }
+
+/* Navagraha carousel: native scroll-snap, no visible scrollbar */
+.kl-track { scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.kl-track::-webkit-scrollbar { display: none; }

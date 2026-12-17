@@ -80,7 +80,7 @@ export const ZodiacWheelSection = () => {
   }, [startAutoSlide]);
 
   return (
-    <section className="relative z-10 scroll-mt-16 py-8 md:py-10" aria-labelledby="home-zodiac-h">
+    <section className="relative z-10 scroll-mt-16 py-3 md:py-4 lg:py-[22px]" aria-labelledby="home-zodiac-h">
       {/* Soft orange glow behind the carousel */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <div

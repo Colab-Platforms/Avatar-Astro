@@ -38,9 +38,9 @@ const HomeBlogSection = () => {
   if (posts && posts.length === 0) return null;
 
   return (
-    <section className="relative z-10 w-full py-12 md:py-16" aria-labelledby="home-blog-h">
+    <section className="relative z-10 w-full py-3 md:py-4 lg:py-[22px]" aria-labelledby="home-blog-h">
       <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
-        <div className="mb-8 flex flex-col gap-5 text-center sm:flex-row sm:items-end sm:justify-between sm:text-left">
+        <div className="mb-5 flex flex-col gap-4 text-center md:mb-6 sm:flex-row sm:items-end sm:justify-between sm:text-left">
           <div>
             <p className="mb-2 font-home-sans text-xs font-semibold uppercase tracking-[0.25em] text-home-gerua">
               <Tx k="home.blog.eyebrow" />

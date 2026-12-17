@@ -46,3 +46,65 @@ model ChatEscalation {
   @@index([userId])
   @@map("chat_escalations")
 }
+
+/// Inner Voice answers that belong to this feature only (name, birth date and place stay in the central profile), plus a
+/// short summary of earlier AI Guru conversations so a new chat can remember what the user shared before.
+model IvProfile {
+  userId String @id @map("user_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  reason    String @default("")
+  sign      String @default("")
+  nakshatra String @default("")
+  dasha     String @default("")
+
+  /// What the user shared in earlier Guru chats, summarised; empty when off or cleared.
+  memory     String    @default("")
+  memoryOn   Boolean   @default(false) @map("memory_on")
+  /// Conversations created up to this instant are already in `memory`.
+  memoryUpTo DateTime? @map("memory_up_to")
+  /// Set when the user first saves the Inner Voice set-up.
+  setupAt    DateTime? @map("setup_at")
+  /// Set once the browser's old saved data has been copied to the server.
+  importedAt DateTime? @map("imported_at")
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("iv_profiles")
+}
+
+/// Karma practices ticked on one day (the user's local date) and, once saved, that day's score.
+model IvPracticeDay {
+  id     String @id @default(cuid())
+  userId String @map("user_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  day  DateTime @db.Date
+  done String[]
+
+  composite        Int?
+  behaviorPts      Int?      @map("behavior_pts")
+  actionsCompleted Int?      @map("actions_completed")
+  savedAt          DateTime? @map("saved_at")
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([userId, day])
+  @@map("iv_practice_days")
+}
+
+/// The daily reading (today's calendar, a verse and one practice), made once per user, day and language.
+model IvDailyReading {
+  id     String @id @default(cuid())
+  userId String @map("user_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  day      DateTime @db.Date
+  language String
+  payload  Json
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([userId, day, language])
+  @@map("iv_daily_readings")
+}

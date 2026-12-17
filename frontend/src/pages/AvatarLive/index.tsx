@@ -94,10 +94,10 @@ const AvatarLivePage = () => {
 
   return (
     <DevotionLayout>
-      <div className="relative z-10" style={{ paddingTop: 80 }}>
+      <div className="relative z-10 page-top">
 
         {/* ── COMPACT HERO ──────────────────────────────────────────────── */}
-        <section className="text-center" style={{ paddingTop: 52, paddingBottom: 48, paddingLeft: 24, paddingRight: 24 }}>
+        <section className="text-center" style={{ paddingTop: 8, paddingBottom: 32, paddingLeft: 24, paddingRight: 24 }}>
           <div style={{ maxWidth: 680, margin: '0 auto' }}>
             <div className="flex items-center justify-center gap-3 mb-5">
               <div style={{ height: 1, width: 40, background: 'linear-gradient(to right, transparent, #FFF8F3)' }} />
@@ -131,7 +131,7 @@ const AvatarLivePage = () => {
         </section>
 
         {/* ── TWO DOMINANT CATEGORY CARDS ───────────────────────────────── */}
-        <section style={{ paddingLeft: 32, paddingRight: 32, paddingBottom: 80 }}>
+        <section style={{ paddingLeft: 32, paddingRight: 32, paddingBottom: "var(--space-section)" }}>
           <div style={{ maxWidth: 1280, margin: '0 auto' }}>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -297,7 +297,7 @@ const AvatarLivePage = () => {
         </section>
 
         {/* ── FEATURED LIVE STREAMS ─────────────────────────────────────── */}
-        <section style={{ paddingBottom: 72 }}>
+        <section style={{ paddingBottom: "var(--space-section)" }}>
           <div style={{ paddingLeft: 32, paddingRight: 32, marginBottom: 24 }}>
             <div style={{ maxWidth: 1280, margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div>
@@ -348,7 +348,7 @@ const AvatarLivePage = () => {
         </section>
 
         {/* ── UPCOMING + STATS ──────────────────────────────────────────── */}
-        <section style={{ paddingLeft: 32, paddingRight: 32, paddingBottom: 72 }}>
+        <section style={{ paddingLeft: 32, paddingRight: 32, paddingBottom: "var(--space-section)" }}>
           <div style={{ maxWidth: 1280, margin: '0 auto' }}>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
 
@@ -418,7 +418,7 @@ const AvatarLivePage = () => {
         </section>
 
         {/* ── FOOTER CTA ────────────────────────────────────────────────── */}
-        <section style={{ paddingLeft: 32, paddingRight: 32, paddingBottom: 80 }}>
+        <section style={{ paddingLeft: 32, paddingRight: 32, paddingBottom: "var(--space-section)" }}>
           <div style={{ maxWidth: 1280, margin: '0 auto' }}>
             <div style={{
               background: '#FCEAE1',

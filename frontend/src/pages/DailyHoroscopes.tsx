@@ -61,10 +61,10 @@ const DailyHoroscopes = () => {
   const selectedZodiac = zodiacSigns.find(s => s.name.toLowerCase() === selectedSign);
 
   return (
-    <div ref={pageRef} className="min-h-screen pt-24 pb-12 relative z-10">
+    <div ref={pageRef} className="page-top min-h-[70vh] pb-6 md:pb-8 relative z-10">
       <div className="container mx-auto px-4">
         {/* Header */}
-        <div className="text-center mb-12">
+        <div className="text-center mb-6 md:mb-8">
           <h1 className="page-title t-h1 text-primary mb-4">
             {t('horoscope.page.title')}
           </h1>
@@ -77,7 +77,7 @@ const DailyHoroscopes = () => {
         <HoroscopeTabs tab={tab} onChange={setTab} />
 
         {/* Zodiac Selector */}
-        <div className="zodiac-selector max-w-md mx-auto mb-12">
+        <div className="zodiac-selector max-w-md mx-auto mb-6 md:mb-8">
           <div className="relative">
             <button
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}
@@ -128,7 +128,7 @@ const DailyHoroscopes = () => {
 
         <div id="horoscope-tabpanel" role="tabpanel" aria-labelledby={`horoscope-tab-${tab}`}>
         {tab === 'weekly' && selectedZodiac && (
-          <div className="mx-auto mb-8 text-center">
+          <div className="mx-auto mb-5 text-center">
             <div className="mb-2 text-6xl" style={{ textShadow: `0 0 30px ${selectedZodiac.color}` }}>{selectedZodiac.symbol}</div>
             <h2 className="font-display text-3xl text-foreground">{z.sign(selectedZodiac.name)}</h2>
             <p className="text-primary/85" data-testid="rashi-secondary">{z.vedic(selectedZodiac.name)}</p>
@@ -140,7 +140,7 @@ const DailyHoroscopes = () => {
         {tab === 'daily' && selectedSign && selectedZodiac && (
           <div ref={readingRef} className="max-w-4xl mx-auto">
             {/* Sign Header */}
-            <div className="text-center mb-10">
+            <div className="text-center mb-6 md:mb-8">
               <div 
                 className="text-7xl mb-4"
                 style={{ textShadow: `0 0 40px ${selectedZodiac.color}` }}
@@ -154,7 +154,7 @@ const DailyHoroscopes = () => {
 
             {/* Loading State */}
             {loading && (
-              <div className="text-center py-12">
+              <div className="text-center py-6">
                 <Loader className="w-8 h-8 text-primary animate-spin mx-auto mb-4" />
                 <p className="text-muted-foreground">{t('horoscope.page.loading')}</p>
               </div>
@@ -173,7 +173,7 @@ const DailyHoroscopes = () => {
 
             {/* Error State */}
             {!loading && !horoscopeData && (
-              <div className="text-center py-12">
+              <div className="text-center py-6">
                 <p className="text-red-800">{t('horoscope.page.error')}</p>
               </div>
             )}
@@ -182,7 +182,7 @@ const DailyHoroscopes = () => {
 
         {/* Prompt to select */}
         {tab === 'daily' && !selectedSign && (
-          <div className="text-center py-20">
+          <div className="text-center py-8">
             <div className="text-6xl mb-6 opacity-30">✨</div>
             <p className="text-muted-foreground">{t('horoscope.page.prompt')}</p>
           </div>

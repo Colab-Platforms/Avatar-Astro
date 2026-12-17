@@ -47,7 +47,7 @@ const Hero = () => {
 
   return (
     <section
-      className="relative isolate flex w-full flex-col overflow-hidden bg-transparent lg:min-h-[max(620px,calc(100svh-2rem))]"
+      className="relative isolate flex w-full flex-col overflow-hidden bg-transparent lg:min-h-[min(700px,max(560px,calc(100svh-6rem)))]"
       aria-label="Introduction"
     >
       {/* ── Artwork ─────────────────────────────────────────────── */}
@@ -83,7 +83,7 @@ const Hero = () => {
       </div>
 
       {/* ── Copy ────────────────────────────────────────────────── */}
-      <div className="container relative mx-auto flex flex-1 flex-col justify-center px-4 pb-16 pt-6 md:px-6 lg:pb-28 lg:pt-24 2xl:max-w-none 2xl:pl-[7vw]">
+      <div className="container relative mx-auto flex flex-1 flex-col justify-center px-4 pb-6 pt-6 md:px-6 md:pb-8 lg:pb-6 lg:pt-24 2xl:max-w-none 2xl:pl-[7vw]">
         {/* On very large screens the whole copy block is scaled up (from its left edge) so it keeps its proportion to the artwork */}
         <div className="origin-left min-[1800px]:scale-[1.2] min-[2200px]:scale-[1.45] min-[2800px]:scale-[1.8]">
         <div className="hl-rise max-w-[640px] lg:max-w-[min(60vw,860px)]">

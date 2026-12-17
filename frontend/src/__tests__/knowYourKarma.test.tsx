@@ -8,12 +8,18 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 // The knowledge base and accuracy log are separate services; without these mocks the test would make real requests.
 vi.mock("@/lib/accuracyReport", () => ({ logRejection: vi.fn() }));
 vi.mock("@/lib/knowledge", async (orig) => ({ ...(await orig<object>()), relatedVerse: vi.fn().mockResolvedValue(null) }));
-vi.mock("@/lib/aiClient", () => ({ aiChat: vi.fn() }));
+vi.mock("@/lib/authedFetch", async (orig) => ({ ...(await orig<object>()), authedFetch: vi.fn() }));
+// Saved scores and the daily reading have their own tests; here they stay empty so only the Karma guide makes requests.
+vi.mock("@/lib/innerVoiceState", () => ({
+  importLocalInnerVoice: vi.fn().mockResolvedValue(false),
+  fetchInnerVoiceState: vi.fn().mockResolvedValue({ profile: {}, history: [], done: [] }),
+  fetchDailyReading: vi.fn().mockRejectedValue(new Error("not in this test")),
+}));
 vi.mock("@/lib/karmaCalendar", async (orig) => ({ ...(await orig<object>()), fetchTodayCalendar: vi.fn() }));
 vi.mock("@/features/auth/components/GoogleAuthButton", () => ({ GoogleAuthButton: () => <button type="button">Google</button> }));
 
 import InnerVoice from "@/pages/InnerVoice";
-import { aiChat } from "@/lib/aiClient";
+import { authedFetch } from "@/lib/authedFetch";
 import { fetchTodayCalendar, type TodayCalendar } from "@/lib/karmaCalendar";
 import i18n, { setLanguage } from "@/i18n";
 import { useAuthStore } from "@/store/authStore";
@@ -26,7 +32,7 @@ const calendar: TodayCalendar = {
   nakshatra: { name: "Ashlesha", pada: 3 }, yoga: "Shukla", karana: "Taitila", sunrise: "06:33", sunset: "17:35", festivals: null, notes: [],
 };
 const reply = { thought: "Small habits shape how we feel.", action: "Say thank you to one person today.", remember: "You can begin again any time." };
-const ok = (obj: object) => Promise.resolve(new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(obj) } }] }), { status: 200 }));
+const ok = (data: object) => Promise.resolve(new Response(JSON.stringify({ success: true, data }), { status: 200 }));
 
 beforeAll(() => {
   class IO { observe() {} unobserve() {} disconnect() {} takeRecords() { return []; } }
@@ -43,7 +49,7 @@ beforeEach(async () => {
   await act(async () => { await setLanguage("en"); });
   useAuthStore.setState({ user: { id: "u1", firstName: "Asha" } as never, accessToken: "t", refreshToken: "r", isAuthenticated: true });
   vi.mocked(fetchTodayCalendar).mockResolvedValue(calendar);
-  vi.mocked(aiChat).mockImplementation(() => ok(reply));
+  vi.mocked(authedFetch).mockImplementation(() => ok(reply));
 });
 
 describe("Inner Voice page", () => {
@@ -138,7 +144,7 @@ describe("Know Your Karma guide", () => {
     fireEvent.click(q);
     fireEvent.click(q);
     const answer = await screen.findByTestId("karma-answer");
-    expect(aiChat).toHaveBeenCalledTimes(1);
+    expect(authedFetch).toHaveBeenCalledTimes(1);
     for (const h of ["Your Karma Thought", "One Good Action", "Remember"]) {
       expect(within(answer).getByText(h)).toBeInTheDocument();
     }
@@ -154,15 +160,16 @@ describe("Know Your Karma guide", () => {
     expect(screen.getAllByText("What should I focus on today?")).toHaveLength(1);
   });
 
-  it("sends the verified calendar to the model and not a request to work it out", async () => {
+  it("sends the question and language to the server (never building prompts in the browser)", async () => {
     mount();
     await screen.findByText("Navami");
     fireEvent.click(screen.getByRole("button", { name: "What habit should I improve?" }));
     await screen.findByTestId("karma-answer");
-    const system = vi.mocked(aiChat).mock.calls[0][0].messages[0].content;
-    expect(system).toContain("- Tithi: Navami");
-    expect(system).toContain("- Nakshatra: Ashlesha");
-    expect(system).not.toMatch(/work out|calculate the tithi|what is today's tithi/i);
+    const [url, init] = vi.mocked(authedFetch).mock.calls[0];
+    expect(String(url)).toMatch(/\/inner-voice\/karma\/reply$/);
+    const body = JSON.parse(String(init?.body));
+    expect(body.question).toBe("What habit should I improve?");
+    expect(body.messages).toBeUndefined();
   });
 
   it("without a calendar the answer has no calendar section and no 'What it means'", async () => {
@@ -175,10 +182,8 @@ describe("Know Your Karma guide", () => {
     expect(answer).toHaveTextContent("general reflection");
   });
 
-  it("an answer that names a calendar fact is asked for again, then refused with a friendly error, and Try again works", async () => {
-    // both attempts for the first question are bad
-    vi.mocked(aiChat).mockImplementationOnce(() => ok({ ...reply, thought: "Today is Ekadashi, a day to fast." }));
-    vi.mocked(aiChat).mockImplementationOnce(() => ok({ ...reply, thought: "Today is Ekadashi, a day to fast." }));
+  it("when the server refuses a bad reply, shows a friendly error and Try again works", async () => {
+    vi.mocked(authedFetch).mockResolvedValueOnce(new Response(JSON.stringify({ success: false, code: "CHECK_FAILED" }), { status: 502 }));
     mount();
     await screen.findByText("Navami");
     fireEvent.click(screen.getByRole("button", { name: "What should I focus on today?" }));
@@ -187,7 +192,7 @@ describe("Know Your Karma guide", () => {
     expect(screen.queryByTestId("karma-answer")).toBeNull();
     fireEvent.click(within(alert).getByRole("button", { name: /Try again/ }));
     expect(await screen.findByTestId("karma-answer")).toBeInTheDocument();
-    expect(aiChat).toHaveBeenCalledTimes(3);
+    expect(authedFetch).toHaveBeenCalledTimes(2);
   });
 
   it("explains today's calendar in simple words, once, built from the verified values", async () => {
@@ -214,30 +219,32 @@ describe("Know Your Karma guide", () => {
     expect(localStorage.getItem("karma_lang")).toBeNull();
   });
 
-  it("the central language is sent to the model", async () => {
+  it("the central language is sent to the server", async () => {
     await act(async () => { await setLanguage("hi"); });
-    vi.mocked(aiChat).mockImplementation(() => ok({ thought: "छोटी आदतें हमारे मन को शांत करती हैं।", action: "आज किसी एक व्यक्ति को धन्यवाद कहें।", remember: "आप फिर से शुरू कर सकते हैं।" }));
+    vi.mocked(authedFetch).mockImplementation(() => ok({ thought: "छोटी आदतें हमारे मन को शांत करती हैं।", action: "आज किसी एक व्यक्ति को धन्यवाद कहें।", remember: "आप फिर से शुरू कर सकते हैं।" }));
     mount();
     await screen.findByTestId("karma-calendar-meaning");
     fireEvent.click(screen.getByRole("button", { name: i18n.t("karma.questions.0", { lng: "hi" }) }));
     const answer = await screen.findByTestId("karma-answer");
-    expect(vi.mocked(aiChat).mock.calls[0][0].language).toBe("hi");
+    const sent = JSON.parse(String((vi.mocked(authedFetch).mock.calls[0][1] as RequestInit).body));
+    expect(sent.language).toBe("hi");
     expect(within(answer).getByText(i18n.t("karma.thought", { lng: "hi" }))).toBeInTheDocument();
   });
 
-  it("an English answer to a Hindi request is asked for again, then refused with a translated error (never English output)", async () => {
+  it("wrong-language refusal from server shows translated error (never English output)", async () => {
     await act(async () => { await setLanguage("hi"); });
+    vi.mocked(authedFetch).mockResolvedValueOnce(new Response(JSON.stringify({ success: false, code: "WRONG_LANGUAGE" }), { status: 502 }));
     mount();
     await screen.findByTestId("karma-calendar-meaning");
     fireEvent.click(screen.getByRole("button", { name: i18n.t("karma.questions.0", { lng: "hi" }) }));
     expect(await screen.findByRole("alert")).toHaveTextContent(i18n.t("karma.errors.wrongLanguage", { lng: "hi" }));
     expect(screen.queryByTestId("karma-answer")).toBeNull();
-    expect(aiChat).toHaveBeenCalledTimes(2);
+    expect(authedFetch).toHaveBeenCalledTimes(1);
   });
 
   it("shows a typing indicator while waiting, and a typed question can be sent with Enter", async () => {
     let release!: (r: Response) => void;
-    vi.mocked(aiChat).mockImplementation(() => new Promise<Response>((r) => { release = r; }));
+    vi.mocked(authedFetch).mockImplementation(() => new Promise<Response>((r) => { release = r; }));
     mount();
     await screen.findByText("Navami");
     const box = screen.getByLabelText("Ask about your karma");
@@ -245,7 +252,7 @@ describe("Know Your Karma guide", () => {
     fireEvent.keyDown(box, { key: "Enter" });
     expect(await screen.findByTestId("karma-typing")).toBeInTheDocument();
     expect(screen.getByText("Why do I get angry so fast?")).toBeInTheDocument();
-    release(new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(reply) } }] }), { status: 200 }));
+    release(new Response(JSON.stringify({ success: true, data: reply }), { status: 200 }));
     await screen.findByTestId("karma-answer");
     expect(screen.queryByTestId("karma-typing")).toBeNull();
   });
@@ -255,6 +262,6 @@ describe("Know Your Karma guide", () => {
     mount();
     expect(await screen.findByText(/to see today's calendar/i)).toBeInTheDocument();
     expect(fetchTodayCalendar).not.toHaveBeenCalled();
-    expect(aiChat).not.toHaveBeenCalled();
+    expect(authedFetch).not.toHaveBeenCalled();
   });
 });

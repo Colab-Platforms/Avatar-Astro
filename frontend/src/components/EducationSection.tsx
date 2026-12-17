@@ -46,7 +46,7 @@ interface EducationSectionProps {
 }
 
 /** The content of one explanation block (paragraphs, list, table, closing paragraphs). */
-function renderBlockBody(b: EducationBlock) {
+export function renderBlockBody(b: EducationBlock) {
   return (
     <div className="space-y-2.5 text-[15px] leading-[1.6] text-[#805B58] sm:text-[15.5px]">
       {b.paragraphs?.map((p) => (
@@ -119,7 +119,7 @@ export default function EducationSection({ title, blocks, faqs, disclaimer, idPr
         ref={ref}
         aria-labelledby={`${idPrefix}-edu-title`}
         data-testid="education-section"
-        className="relative isolate mx-auto w-full max-w-[1280px] overflow-hidden rounded-[2rem] px-1 py-12 text-left text-[#45232a] sm:px-6 sm:py-14 lg:px-10 lg:py-16"
+        className="relative isolate mx-auto w-full max-w-[1280px] overflow-hidden rounded-[2rem] px-1 py-6 text-left text-[#45232a] sm:px-6 sm:py-8 lg:px-10 lg:py-10"
       >
         {/* Decoration, behind the content: soft gold light, fine orbits and a small constellation. */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
@@ -248,7 +248,7 @@ export default function EducationSection({ title, blocks, faqs, disclaimer, idPr
       <section
         aria-labelledby={`${idPrefix}-edu-title`}
         data-testid="education-section"
-        className="mx-auto w-full max-w-[1536px] px-4 py-12 text-left text-[#45232a] sm:px-6 lg:px-10 lg:py-16 xl:px-12"
+        className="mx-auto w-full max-w-[1536px] px-4 py-6 text-left text-[#45232a] sm:px-6 lg:px-10 lg:py-10 xl:px-12"
       >
         <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-12">
           <div className="space-y-4 lg:col-span-5">
@@ -273,7 +273,7 @@ export default function EducationSection({ title, blocks, faqs, disclaimer, idPr
     <section
       aria-labelledby={`${idPrefix}-edu-title`}
       data-testid="education-section"
-      className={`relative mx-auto w-full pb-14 pt-10 text-left text-[#45232a] ${wide ? "max-w-none px-0" : "max-w-3xl px-4"}`}
+      className={`relative mx-auto w-full pb-6 pt-6 md:pb-8 md:pt-8 text-left text-[#45232a] ${wide ? "max-w-none px-0" : "max-w-3xl px-4"}`}
     >
       <div className="mb-6 text-center">
         <p

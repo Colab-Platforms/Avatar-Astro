@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import SimpleReading from "@/components/astrology/SimpleReading";
 import i18n from "@/i18n";
 import { useGlossary } from "@/i18n/glossary";
@@ -119,7 +119,7 @@ function ComparePanel({ entries, onRemove, onAdd }: { entries: Entry[]; onRemove
   );
 }
 
-export default function VehicleResults({ profile, query }: { profile: VehicleProfileResult; query: VehicleQuery }) {
+export default function VehicleResults({ profile, query, onHeadline }: { profile: VehicleProfileResult; query: VehicleQuery; /** Reports the number this result is about (the checked number, else the best recommendation) so the page can show it on the plate illustration. */ onHeadline?: (number: string) => void }) {
   const { t } = useTranslation();
   const { g } = useGlossary();
   const fav = useVehicleFavourites();
@@ -132,6 +132,9 @@ export default function VehicleResults({ profile, query }: { profile: VehiclePro
   const info = useMemo(() => recommendWithInfo({ person, dob: query.dateOfBirth, preferred: query.preferred || undefined, range: query.range ?? undefined, limit: 8 }), [person, query.dateOfBirth, query.preferred, query.range]);
   const recs = info.items;
   const existing = useMemo(() => (query.mode === "check" ? entryFromRaw(query.existing, query.scope, person) : null), [query, person]);
+
+  const headline = existing && !("error" in existing) ? existing.display : recs[0]?.number ?? "";
+  useEffect(() => { onHeadline?.(headline); }, [headline, onHeadline]);
 
   const initial = useMemo(() => {
     const out: Entry[] = [];

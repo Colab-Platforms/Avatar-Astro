@@ -1624,7 +1624,7 @@ export default function App() {
         {phase==="form" && (
           <>
             <style>{formCss}</style>
-            <div style={{textAlign:"center", padding:"60px 20px 40px"}}>
+            <div style={{textAlign:"center", padding:"60px 20px 16px"}}>
               <div style={{color:"#45232a", fontStyle:"italic", fontSize:15, letterSpacing:"0.1em", textTransform:"uppercase", marginBottom:24}}>
                 <span style={{color:"#54202e"}}>✦</span> {t("features.compatibility.name", { defaultValue: FEATURES.compatibility.name })} <span style={{color:"#54202e"}}>✦</span>
               </div>
@@ -1634,7 +1634,7 @@ export default function App() {
               <p style={{color:"#45232a", fontStyle:"italic", fontSize:18, maxWidth:620, margin:"0 auto 8px"}}>{t("features.compatibility.subtitle", { defaultValue: FEATURES.compatibility.subtitle })}</p>
               <p style={{color:"#45232a", fontStyle:"italic", fontSize:16, maxWidth:560, margin:"0 auto"}}>{t("compat.form.intro")}</p>
             </div>
-            <div style={{maxWidth:1000, margin:"0 auto", padding:"20px 24px 80px"}}>
+            <div style={{maxWidth:1000, margin:"0 auto", padding:"12px 24px 24px"}}>
               {error && <div role="alert" style={{background:"rgba(248,113,113,0.08)", border:"1px solid rgba(248,113,113,0.3)", borderRadius:10, padding:"12px 16px", color:"#9B2C1D", fontSize:14, marginBottom:24, textAlign:"center"}}>⚠ {error}</div>}
               <div className="cc-forms">
                 <PersonForm idp="cc1" title={t("compat.form.person1")} accentColor="#60a5fa" data={p1} onChange={setP1}/>

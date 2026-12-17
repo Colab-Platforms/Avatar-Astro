@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Loader2, Pause, Play, RotateCw, Volume2 } from "lucide-react";
+import { Loader2, Pause, Play, RotateCw, Volume1, Volume2, VolumeX } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AUDIO_LANGUAGES, useAstrologyAudio, type AudioLanguage } from "@/lib/astrologyAudio";
 
@@ -14,8 +14,11 @@ const fmt = (s: number) => {
 interface Props {
   /** Tool slug, e.g. "tarot". Must match the feature id in featureCatalog. */
   toolSlug: string;
-  /** "card": a premium player card that always shows its controls (disabled when no audio) with a clear status line. */
-  variant?: "default" | "card";
+  /**
+   * "card": a premium player card that always shows its controls (disabled when no audio) with a clear status line.
+   * "guide": the calm, flat guide player (language tabs, progress, time, volume, speed, friendly states and retry).
+   */
+  variant?: "default" | "card" | "guide";
   /** Layout classes for the outer box. Default: centred, 36rem wide, with space below (the About block). */
   className?: string;
 }
@@ -33,9 +36,13 @@ export default function AboutAudioPlayer({ toolSlug, variant = "default", classN
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [rate, setRate] = useState<number>(1);
+  const [volume, setVolume] = useState(1);
+  const [muted, setMuted] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const rateRef = useRef(rate);
   rateRef.current = rate;
+  const volumeRef = useRef({ volume: 1, muted: false });
+  volumeRef.current = { volume, muted };
 
   const q = useAstrologyAudio(toolSlug, language);
   const url = q.data?.available ? q.data.url : null;
@@ -68,6 +75,8 @@ export default function AboutAudioPlayer({ toolSlug, variant = "default", classN
     a.preload = "none";
     a.src = url; // the download starts on play(), not here
     a.playbackRate = rateRef.current;
+    a.volume = volumeRef.current.volume;
+    a.muted = volumeRef.current.muted;
     a.addEventListener("timeupdate", () => setTime(a.currentTime));
     a.addEventListener("loadedmetadata", () => Number.isFinite(a.duration) && setDuration(a.duration));
     a.addEventListener("waiting", () => setLoading(true));
@@ -103,7 +112,189 @@ export default function AboutAudioPlayer({ toolSlug, variant = "default", classN
     if (audioRef.current) audioRef.current.playbackRate = r;
   };
 
+  const changeVolume = (v: number) => {
+    setVolume(v);
+    setMuted(v === 0);
+    if (audioRef.current) {
+      audioRef.current.volume = v;
+      audioRef.current.muted = v === 0;
+    }
+  };
+
+  const toggleMute = () => {
+    const next = !muted;
+    setMuted(next);
+    if (audioRef.current) audioRef.current.muted = next;
+    if (!next && volume === 0) changeVolume(0.6);
+  };
+
+  /** A failed file is dropped and a fresh element is created, so a broken or stale connection is not reused. */
+  const retryPlay = () => {
+    release();
+    setFailed(false);
+    void toggle();
+  };
+
   const langLabel = AUDIO_LANGUAGES.find((l) => l.code === language)!.label;
+
+  if (variant === "guide") {
+    const ready = !!url && !q.isLoading && !q.isError;
+    const pct = duration > 0 ? Math.min(100, (time / duration) * 100) : 0;
+    const status = q.isLoading
+      ? "checking"
+      : q.isError
+        ? "error"
+        : !url
+          ? "unavailable"
+          : failed
+            ? "playFailed"
+            : loading
+              ? "buffering"
+              : playing
+                ? "playing"
+                : "paused";
+    const VolIcon = muted || volume === 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
+    const ring = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8E4F43]";
+    return (
+      <div
+        data-testid="about-audio-player"
+        data-status={status}
+        role="group"
+        aria-label={t("gunaText.audio.guideTitle")}
+        className="w-full rounded-2xl border border-[#EBCBBE] bg-[#FFF8F3] p-4 sm:p-6"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+          <div className="flex items-center gap-3">
+            <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#C69A4A]/15 text-[#8E6A22]">
+              <Volume2 className="h-5 w-5" />
+            </span>
+            <div>
+              <p className="font-home-serif text-[18px] font-semibold leading-tight text-[#54202E]">{t("gunaText.audio.guideTitle")}</p>
+              <p className="mt-0.5 text-[13.5px] text-[#805B58]">{t("gunaText.audio.guideHint")}</p>
+            </div>
+          </div>
+          <div role="radiogroup" aria-label={t("gunaText.audio.language")} className="flex gap-1.5">
+            {AUDIO_LANGUAGES.map((l) => (
+              <button
+                key={l.code}
+                type="button"
+                role="radio"
+                aria-checked={language === l.code}
+                onClick={() => setLanguage(l.code)}
+                className={`min-h-[40px] rounded-full px-4 text-[14px] font-medium transition-colors duration-200 motion-reduce:transition-none ${ring} ${
+                  language === l.code ? "bg-[#54202E] text-[#FFF4EC]" : "border border-[#D9A38F]/70 text-[#54202E] hover:bg-[#F5DCD0]/60"
+                }`}
+              >
+                {l.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className={`mt-5 flex flex-wrap items-center gap-x-4 gap-y-3 transition-opacity duration-200 motion-reduce:transition-none ${ready ? "" : "opacity-60"}`}>
+          <button
+            type="button"
+            onClick={toggle}
+            disabled={!ready}
+            aria-label={playing ? t("gunaText.audio.pause") : t("gunaText.audio.play")}
+            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#54202E] text-[#FFF4EC] transition-[background-color,transform] duration-200 hover:bg-[#722E40] active:scale-95 disabled:cursor-not-allowed disabled:bg-[#54202E]/40 motion-reduce:transition-none ${ring}`}
+          >
+            {loading ? <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : playing ? <Pause className="h-5 w-5" aria-hidden="true" /> : <Play className="h-5 w-5 translate-x-px" aria-hidden="true" />}
+          </button>
+
+          <div className="min-w-[10rem] flex-1">
+            <div className="relative flex h-6 items-center rounded-full focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#8E4F43]">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#D9A38F]/35">
+                <div className="h-full rounded-full bg-[#B96F58] transition-[width] duration-200 motion-reduce:transition-none" style={{ width: `${pct}%` }} />
+              </div>
+              <input
+                type="range"
+                aria-label={t("gunaText.audio.progress")}
+                aria-valuetext={`${fmt(time)} / ${duration > 0 ? fmt(duration) : "--:--"}`}
+                min={0}
+                max={duration > 0 ? duration : 1}
+                step={0.1}
+                value={Math.min(time, duration || 0)}
+                disabled={!audioRef.current || duration <= 0}
+                onChange={(e) => seek(Number(e.target.value))}
+                className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-default"
+              />
+            </div>
+            <div className="mt-0.5 flex justify-between text-[12.5px] tabular-nums text-[#805B58]">
+              <span>{fmt(time)}</span>
+              <span>{duration > 0 ? fmt(duration) : "--:--"}</span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleMute}
+              disabled={!ready}
+              aria-label={muted || volume === 0 ? t("gunaText.audio.unmute") : t("gunaText.audio.mute")}
+              aria-pressed={muted || volume === 0}
+              className={`flex h-10 w-10 items-center justify-center rounded-full text-[#54202E] transition-colors hover:bg-[#F5DCD0]/70 disabled:cursor-not-allowed motion-reduce:transition-none ${ring}`}
+            >
+              <VolIcon className="h-5 w-5" aria-hidden="true" />
+            </button>
+            <input
+              type="range"
+              aria-label={t("gunaText.audio.volume")}
+              min={0}
+              max={1}
+              step={0.05}
+              value={muted ? 0 : volume}
+              disabled={!ready}
+              onChange={(e) => changeVolume(Number(e.target.value))}
+              className="hidden h-1.5 w-20 cursor-pointer accent-[#B96F58] disabled:cursor-not-allowed sm:block"
+            />
+            <select
+              value={rate}
+              disabled={!ready}
+              onChange={(e) => changeRate(Number(e.target.value))}
+              aria-label={t("gunaText.audio.speed")}
+              className={`min-h-[40px] rounded-lg border border-[#D9A38F]/70 bg-transparent px-2 text-[13px] text-[#54202E] disabled:cursor-not-allowed ${ring}`}
+            >
+              {SPEEDS.map((s) => <option key={s} value={s}>{s}×</option>)}
+            </select>
+          </div>
+        </div>
+
+        <div className="mt-3 min-h-[24px] text-[14px] text-[#805B58]" aria-live="polite">
+          {status === "checking" && (
+            <p role="status" className="flex items-center gap-2">
+              <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> {t("gunaText.audio.guideChecking")}
+            </p>
+          )}
+          {status === "buffering" && (
+            <p role="status" className="flex items-center gap-2">
+              <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> {t("gunaText.audio.buffering")}
+            </p>
+          )}
+          {status === "playing" && <p role="status">{t("gunaText.audio.nowPlaying", { language: langLabel })}</p>}
+          {status === "unavailable" && (
+            <p role="status" data-testid="audio-unavailable">{t("gunaText.audio.guideUnavailable", { language: langLabel })}</p>
+          )}
+          {status === "error" && (
+            <p role="alert" className="flex flex-wrap items-center gap-x-3 gap-y-2" data-testid="audio-check-failed">
+              <span>{t("gunaText.audio.guideCheckFailed")}</span>
+              <button type="button" onClick={() => q.refetch()} className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#B96F58]/60 px-3 text-[13.5px] font-semibold text-[#54202E] hover:bg-[#F5DCD0]/60 ${ring}`}>
+                <RotateCw className="h-3.5 w-3.5" aria-hidden="true" /> {t("gunaText.audio.tryAgain")}
+              </button>
+            </p>
+          )}
+          {status === "playFailed" && (
+            <p role="alert" className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <span>{t("gunaText.audio.guidePlayFailed")}</span>
+              <button type="button" onClick={retryPlay} className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#B96F58]/60 px-3 text-[13.5px] font-semibold text-[#54202E] hover:bg-[#F5DCD0]/60 ${ring}`}>
+                <RotateCw className="h-3.5 w-3.5" aria-hidden="true" /> {t("gunaText.audio.tryAgain")}
+              </button>
+            </p>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   if (variant === "card") {
     const ready = !!url && !q.isLoading && !q.isError;

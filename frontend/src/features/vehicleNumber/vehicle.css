@@ -36,3 +36,38 @@
 @media (min-width: 640px) {
   #vehicle-form input:not([type="radio"]):not([type="checkbox"]), #vehicle-form select { font-size: 0.875rem; }
 }
+
+/* Vehicle numerology illustration (VehicleHeroArt): independent layers, transform and opacity only */
+.va-ring { transform-origin: 280px 102px; animation: va-spin 180s linear infinite; }
+.va-orbit { transform-origin: 280px 102px; animation: va-spin 120s linear infinite reverse; }
+.va-halo { transform-origin: 280px 102px; animation: va-breathe 10s ease-in-out infinite; }
+.va-car { animation: va-float 8s ease-in-out infinite; }
+.va-sheen { transform: skewX(-18deg); animation: va-sheen 11s ease-in-out infinite; }
+.va-rimsweep { transform: skewX(-18deg); animation: va-rim 7s ease-in-out infinite; }
+.va-plateshimmer { transform: skewX(-18deg); animation: va-plate 6s ease-in-out infinite; }
+.va-sweep { transform-origin: 280px 102px; animation: va-spin 16s linear infinite; }
+.va-pick { transform-box: fill-box; transform-origin: center; opacity: 0; animation: va-pick 3.6s ease-in-out infinite both; }
+.va-wheel { animation: va-spin 90s linear infinite; }
+.va-twinkle { transform-box: fill-box; transform-origin: center; animation: va-twinkle 6s ease-in-out infinite; }
+.va-digit { animation: va-digit 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.va-plate-glow { opacity: 0; animation: va-glow 2.6s ease-out 1.1s both; }
+.va-fade { animation: veh-fade 0.8s ease-out both; }
+
+@keyframes va-spin { to { transform: rotate(360deg); } }
+@keyframes va-breathe { 0%, 100% { opacity: 0.7; transform: scale(0.97); } 50% { opacity: 1; transform: scale(1.03); } }
+@keyframes va-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@keyframes va-sheen { 0%, 45% { transform: skewX(-18deg) translateX(0); opacity: 0; } 55% { opacity: 1; } 100% { transform: skewX(-18deg) translateX(560px); opacity: 0; } }
+@keyframes va-rim { 0%, 55% { transform: skewX(-18deg) translateX(0); opacity: 0; } 65% { opacity: 1; } 100% { transform: skewX(-18deg) translateX(96px); opacity: 0; } }
+@keyframes va-plate { 0%, 40% { transform: skewX(-18deg) translateX(0); opacity: 0; } 55% { opacity: 1; } 100% { transform: skewX(-18deg) translateX(260px); opacity: 0; } }
+@keyframes va-pick { 0%, 100% { opacity: 0.12; transform: scale(0.8); } 50% { opacity: 0.55; transform: scale(1.12); } }
+@keyframes va-twinkle { 0%, 100% { opacity: 0.35; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.15); } }
+@keyframes va-digit { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes va-glow { 0% { opacity: 0; } 35% { opacity: 0.75; } 100% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .va-ring, .va-orbit, .va-halo, .va-car, .va-sheen, .va-rimsweep, .va-plateshimmer, .va-sweep, .va-pick, .va-wheel, .va-twinkle, .va-digit, .va-plate-glow, .va-fade { animation: none; }
+  .va-sheen, .va-rimsweep, .va-plateshimmer, .va-plate-glow { display: none; }
+  .va-twinkle { opacity: 0.8; }
+  .va-pick { opacity: 0.4; }
+  .va-sweep { display: none; }
+}

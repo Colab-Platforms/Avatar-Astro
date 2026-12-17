@@ -39,10 +39,10 @@ const CtaLink = ({ children, onOpen, className = "" }: { children: ReactNode; on
 );
 
 /** Section 1 */
-export function VehicleHero({ imageAlt, onOpen }: { imageAlt: string; onOpen: () => void }) {
+export function VehicleHero({ imageAlt, onOpen, plate, example }: { imageAlt: string; onOpen: () => void; plate?: string; example?: boolean }) {
   return (
     <section aria-labelledby="veh-hero-h" className="relative">
-      <div className={`${WRAP} grid items-center gap-8 pb-4 pt-[72px] sm:pt-24 lg:grid-cols-[55fr_45fr] lg:gap-10 lg:pb-6`}>
+      <div className={`${WRAP} grid items-center gap-8 page-top pb-4 lg:grid-cols-[55fr_45fr] lg:gap-10 lg:pb-6`}>
         <div className="veh-fade min-w-0">
           <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-[#F5DCD0] px-4 py-1.5 text-[0.78rem] font-semibold uppercase tracking-[0.14em] text-[#54202E]">
             <Car size={15} aria-hidden="true" /> Vehicle Number Jyotish
@@ -57,7 +57,7 @@ export function VehicleHero({ imageAlt, onOpen }: { imageAlt: string; onOpen: ()
           <div className="mt-7"><CtaLink onOpen={onOpen}>Find My Lucky Number</CtaLink></div>
         </div>
         <div className="mx-auto w-full max-w-[22rem] sm:max-w-[28rem] lg:max-w-none">
-          <VehicleHeroArt label={imageAlt} className="mx-auto lg:max-w-[34rem]" />
+          <VehicleHeroArt label={imageAlt} plate={plate} example={example} className="mx-auto lg:max-w-[34rem]" />
         </div>
       </div>
     </section>
@@ -72,7 +72,7 @@ const WHY = [
 ];
 export function WhyMatters() {
   return (
-    <section aria-labelledby="veh-why-h" className="py-6 lg:py-9">
+    <section aria-labelledby="veh-why-h" className="py-[var(--space-section-half)]">
       <div className={WRAP}>
         <div data-rv>
           <SectionHead id="veh-why-h" title="Why Your Vehicle Number Matters">
@@ -96,7 +96,7 @@ export function WhyMatters() {
 /** Section 4 */
 export function NumberMeanings() {
   return (
-    <section aria-labelledby="veh-nums-h" className="bg-gradient-to-b from-transparent via-[#F5DCD0]/45 to-transparent py-6 lg:py-9">
+    <section aria-labelledby="veh-nums-h" className="bg-gradient-to-b from-transparent via-[#F5DCD0]/45 to-transparent py-[var(--space-section-half)]">
       <div className={WRAP}>
         <div data-rv>
           <SectionHead id="veh-nums-h" title="Understanding the Meaning of Numbers">
@@ -146,7 +146,7 @@ const Chip = ({ n, cls }: { n: number; cls: string }) => (
 
 export function Compatibility() {
   return (
-    <section aria-labelledby="veh-compat-h" className="py-6 lg:py-9">
+    <section aria-labelledby="veh-compat-h" className="py-[var(--space-section-half)]">
       <div className={WRAP}>
         <div data-rv>
           <SectionHead id="veh-compat-h" title="Find the Connection Between Your Birth Number and Vehicle Number">
@@ -219,7 +219,7 @@ const FAQS: [string, string][] = [
 ];
 export function VehicleFaq() {
   return (
-    <section aria-labelledby="veh-faq-h" className="bg-gradient-to-b from-transparent via-[#F5DCD0]/45 to-transparent py-6 lg:py-9">
+    <section aria-labelledby="veh-faq-h" className="bg-gradient-to-b from-transparent via-[#F5DCD0]/45 to-transparent py-[var(--space-section-half)]">
       <div className={WRAP}>
         <div data-rv><SectionHead id="veh-faq-h" title="Frequently Asked Questions" /></div>
         <div data-rv className="mx-auto max-w-3xl rounded-2xl border border-[#EBCBBE] bg-[#FFF8F3]/80 px-4 py-1 sm:px-6">

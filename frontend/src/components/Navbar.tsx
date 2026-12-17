@@ -374,7 +374,7 @@ const Navbar = () => {
           ? "py-4 border-b"
           : isHome
             ? "py-3 border-b"
-            : "py-5"
+            : "py-4"
       }`}
     >
       <div className="mx-auto w-full max-w-[1536px] px-4 md:px-6 min-[1536px]:max-w-none min-[1536px]:px-[7vw]">

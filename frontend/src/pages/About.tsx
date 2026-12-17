@@ -47,10 +47,10 @@ const About = () => {
   });
 
   return (
-    <div className="relative z-10 pt-24 font-home-sans text-[#45232a] md:pt-28">
+    <div className="page-top relative z-10 font-home-sans text-[#45232a]">
       {/* Hero */}
       <header>
-        <Wrap className="grid items-center gap-10 pb-14 pt-6 md:pb-20 md:pt-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
+        <Wrap className="grid items-center gap-6 pb-[var(--space-section-half)] pt-0 md:gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-12">
           <div>
             <Eyebrow>About MyBhagya</Eyebrow>
             <h1 className="t-hero">
@@ -81,7 +81,7 @@ const About = () => {
 
       {/* Story + Purpose */}
       <section aria-labelledby="story-h" className="border-y border-[#EBCBBE] bg-[#FFF8F3]">
-        <Wrap className="py-14 md:py-20">
+        <Wrap className="py-[var(--space-section-half)]">
           <div className="grid gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
             <div>
               <Eyebrow>Our story</Eyebrow>
@@ -112,7 +112,7 @@ const About = () => {
 
       {/* Philosophy */}
       <section aria-labelledby="philosophy-h">
-        <Wrap className="grid gap-8 py-14 md:py-20 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
+        <Wrap className="grid gap-8 py-[var(--space-section-half)] lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
           <div>
             <Eyebrow>Our philosophy</Eyebrow>
             <h2 id="philosophy-h" className="t-h2">
@@ -137,7 +137,7 @@ const About = () => {
 
       {/* Commitment */}
       <section aria-labelledby="commitment-h" className="border-t border-[#EBCBBE] bg-[#FFF8F3]">
-        <Wrap className="py-14 md:py-20">
+        <Wrap className="py-[var(--space-section-half)]">
           <Eyebrow>Our commitment</Eyebrow>
           <h2 id="commitment-h" className="t-h2">
             What you can expect from us
@@ -158,8 +158,8 @@ const About = () => {
 
       {/* Closing CTA */}
       <section aria-labelledby="cta-h">
-        <Wrap className="py-14 md:py-20">
-          <div className="relative overflow-hidden bg-[#54202e] px-6 py-12 text-center text-[#FCEAE1] sm:px-12 md:py-14">
+        <Wrap className="py-[var(--space-section-half)]">
+          <div className="relative overflow-hidden bg-[#54202e] px-6 py-8 text-center text-[#FCEAE1] sm:px-12 md:py-10">
             <div className="pointer-events-none absolute inset-3 border border-[#E9B887]/30" aria-hidden="true" />
             <div className="relative mx-auto max-w-[36rem]">
               <h2 id="cta-h" className="t-h2 text-[#FFF8F3]">

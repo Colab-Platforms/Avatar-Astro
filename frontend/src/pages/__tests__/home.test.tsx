@@ -500,10 +500,10 @@ describe("layout matches the design", () => {
     expect(css).toMatch(/@media \(min-width: 1024px\) and \(max-width: 1279px\) \{\s*\.home-light nav \.lg\\:flex \{ gap: 0\.75rem; \}\s*\.home-light nav \.lg\\:flex :is\(a, button\) \{ font-size: 0\.9rem; \}/);
   });
 
-  it("the footer lines up with the page container on '/' and keeps its wider layout elsewhere", () => {
+  it("the footer content has a fixed compact width on every route (it does not stretch with the screen)", () => {
     const footer = src("components/Footer.tsx");
-    expect(footer).toContain("home ? 'max-w-[1400px] 2xl:max-w-none' : 'max-w-[1600px]'");
-    expect(footer).toContain("home ? 'px-6 2xl:px-[7vw]' : 'px-6 md:px-12 lg:px-[72px]'");
+    expect(footer).toContain("const wrap = 'max-w-[1120px]'");
+    expect(footer).toContain("const pad = 'px-6 md:px-10'");
   });
 
   it("UI text is DM Sans, headings Cinzel, the logo Uncial Antiqua (all loaded)", () => {

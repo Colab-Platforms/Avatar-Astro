@@ -40,7 +40,7 @@ export default function PalmReading() {
   useFeatureTitle(FEATURES.palm);
   const { t } = useTranslation();
   return palmistryEnabled() ? <PalmReadingWorkflow /> : (
-    <div className="mx-auto w-full max-w-[1536px] px-4 pb-16 pt-24 sm:px-6 sm:pt-28 lg:px-10 xl:px-12">
+    <div className="mx-auto w-full max-w-[1536px] px-4 page-top pb-6 sm:px-6 lg:px-10 xl:px-12">
       <section className="space-y-3 rounded-3xl border border-[#54202e]/15 bg-[#FFF8F3] p-6 shadow-sm sm:p-8">
         <h1 className="t-h1 text-[#45232a]">{t("features.palm-reading.name")}</h1>
         <p className="max-w-[65ch] text-base leading-relaxed text-[#805B58]">{t("palm.standard.disabled")}</p>
@@ -327,7 +327,7 @@ function PalmReadingWorkflow() {
       <input ref={input} type="file" accept={ACCEPTED_TYPES.join(",")}
         aria-label={t("palm.upload.ariaLabel")} className="hidden" onChange={upload} />
       {stage === "landing" && <>
-        <section className={`${containerCls} pb-12 pt-24 sm:pt-28 lg:pb-20 xl:pb-28`}>
+        <section className={`${containerCls} page-top pb-6 md:pb-8 lg:pb-[22px]`}>
           <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] xl:gap-16">
             <div className="min-w-0 space-y-6">
               <div className="space-y-4">
@@ -373,7 +373,7 @@ function PalmReadingWorkflow() {
         </section>
 
         <section aria-labelledby="palm-lines-overview-title" className="w-full border-y border-[#EBCBBE] bg-[#FFF8F3]">
-          <div className={`${containerCls} py-12 lg:py-16`}>
+          <div className={`${containerCls} py-[var(--space-section-half)]`}>
             <div className="space-y-2">
               <h2 id="palm-lines-overview-title" className="t-h2 text-[#45232a]">{t("palm.standard.linesTitle")}</h2>
               <p className="max-w-[65ch] text-sm leading-relaxed text-[#805B58] sm:text-base">{t("features.palm-reading.subtitle")}</p>
@@ -390,7 +390,7 @@ function PalmReadingWorkflow() {
               ))}
             </ul>
 
-            <div className="mt-12 border-t border-[#54202e]/10 pt-10">
+            <div className="mt-6 border-t border-[#54202e]/10 pt-6 md:mt-8 md:pt-8">
               <h2 className="t-h2 text-[#45232a]">{t("palm.guidelines.title")}</h2>
               <div className="mt-6 grid gap-6 md:grid-cols-2">
                 <div className="rounded-2xl border border-[#54202e]/15 bg-[#FCEAE1]/70 p-5 sm:p-6">
@@ -428,7 +428,7 @@ function PalmReadingWorkflow() {
 
         <PalmEducation />
       </>}
-      {stage !== "landing" && <div className={`${containerCls} pb-14 pt-24 sm:pb-16 sm:pt-28`}>
+      {stage !== "landing" && <div className={`${containerCls} page-top pb-6 sm:pb-8`}>
         {stage === "camera" && <section className="space-y-5 rounded-3xl border border-[#54202e]/15 bg-[#FFF8F3] p-5 shadow-sm sm:p-8">
           <div className="space-y-2">
             <h1 className="t-h1 text-2xl text-[#45232a] sm:text-3xl">{t("palm.standard.openCamera")}</h1>

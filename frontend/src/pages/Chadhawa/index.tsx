@@ -85,7 +85,7 @@ const ChadhawaPage = () => {
     <div className="relative z-10" ref={pageRef}>
 
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
-      <section className="relative z-10 text-center" style={{ paddingTop: 100, paddingBottom: 56 }}>
+      <section className="relative z-10 text-center" style={{ paddingTop: "calc(var(--nav-h) + var(--page-top) - 2rem)", paddingBottom: 32 }}>
         <div className="mx-auto px-10" style={{ maxWidth: 900 }}>
 
           {/* Eyebrow */}
@@ -249,7 +249,7 @@ const ChadhawaPage = () => {
           )}
 
           {!isLoading && isError && (
-            <div style={{ textAlign: 'center', paddingTop: 80, paddingBottom: 80 }}>
+            <div style={{ textAlign: 'center', paddingTop: 40, paddingBottom: 40 }}>
               <p style={{ fontSize: 22, color: '#9C7B62', fontFamily: "'DM Sans', system-ui, sans-serif", letterSpacing: '0.1em' }}>
                 Could not load temples
               </p>
@@ -260,7 +260,7 @@ const ChadhawaPage = () => {
           )}
 
           {!isLoading && !isError && filtered.length === 0 && (
-            <div style={{ textAlign: 'center', paddingTop: 80, paddingBottom: 80 }}>
+            <div style={{ textAlign: 'center', paddingTop: 40, paddingBottom: 40 }}>
               <p style={{ fontSize: 22, color: '#9C7B62', fontFamily: "'DM Sans', system-ui, sans-serif", letterSpacing: '0.1em' }}>
                 No temples found
               </p>

@@ -166,10 +166,10 @@ const DarshanPage = () => {
 
   return (
     <DevotionLayout>
-      <div className="relative z-10" style={{ paddingTop: 80 }}>
+      <div className="relative z-10 page-top">
 
         {/* ── HERO ──────────────────────────────────────────────────────── */}
-        <section className="text-center px-4 sm:px-8 lg:px-12 pt-8 pb-9 sm:pt-12 sm:pb-11">
+        <section className="text-center px-4 sm:px-8 lg:px-12 pt-2 pb-6 sm:pt-2 sm:pb-8">
           <div style={{ maxWidth: 820, margin: '0 auto' }}>
             <div className="flex items-center justify-center gap-2.5 sm:gap-3 mb-4 sm:mb-5">
               <div className="h-px w-8 sm:w-14" style={{ background: 'linear-gradient(to right, transparent, rgba(84, 32, 46,0.35))' }} />
@@ -235,7 +235,7 @@ const DarshanPage = () => {
         </div>
 
         {/* ── FEATURED LIVE ─────────────────────────────────────────────── */}
-        <section className="px-4 sm:px-8 lg:px-12 pt-7 pb-9 sm:pt-10 sm:pb-12">
+        <section className="px-4 sm:px-8 lg:px-12 pt-5 pb-7 sm:pt-6 sm:pb-9">
           <div style={{ maxWidth: 1280, margin: '0 auto' }}>
             <p style={{ fontSize: 14, fontWeight: 700, letterSpacing: '0.28em', color: '#54202e', textTransform: 'uppercase', marginBottom: 16 }}>
               🔴 Featured Live
@@ -313,7 +313,7 @@ const DarshanPage = () => {
         </section>
 
         {/* ── TEMPLE GRID ───────────────────────────────────────────────── */}
-        <section className="px-4 sm:px-8 lg:px-12 pb-12 sm:pb-16">
+        <section className="px-4 sm:px-8 lg:px-12 pb-8 sm:pb-11">
           <div style={{ maxWidth: 1280, margin: '0 auto' }}>
             <div className="flex flex-wrap items-baseline sm:items-center justify-between gap-2 mb-6">
               <h2 className="font-display font-bold tracking-wide uppercase" style={{ fontSize: 'clamp(24px, 4vw, 33px)', color: '#45232a' }}>
@@ -344,7 +344,7 @@ const DarshanPage = () => {
         </section>
 
         {/* ── CTA ───────────────────────────────────────────────────────── */}
-        <section className="px-4 sm:px-8 lg:px-12 pb-12 sm:pb-16">
+        <section className="px-4 sm:px-8 lg:px-12 pb-8 sm:pb-11">
           <div style={{ maxWidth: 1280, margin: '0 auto' }}>
             <div
               className="px-5 py-8 sm:px-10 sm:py-9 flex flex-col items-center text-center gap-4"
