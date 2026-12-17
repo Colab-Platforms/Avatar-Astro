@@ -444,13 +444,11 @@ describe("site-wide light theme scoping", () => {
 });
 
 describe("no dark sections remain", () => {
-  it("the footer is burgundy with pearl headings, blush links, a cream input and a rose-copper submit button", () => {
+  it("the footer is burgundy with pearl headings, blush links, and rose-gold social icons (no newsletter form)", () => {
     const footer = src("components/Footer.tsx");
     expect(footer).toContain("background: '#54202E'");
     expect(footer).toContain("color: '#FFF4EC'");
-    expect(footer).toContain("bg-[#FCEAE1] px-[18px] text-base text-[#45232a]");
-    expect(footer).toContain("placeholder:text-[#805B58]");
-    expect(footer).toContain("bg-[#B96F58] text-[#FFF4EC]");
+    expect(footer).not.toMatch(/subscribeNewsletter|Subscribe to our newsletter/);
     expect(footer).toContain("text-[#F5DCD0] hover:text-[#D9A38F]");
     expect(footer).toContain("bg-[#FCEAE1]/10");
     // no leftover dark / navy / per-route palette
@@ -504,10 +502,10 @@ describe("layout matches the design", () => {
     expect(css).toMatch(/@media \(min-width: 1024px\) and \(max-width: 1279px\) \{\s*\.home-light nav \.lg\\:flex \{ gap: 0\.75rem; \}\s*\.home-light nav \.lg\\:flex :is\(a, button\) \{ font-size: 0\.9rem; \}/);
   });
 
-  it("the footer lines up with the page container on '/' and keeps its wider layout elsewhere", () => {
+  it("the footer content has a fixed compact width on every route (it does not stretch with the screen)", () => {
     const footer = src("components/Footer.tsx");
-    expect(footer).toContain("home ? 'max-w-[1400px]' : 'max-w-[1600px]'");
-    expect(footer).toContain("home ? 'px-6' : 'px-6 md:px-12 lg:px-[72px]'");
+    expect(footer).toContain("const wrap = 'max-w-[1120px]'");
+    expect(footer).toContain("const pad = 'px-6 md:px-10'");
   });
 
   it("UI text is DM Sans, headings Cinzel, the logo Uncial Antiqua (all loaded)", () => {

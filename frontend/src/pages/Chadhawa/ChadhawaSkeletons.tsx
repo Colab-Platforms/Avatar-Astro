@@ -21,7 +21,7 @@ const SHIMMER_CSS = `
 export const ChadhawaDetailSkeleton = () => (
   <DevotionLayout>
     <style>{SHIMMER_CSS}</style>
-    <div className="pt-24 pb-32 lg:pb-16 relative z-10">
+    <div className="page-top pb-32 lg:pb-8 relative z-10">
 
       {/* Breadcrumb Skeleton */}
       <div className="border-b border-border/20">

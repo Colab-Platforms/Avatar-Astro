@@ -1,16 +1,18 @@
-import { useState } from 'react';
 import WaveDivider from '@/components/WaveDivider';
 import { BrandMark } from "@/components/BrandMark";
-import { Link, useLocation } from 'react-router-dom';
-import { Facebook, Instagram, Youtube, ArrowRight, Loader2 } from 'lucide-react';
-import { FEATURES } from '@/data/featureCatalog';
-import { subscribeNewsletter } from '@/lib/inquiry';
+import { Link } from 'react-router-dom';
+import { Facebook, Instagram, Youtube } from 'lucide-react';
+import { FEATURES, LUCKY_VEHICLE_FEATURE } from '@/data/featureCatalog';
 import { useFeatureFlags } from '@/lib/featureFlags';
 
 const exploreLinks = [
   { label: 'Daily Horoscope', path: '/horoscopes' },
   { label: FEATURES.compatibility.name, path: FEATURES.compatibility.path },
   { label: FEATURES.birthChart.name, path: FEATURES.birthChart.path },
+  { label: LUCKY_VEHICLE_FEATURE.name, path: LUCKY_VEHICLE_FEATURE.path },
+  { label: FEATURES.tarot.name, path: FEATURES.tarot.path },
+  { label: FEATURES.ratna.name, path: FEATURES.ratna.path },
+  { label: FEATURES.numerology.name, path: FEATURES.numerology.path },
 ];
 
 const resourceLinks = [
@@ -19,6 +21,12 @@ const resourceLinks = [
   { label: 'About Us', path: '/about' },
   { label: 'Contact', path: '/contact' },
   { label: 'FAQ', path: '/faq' },
+];
+
+// Legal pages. The pages themselves are still to be added; until then these paths show the site's not-found page.
+const legalLinks = [
+  { label: 'Privacy Policy', path: '/privacy-policy' },
+  { label: 'Terms & Conditions', path: '/terms-and-conditions' },
 ];
 
 /** X (formerly Twitter) mark: lucide has no X glyph, so it is drawn inline and sized/coloured like the other icons. */
@@ -40,66 +48,71 @@ const socialLinks = [
  * Shared footer, gerua on every route. Only the content width differs: the homepage
  * lines up with its 1400px container, other routes keep the wider original layout.
  */
-// Same rule the server applies, so an obviously wrong address is caught before sending.
-const NEWSLETTER_EMAIL_RE = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[A-Za-z]{2,}$/;
-
 const Footer = () => {
   const { isPathDisabled } = useFeatureFlags();
-  const [email, setEmail] = useState('');
-  const home = useLocation().pathname === '/';
   const year=new Date().getFullYear();
-  const [newsletter, setNewsletter] = useState<{ state: 'idle' | 'sending' | 'done' | 'error'; message?: string }>({ state: 'idle' });
-  // Addresses accepted during this visit, so the same address isn't sent twice (the server keeps no subscriber list).
-  const [subscribed, setSubscribed] = useState<string[]>([]);
-  const handleNewsletter = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (newsletter.state === 'sending') return;
-    const address = email.trim().toLowerCase();
-    if (!NEWSLETTER_EMAIL_RE.test(address)) {
-      setNewsletter({ state: 'error', message: 'Please enter a valid email address.' });
-      return;
-    }
-    if (subscribed.includes(address)) {
-      setNewsletter({ state: 'done', message: "You're already subscribed with this email." });
-      return;
-    }
-    setNewsletter({ state: 'sending', message: 'Subscribing...' });
-    const result = await subscribeNewsletter(address);
-    if (result.ok) {
-      setEmail('');
-      setSubscribed((list) => [...list, address]);
-      setNewsletter({ state: 'done', message: 'Thank you for subscribing!' });
-    } else {
-      // Keep the typed address so the visitor can retry.
-      setNewsletter({ state: 'error', message: result.message || 'Something went wrong. Please try again.' });
-    }
-  };
 
-  const wrap = home ? 'max-w-[1400px]' : 'max-w-[1600px]';
-  const pad = home ? 'px-6' : 'px-6 md:px-12 lg:px-[72px]';
+  const wrap = 'max-w-[1120px]';
+  const pad = 'px-6 md:px-10';
   const rule = 'rgba(217, 163, 143, 0.32)'; // rose-gold separator
   const dim = '#EBCBBE'; // descriptions (8.6:1 on burgundy)
   const ring = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D9A38F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#54202E]';
-  const linkCls = `w-fit rounded-sm text-sm font-medium leading-6 transition-colors duration-200 text-[#F5DCD0] hover:text-[#D9A38F] hover:underline hover:decoration-1 hover:underline-offset-4 ${ring}`;
+  const linkCls = `w-fit rounded-sm text-[13.5px] font-medium leading-[1.35rem] transition-colors duration-200 text-[#F5DCD0] hover:text-[#D9A38F] hover:underline hover:decoration-1 hover:underline-offset-4 ${ring}`;
 
-  const colHead = 'mb-4 text-base font-semibold uppercase leading-7 tracking-[0.08em]';
+  const colHead = 'mb-2 text-sm font-semibold uppercase leading-5 tracking-[0.1em]';
+
+  const Star = () => (
+    <svg viewBox="0 0 24 24" className="h-3 w-3 shrink-0" fill="#D9A38F" aria-hidden="true"><path d="M12 1l2.4 8.6L23 12l-8.6 2.4L12 23l-2.4-8.6L1 12l8.6-2.4z" /></svg>
+  );
+  const Heading = ({ children }: { children: string }) => (
+    <div className="mb-2">
+      <p className={colHead} style={{ color: '#FFF4EC', marginBottom: 6 }}>{children}</p>
+      <span aria-hidden="true" className="block h-px w-10" style={{ background: 'linear-gradient(to right, #D9A38F, transparent)' }} />
+    </div>
+  );
 
   return (
     <footer style={{ background: '#54202E', color: '#F5DCD0' }} className="relative w-full">
       <WaveDivider variant="footer" tone="burgundy" animated />
-      <div className={`mx-auto w-full pb-6 pt-10 ${pad} ${wrap}`}>
-        <div className="mb-8 grid items-start gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr_1.35fr] lg:gap-x-12">
-          {/* Intro */}
+      <div className={`mx-auto w-full pb-2 pt-3 ${pad} ${wrap}`}>
+        <div className="grid items-start gap-x-10 gap-y-5 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr] lg:gap-x-12">
+          {/* Brand: the existing logo and wordmark, the tagline and the social links */}
           <div className="sm:col-span-2 lg:col-span-1">
-            <p className="max-w-md lg:max-w-xs text-xl italic leading-snug md:text-[22px]">
+            <div className="flex items-center gap-3.5">
+              <BrandMark alt="Bhagya Logo" size={52} />
+              <p aria-hidden="true" className="uppercase leading-none"
+                style={{ fontFamily: "'DM Sans', system-ui, sans-serif", fontSize: 'clamp(24px, 2.4vw, 30px)', letterSpacing: '0.12em', color: '#FCEAE1' }}
+              >
+                BHAGYA
+              </p>
+            </div>
+            <p className="mt-4 max-w-sm text-base italic leading-relaxed md:text-[17px]">
               Discover your path, embrace your karma, and let ancient wisdom guide your journey.
             </p>
+            <nav aria-label="Bhagya on social media" className="mt-5">
+              <ul className="flex items-center gap-3">
+                {socialLinks.map(({ Icon, href, label }) => (
+                  <li key={label}>
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={label}
+                      title={label}
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors duration-200 border border-[#D9A38F]/45 bg-[#FCEAE1]/10 text-[#FCEAE1] hover:border-[#B96F58] hover:text-[#D9A38F] ${ring}`}
+                    >
+                      <Icon size={18} aria-hidden="true" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           </div>
 
           {/* Explore */}
           <nav aria-label="Explore">
-            <p className={colHead} style={{ color: '#FFF4EC' }}>Explore</p>
-            <div className="flex flex-col gap-3">
+            <Heading>Explore</Heading>
+            <div className="flex flex-col gap-0">
               {exploreLinks.filter((l) => !isPathDisabled(l.path)).map((link) => (
                 <Link key={link.path} to={link.path} className={linkCls}>
                   {link.label}
@@ -110,8 +123,8 @@ const Footer = () => {
 
           {/* Resources */}
           <nav aria-label="Resources">
-            <p className={colHead} style={{ color: '#FFF4EC' }}>Resources</p>
-            <div className="flex flex-col gap-3">
+            <Heading>Resources</Heading>
+            <div className="flex flex-col gap-0">
               {resourceLinks.map((link) => (
                 <Link key={link.path} to={link.path} className={linkCls}>
                   {link.label}
@@ -119,80 +132,22 @@ const Footer = () => {
               ))}
             </div>
           </nav>
-
-          {/* Social + newsletter */}
-          <div className="sm:col-span-2 lg:col-span-1">
-            <p className="mb-4 text-base font-semibold leading-7" style={{ color: '#FFF4EC' }}>
-              Subscribe to our newsletter
-            </p>
-            <form onSubmit={handleNewsletter} noValidate aria-busy={newsletter.state === 'sending'} className="flex w-full max-w-[22rem] items-center gap-2.5">
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  if (newsletter.state === 'error') setNewsletter({ state: 'idle' });
-                }}
-                placeholder="Enter your email"
-                aria-label="Email address"
-                autoComplete="email"
-                maxLength={254}
-                aria-invalid={newsletter.state === 'error'}
-                aria-describedby={newsletter.message ? 'newsletter-msg' : undefined}
-                required
-                className={`h-10 min-w-0 flex-1 rounded-full border border-[#FCEAE1] bg-[#FCEAE1] px-[18px] text-base text-[#45232a] outline-none placeholder:text-[#805B58] ${ring}`}
-              />
-              <button
-                type="submit"
-                disabled={newsletter.state === 'sending'}
-                aria-label={newsletter.state === 'sending' ? 'Subscribing' : 'Subscribe'}
-                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors duration-200 bg-[#B96F58] text-[#FFF4EC] hover:bg-[#D9A38F] hover:text-[#54202E] disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:bg-[#B96F58] ${ring}`}
-              >
-                {newsletter.state === 'sending' ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : <ArrowRight size={18} />}
-              </button>
-            </form>
-            {newsletter.message && (
-              <p id="newsletter-msg" role={newsletter.state === 'error' ? 'alert' : 'status'} className="mt-2 max-w-sm text-sm" style={{ color: newsletter.state === 'error' ? '#FFD2B8' : dim }}>
-                {newsletter.message}
-              </p>
-            )}
-          </div>
         </div>
 
-        <div className="flex flex-col gap-4 pt-5 md:flex-row md:items-center md:justify-between" style={{ borderTop: `1px solid ${rule}` }}>
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-6">
-            <div className="flex items-center gap-3">
-              <BrandMark alt="Bhagya Logo" size={40} />
-              <p aria-hidden="true" className="uppercase leading-none"
-                style={{
-                  fontFamily: "'DM Sans', system-ui, sans-serif",
-                  fontSize: 'clamp(22px, 3vw, 28px)',
-                  letterSpacing: '0.12em',
-                  color: '#FCEAE1',
-                }}
-              >
-                BHAGYA
-              </p>
-            </div>
-            <p className="text-sm" style={{ color: dim }}>
-              {year} Bhagya. All rights reserved.
-            </p>
-          </div>
-
-          <nav aria-label="Bhagya on social media">
-            <ul className="flex items-center gap-3">
-              {socialLinks.map(({ Icon, href, label }) => (
-                <li key={label}>
-                  <a
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={label}
-                    title={label}
-                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors duration-200 border border-[#FCEAE1]/30 bg-[#FCEAE1]/10 text-[#FCEAE1] hover:border-[#B96F58] hover:text-[#B96F58] ${ring}`}
-                  >
-                    <Icon size={20} aria-hidden="true" />
-                  </a>
+        {/* Bottom strip */}
+        <div className="mt-4 flex items-center gap-3" aria-hidden="true">
+          <span className="h-px flex-1" style={{ background: `linear-gradient(to right, transparent, ${rule})` }} />
+          <Star />
+          <span className="h-px flex-1" style={{ background: `linear-gradient(to left, transparent, ${rule})` }} />
+        </div>
+        <div className="flex flex-col items-center gap-1.5 pt-2 text-[13px] sm:flex-row sm:justify-center sm:gap-5" style={{ color: dim }}>
+          <p>© {year} Bhagya. All rights reserved.</p>
+          <nav aria-label="Legal">
+            <ul className="flex items-center gap-4">
+              {legalLinks.map((l, i) => (
+                <li key={l.path} className="flex items-center gap-4">
+                  {i > 0 && <span aria-hidden="true" className="h-3 w-px" style={{ background: rule }} />}
+                  <Link to={l.path} className={`rounded-sm transition-colors duration-200 hover:text-[#D9A38F] hover:underline hover:underline-offset-4 ${ring}`}>{l.label}</Link>
                 </li>
               ))}
             </ul>

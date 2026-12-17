@@ -611,7 +611,8 @@
       "removeCompare": "{{number}} ಅನ್ನು ಹೋಲಿಕೆಯಿಂದ ತೆಗೆಯಿರಿ",
       "compareNumber": "{{number}} ಹೋಲಿಸಿ",
       "added": "ಸೇರಿಸಲಾಗಿದೆ",
-      "compare": "ಹೋಲಿಸಿ"
+      "compare": "ಹೋಲಿಸಿ",
+      "details": "ವಿವರಗಳು"
     },
     "source": {
       "Your preferred number": "ನೀವು ಇಷ್ಟಪಟ್ಟ ಸಂಖ್ಯೆ",

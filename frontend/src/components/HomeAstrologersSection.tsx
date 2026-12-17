@@ -10,7 +10,7 @@ const HomeAstrologersSection = () => {
   const featured = query.data?.items ?? [];
   if (featured.length === 0) return null; // only real, published astrologers are shown on the homepage
   return (
-    <section className="relative w-full py-10 md:py-14" aria-labelledby="home-astrologers-h" data-testid="home-astrologers">
+    <section className="relative w-full py-3 md:py-4 lg:py-[22px]" aria-labelledby="home-astrologers-h" data-testid="home-astrologers">
       <div className="container relative mx-auto px-4 md:px-6">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
@@ -27,7 +27,7 @@ const HomeAstrologersSection = () => {
             <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover/btn:translate-x-1" aria-hidden="true" />
           </Link>
         </div>
-        <div className="mx-auto mt-6 grid max-w-6xl grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="mx-auto mt-4 grid max-w-6xl grid-cols-1 gap-4 md:mt-5 md:gap-5 sm:grid-cols-2 xl:grid-cols-4">
           {featured.map((a) => (
             <AstrologerCard key={a.id} a={a} />
           ))}

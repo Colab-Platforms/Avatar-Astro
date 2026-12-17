@@ -132,7 +132,7 @@ const PujaPage = () => {
 
   return (
     <div
-      className="min-h-screen relative overflow-x-hidden"
+      className="min-h-[70vh] relative overflow-x-hidden"
       style={{ background: 'linear-gradient(180deg, #FCEAE1 0%, #FCEAE1 50%, #F5DCD0 100%)' }}
     >
       {/* ── Decorative background ─────────────────────────────────────── */}
@@ -154,7 +154,7 @@ const PujaPage = () => {
       </div>
 
       {/* ── HERO ──────────────────────────────────────────────────────── */}
-      <section className="relative z-10 text-center" style={{ paddingTop: 100, paddingBottom: 56 }}>
+      <section className="relative z-10 text-center" style={{ paddingTop: 'calc(var(--nav-h) + var(--page-top) - 2rem)', paddingBottom: 'var(--space-section-half)' }}>
         <div style={{ maxWidth: 860, margin: '0 auto', paddingLeft: 24, paddingRight: 24 }}>
 
           {/* Eyebrow */}

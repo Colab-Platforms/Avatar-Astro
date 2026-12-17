@@ -611,7 +611,8 @@
       "removeCompare": "{{number}} তুলনা থেকে সরান",
       "compareNumber": "{{number}} তুলনা করুন",
       "added": "যোগ হয়েছে",
-      "compare": "তুলনা করুন"
+      "compare": "তুলনা করুন",
+      "details": "বিস্তারিত"
     },
     "source": {
       "Your preferred number": "আপনার পছন্দের নম্বর",

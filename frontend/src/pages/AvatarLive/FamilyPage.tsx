@@ -143,10 +143,10 @@ const FamilyPage = () => {
 
   return (
     <DevotionLayout>
-      <div className="relative z-10" style={{ paddingTop: 80 }}>
+      <div className="relative z-10 page-top">
 
         {/* ── HERO ──────────────────────────────────────────────────────── */}
-        <section className="text-center" style={{ paddingTop: 56, paddingBottom: 56, paddingLeft: 48, paddingRight: 48 }}>
+        <section className="text-center" style={{ paddingTop: 8, paddingBottom: 32, paddingLeft: 48, paddingRight: 48 }}>
           <div style={{ maxWidth: 780, margin: '0 auto' }}>
             <div className="flex items-center justify-center gap-3 mb-5">
               <div style={{ height: 1, width: 56, background: 'linear-gradient(to right, transparent, #FFF8F3)' }} />
@@ -229,7 +229,7 @@ const FamilyPage = () => {
         )}
 
         {/* ── ALL EVENTS GRID ───────────────────────────────────────────── */}
-        <section style={{ paddingLeft: 48, paddingRight: 48, paddingTop: 32, paddingBottom: 48 }}>
+        <section style={{ paddingLeft: 48, paddingRight: 48, paddingTop: 24, paddingBottom: 32 }}>
           <div style={{ maxWidth: 1280, margin: '0 auto' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
               <h2 className="font-display font-bold tracking-wide uppercase" style={{ fontSize: 32, color: '#45232a' }}>
@@ -256,7 +256,7 @@ const FamilyPage = () => {
         </section>
 
         {/* ── HOST YOUR CELEBRATION ─────────────────────────────────────── */}
-        <section style={{ paddingLeft: 48, paddingRight: 48, paddingBottom: 80 }}>
+        <section style={{ paddingLeft: 48, paddingRight: 48, paddingBottom: "var(--space-section)" }}>
           <div style={{ maxWidth: 1280, margin: '0 auto' }}>
             <div style={{
               borderRadius: 24, overflow: 'hidden',
