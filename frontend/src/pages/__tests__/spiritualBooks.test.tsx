@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -60,27 +60,34 @@ describe("Spiritual Books page", () => {
     expect(titles()).toEqual(["Guide One"]);
   });
 
-  it("a book with a PDF links to the unchanged download URL; one without shows a note instead", () => {
+  const openBook = (title: string) => fireEvent.click(screen.getByRole("button", { name: title }));
+
+  it("choosing a book opens it in a pop-up; Close or Escape closes it and returns focus to the book", async () => {
     mount();
-    const links = screen.getAllByRole("link", { name: /Download/ });
-    expect(links).toHaveLength(4);
-    expect(links[0].getAttribute("href")).toMatch(/\/devotion-library\/books\/b1\/download$/);
-    expect(screen.getByText("PDF will be added soon")).toBeInTheDocument();
+    expect(screen.queryByTestId("book-details")).toBeNull();
+    openBook("Gita One");
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByText(/A long description/).textContent).toBe(LONG); // the full description, never clamped
+    expect(dialog).toHaveAccessibleName("Gita One");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    const veda = screen.getByRole("button", { name: "Veda One" });
+    veda.focus();
+    fireEvent.click(veda);
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(veda).toHaveFocus());
   });
 
-  it("Read More expands a long description and Read Less collapses it; short ones have no control", () => {
-    const sh = vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockImplementation(function (this: HTMLElement) { return this.textContent && this.textContent.length > 100 ? 200 : 20; });
-    const ch = vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(40);
+  it("a book with a PDF links to the unchanged download URL; one without shows a note instead", () => {
     mount();
-    expect(screen.getAllByRole("button", { name: "Read More" })).toHaveLength(1);
-    const para = screen.getByText(/A long description/);
-    expect(para.className).toContain("line-clamp-2");
-    fireEvent.click(screen.getByRole("button", { name: "Read More" }));
-    expect(para.className).not.toContain("line-clamp-2");
-    expect(para.textContent).toBe(LONG); // the full text was always there
-    fireEvent.click(screen.getByRole("button", { name: "Read Less" }));
-    expect(para.className).toContain("line-clamp-2");
-    sh.mockRestore(); ch.mockRestore();
+    openBook("Gita One");
+    const link = within(screen.getByRole("dialog")).getByRole("link", { name: /Download/ });
+    expect(link.getAttribute("href")).toMatch(/\/devotion-library\/books\/b1\/download$/);
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    openBook("Jyotish One");
+    expect(within(screen.getByRole("dialog")).queryByRole("link", { name: /Download/ })).toBeNull();
+    expect(screen.getByText("PDF will be added soon")).toBeInTheDocument();
   });
 
   it("the Divya Shloka section links to the real Divya Shloka route", () => {
@@ -101,7 +108,7 @@ describe("Spiritual Books page", () => {
     const dict = (c: string) => JSON.parse(readFileSync(join(process.cwd(), "src", "i18n", "locales", `${c}.json`), "utf8")).spiritualBooks;
     for (const l of LOCALES) {
       const d = dict(l.code);
-      for (const k of ["title", "intro", "all", "download", "pdfPending", "by", "readMore", "readLess", "noResults", "shelfLabel", "dividerAlt", "filtersLabel"]) expect(d[k], `${l.code}.${k}`).toBeTruthy();
+      for (const k of ["title", "intro", "all", "download", "pdfPending", "by", "readMore", "readLess", "noResults", "dividerAlt", "filtersLabel", "close", "pickHint"]) expect(d[k], `${l.code}.${k}`).toBeTruthy();
       for (const k of ["placeholder", "label", "clear"]) expect(d.search[k], `${l.code}.search.${k}`).toBeTruthy();
       for (const k of ["scripture", "zodiac", "selfDiscovery", "spirituality"]) expect(d.groups[k], `${l.code}.groups.${k}`).toBeTruthy();
       for (const k of ["title", "description", "button"]) expect(d.shloka[k], `${l.code}.shloka.${k}`).toBeTruthy();

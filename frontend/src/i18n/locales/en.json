@@ -6107,6 +6107,8 @@
     "readMore": "Read More",
     "readLess": "Read Less",
     "noResults": "No books found",
+    "pickHint": "Choose a book to see its details.",
+    "close": "Close",
     "shloka": {
       "title": "Explore Divya Shlokas",
       "description": "Find a verse that speaks to your thoughts, questions, and moments in life.",
