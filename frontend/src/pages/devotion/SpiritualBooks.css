@@ -1,0 +1,165 @@
+/* Spiritual Books: books stand on wooden shelves; choosing one opens it as a two-page spread under its shelf. */
+
+.sb-shelf {
+  display: grid;
+  grid-template-columns: repeat(var(--sb-cols, 6), minmax(0, 1fr));
+  grid-template-rows: auto 1rem auto;
+}
+
+/* Each book spans the three shelf rows (book, ledge, label) so the ledge lines up under every book. */
+.sb-item {
+  grid-row: 1 / span 3;
+  display: grid;
+  grid-template-rows: subgrid;
+  min-width: 0;
+}
+
+.sb-ledge {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  border-radius: 3px;
+  background:
+    linear-gradient(180deg, #a4683f 0, #8a5232 30%, #6e3b22 70%, #55291a 100%);
+  box-shadow:
+    0 1px 0 rgba(255, 226, 196, 0.35) inset,
+    0 14px 18px -10px rgba(70, 25, 12, 0.55);
+}
+
+/* ── The book ─────────────────────────────────────────────── */
+.sb-book-btn {
+  perspective: 1100px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 1.5rem 0.75rem 0;
+  border-radius: 6px;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+.sb-book-btn:focus { outline: none; }
+.sb-book-btn:focus-visible .sb-front { box-shadow: 0 0 0 3px #fceae1, 0 0 0 5px #b96f58; }
+
+.sb-book {
+  --t: 18px; /* thickness */
+  position: relative;
+  width: 100%;
+  max-width: 168px;
+  aspect-ratio: 2 / 3;
+  transform-style: preserve-3d;
+  transform: rotateY(24deg);
+  transform-origin: 50% 100%;
+  transition: transform 0.5s cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+.sb-book-btn:hover .sb-book { transform: rotateY(10deg) translateY(-6px); }
+.sb-book[data-open="true"],
+.sb-book-btn:hover .sb-book[data-open="true"] { transform: rotateY(0deg) translateY(-12px); }
+
+.sb-front {
+  position: absolute;
+  inset: 0;
+  transform: translateZ(calc(var(--t) / 2));
+  border-radius: 1px 4px 4px 1px;
+  overflow: hidden;
+  background: #fff8f0;
+  box-shadow: 0 1px 2px rgba(40, 15, 8, 0.3);
+}
+.sb-front img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Hinge crease and a soft sheen over the cover. */
+.sb-front::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.28) 0, rgba(255, 255, 255, 0.18) 3%, rgba(0, 0, 0, 0.08) 6%, transparent 12%),
+    linear-gradient(110deg, transparent 55%, rgba(255, 255, 255, 0.12) 70%, transparent 85%);
+}
+
+.sb-spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--t) / -2);
+  width: var(--t);
+  transform: rotateY(-90deg);
+  background:
+    linear-gradient(180deg, transparent 8%, #c99a52 8%, #c99a52 9.2%, transparent 9.2%, transparent 90.8%, #c99a52 90.8%, #c99a52 92%, transparent 92%),
+    linear-gradient(90deg, #3a1018, #6b2434 45%, #4a1621);
+  border-radius: 2px 0 0 2px;
+}
+
+.sb-pages {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  right: calc(var(--t) / -2 + 1px);
+  width: calc(var(--t) - 2px);
+  transform: rotateY(90deg);
+  background: repeating-linear-gradient(90deg, #efe1cb 0 1px, #fffaf1 1px 3px);
+}
+
+/* Contact shadow on the ledge. */
+.sb-book::after {
+  content: "";
+  position: absolute;
+  left: 4%;
+  right: -6%;
+  bottom: -6px;
+  height: 12px;
+  transform: translateZ(-10px);
+  background: radial-gradient(ellipse at center, rgba(40, 12, 6, 0.45), transparent 70%);
+  transition: opacity 0.5s;
+}
+.sb-book[data-open="true"]::after { opacity: 0.35; }
+
+/* Plain cloth cover for books without artwork. */
+.sb-cloth {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 14% 12%;
+  text-align: center;
+  color: #f3d9a4;
+  background:
+    radial-gradient(circle at 50% 30%, rgba(255, 220, 170, 0.12), transparent 60%),
+    linear-gradient(160deg, #6b2434, #45141f);
+  box-shadow: inset 0 0 0 6px #45141f, inset 0 0 0 7px rgba(214, 170, 96, 0.7);
+}
+
+/* ── The pop-up ───────────────────────────────────────────── */
+/* A flat cover with a hinge crease, for the pop-up. */
+.sb-cover {
+  position: relative;
+  overflow: hidden;
+  border-radius: 2px 5px 5px 2px;
+  background: #fff8f0;
+  box-shadow: 0 2px 4px rgba(40, 15, 8, 0.2), 0 18px 30px -12px rgba(60, 20, 10, 0.55);
+}
+.sb-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.25) 0, rgba(255, 255, 255, 0.18) 3%, rgba(0, 0, 0, 0.06) 6%, transparent 12%);
+}
+
+/* Phones: rises from the bottom. Larger screens: a gentle pop in the centre. */
+.sb-dialog[data-state="open"] { animation: sb-sheet-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.sb-dialog[data-state="closed"] { animation: sb-sheet-out 0.2s ease-in forwards; }
+@media (min-width: 640px) {
+  .sb-dialog[data-state="open"] { animation: sb-pop-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .sb-dialog[data-state="closed"] { animation: sb-pop-out 0.16s ease-in forwards; }
+}
+@keyframes sb-sheet-in { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes sb-sheet-out { from { transform: none; } to { transform: translateY(100%); } }
+@keyframes sb-pop-in { from { opacity: 0; transform: translateY(10px) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes sb-pop-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(0.97); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-book, .sb-book::after { transition: none; }
+  .sb-book-btn:hover .sb-book { transform: rotateY(24deg); }
+  .sb-dialog[data-state] { animation-duration: 0.01ms; }
+}

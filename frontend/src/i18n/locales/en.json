@@ -6107,6 +6107,8 @@
     "readMore": "Read More",
     "readLess": "Read Less",
     "noResults": "No books found",
+    "pickHint": "Choose a book to see its details.",
+    "close": "Close",
     "shloka": {
       "title": "Explore Divya Shlokas",
       "description": "Find a verse that speaks to your thoughts, questions, and moments in life.",
@@ -6346,6 +6348,18 @@
     "none": "No mantras in this category yet.",
     "loadError": "Could not load mantras right now. Please try again shortly.",
     "audioError": "This audio could not be played.",
+
+    "previous": "Previous",
+
+    "next": "Next",
+
+    "repeat": "Repeat",
+
+    "closePlayer": "Close player",
+
+    "seek": "Seek",
+
+    "close": "Close",
     "download": "Download",
     "nowPlaying": "Now playing",
     "about": {

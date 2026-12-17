@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach, beforeAll } from "vitest";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -107,14 +107,36 @@ describe("Mantras & Chants page", () => {
     expect(within(card("gayatri")).getByTestId("mantra-play")).toHaveAttribute("aria-pressed", "false");
   });
 
-  it("shows a Lyrics option only for a mantra whose record has lyrics or a meaning, and opens it", () => {
+  it("shows a Lyrics option only for a mantra whose record has lyrics or a meaning, and opens them in a panel", async () => {
     mount();
     expect(within(card("omnamahshivaya")).queryByRole("button", { name: /Lyrics/ })).toBeNull();
     expect(within(card("hanuman")).queryByRole("button", { name: /Lyrics/ })).toBeNull();
     fireEvent.click(within(card("gayatri")).getByRole("button", { name: /Lyrics/ }));
-    expect(within(card("gayatri")).getByText("Om Bhur Bhuvah Svah")).toBeInTheDocument();
-    expect(within(card("gayatri")).getByText("A prayer to the Sun")).toBeInTheDocument();
-    expect(within(card("gayatri")).getByRole("button", { name: /Hide lyrics/ })).toHaveAttribute("aria-expanded", "true");
+    const panel = screen.getByRole("dialog");
+    expect(panel).toHaveAccessibleName("Gayatri Mantra");
+    expect(within(panel).getByText("Om Bhur Bhuvah Svah")).toBeInTheDocument();
+    expect(within(panel).getByText("A prayer to the Sun")).toBeInTheDocument();
+    fireEvent.click(within(panel).getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("the player bar appears once a mantra plays: it pauses, skips to the next shown mantra, and closing it stops the audio", () => {
+    const { container } = mount();
+    const el = container.querySelector("audio") as HTMLAudioElement;
+    expect(screen.queryByTestId("mantra-player")).toBeNull();
+    fireEvent.click(within(card("gayatri")).getByTestId("mantra-play"));
+    const bar = () => within(screen.getByTestId("mantra-player"));
+    expect(bar().getByText("Gayatri Mantra")).toBeInTheDocument();
+    fireEvent.click(bar().getByTestId("player-toggle"));
+    expect(within(card("gayatri")).getByTestId("mantra-play")).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(bar().getByRole("button", { name: "Next" }));
+    expect(el.getAttribute("src")).toBe("https://cdn.example/mrityunjaya.mp3");
+    expect(within(card("mahamrityunjaya")).getByTestId("mantra-play")).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(bar().getByRole("button", { name: "Repeat" }));
+    expect(el.loop).toBe(true);
+    fireEvent.click(bar().getByRole("button", { name: "Close player" }));
+    expect(screen.queryByTestId("mantra-player")).toBeNull();
+    expect(el.paused).toBe(true);
   });
 
   it("with no uploads at all, nothing is listed and the empty message shows", () => {
