@@ -38,7 +38,7 @@ const Layout = ({ children }: LayoutProps) => {
 
         {/* On phones the page heading is centred across the full width, so it would run under the Back
             button: reserve that band at the top of every page that shows the button. */}
-        <main className={`pb-[clamp(24px,3.4vw,52px)] ${ownSpacing ? '' : pathname === '/' || chromeless ? 'pt-8' : 'pt-8 max-sm:pt-[4.75rem]'}`}>
+        <main className={`pb-[clamp(24px,3.4vw,52px)] ${ownSpacing ? '' : pathname === '/' || chromeless ? 'pt-8' : 'pt-8 max-sm:pt-[4.75rem] md:pt-[4.25rem]'}`}>
           {children}
         </main>
 
