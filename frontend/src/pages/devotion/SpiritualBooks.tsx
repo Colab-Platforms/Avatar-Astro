@@ -200,7 +200,7 @@ export default function SpiritualBooksPage() {
   return (
     <DevotionLayout>
       <div className="relative z-10 mx-auto max-w-[88rem] px-4 page-top pb-8 sm:px-6 lg:px-10">
-        <header className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-end lg:gap-12">
+        <header className="grid gap-6 pt-10 sm:pt-12 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-end lg:gap-12">
           <div className="max-w-3xl">
             <h1 className="hl-serif t-h1 text-[#54202e]">{t("spiritualBooks.title")}</h1>
             <div className="mt-2"><LotusDivider label={t("spiritualBooks.dividerAlt")} /></div>
