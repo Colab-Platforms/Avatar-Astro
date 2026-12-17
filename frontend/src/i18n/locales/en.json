@@ -6348,6 +6348,18 @@
     "none": "No mantras in this category yet.",
     "loadError": "Could not load mantras right now. Please try again shortly.",
     "audioError": "This audio could not be played.",
+
+    "previous": "Previous",
+
+    "next": "Next",
+
+    "repeat": "Repeat",
+
+    "closePlayer": "Close player",
+
+    "seek": "Seek",
+
+    "close": "Close",
     "download": "Download",
     "nowPlaying": "Now playing",
     "about": {
