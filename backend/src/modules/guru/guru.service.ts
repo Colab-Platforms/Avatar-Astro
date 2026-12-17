@@ -5,6 +5,7 @@ import {
   languageInfo,
   tokenBudget,
 } from "../../utils/responseLanguage.js";
+import { verdictPrompt, verdictTopic } from "./guru.verdict.js";
 import { GURU_SYSTEM, GURU_TOPICS, personaInstruction } from "./guru.prompt.js";
 import {
   allowedReferences,
@@ -307,10 +308,14 @@ export async function answerGuru(
     ),
     chartBlock(req, deps, searchQuery),
   ]);
+  const topic = verdictTopic(req.message, req.history.filter((h) => h.role === "user").map((h) => h.content));
+  const verdict = verdictPrompt(chartInfo.chart, topic);
   const extra = [
     memoryNote(memory),
     extraSystem(req, firstName, grounding, chartInfo.prompt),
     chartNudge(req, hasBirthDetails),
+    // Last, so it wins over the more cautious instructions above.
+    verdict.prompt,
   ]
     .filter(Boolean)
     .join("\n\n");
