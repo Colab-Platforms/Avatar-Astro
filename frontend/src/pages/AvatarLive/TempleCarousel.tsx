@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Play, ChevronLeft, ChevronRight } from 'lucide-react';
+import { animate, type AnimationPlaybackControls } from 'framer-motion';
 import type { LiveTemple } from '@/data/liveStreams';
 
 // ── Single temple card (same visual language as the rest of the Live pages) ──────
@@ -124,8 +125,13 @@ const TempleCard = ({ temple }: { temple: LiveTemple }) => (
 // ── Responsive "cards per view" from viewport width ──────────────────────────────
 const cardsForWidth = (w: number): number => (w >= 1024 ? 3 : w >= 640 ? 2 : 1);
 
-const GAP = 24;            // px gap between cards (matches the grid's gap-6)
-const AUTOPLAY_MS = 4000;  // time each page is shown before auto-advancing
+const GAP = 24;              // px gap between cards (matches the grid's gap-6)
+const AUTOPLAY_MS = 5000;    // dwell time per step before auto-advancing (WCAG-friendly ≥5s)
+const SLIDE_MS = 1100;       // duration of one slide tween — slow, unhurried glide
+const AUTOPLAY_STEP = 1;     // auto-play glides one card at a time; arrows/dots move a full page
+// easeInOutSine (easings.net): the flattest ease-in-out, so peak speed mid-slide
+// stays low (~1.6× average vs ~3× for a strong curve) and the glide feels calm.
+const SLIDE_EASE: [number, number, number, number] = [0.37, 0, 0.63, 1];
 
 interface TempleCarouselProps {
   temples: LiveTemple[];
@@ -142,12 +148,20 @@ const TempleCarousel = ({ temples, autoPlay = true }: TempleCarouselProps) => {
   const [perView, setPerView] = useState(() =>
     typeof window !== 'undefined' ? cardsForWidth(window.innerWidth) : 3
   );
-  const [page, setPage] = useState(0);
+  // Index of the card currently flush-left in the viewport.
+  const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [tabHidden, setTabHidden] = useState(
+    () => typeof document !== 'undefined' && document.visibilityState === 'hidden'
+  );
+  const tweenRef = useRef<AnimationPlaybackControls | null>(null);
 
+  const maxIndex = Math.max(0, temples.length - perView);
   const pageCount = Math.max(1, Math.ceil(temples.length / perView));
+  // Last page is "active" once we've reached the end, even if it's a partial page.
+  const page = index >= maxIndex ? pageCount - 1 : Math.floor(index / perView);
   const reduceMotion = prefersReducedMotion();
-  const canAutoPlay = autoPlay && !reduceMotion && !paused && pageCount > 1;
+  const canAutoPlay = autoPlay && !reduceMotion && !paused && !tabHidden && maxIndex > 0;
 
   // Keep perView in sync with the viewport.
   useLayoutEffect(() => {
@@ -157,58 +171,121 @@ const TempleCarousel = ({ temples, autoPlay = true }: TempleCarouselProps) => {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  // Scroll the track so that the first card of `targetPage` is flush left.
-  const goToPage = useCallback((targetPage: number) => {
+  // Don't advance slides nobody is looking at.
+  useEffect(() => {
+    const onVisibility = () => setTabHidden(document.visibilityState === 'hidden');
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
+
+  const stopTween = useCallback(() => {
+    const track = trackRef.current;
+    if (tweenRef.current) {
+      tweenRef.current.stop();
+      tweenRef.current = null;
+    }
+    if (track) track.style.scrollSnapType = 'x mandatory';
+  }, []);
+
+  // Glide the track so card `target` is flush left. Native `scroll-behavior: smooth`
+  // has a short, browser-fixed duration and no easing control, so we tween
+  // scrollLeft ourselves. Retargets from the current position if interrupted.
+  const goToIndex = useCallback((target: number) => {
     const track = trackRef.current;
     if (!track) return;
-    const clamped = ((targetPage % pageCount) + pageCount) % pageCount; // wrap both ways
-    const firstCardIdx = clamped * perView;
-    const card = track.children[firstCardIdx] as HTMLElement | undefined;
+    const next = target > maxIndex ? 0 : target < 0 ? maxIndex : target; // wrap both ways
+    const card = track.children[next] as HTMLElement | undefined;
     if (!card) return;
-    track.scrollTo({
-      left: card.offsetLeft,
-      behavior: reduceMotion ? 'auto' : 'smooth',
+    const to = Math.min(card.offsetLeft, track.scrollWidth - track.clientWidth);
+
+    stopTween();
+    setIndex(next);
+
+    if (reduceMotion) {
+      track.scrollLeft = to;
+      return;
+    }
+    // Snap would fight the per-frame scroll writes; restore it when we land.
+    track.style.scrollSnapType = 'none';
+    tweenRef.current = animate(track.scrollLeft, to, {
+      duration: SLIDE_MS / 1000,
+      ease: SLIDE_EASE,
+      onUpdate: v => { track.scrollLeft = v; },
+      onComplete: () => {
+        tweenRef.current = null;
+        track.style.scrollSnapType = 'x mandatory';
+      },
     });
-    setPage(clamped);
-  }, [pageCount, perView, reduceMotion]);
+  }, [maxIndex, reduceMotion, stopTween]);
+
+  const goToPage = useCallback((targetPage: number) => {
+    const wrapped = ((targetPage % pageCount) + pageCount) % pageCount;
+    goToIndex(Math.min(wrapped * perView, maxIndex));
+  }, [pageCount, perView, maxIndex, goToIndex]);
+
+  // Arrows step by a page, but always land on a page boundary (or the end).
+  const stepPage = useCallback((dir: 1 | -1) => {
+    if (dir === 1) {
+      goToIndex(index >= maxIndex ? 0 : Math.min(index + perView, maxIndex));
+    } else {
+      goToIndex(index <= 0 ? maxIndex : Math.max(0, index - perView));
+    }
+  }, [index, maxIndex, perView, goToIndex]);
 
   // Reset to the first slide whenever the temple list (filter/search) changes.
   useEffect(() => {
+    stopTween();
     const track = trackRef.current;
-    if (track) track.scrollTo({ left: 0, behavior: 'auto' });
-    setPage(0);
-  }, [temples]);
+    if (track) track.scrollLeft = 0;
+    setIndex(0);
+  }, [temples, stopTween]);
 
-  // Derive the active page from the real scroll position (covers swipe + wheel).
+  // Stop any in-flight tween on unmount.
+  useEffect(() => stopTween, [stopTween]);
+
+  // Derive the active card from the real scroll position (covers swipe + wheel).
+  // Ignored while our own tween runs, so the dots don't flicker mid-glide.
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
     let raf = 0;
     const onScroll = () => {
+      if (tweenRef.current) return;
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
         const children = Array.from(track.children) as HTMLElement[];
         if (!children.length) return;
-        // Find the card whose left edge is closest to the scroll position.
+        const atEnd = track.scrollLeft >= track.scrollWidth - track.clientWidth - 2;
         let closest = 0;
         let min = Infinity;
         children.forEach((c, i) => {
           const d = Math.abs(c.offsetLeft - track.scrollLeft);
           if (d < min) { min = d; closest = i; }
         });
-        setPage(Math.min(pageCount - 1, Math.floor(closest / perView)));
+        setIndex(atEnd ? maxIndex : Math.min(closest, maxIndex));
       });
     };
+    // A user grabbing the track mid-glide takes over immediately.
+    const onUserInput = () => stopTween();
     track.addEventListener('scroll', onScroll, { passive: true });
-    return () => { track.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf); };
-  }, [pageCount, perView]);
+    track.addEventListener('wheel', onUserInput, { passive: true });
+    track.addEventListener('touchstart', onUserInput, { passive: true });
+    track.addEventListener('pointerdown', onUserInput, { passive: true });
+    return () => {
+      track.removeEventListener('scroll', onScroll);
+      track.removeEventListener('wheel', onUserInput);
+      track.removeEventListener('touchstart', onUserInput);
+      track.removeEventListener('pointerdown', onUserInput);
+      cancelAnimationFrame(raf);
+    };
+  }, [maxIndex, stopTween]);
 
-  // Auto-play.
+  // Auto-play: one card per step. Restarts its timer after any manual navigation.
   useEffect(() => {
     if (!canAutoPlay) return;
-    const id = window.setInterval(() => goToPage(page + 1), AUTOPLAY_MS);
-    return () => window.clearInterval(id);
-  }, [canAutoPlay, page, goToPage]);
+    const id = window.setTimeout(() => goToIndex(index + AUTOPLAY_STEP), AUTOPLAY_MS);
+    return () => window.clearTimeout(id);
+  }, [canAutoPlay, index, goToIndex]);
 
   const cardWidth = `calc((100% - ${(perView - 1) * GAP}px) / ${perView})`;
 
@@ -219,20 +296,21 @@ const TempleCarousel = ({ temples, autoPlay = true }: TempleCarouselProps) => {
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
       onTouchStart={() => setPaused(true)}
+      onTouchEnd={() => setPaused(false)}
     >
       {/* Controls row */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 10, marginBottom: 16 }}>
         <CarouselButton
           label="Previous temples"
-          disabled={pageCount <= 1}
-          onClick={() => goToPage(page - 1)}
+          disabled={maxIndex <= 0}
+          onClick={() => stepPage(-1)}
         >
           <ChevronLeft style={{ width: 20, height: 20 }} />
         </CarouselButton>
         <CarouselButton
           label="Next temples"
-          disabled={pageCount <= 1}
-          onClick={() => goToPage(page + 1)}
+          disabled={maxIndex <= 0}
+          onClick={() => stepPage(1)}
         >
           <ChevronRight style={{ width: 20, height: 20 }} />
         </CarouselButton>
@@ -286,7 +364,8 @@ const TempleCarousel = ({ temples, autoPlay = true }: TempleCarouselProps) => {
                   cursor: 'pointer',
                   padding: 0,
                   background: active ? '#54202e' : 'rgba(84, 32, 46,0.25)',
-                  transition: 'width 0.3s ease, background 0.3s ease',
+                  // Dot settles in step with the slide glide.
+                  transition: `width ${SLIDE_MS}ms cubic-bezier(${SLIDE_EASE.join(',')}), background ${SLIDE_MS}ms ease`,
                 }}
               />
             );
