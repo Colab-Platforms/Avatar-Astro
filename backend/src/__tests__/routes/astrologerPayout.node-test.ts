@@ -171,3 +171,40 @@ test("pending count includes first submissions and changes", { skip }, async () 
   await svc.submitPayout(p.id, INPUT, FILES, null);
   assert.equal(await svc.countPendingPayouts(), before + 1);
 });
+
+// ── Task 5: the gate wired into both publish paths ──────────────────────────
+const fakeAdminReq = () => ({ user: { id: ADMIN }, adminEmail: "admin@payout-test.example", ip: "127.0.0.1" }) as any;
+
+test("astrologer publish: refused until verified, then allowed", { skip }, async () => {
+  const astro = await import("../../modules/astrologer/astrologer.service.js");
+  const p = await makeProfile();
+  await assert.rejects(astro.setOwnPublication(p.userId, true), (e: any) => is409(e) && /payout details/.test(e.message));
+  const sub = await svc.submitPayout(p.id, INPUT, FILES, null);
+  await svc.verifyPayout(sub.id, ADMIN);
+  assert.equal((await astro.setOwnPublication(p.userId, true)).isPublished, true);
+});
+
+test("astrologer publish: an already-live profile keeps its pass only until it unpublishes", { skip }, async () => {
+  const astro = await import("../../modules/astrologer/astrologer.service.js");
+  const p = await makeProfile({ isPublished: true });
+  assert.equal((await astro.setOwnPublication(p.userId, true)).isPublished, true);
+  assert.equal((await astro.setOwnPublication(p.userId, false)).isPublished, false);
+  await assert.rejects(astro.setOwnPublication(p.userId, true), is409);
+});
+
+test("admin publish: refused with the admin message until verified", { skip }, async () => {
+  const admin = await import("../../modules/admin/astrologers/astrologerAdmin.service.js");
+  const p = await makeProfile();
+  await assert.rejects(admin.setPublication(p.applicationId, true, fakeAdminReq()), (e: any) => is409(e) && e.message === "This astrologer's payout details are not verified yet.");
+  const sub = await svc.submitPayout(p.id, INPUT, FILES, null);
+  await svc.verifyPayout(sub.id, ADMIN);
+  assert.equal((await admin.setPublication(p.applicationId, true, fakeAdminReq())).isPublished, true);
+});
+
+test("own profile reports payoutStatus", { skip }, async () => {
+  const astro = await import("../../modules/astrologer/astrologer.service.js");
+  const p = await makeProfile();
+  assert.equal((await astro.getOwnAstrologerProfile(p.userId)).payoutStatus, "NOT_SUBMITTED");
+  await svc.submitPayout(p.id, INPUT, FILES, null);
+  assert.equal((await astro.getOwnAstrologerProfile(p.userId)).payoutStatus, "PENDING");
+});

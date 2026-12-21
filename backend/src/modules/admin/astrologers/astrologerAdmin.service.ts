@@ -132,7 +132,11 @@ export async function getApplicationDetail(applicationId: string) {
     },
   });
   if (!app) throw new ApiError("Application not found.", STATUS_CODES.NOT_FOUND);
-  return app;
+  // Payout status of the approved profile, plus the row an admin should open: a pending change
+  // request first (that is what needs review), otherwise the current row.
+  const payout = app.profile ? await payoutSvc.getPayoutState(app.profile.id) : null;
+  const review = payout?.pendingChange?.status === "PENDING" ? payout.pendingChange : payout?.current ?? null;
+  return { ...app, payoutStatus: payout?.status ?? "NOT_SUBMITTED", payoutAccountId: review?.id ?? null };
 }
 
 export async function getReadiness(applicationId: string) {
@@ -428,6 +432,7 @@ export async function setPublication(applicationId: string, isPublished: boolean
   const profile = await prisma.astrologerProfile.findUnique({ where: { applicationId } });
   if (!profile) throw new ApiError("No astrologer profile exists for this application yet.", STATUS_CODES.CONFLICT);
   if (profile.suspendedAt) throw new ApiError("A suspended astrologer's profile cannot be published.", STATUS_CODES.CONFLICT);
+  if (isPublished) await payoutSvc.assertPayoutVerifiedForPublish(profile, "ADMIN");
   const updated = await prisma.astrologerProfile.update({ where: { applicationId }, data: { isPublished, publishedAt: isPublished ? new Date() : profile.publishedAt } });
   await writeAudit(req, { action: "astrologer.profile.publication_changed", entityType: "AstrologerProfile", entityId: profile.id, summary: isPublished ? "Published" : "Unpublished" });
   return updated;
