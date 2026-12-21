@@ -1,5 +1,6 @@
 import { buildKundali, parseKundaliInput } from "./kundali.js";
 import { DASHA_ORDER, DASHA_YEARS } from "./analysis.js";
+import type { Sign } from "./gemstone.catalogue.js";
 import type { CentralProfile } from "../me/userProfile.js";
 
 /**
@@ -11,7 +12,7 @@ export interface GuruFact { factKey: string | null; text: string }
 
 export type GuruChart =
   | { available: false; reason: "MISSING_DETAILS" }
-  | { available: true; timeKnown: boolean; core: GuruFact[]; placements: GuruFact[]; notes: string[] };
+  | { available: true; timeKnown: boolean; core: GuruFact[]; placements: GuruFact[]; notes: string[]; lagnaSign?: Sign; positions?: { planet: string; house: number; sign: Sign }[] };
 
 const key = (...parts: (string | number)[]) => parts.join(":").toLowerCase();
 
@@ -66,5 +67,6 @@ export function guruChartFromProfile(profile: Pick<CentralProfile, "dateOfBirth"
   }
   const placements = (k.planets ?? []).map((p) => ({ factKey: key("planet", p.planet, "house", p.house), text: `${p.planet}: ${p.rashi.name} (${p.rashi.sign}), house ${p.house}` }));
   if (!k.timeKnown) notes.push("The birth time is not saved, so there is no ascendant, house or dasha.");
-  return { available: true, timeKnown: k.timeKnown, core, placements, notes };
+  const positions = (k.planets ?? []).map((p) => ({ planet: p.planet, house: p.house, sign: p.rashi.sign }));
+  return { available: true, timeKnown: k.timeKnown, core, placements, notes, lagnaSign: k.lagna?.rashi.sign, positions };
 }

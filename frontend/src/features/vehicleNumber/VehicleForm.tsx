@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import i18n from "@/i18n";
-import { Bike, Car, CalendarCheck, GitCompareArrows, MoreHorizontal, Search, Truck, type LucideIcon } from "lucide-react";
 import { usePrefill } from "@/features/profile/usePrefill";
 import { toPlaceResult, type ProfileNeed } from "@/features/profile/profile";
 import LocationPicker from "@/features/ratna/LocationPicker";
@@ -30,10 +29,8 @@ const MODES: { value: Mode; label: string }[] = [
   { value: "compare", label: "vehicle.form.modeCompare" },
 ];
 
-const input = "w-full rounded-xl border border-[#54202e]/25 bg-[#FFF8F3] px-3.5 py-2 text-[15px] text-[#45232a] outline-none transition-colors focus:border-[#B96F58] focus:ring-2 focus:ring-[#B96F58]/25";
-const label = "mb-1 block text-[13px] font-bold text-[#54202e]";
-const VEHICLE_ICON: Record<VehicleType, LucideIcon> = { "two-wheeler": Bike, "four-wheeler": Car, commercial: Truck, other: MoreHorizontal };
-const MODE_ICON: Record<Mode, LucideIcon> = { find: Search, check: CalendarCheck, compare: GitCompareArrows };
+const input = "w-full rounded-xl border border-[#54202e]/30 bg-[#FFF8F3] min-h-[40px] px-3 py-1.5 text-sm text-[#45232a] outline-none transition-colors placeholder:text-[#A17D75] focus:border-[#54202e] focus:ring-2 focus:ring-[#B96F58]/35 aria-[invalid=true]:border-[#9B2C1D]";
+const label = "mb-1 block text-[13px] font-semibold text-[#54202e]";
 const NAME_RE = /^[A-Za-z][A-Za-z .'’-]{1,59}$/;
 export const todayIso = () => localToday(); // local date: UTC would still be "yesterday" in India before 5:30 am
 
@@ -116,29 +113,24 @@ export default function VehicleForm({ onSubmit, busy, serverError }: { onSubmit:
     });
   };
 
-  const err = (k: string) => errors[k] && <p role="alert" className="mt-1 text-[13px] text-[#9B2C1D]">{errors[k]}</p>;
-  // Selectable card: the real radio stays in the DOM (visually hidden) so keyboard, screen readers and labels work as before.
-  const card = (active: boolean, extra = "") => `group relative flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-1.5 text-[14px] leading-tight transition-all focus-within:ring-2 focus-within:ring-[#B96F58]/50 ${active ? "border-[#B96F58] bg-gradient-to-br from-[#FFF1E6] to-[#F7DCC8] font-semibold text-[#45232a] shadow-[0_2px_10px_-4px_rgba(185,111,88,0.7)]" : "border-[#54202e]/20 bg-[#FFFDF9] text-[#805B58] hover:border-[#B96F58]/60 hover:bg-[#FFF5EC]"} ${extra}`;
-  const panel = "rounded-2xl border border-[#54202e]/15 bg-white/60 p-3.5 shadow-[0_6px_18px_-14px_rgba(84,32,46,0.5)]";
-  const legend = "mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#8E4F43]";
-  const num = (n: string) => <span aria-hidden="true" className="flex h-5 w-5 items-center justify-center rounded-full bg-[#54202e] text-[10px] text-[#F4CDB8]">{n}</span>;
+  const err = (k: string) => errors[k] && <p role="alert" className="mt-1.5 text-sm text-[#9B2C1D]">⚠ {errors[k]}</p>;
+  const chip = (active: boolean) => `flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-1.5 text-[13px] leading-tight transition-colors focus-within:ring-2 focus-within:ring-[#B96F58]/40 ${active ? "border-[#54202e] bg-[#54202e]/10 font-semibold text-[#45232a]" : "border-[#54202e]/20 bg-[#FFF8F3]/60 text-[#805B58] hover:border-[#54202e]/45"}`;
 
   return (
-    <form id="vehicle-form" onSubmit={submit} noValidate className="mx-auto w-full max-w-[1150px] rounded-3xl border border-[#54202e]/20 bg-gradient-to-b from-[#FFFAF4] to-[#FBEEE2] p-3.5 shadow-[0_18px_40px_-26px_rgba(84,32,46,0.55)] sm:p-5">
-      <h2 className="sr-only">{t("vehicle.form.title")}</h2>
-      {serverError && <div role="alert" className="mb-3 rounded-xl border border-[#9B2C1D]/30 bg-[#9B2C1D]/5 px-4 py-2 text-center text-sm text-[#9B2C1D]">{serverError}</div>}
+    <form id="vehicle-form" onSubmit={submit} noValidate className="w-full">
+      {serverError && <div role="alert" className="mb-4 rounded-xl border border-[#9B2C1D]/30 bg-[#9B2C1D]/5 px-4 py-3 text-center text-sm text-[#9B2C1D]">⚠ {serverError}</div>}
 
-      <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2 lg:items-stretch">
-        <div className="contents lg:flex lg:flex-col lg:gap-3.5">
-        <fieldset className={`${panel} [&_.ratna-input]:!py-2 [&_.ratna-input]:!text-[15px] order-1 lg:order-none`}>
-          <legend className="sr-only">{t("vehicle.form.aboutYou")}</legend>
-          <p className={legend} aria-hidden="true">{num("1")} {t("vehicle.form.birthDetails", { defaultValue: "Your Birth Details" })}</p>
-          <div className="mb-2.5">
+      <div className="grid gap-5 lg:grid-cols-2 lg:gap-0">
+        <fieldset className="lg:pr-7">
+          <legend className="mb-3 text-base font-semibold leading-tight tracking-[0.01em] text-[#54202E]" style={{ fontFamily: "Cinzel, Georgia, serif" }}>Your Details</legend>
+          <div className="mb-3">
+          <div>
             <label htmlFor="veh-name" className={label}>{t("vehicle.form.fullName")} <span className="font-normal opacity-60">({t("common.optional")})</span></label>
             <input id="veh-name" className={input} maxLength={60} value={name} onChange={(e) => setName(cleanNameInput(e.target.value, { latinOnly: true }))} placeholder={t("vehicle.form.namePlaceholder")} autoComplete="name" aria-invalid={!!errors.name} />
             {err("name")}
           </div>
-          <div className="mb-2.5 grid grid-cols-2 gap-3">
+          </div>
+          <div className="mb-3 grid grid-cols-1 items-end gap-3 min-[380px]:grid-cols-2">
             <div>
               <label htmlFor="veh-dob" className={label}>{t("common.dateOfBirth")} *</label>
               <input id="veh-dob" type="date" min="1900-01-01" max={todayIso()} className={input} value={dateOfBirth} onChange={(e) => setDob(e.target.value)} aria-invalid={!!errors.dateOfBirth} />
@@ -151,17 +143,44 @@ export default function VehicleForm({ onSubmit, busy, serverError }: { onSubmit:
             </div>
           </div>
           <div>
+          <div>
             <span className={label}>{t("common.placeOfBirth")} *</span>
-            <LocationPicker value={place} onSelect={setPlace} />
-            {errors.place && !place && <p role="alert" className="mt-1 text-[13px] text-[#9B2C1D]">{errors.place}</p>}
+            <LocationPicker value={place} onSelect={setPlace} error={errors.place} />
+            {errors.place && !place && <p role="alert" className="mt-1.5 text-sm text-[#9B2C1D]">⚠ {errors.place}</p>}
+          </div>
           </div>
         </fieldset>
-          <fieldset className={`${panel} order-4 lg:order-none lg:flex-1`}>
-            <legend className="sr-only">{t("vehicle.form.preferredNumber")}</legend>
-            <p className={legend} aria-hidden="true">{num("4")} {t("vehicle.form.numberPrefs", { defaultValue: "Number Preferences" })}</p>
+
+        <div className="lg:border-l lg:border-[#EBCBBE] lg:pl-7">
+          <fieldset>
+            <legend className="mb-3 text-base font-semibold leading-tight tracking-[0.01em] text-[#54202E]" style={{ fontFamily: "Cinzel, Georgia, serif" }}>Your Vehicle Preferences</legend>
+            <div className="mb-3">
+              <span className={label}>{t("vehicle.form.vehicleType")}</span>
+              <div role="radiogroup" aria-label={t("vehicle.form.vehicleType")} className="grid grid-cols-2 gap-2">
+                {(Object.keys(VEHICLE_TYPE_LABEL) as VehicleType[]).map((t) => (
+                  <label key={t} className={chip(vehicleType === t)}>
+                    <input type="radio" name="veh-type" value={t} checked={vehicleType === t} onChange={() => setVehicleType(t)} className="h-4 w-4 accent-[#54202e]" />
+                    {VEHICLE_TYPE_LABEL[t]}
+                  </label>
+                ))}
+              </div>
+              <p className="mt-1 text-[11.5px] leading-snug text-[#805B58]">{t("vehicle.form.vehicleTypeNote")}</p>
+            </div>
+
+            <div className="mb-3">
+              <span className={label}>{t("vehicle.form.whatToDo")}</span>
+              <div role="radiogroup" aria-label={t("vehicle.form.whatToDo")} className="grid grid-cols-1 gap-2">
+                {MODES.map((m) => (
+                  <label key={m.value} className={chip(mode === m.value)}>
+                    <input type="radio" name="veh-mode" value={m.value} checked={mode === m.value} onChange={() => setMode(m.value)} className="h-4 w-4 accent-[#54202e]" />
+                    {t(m.label)}
+                  </label>
+                ))}
+              </div>
+            </div>
 
             {mode === "check" && (
-              <div className="mb-2.5 max-w-md">
+              <div className="mb-3">
                 <label htmlFor="veh-existing" className={label}>{t("vehicle.form.existingNumber")} *</label>
                 <input id="veh-existing" className={input} maxLength={20} value={existing} onChange={(e) => setExisting(e.target.value)} placeholder={t("vehicle.form.existingPlaceholder")} autoCapitalize="characters" aria-invalid={!!errors.existing} />
                 {err("existing")}
@@ -169,9 +188,9 @@ export default function VehicleForm({ onSubmit, busy, serverError }: { onSubmit:
             )}
 
             {mode === "compare" && (
-              <div className="mb-2.5">
+              <div className="mb-3">
                 <span className={label}>{t("vehicle.form.numbersToCompare")} * <span className="font-normal opacity-60">({t("vehicle.form.twoOrThree")})</span></span>
-                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   {compare.map((c, i) => (
                     <div key={i}>
                       <label htmlFor={`veh-cmp-${i}`} className="sr-only">{t("vehicle.form.numberN", { n: i + 1 })}</label>
@@ -184,81 +203,43 @@ export default function VehicleForm({ onSubmit, busy, serverError }: { onSubmit:
             )}
 
             {mode !== "compare" && (
-              <div className="mb-2.5 grid grid-cols-1 gap-3 sm:grid-cols-[1.25fr_1fr_1fr]">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="veh-pref" className={`${label} whitespace-nowrap`}>{t("vehicle.form.preferredNumber")} <span className="font-normal opacity-60">({t("common.optional")})</span></label>
+                  <label htmlFor="veh-pref" className={label}>{t("vehicle.form.preferredNumber")} <span className="font-normal opacity-60">({t("common.optional")})</span></label>
                   <input id="veh-pref" inputMode="numeric" className={input} maxLength={4} value={preferred} onChange={(e) => setPreferred(e.target.value.replace(/\D/g, ""))} placeholder={t("vehicle.form.preferredPlaceholder")} aria-invalid={!!errors.preferred} />
                   {err("preferred")}
                 </div>
                 <div>
-                  <label htmlFor="veh-min" className={label}>{t("vehicle.form.rangeFrom")} <span className="font-normal opacity-60">({t("common.optional")})</span></label>
-                  <input id="veh-min" inputMode="numeric" className={input} maxLength={4} value={rangeMin} onChange={(e) => setRangeMin(e.target.value.replace(/\D/g, ""))} placeholder="0001" aria-invalid={!!errors.range} />
+                  <span className={label}>{t("vehicle.form.preferredRange")} <span className="font-normal opacity-60">({t("common.optional")})</span></span>
+                  <div className="flex items-center gap-2">
+                    <label htmlFor="veh-min" className="sr-only">{t("vehicle.form.rangeFrom")}</label>
+                    <input id="veh-min" inputMode="numeric" className={input} maxLength={4} value={rangeMin} onChange={(e) => setRangeMin(e.target.value.replace(/\D/g, ""))} placeholder="0001" />
+                    <span aria-hidden="true">{t("vehicle.form.rangeTo")}</span>
+                    <label htmlFor="veh-max" className="sr-only">{t("vehicle.form.rangeToLabel")}</label>
+                    <input id="veh-max" inputMode="numeric" className={input} maxLength={4} value={rangeMax} onChange={(e) => setRangeMax(e.target.value.replace(/\D/g, ""))} placeholder="9999" />
+                  </div>
+                  {err("range")}
                 </div>
-                <div>
-                  <label htmlFor="veh-max" className={label}>{t("vehicle.form.rangeToLabel")} <span className="font-normal opacity-60">({t("common.optional")})</span></label>
-                  <input id="veh-max" inputMode="numeric" className={input} maxLength={4} value={rangeMax} onChange={(e) => setRangeMax(e.target.value.replace(/\D/g, ""))} placeholder="9999" aria-invalid={!!errors.range} />
-                </div>
-                {errors.range && <div className="sm:col-span-3">{err("range")}</div>}
               </div>
             )}
-
           </fieldset>
-        </div>
-        <div className="contents lg:flex lg:flex-col lg:gap-3.5">
-          <fieldset className={`${panel} order-2 lg:order-none`}>
-            <legend className="sr-only">{t("vehicle.form.yourVehicle")}</legend>
-            <p className={legend} aria-hidden="true">{num("2")} {t("vehicle.form.yourVehicle")}</p>
-            <div role="radiogroup" aria-label={t("vehicle.form.vehicleType")} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {(Object.keys(VEHICLE_TYPE_LABEL) as VehicleType[]).map((vt) => {
-                const Icon = VEHICLE_ICON[vt];
-                return (
-                  <label key={vt} className={card(vehicleType === vt, "flex-col justify-center gap-1 py-2.5 text-center")}>
-                    <input type="radio" name="veh-type" value={vt} checked={vehicleType === vt} onChange={() => setVehicleType(vt)} className="sr-only" />
-                    <Icon size={20} aria-hidden="true" className={vehicleType === vt ? "text-[#B96F58]" : "text-[#8E4F43]/70"} />
-                    <span>{VEHICLE_TYPE_LABEL[vt]}</span>
+            <details className="mt-1 rounded-lg border border-[#54202e]/20 bg-white/50 px-3 py-2 text-sm">
+              <summary className="cursor-pointer text-[13px] font-semibold text-[#54202e]">{t("vehicle.form.whichDigits")}</summary>
+              <div role="radiogroup" aria-label={t("vehicle.form.digitsToEvaluate")} className="mt-3 grid gap-2">
+                {(Object.keys(SCOPE_LABEL) as Scope[]).map((s) => (
+                  <label key={s} className={chip(scope === s)}>
+                    <input type="radio" name="veh-scope" value={s} checked={scope === s} onChange={() => setScope(s)} className="h-4 w-4 accent-[#54202e]" />
+                    {SCOPE_LABEL[s]}{s === "number" ? " (default)" : ""}
                   </label>
-                );
-              })}
-            </div>
-            <p className="sr-only">{t("vehicle.form.vehicleTypeNote")}</p>
-          </fieldset>
-          <fieldset className={`${panel} order-3 lg:order-none`}>
-            <legend className="sr-only">{t("vehicle.form.whatToDo")}</legend>
-            <p className={legend} aria-hidden="true">{num("3")} {t("vehicle.form.whatToDo")}</p>
-            <div role="radiogroup" aria-label={t("vehicle.form.whatToDo")} className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-              {MODES.map((m) => {
-                const Icon = MODE_ICON[m.value];
-                return (
-                  <label key={m.value} className={card(mode === m.value)}>
-                    <input type="radio" name="veh-mode" value={m.value} checked={mode === m.value} onChange={() => setMode(m.value)} className="sr-only" />
-                    <Icon size={18} aria-hidden="true" className={`shrink-0 ${mode === m.value ? "text-[#B96F58]" : "text-[#8E4F43]/70"}`} />
-                    <span>{t(m.label)}</span>
-                  </label>
-                );
-              })}
-            </div>
-          </fieldset>
-          <fieldset className={`${panel} order-5 lg:order-none lg:flex-1`}>
-            <legend className="sr-only">{t("vehicle.form.digitsToEvaluate")}</legend>
-            <p className={legend} aria-hidden="true">{num("5")} {t("vehicle.form.digitsToEvaluate")}</p>
-                <span className="sr-only" id="veh-scope-label">{t("vehicle.form.whichDigits")}</span>
-                <div role="radiogroup" aria-labelledby="veh-scope-label" className="grid grid-cols-1 gap-1.5 sm:grid-cols-[1.4fr_1fr_1fr]">
-                  {(Object.keys(SCOPE_LABEL) as Scope[]).map((s) => (
-                    <label key={s} className={card(scope === s, "text-[13px]")}>
-                      <input type="radio" name="veh-scope" value={s} checked={scope === s} onChange={() => setScope(s)} className="sr-only" />
-                      <span aria-hidden="true" className={`h-3.5 w-3.5 shrink-0 rounded-full border-2 ${scope === s ? "border-[#B96F58] bg-[#B96F58]" : "border-[#54202e]/30"}`} />
-                      <span>{SCOPE_LABEL[s]}{s === "number" ? " (default)" : ""}</span>
-                    </label>
-                  ))}
-                </div>
-                {mode !== "find" && <p className="mt-1.5 text-[11px] text-[#805B58]">{t("vehicle.form.digitsNote")}</p>}
-              
-          </fieldset>
+                ))}
+              </div>
+              <p className="mt-2 text-xs text-[#805B58]">{t("vehicle.form.digitsNote")}</p>
+            </details>
         </div>
       </div>
 
-      <button type="submit" disabled={busy} aria-busy={busy} className="mt-3.5 w-full rounded-full bg-gradient-to-r from-[#54202e] to-[#7A2F3F] px-6 py-3 text-base font-extrabold uppercase tracking-wider text-[#FCEAE1] shadow-[0_8px_24px_-8px_rgba(84,32,46,0.6)] transition-opacity hover:opacity-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B96F58] disabled:cursor-not-allowed disabled:opacity-60">
-        {busy ? t("common.calculating") : `${t("vehicle.form.submit")}`}
+      <button type="submit" disabled={busy} className="mx-auto mt-5 flex w-full max-w-sm items-center justify-center rounded-full bg-[#54202e] px-6 py-2.5 text-sm font-semibold tracking-wide text-[#FCEAE1] shadow-[0_8px_22px_rgba(84,32,46,0.3)] transition hover:bg-[#722E40] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B96F58] focus-visible:ring-offset-2 disabled:opacity-60">
+        {busy ? t("common.calculating") : "Calculate My Lucky Number"}
       </button>
     </form>
   );
