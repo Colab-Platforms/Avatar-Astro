@@ -227,6 +227,9 @@ const AstrologerDashboardPage = lazy(
 const AstrologerChatPage = lazy(
   () => import("./features/astrologer/workspace/pages/AstrologerChatPage"),
 );
+const AstrologerPayoutPage = lazy(
+  () => import("./features/astrologer/workspace/pages/AstrologerPayoutPage"),
+);
 const UserChatPage = lazy(() => import("./features/chat/pages/UserChatPage"));
 const UserConversationsPage = lazy(
   () => import("./features/chat/pages/UserConversationsPage"),
@@ -1271,6 +1274,14 @@ const App = () => {
                   element={
                     <Suspense fallback={<LazyFallback />}>
                       <AstrologerChatPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="payout"
+                  element={
+                    <Suspense fallback={<LazyFallback />}>
+                      <AstrologerPayoutPage />
                     </Suspense>
                   }
                 />

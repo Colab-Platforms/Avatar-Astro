@@ -1,5 +1,5 @@
 import { authRequest } from "@/lib/authClient";
-import type { AstrologerProfileSelf } from "../types";
+import type { AstrologerProfileSelf, OwnPayout } from "../types";
 
 const BASE = "/astrologer/profile";
 
@@ -14,6 +14,15 @@ export const astrologerWorkspaceApi = {
 
   setPublication(isPublished: boolean) {
     return authRequest<AstrologerProfileSelf>(`${BASE}/publish`, { method: "PATCH", body: { isPublished } });
+  },
+
+  getPayout() {
+    return authRequest<OwnPayout>("/astrologer/payout");
+  },
+
+  /** Multipart: the form fields plus `panCard` and `bankProof` files, in one request. */
+  submitPayout(form: FormData) {
+    return authRequest<{ id: string; status: "PENDING"; kind: "BECOMES_CURRENT" | "PENDING_CHANGE" }>("/astrologer/payout", { method: "POST", body: form });
   },
 
   uploadPhoto(file: File) {

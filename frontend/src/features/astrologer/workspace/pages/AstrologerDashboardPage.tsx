@@ -1,9 +1,12 @@
 import { useRef, useState } from "react";
-import { useOutletContext } from "react-router-dom";
-import { Loader2, Plus, Upload, UserCog, X } from "lucide-react";
-import { btn, card, field, focusRing, ghost, IconChip, labelCls, PageHeader } from "@/features/dashboard/library/ui";
+import { Link, useOutletContext } from "react-router-dom";
+import { AlertTriangle, Loader2, Plus, Upload, UserCog, X } from "lucide-react";
+import { btn, card, field, focusRing, ghost, IconChip, labelCls, PageHeader, textLink } from "@/features/dashboard/library/ui";
 import { useSetOwnPublication, useUpdateAstrologerProfile, useUploadAstrologerPhoto } from "../hooks/useAstrologerWorkspace";
 import type { AstrologerOutletContext } from "../AstrologerDashboardLayout";
+import type { PayoutStatus } from "../types";
+
+const PAYOUT_PATH = "/astrologer-dashboard/payout";
 
 /** Profile editor for the astrologer workspace. The requireAstrologer access gate and the
  * approved profile both live one level up in AstrologerDashboardLayout. */
@@ -25,6 +28,7 @@ export default function AstrologerDashboardPage() {
         </div>
       )}
 
+      <PayoutBanner status={profile.payoutStatus} />
       <PublicationCard profile={profile} />
       <div className="mt-6">
         <PricingCard profile={profile} />
@@ -39,8 +43,28 @@ export default function AstrologerDashboardPage() {
   );
 }
 
-function PublicationCard({ profile }: { profile: { isPublished: boolean; suspendedAt: string | null } }) {
+/** Shown to every astrologer (including already-live ones) until payout details are submitted, and when they are rejected. */
+function PayoutBanner({ status }: { status: PayoutStatus }) {
+  if (status !== "NOT_SUBMITTED" && status !== "REJECTED") return null;
+  return (
+    <div role="status" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#EBCBBE] bg-[#FCEAE1]/70 p-4 text-[#45232A]">
+      <p className="flex items-center gap-2 text-sm font-medium">
+        <AlertTriangle className="h-4 w-4 text-[#B96F58]" aria-hidden="true" />
+        {status === "REJECTED" ? "Your payout details need changes." : "Add your payout details so we can pay you."}
+      </p>
+      <Link to={PAYOUT_PATH} className={textLink}>{status === "REJECTED" ? "Fix payout details" : "Add payout details"}</Link>
+    </div>
+  );
+}
+
+function PublicationCard({ profile }: { profile: { isPublished: boolean; suspendedAt: string | null; payoutStatus: PayoutStatus } }) {
   const setPublication = useSetOwnPublication();
+  const payoutVerified = profile.payoutStatus === "VERIFIED";
+  const blocked = !profile.isPublished && !payoutVerified;
+  function toggle() {
+    if (profile.isPublished && !payoutVerified && !window.confirm("You won't be able to republish until your payout details are verified. Unpublish anyway?")) return;
+    setPublication.mutate(!profile.isPublished);
+  }
   return (
     <div className={`${card} flex flex-wrap items-center justify-between gap-3 p-5`}>
       <div>
@@ -48,13 +72,19 @@ function PublicationCard({ profile }: { profile: { isPublished: boolean; suspend
         <p className="mt-1 text-sm text-[#6E5D4E]">
           {profile.isPublished ? "Your profile is live." : "Your profile is not yet visible to visitors."}
         </p>
+        {blocked && (
+          <p className="mt-1 text-sm text-[#8A5A12]">
+            Publishing unlocks once your payout details are verified.{" "}
+            <Link to={PAYOUT_PATH} className={textLink}>Payout details</Link>
+          </p>
+        )}
       </div>
       <button
         type="button"
         className={profile.isPublished ? ghost : btn}
-        disabled={setPublication.isPending || Boolean(profile.suspendedAt)}
-        title={profile.suspendedAt ? "Cannot publish while suspended" : undefined}
-        onClick={() => setPublication.mutate(!profile.isPublished)}
+        disabled={setPublication.isPending || Boolean(profile.suspendedAt) || blocked}
+        title={profile.suspendedAt ? "Cannot publish while suspended" : blocked ? "Publishing unlocks once your payout details are verified" : undefined}
+        onClick={toggle}
       >
         {setPublication.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
         {profile.isPublished ? "Unpublish" : "Publish profile"}
