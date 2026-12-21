@@ -227,13 +227,13 @@ const ASTROLOGER_STATUS_COPY: Record<AstrologerNotificationStatus, { subject: st
  * operational nice-to-have, never something that should block the request that
  * triggered it.
  */
-export async function sendAstrologerAdminAlertEmail(subject: string, heading: string, message: string, applicationId: string): Promise<void> {
+export async function sendAstrologerAdminAlertEmail(subject: string, heading: string, message: string, applicationId: string, path?: string): Promise<void> {
   const to = process.env.SUPPORT_EMAIL;
   if (!resend || !FROM_EMAIL || !to) {
     console.warn(`[mailer] Skipping astrologer admin alert ("${subject}") — SUPPORT_EMAIL or mailer not configured.`);
     return;
   }
-  const reviewUrl = `${process.env.FRONTEND_URL || "http://localhost:3000"}/admin/astrologers/applications/${applicationId}`;
+  const reviewUrl = `${process.env.FRONTEND_URL || "http://localhost:3000"}${path ?? `/admin/astrologers/applications/${applicationId}`}`;
   try {
     const { data, error } = await resend.emails.send({
       from: `${APP_NAME} <${FROM_EMAIL}>`,

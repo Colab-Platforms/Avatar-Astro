@@ -13,6 +13,7 @@ import { sendAstrologerStatusEmail, type AstrologerNotificationStatus } from "@/
 import { generateUniqueAstrologerSlug } from "@/utils/slug.js";
 import { endLiveSessionsForAstrologer } from "@/modules/chat/chat.service.js";
 import { disconnectUserSockets } from "@/realtime/socketServer.js";
+import * as payoutSvc from "@/modules/astrologer/payout/payout.service.js";
 
 const ASTROLOGER_ROLE_NAME = "ASTROLOGER";
 
@@ -510,4 +511,34 @@ export async function upsertDocumentRequirement(
     metadata: { note: "Only affects applications submitted after this change — already-submitted applications use their frozen requirementsSnapshot." },
   });
   return saved;
+}
+
+// ── Payout details review (manual KYC) ────────────────────────────────────────
+// Audit summaries carry status only — never account numbers, PAN or file names.
+
+const PAYOUT_STATUSES = ["PENDING", "VERIFIED", "REJECTED"] as const;
+
+export async function listPayouts(query: { status?: unknown; page?: unknown; pageSize?: unknown }) {
+  const status = PAYOUT_STATUSES.find((s) => s === query.status) ?? "PENDING";
+  const page = Math.max(1, Number(query.page) || 1);
+  const pageSize = Math.min(100, Math.max(1, Number(query.pageSize) || 20));
+  return payoutSvc.listPayoutsForAdmin({ status, page, pageSize });
+}
+
+export async function getPayoutDetail(id: string, req: Request) {
+  const detail = await payoutSvc.getPayoutForAdmin(id);
+  await writeAudit(req, { action: "astrologer.payout.viewed", entityType: "AstrologerPayoutAccount", entityId: id, summary: `Payout details viewed (status ${detail.status})` });
+  return detail;
+}
+
+export async function verifyPayout(id: string, req: Request) {
+  const result = await payoutSvc.verifyPayout(id, (req as any).user!.id);
+  await writeAudit(req, { action: "astrologer.payout.verified", entityType: "AstrologerPayoutAccount", entityId: id, summary: result.isChange ? "Payout details change verified" : "Payout details verified" });
+  return { status: "VERIFIED" as const, ...result };
+}
+
+export async function rejectPayout(id: string, body: { reason?: unknown; notes?: unknown }, req: Request) {
+  const result = await payoutSvc.rejectPayout(id, (req as any).user!.id, typeof body.reason === "string" ? body.reason : "", typeof body.notes === "string" ? body.notes : null);
+  await writeAudit(req, { action: "astrologer.payout.rejected", entityType: "AstrologerPayoutAccount", entityId: id, summary: "Payout details rejected" });
+  return { status: "REJECTED" as const, ...result };
 }

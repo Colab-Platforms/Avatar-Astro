@@ -82,3 +82,19 @@ test("GET /overview: an ADMIN-role token without being the DB-verified SUPERADMI
   const res = await call("GET", "/overview", adminToken);
   assert.ok([403, 503].includes(res.status), `expected a refusal, got ${res.status}`);
 });
+
+test("GET /payouts: 401 without a token", async () => {
+  assert.equal((await call("GET", "/payouts")).status, 401);
+});
+
+test("GET /payouts/:id: a plain USER cannot view payout details", async () => {
+  assert.equal((await call("GET", "/payouts/some-id", userToken)).status, 403);
+});
+
+test("POST /payouts/:id/verify: a plain USER cannot verify", async () => {
+  assert.equal((await call("POST", "/payouts/some-id/verify", userToken)).status, 403);
+});
+
+test("POST /payouts/:id/reject: a plain USER cannot reject", async () => {
+  assert.equal((await call("POST", "/payouts/some-id/reject", userToken)).status, 403);
+});

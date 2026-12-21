@@ -61,3 +61,12 @@ test("PATCH /application: 401 without a token", async () => {
   const res = await fetch(`${base}/api/astrologer/application`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: "{}" });
   assert.equal(res.status, 401);
 });
+
+test("GET /payout: 401 without a token", async () => {
+  assert.equal((await get("/payout")).status, 401);
+});
+
+test("POST /payout: 401 without a token", async () => {
+  const res = await fetch(`${base}/api/astrologer/payout`, { method: "POST" });
+  assert.equal(res.status, 401);
+});

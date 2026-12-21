@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { validatePayoutInput, maskTail } from "../payout/payout.validation.js";
+import { validatePayoutInput, maskTail, checkPayoutFiles } from "../payout/payout.validation.js";
 
 const valid = (over: Record<string, unknown> = {}) => ({
   accountHolderName: "Asha Rao",
@@ -69,4 +69,27 @@ test("GSTIN with a different PAN is rejected with a PAN message", () => {
 
 test("maskTail shows only the last 4", () => {
   assert.equal(maskTail("123456789012"), "XXXXXX9012");
+});
+
+// ── checkPayoutFiles: runs before any scan or upload ─────────────────────────
+
+const pdf = (name: string) => ({ buffer: Buffer.from("%PDF-1.4\n"), mimetype: "application/pdf", originalname: name });
+
+test("checkPayoutFiles: only a PAN card is refused", () => {
+  assert.throws(() => checkPayoutFiles({ panCard: [pdf("pan.pdf")] }), (e: any) => e.statusCode === 400 && /both/.test(e.message));
+});
+
+test("checkPayoutFiles: no files at all is refused", () => {
+  assert.throws(() => checkPayoutFiles(undefined), (e: any) => e.statusCode === 400 && /both/.test(e.message));
+});
+
+test("checkPayoutFiles: content that does not match its declared type is refused", () => {
+  const fake = { buffer: Buffer.from("hello"), mimetype: "image/png", originalname: "cheque.png" };
+  assert.throws(() => checkPayoutFiles({ panCard: [pdf("pan.pdf")], bankProof: [fake] }), (e: any) => e.statusCode === 400 && /does not match/.test(e.message));
+});
+
+test("checkPayoutFiles: two valid files are returned", () => {
+  const out = checkPayoutFiles({ panCard: [pdf("pan.pdf")], bankProof: [pdf("cheque.pdf")] });
+  assert.equal(out.panCard.originalname, "pan.pdf");
+  assert.equal(out.bankProof.originalname, "cheque.pdf");
 });

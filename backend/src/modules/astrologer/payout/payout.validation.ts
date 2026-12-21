@@ -1,5 +1,6 @@
 import { ApiError } from "@/utils/ApiError.js";
 import STATUS_CODES from "@/utils/statusCodes.js";
+import { matchesDeclaredType } from "@/utils/fileSignature.js";
 
 export const ACCOUNT_TYPES = ["SAVINGS", "CURRENT"] as const;
 export const BANK_PROOF_TYPES = ["CANCELLED_CHEQUE", "PASSBOOK", "BANK_STATEMENT"] as const;
@@ -75,6 +76,25 @@ export function validatePayoutInput(body: Record<string, unknown>): PayoutInput 
   }
 
   return { accountHolderName, accountNumber, ifsc, accountType, bankName, branchName: branchRaw || null, pan, nameOnPan, gstin, bankProofType };
+}
+
+export interface UploadedPayoutFile {
+  buffer: Buffer;
+  mimetype: string;
+  originalname: string;
+}
+
+/** Checks both proof files are present and structurally what they claim, before any scan or upload happens. */
+export function checkPayoutFiles(
+  files: Record<string, UploadedPayoutFile[] | undefined> | undefined,
+): { panCard: UploadedPayoutFile; bankProof: UploadedPayoutFile } {
+  const panCard = files?.panCard?.[0];
+  const bankProof = files?.bankProof?.[0];
+  if (!panCard || !bankProof) throw bad("Upload both your PAN card and bank proof.");
+  for (const f of [panCard, bankProof]) {
+    if (!matchesDeclaredType(f.buffer, f.mimetype)) throw bad("The file's content does not match its declared type.");
+  }
+  return { panCard, bankProof };
 }
 
 export function maskTail(value: string): string {
