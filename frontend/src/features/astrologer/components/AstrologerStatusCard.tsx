@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Sparkles, UserCog } from "lucide-react";
+import { UserCog, Orbit } from "lucide-react";
 import { card, ghost, IconChip } from "@/features/dashboard/library/ui";
 import { useAstrologerApplication } from "../hooks/useAstrologerApplication";
 import { EDITABLE_STATUSES, STATUS_LABELS } from "../types";
@@ -13,7 +13,7 @@ export function AstrologerStatusCard() {
   if (!application) {
     return (
       <div className={`${card} flex flex-col gap-3 p-5 sm:p-6`}>
-        <IconChip icon={Sparkles} tone="gold" size="sm" />
+        <IconChip icon={Orbit} tone="gold" size="sm" />
         <div>
           <h3 className="font-home-serif text-base font-semibold text-[#45232A]">Become an Astrologer</h3>
           <p className="mt-1 text-sm text-[#6E5D4E]">Share your astrology expertise with seekers on Bhagya. Applications are reviewed manually.</p>

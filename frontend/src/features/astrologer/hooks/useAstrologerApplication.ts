@@ -96,10 +96,22 @@ export function useRemoveProfilePhoto() {
   });
 }
 
+export function useRemoveDocument() {
+  const invalidate = useInvalidateApplication();
+  return useMutation({
+    mutationFn: (id: string) => astrologerApi.removeDocument(id),
+    onSuccess: () => {
+      invalidate();
+      toast.success("Document removed");
+    },
+    onError: (e) => toast.error(errorMessage(e, "Could not remove document")),
+  });
+}
+
 export function useUploadDocument() {
   const invalidate = useInvalidateApplication();
   return useMutation({
-    mutationFn: ({ file, requirementId }: { file: File; requirementId: string }) => astrologerApi.uploadDocument(file, requirementId),
+    mutationFn: ({ file, requirementId }: { file: File; requirementId?: string }) => astrologerApi.uploadDocument(file, requirementId),
     onSuccess: () => {
       invalidate();
       toast.success("Document uploaded");

@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { LucideIcon } from "lucide-react";
-import { Activity, Briefcase, CalendarCheck, CheckCircle2, Compass, Flower2, Heart, Sparkles, TrendingUp, Wallet } from "lucide-react";
+import { Activity, Briefcase, CalendarCheck, CheckCircle2, Compass, Flower2, Heart, TrendingUp, Wallet } from "lucide-react";
 import type { KundaliResult } from "./types";
 import { buildGrowthGuide, type AreaKey } from "./growthGuide";
 
@@ -35,7 +35,7 @@ export const KundaliGrowthGuide = ({ k, sunSign, lifePath, name }: { k: KundaliR
     >
       <div className="mb-5 text-center">
         <span className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-[#54202e] text-[#FCEAE1]">
-          <Sparkles className="h-5 w-5" aria-hidden="true" />
+
         </span>
         <h2 id="growth-guide-h" className="font-home-serif text-2xl font-semibold text-[#45232a] sm:text-3xl">{t("kundali.growth.ui.title")}</h2>
         <p className="mx-auto mt-1 max-w-xl text-base italic text-[#805B58]">

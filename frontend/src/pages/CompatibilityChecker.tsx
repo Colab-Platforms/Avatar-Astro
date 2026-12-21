@@ -1048,7 +1048,7 @@ import AskDivyaSection from "@/features/guru/AskDivyaSection";
 import { Link } from "react-router-dom";
 import FullScreenLoader from "@/components/Loader/FullScreenLoader";
 import { useBackOverride } from "../context/NavigationContext";
-import { User, CalendarDays, Clock, MapPin, Sparkles, ShieldCheck, RefreshCw } from "lucide-react";
+import { User, CalendarDays, Clock, MapPin, ShieldCheck, RefreshCw } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
 import i18n from "@/i18n";
 import { useGlossary } from "@/i18n/glossary";
@@ -1806,7 +1806,7 @@ export default function App() {
                 <div className="cc-actions">
                   {error && <div role="alert" className="cc-nudge">{error}</div>}
                   {(hasErrors(errors1) || hasErrors(errors2)) && <div role="alert" className="cc-nudge" data-testid="cc-nudge">{t("compat.form.checkDetails")}</div>}
-                  <div className="cc-go"><i aria-hidden="true" /><button type="submit" className="cc-submit">{t("compat.form.compare")} <Sparkles size={18}/></button><i aria-hidden="true" /></div>
+                  <div className="cc-go"><i aria-hidden="true" /><button type="submit" className="cc-submit">{t("compat.form.compare")}</button><i aria-hidden="true" /></div>
                 </div>
                 <p className="cc-foot"><ShieldCheck size={16} aria-hidden="true" /><span>{t("compat.form.whyAsk")}</span></p>
               </form>

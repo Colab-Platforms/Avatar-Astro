@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Play, Radio, Users, Calendar, ArrowRight, Video, Sparkles } from 'lucide-react';
+import { Play, Radio, Users, Calendar, ArrowRight, Video } from 'lucide-react';
 import DevotionLayout from '@/components/DevotionLayout';
 import { liveTemples, familyEvents, upcomingEvents } from '@/data/liveStreams';
 
@@ -394,7 +394,7 @@ const AvatarLivePage = () => {
               {/* Stats grid */}
               <div>
                 <div className="flex items-center gap-3 mb-6">
-                  <Sparkles style={{ width: 20, height: 20, color: '#54202e' }} />
+
                   <h2 className="font-display font-bold tracking-wide uppercase" style={{ fontSize: 22, color: '#45232a' }}>Live Stats</h2>
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>

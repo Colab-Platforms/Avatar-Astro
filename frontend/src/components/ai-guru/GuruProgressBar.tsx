@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Sparkles } from "lucide-react";
+import {  } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 interface GuruProgressBarProps {
@@ -33,7 +33,7 @@ const GuruProgressBar = ({ progress, readyForDiagnosis, onGenerateReport }: Guru
           onClick={onGenerateReport}
           className="flex items-center gap-2 rounded-xl border border-[#54202e]/40 bg-gradient-to-r from-[#54202e]/20 to-[#54202e]/12 px-4 py-2 text-xs font-semibold text-[#FF9D4D] transition-all hover:shadow-[0_0_20px_rgba(255,157,77,0.2)]"
         >
-          <Sparkles className="h-3.5 w-3.5" />
+
           {t("guru.progress.generate")}
         </button>
       )}

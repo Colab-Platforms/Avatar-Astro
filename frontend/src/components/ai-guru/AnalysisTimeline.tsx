@@ -1,13 +1,13 @@
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
-import { ScrollText, Orbit, Hourglass, BookOpen, Sparkles } from "lucide-react";
+import { ScrollText, Orbit, Hourglass, BookOpen } from "lucide-react";
 
 const STEPS = [
   { icon: ScrollText, label: "Reading Birth Chart", key: "read" },
   { icon: Orbit, label: "Checking Planetary\nPositions", key: "check" },
   { icon: Hourglass, label: "Calculating Dasha\n& Transits", key: "dasha" },
   { icon: BookOpen, label: "Consulting Ancient\nScriptures", key: "scriptures" },
-  { icon: Sparkles, label: "Generating Guidance\n& Remedies", key: "guidance" },
+  { icon: Orbit, label: "Generating Guidance\n& Remedies", key: "guidance" },
 ];
 
 const AnalysisTimeline = () => {

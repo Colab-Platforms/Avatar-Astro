@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Trans, useTranslation } from "react-i18next";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { AlertTriangle, Briefcase, Clover, HeartHandshake, Leaf, RotateCw, Shuffle, Smile, Sparkles, Sun, Target } from "lucide-react";
+import { AlertTriangle, Briefcase, Clover, HeartHandshake, Leaf, RotateCw, Shuffle, Smile, Sun, Target, Orbit } from "lucide-react";
 import i18n from "@/i18n";
 import { intlTag } from "@/features/muhurat/format";
 import { useZodiacText, type ZodiacSign } from "@/data/zodiacData";
@@ -151,7 +151,7 @@ const SECTIONS = [
   { key: "love", title: "Love & Relationships", q: "How relationships may feel today", Icon: HeartHandshake },
   { key: "health", title: "Health & Well-being", q: "General wellness guidance", Icon: Leaf },
   { key: "mood", title: "Energy & Mood", q: "Your likely emotional theme", Icon: Smile },
-  { key: "opportunities", title: "Opportunities Today", q: "What you can make use of", Icon: Sparkles },
+  { key: "opportunities", title: "Opportunities Today", q: "What you can make use of", Icon: Orbit },
   { key: "mindful", title: "Be Mindful Of", q: "What to watch out for", Icon: AlertTriangle },
 ] as const;
 

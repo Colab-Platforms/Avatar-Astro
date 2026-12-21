@@ -1,7 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
-import { Home, Sparkles } from "lucide-react";
+import { Home } from "lucide-react";
 
 const NotFound = () => {
   const location = useLocation();
@@ -24,7 +24,7 @@ const NotFound = () => {
     <div ref={pageRef} className="min-h-screen flex items-center justify-center">
       <div className="text-center px-4">
         <div className="not-found-symbol text-8xl md:text-9xl mb-6 text-glow">
-          <Sparkles className="w-24 h-24 md:w-32 md:h-32 text-primary mx-auto" />
+
         </div>
         <h1 className="not-found-text font-display text-5xl md:text-7xl text-foreground mb-4">404</h1>
         <p className="not-found-text text-xl md:text-2xl text-muted-foreground mb-2">

@@ -3,17 +3,7 @@ import { Link } from "react-router-dom";
 import LotusOm from "./LotusOm";
 import GuruMemoryControl from "./GuruMemoryControl";
 import { motion } from "framer-motion";
-import {
-  Sparkles,
-  Home,
-  Mic,
-  ClipboardList,
-  Clock,
-  Bookmark,
-  Settings,
-  X,
-  User,
-} from "lucide-react";
+import { Home, Mic, ClipboardList, Clock, Bookmark, Settings, X, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type GuruTab = "consultation" | "voice" | "report";
@@ -104,7 +94,7 @@ const GuruSidebar = ({
           onClick={onNewConsultation}
           className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#54202e] to-[#54202e] px-4 py-3 text-sm font-semibold text-[#FCEAE1] shadow-[0_0_24px_rgba(255,157,77,0.35)] transition-shadow hover:shadow-[0_0_34px_rgba(255,157,77,0.5)]"
         >
-          <Sparkles className="h-4 w-4" />
+
           {t("guru.sidebar.newConsultation")}
         </motion.button>
       </div>

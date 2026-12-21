@@ -1,4 +1,4 @@
-import { Sparkles } from "lucide-react";
+import { Orbit } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { IconChip } from "../ui";
@@ -61,7 +61,7 @@ export default function TarotSaved({ output }: { output: Record<string, unknown>
             {spread.map((c, i) => (
               <li key={i} className="flex flex-col gap-2 rounded-2xl border border-[#D9C28F] bg-gradient-to-b from-[#FFF8F3] to-[#F7ECD3] p-4">
                 <div className="flex items-center gap-3">
-                  <IconChip icon={Sparkles} tone="gold" size="sm" />
+                  <IconChip icon={Orbit} tone="gold" size="sm" />
                   <div className="min-w-0">
                     <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-[#B96F58]">{text(c.position) ?? t("tarot.saved.cardN", { number: i + 1 })}</p>
                     <p className="truncate font-home-serif text-base font-semibold text-[#45232A]">{text(c.card) ?? "—"}</p>

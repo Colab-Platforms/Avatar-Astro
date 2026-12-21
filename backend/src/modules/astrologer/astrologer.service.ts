@@ -108,6 +108,7 @@ export async function startOrContinueDraft(userId: string): Promise<ApplicationW
   return created;
 }
 
+export const MAX_EXTRA_DOCUMENTS = 5;
 const EDITABLE_STATUSES: AstrologerApplicationStatus[] = ["DRAFT", "MORE_INFORMATION_REQUIRED"];
 
 async function loadEditableApplication(userId: string): Promise<ApplicationWithDetail> {
@@ -125,11 +126,62 @@ const EDITABLE_FIELDS = [
   "consultationExperience", "areasOfExpertise", "languages",
 ] as const;
 
+const NAME_RE = /^[\p{L}\p{M}\s.'-]+$/u;
+const PLACE_RE = /^[\p{L}\p{M}\s.,'-]+$/u;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/** Same limits as the application form. Empty values are allowed (drafts are saved step by step). */
+const TEXT_RULES: Record<string, { max: number; re?: RegExp; label: string }> = {
+  fullLegalName: { max: 60, re: NAME_RE, label: "Full legal name" },
+  displayName: { max: 40, re: NAME_RE, label: "Display name" },
+  email: { max: 100, re: EMAIL_RE, label: "Email" },
+  phone: { max: 15, re: /^\d{7,15}$/, label: "Phone" },
+  city: { max: 50, re: PLACE_RE, label: "City" },
+  state: { max: 50, re: PLACE_RE, label: "State" },
+  country: { max: 50, re: PLACE_RE, label: "Country" },
+  bio: { max: 500, label: "Biography" },
+  educationBackground: { max: 100, label: "Education" },
+  certificationsText: { max: 150, label: "Certifications" },
+  professionalIntro: { max: 500, label: "Professional introduction" },
+  consultationExperience: { max: 500, label: "Consultation experience" },
+  areasOfExpertise: { max: 500, label: "Areas of expertise" },
+};
+
+export function validateDraftValue(field: string, value: unknown): unknown {
+  const bad = (msg: string) => new ApiError(msg, STATUS_CODES.BAD_REQUEST);
+  if (field === "yearsOfExperience") {
+    if (value === null || value === "") return null;
+    const n = Number(value);
+    if (!Number.isInteger(n) || n < 0 || n > 60) throw bad("Years of experience must be a whole number between 0 and 60.");
+    return n;
+  }
+  if (field === "languages") {
+    if (!Array.isArray(value) || value.length > 10) throw bad("Languages must be a list of at most 10 items.");
+    const out = value.map((l) => (typeof l === "string" ? l.trim() : ""));
+    if (out.some((l) => !l || l.length > 30 || !NAME_RE.test(l))) throw bad("Each language must be 1–30 letters.");
+    return out;
+  }
+  const rule = TEXT_RULES[field];
+  if (value === null || value === undefined) return value;
+  if (typeof value !== "string") throw bad(`${rule.label} must be text.`);
+  const v = value.trim();
+  if (v === "") return v;
+  if (v.length > rule.max) throw bad(`${rule.label} must be at most ${rule.max} characters.`);
+  if (rule.re && !rule.re.test(v)) throw bad(`${rule.label} contains invalid characters or format.`);
+  if (field !== "email" && v.length < 2 && (rule.re === NAME_RE || rule.re === PLACE_RE)) throw bad(`${rule.label} is too short.`);
+  return v;
+}
+
 export async function updateDraftFields(userId: string, patch: Record<string, unknown>): Promise<ApplicationWithDetail> {
   const app = await loadEditableApplication(userId);
   const data: Record<string, unknown> = {};
   for (const field of EDITABLE_FIELDS) {
-    if (Object.prototype.hasOwnProperty.call(patch, field)) data[field] = patch[field];
+    if (Object.prototype.hasOwnProperty.call(patch, field)) data[field] = validateDraftValue(field, patch[field]);
+  }
+  const phone = typeof data.phone === "string" ? data.phone : null;
+  const country = typeof data.country === "string" ? data.country : app.country;
+  if (phone && country?.trim().toLowerCase() === "india" && !/^[6-9]\d{9}$/.test(phone)) {
+    throw new ApiError("Enter a valid 10-digit Indian mobile number.", STATUS_CODES.BAD_REQUEST);
   }
   if (Object.keys(data).length === 0) throw new ApiError("No editable fields supplied.", STATUS_CODES.BAD_REQUEST);
   await prisma.astrologerApplication.update({ where: { id: app.id }, data });
@@ -150,6 +202,9 @@ export async function setSpecialties(
     if (validById.get(i.specialtyOptionId)!.key === "other" && !i.customLabel?.trim()) {
       throw new ApiError("Describe your specialty when selecting Other.", STATUS_CODES.BAD_REQUEST);
     }
+    if (i.customLabel && (i.customLabel.trim().length > 40 || !PLACE_RE.test(i.customLabel.trim()))) {
+      throw new ApiError("Custom specialty must be at most 40 letters.", STATUS_CODES.BAD_REQUEST);
+    }
   }
   await prisma.$transaction([
     prisma.astrologerApplicationSpecialty.deleteMany({ where: { applicationId: app.id } }),
@@ -158,7 +213,7 @@ export async function setSpecialties(
         applicationId: app.id,
         specialtyOptionId: i.specialtyOptionId,
         isPrimary: Boolean(i.isPrimary),
-        customLabel: validById.get(i.specialtyOptionId)!.key === "other" ? i.customLabel!.trim().slice(0, 80) : null,
+        customLabel: validById.get(i.specialtyOptionId)!.key === "other" ? i.customLabel!.trim().slice(0, 40) : null,
       })),
     }),
   ]);
@@ -209,7 +264,13 @@ export async function getPublicConfig() {
  * caller can flip it isCurrent:false in the same write.
  */
 export async function assertDocumentReplaceable(applicationId: string, applicationStatus: AstrologerApplicationStatus, requirementId: string | null) {
-  if (!requirementId) return null; // free-form "other" uploads are always addable, never "replace a slot"
+  if (!requirementId) {
+    // Free-form extra documents: always addable while the application is editable, never "replace a slot", capped per application.
+    if (!EDITABLE_STATUSES.includes(applicationStatus)) throw new ApiError("This application is not accepting new documents right now.", STATUS_CODES.CONFLICT);
+    const extras = await prisma.astrologerDocument.count({ where: { applicationId, requirementId: null, isCurrent: true } });
+    if (extras >= MAX_EXTRA_DOCUMENTS) throw new ApiError(`You can add at most ${MAX_EXTRA_DOCUMENTS} additional documents.`, STATUS_CODES.BAD_REQUEST);
+    return null;
+  }
   const current = await prisma.astrologerDocument.findFirst({ where: { applicationId, requirementId, isCurrent: true } });
   if (!current) {
     if (applicationStatus !== "DRAFT") throw new ApiError("This application is not accepting new documents right now.", STATUS_CODES.CONFLICT);
@@ -217,6 +278,18 @@ export async function assertDocumentReplaceable(applicationId: string, applicati
   }
   if (applicationStatus === "DRAFT" || current.verificationStatus === "RESUBMISSION_REQUIRED") return current;
   throw new ApiError("This document can only be replaced after it has been marked for resubmission.", STATUS_CODES.CONFLICT);
+}
+
+/**
+ * Removes one of the applicant's own optional documents (extras, or an optional slot such as Experience Letter) while the application is still editable.
+ * Documents in a required slot (Aadhaar) can only be replaced, never removed. Returns the storage ids so the caller can purge the file.
+ */
+export async function removeExtraDocument(userId: string, documentId: string): Promise<{ storagePublicId: string | null; storageResourceType: string }> {
+  const app = await loadEditableApplication(userId);
+  const doc = await prisma.astrologerDocument.findFirst({ where: { id: documentId, applicationId: app.id, isCurrent: true, OR: [{ requirementId: null }, { requirement: { isRequired: false } }] } });
+  if (!doc) throw new ApiError("Document not found.", STATUS_CODES.NOT_FOUND);
+  await prisma.astrologerDocument.delete({ where: { id: doc.id } });
+  return { storagePublicId: doc.storagePublicId || null, storageResourceType: doc.storageResourceType };
 }
 
 /** Inserts the new document version and flips the old one, inside one transaction, guarded by the DB partial unique index for concurrent replacements. */

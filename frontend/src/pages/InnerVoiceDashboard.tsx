@@ -18,12 +18,12 @@ import "@/features/ratna/ratna.css";
 import { usePrefill } from "@/features/profile/usePrefill";
 import { toPlaceResult } from "@/features/profile/profile";
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip } from "recharts";
-import { Activity, Bird, BookOpen, Bookmark, CalendarDays, Check, ChevronDown, Flame, HandHeart, Heart, HeartHandshake, Leaf, Lightbulb, MessageCircle, Moon, Music, Scale, Smile, Sparkles, Sun, Sunrise, Target, Timer, TreePine, Users, Utensils, VolumeX, Wind, type LucideIcon } from "lucide-react";
+import { Activity, Bird, BookOpen, Bookmark, CalendarDays, Check, ChevronDown, Flame, HandHeart, Heart, HeartHandshake, Leaf, Lightbulb, MessageCircle, Moon, Music, Scale, Smile, Sun, Sunrise, Target, Timer, TreePine, Users, Utensils, VolumeX, Wind, type LucideIcon, Orbit } from "lucide-react";
 import { ACTIONS, EXTRA_ACTIONS, MAX_POINTS, bestStreak, computeDailyScore, currentStreak, lastSevenDays, localDateKey, pathToNextLevel, pointsFor, practicedDaysThisWeek, recentAverage, scoreMessage, tierFor, type ScoreEntry } from "@/lib/karmaScore";
 
 /** An icon for each practice; purely visual. */
 const ACTION_ICON: Record<string, LucideIcon> = {
-  mantra: Sparkles,
+  mantra: Orbit,
   meditation: Moon,
   truth: Scale,
   feed: HeartHandshake,
@@ -477,7 +477,7 @@ export default function InnerVoiceDashboard() {
   // The server works out the score from the ticks and returns it; that is what is shown and kept.
   const saveToday=()=>{ if(!requireSignIn()) return; saveDayScore(localDateKey(),done).then(entry=>{ setHistory(h=>[entry,...h.filter(e=>e.date!==entry.date)].slice(0,60)); setSaved(true); setSyncError(false); }).catch(()=>setSyncError(true)); };
 
-  const renderRow=(a:(typeof ACTIONS)[number])=>{ const Icon=ACTION_ICON[a.id]??Sparkles; const on=done.includes(a.id); const sug=!on&&suggestedIds.has(a.id); return (
+  const renderRow=(a:(typeof ACTIONS)[number])=>{ const Icon=ACTION_ICON[a.id]??Orbit; const on=done.includes(a.id); const sug=!on&&suggestedIds.has(a.id); return (
               <div key={a.id} className={`ivd-action-row${on?" done":""}${sug?" suggested":""}`} onClick={()=>toggleAction(a.id)}>
                 <span className="ivd-action-ico"><Icon size={18} aria-hidden="true" /></span>
                 <div style={{flex:1,minWidth:0}}>
@@ -485,7 +485,7 @@ export default function InnerVoiceDashboard() {
                   <div className="ivd-action-meta">
                     <span className="ivd-chip">{t("innerVoice.dashboard.ptsChip", { pts: a.pts })}</span>
                     <span className="ivd-chip soft"><Timer size={11} aria-hidden="true" /> {a.minutes===0?t("innerVoice.dashboard.throughDay"):t("innerVoice.dashboard.approxMin", { count: a.minutes })}</span>
-                    {sug&&<span className="ivd-chip suggested"><Sparkles size={11} aria-hidden="true" /> {t("innerVoice.dashboard.suggested")}</span>}
+                    {sug&&<span className="ivd-chip suggested">{t("innerVoice.dashboard.suggested")}</span>}
                   </div>
                 </div>
                 <div role="checkbox" aria-checked={on} aria-label={actName(a)} tabIndex={0} className={`ivd-action-check${on?" done":""}`} onClick={e=>{ e.stopPropagation(); toggleAction(a.id); }} onKeyDown={e=>{ if(e.key===" "||e.key==="Enter"){ e.preventDefault(); toggleAction(a.id); } }}>{on&&<Check size={14} aria-hidden="true" />}</div>
@@ -552,7 +552,7 @@ export default function InnerVoiceDashboard() {
             <ScoreRing score={composite}/>
             <div className="ivd-score-meta">
               <div className="ivd-hero-date">{longDate}</div>
-              <span className="ivd-tier"><Sparkles size={13} aria-hidden="true" /> {tierName(tier.label)}</span>
+              <span className="ivd-tier">{tierName(tier.label)}</span>
               <div className="ivd-score-name">{t("innerVoice.dashboard.todayScore")}</div>
               <div className="ivd-score-msg">{scoreMsg(composite,done.length)}</div>
               <div className="ivd-score-dasha">{t("innerVoice.dashboard.pointsSummary", { points: behaviorPts, max: MAX_POINTS })} · {t(done.length===1?"innerVoice.dashboard.practiceDone.one":"innerVoice.dashboard.practiceDone.other", { count: done.length })}</div>
@@ -578,7 +578,7 @@ export default function InnerVoiceDashboard() {
         <div className="ivd-main">
           <div className="ivd-col">
         <div className="ivd-actions-card">
-          <div className="ivd-sec"><span className="ivd-sec-ico"><Sparkles size={18} aria-hidden="true" /></span><div><div className="ivd-card-title">{t("innerVoice.dashboard.practices.title")}</div>
+          <div className="ivd-sec"><span className="ivd-sec-ico"></span><div><div className="ivd-card-title">{t("innerVoice.dashboard.practices.title")}</div>
           <div className="ivd-card-sub">{t("innerVoice.dashboard.practices.sub")}</div></div></div>
           <div className="ivd-actions-list">
             {ACTIONS.map(renderRow)}
@@ -635,7 +635,7 @@ export default function InnerVoiceDashboard() {
           ) : null}
 
           <ul className="ivd-tips">
-            {done.length===0 && <li><Sparkles size={15} aria-hidden="true" /><span>{t("innerVoice.dashboard.advice.start")}</span></li>}
+            {done.length===0 && <li><span>{t("innerVoice.dashboard.advice.start")}</span></li>}
             {streak===0 && done.length>0 && <li><Flame size={15} aria-hidden="true" /><span>{t("innerVoice.dashboard.advice.streakInfo")}</span></li>}
             {streak>0 && <li><Flame size={15} aria-hidden="true" /><span>{t("innerVoice.dashboard.advice.streakNow", { count: streak })}{streak<best?t("innerVoice.dashboard.advice.streakBest", { best }):""}</span></li>}
             {practiced<7 && weekSaved>0 && <li><CalendarDays size={15} aria-hidden="true" /><span>{t("innerVoice.dashboard.advice.practiced", { count: practiced })}</span></li>}

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BookOpen, ChevronDown, Download, Flame, Flower2, Moon, Mountain, Music, Pause, Play, Shell, Sparkles, Sun, Sunrise } from "lucide-react";
+import { BookOpen, ChevronDown, Download, Flame, Flower2, Moon, Mountain, Music, Pause, Play, Shell, Sun, Sunrise, Orbit } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -10,7 +10,7 @@ import type { PublicMantraChant } from "@/features/devotionLibrary/types";
 import { CATEGORY_LABEL, MANTRA_CATALOG, MANTRA_CATEGORIES, categoryOfRecord, matchRecords, type MantraCategory } from "@/data/mantraCatalog";
 
 const ICON: Record<string, LucideIcon> = {
-  gayatri: Sun, mahamrityunjaya: Moon, omnamahshivaya: Mountain, harekrishna: Music, gamganapataye: Sparkles,
+  gayatri: Sun, mahamrityunjaya: Moon, omnamahshivaya: Mountain, harekrishna: Music, gamganapataye: Orbit,
   hanuman: Flame, mahalakshmi: Flower2, saraswati: BookOpen, vishnu: Shell, shriramjairam: Sunrise,
 };
 
