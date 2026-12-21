@@ -9,7 +9,7 @@ import { getSignedDocumentUrl, deletePrivateDocument } from "@/config/cloudinary
 import { isTransitionAllowed } from "@/modules/astrologer/astrologer.types.js";
 import { computeApprovalReadiness } from "@/modules/astrologer/astrologer.service.js";
 import { SCANNING_SETTING_KEY } from "@/services/malwareScan.js";
-import { sendAstrologerStatusEmail, type AstrologerNotificationStatus } from "@/utils/mailer.js";
+import { sendAstrologerStatusEmail, type AstrologerNotificationStatus, type AstrologerStatusEmailOptions } from "@/utils/mailer.js";
 import { generateUniqueAstrologerSlug } from "@/utils/slug.js";
 import { endLiveSessionsForAstrologer } from "@/modules/chat/chat.service.js";
 import { disconnectUserSockets } from "@/realtime/socketServer.js";
@@ -24,9 +24,9 @@ async function resolveNotifyEmail(userId: string, applicationEmail: string | nul
   return user?.email ?? null;
 }
 
-function notify(userId: string, applicationEmail: string | null, status: AstrologerNotificationStatus, reason?: string | null): void {
+function notify(userId: string, applicationEmail: string | null, status: AstrologerNotificationStatus, reason?: string | null, opts?: AstrologerStatusEmailOptions): void {
   void resolveNotifyEmail(userId, applicationEmail)
-    .then((email) => { if (email) return sendAstrologerStatusEmail(email, status, reason); })
+    .then((email) => { if (email) return sendAstrologerStatusEmail(email, status, reason, opts); })
     .catch((err) => console.error(`[astrologerAdmin] failed to send ${status} notification:`, err));
 }
 
@@ -424,7 +424,11 @@ export async function reinstateAstrologer(applicationId: string, req: Request) {
     await writeAudit(req, { action: "astrologer.application.reinstated", entityType: "AstrologerApplication", entityId: applicationId, summary: "Astrologer reinstated; publication state left as-is" }, tx);
     return { alreadyReinstated: false as const, userId: app.userId, email: app.email };
   });
-  if (!result.alreadyReinstated) notify(result.userId, result.email, "REINSTATED");
+  if (!result.alreadyReinstated) {
+    const profile = await prisma.astrologerProfile.findUnique({ where: { applicationId }, select: { id: true } });
+    const payoutVerified = profile ? (await payoutSvc.getPayoutStatusForProfile(profile.id)) === "VERIFIED" : false;
+    notify(result.userId, result.email, "REINSTATED", null, { payoutVerified });
+  }
   return result;
 }
 
@@ -523,6 +527,12 @@ export async function upsertDocumentRequirement(
 
 const PAYOUT_STATUSES = ["PENDING", "VERIFIED", "REJECTED"] as const;
 
+/** The contact email from the astrologer's application (notify() falls back to the login email). */
+async function applicationEmailForProfile(profileId: string): Promise<string | null> {
+  const p = await prisma.astrologerProfile.findUnique({ where: { id: profileId }, select: { application: { select: { email: true } } } });
+  return p?.application?.email ?? null;
+}
+
 export async function listPayouts(query: { status?: unknown; page?: unknown; pageSize?: unknown }) {
   const status = PAYOUT_STATUSES.find((s) => s === query.status) ?? "PENDING";
   const page = Math.max(1, Number(query.page) || 1);
@@ -539,11 +549,13 @@ export async function getPayoutDetail(id: string, req: Request) {
 export async function verifyPayout(id: string, req: Request) {
   const result = await payoutSvc.verifyPayout(id, (req as any).user!.id);
   await writeAudit(req, { action: "astrologer.payout.verified", entityType: "AstrologerPayoutAccount", entityId: id, summary: result.isChange ? "Payout details change verified" : "Payout details verified" });
+  notify(result.userId, await applicationEmailForProfile(result.profileId), "PAYOUT_VERIFIED");
   return { status: "VERIFIED" as const, ...result };
 }
 
 export async function rejectPayout(id: string, body: { reason?: unknown; notes?: unknown }, req: Request) {
   const result = await payoutSvc.rejectPayout(id, (req as any).user!.id, typeof body.reason === "string" ? body.reason : "", typeof body.notes === "string" ? body.notes : null);
   await writeAudit(req, { action: "astrologer.payout.rejected", entityType: "AstrologerPayoutAccount", entityId: id, summary: "Payout details rejected" });
+  notify(result.userId, await applicationEmailForProfile(result.profileId), "PAYOUT_REJECTED", result.reason);
   return { status: "REJECTED" as const, ...result };
 }
