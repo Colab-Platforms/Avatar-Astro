@@ -124,6 +124,34 @@ html,body{height:100%;overflow:hidden;}
 .ivc-chat{flex:1;overflow-y:auto;padding:28px 28px 20px;display:flex;flex-direction:column;gap:22px;}
 .ivc-chat::-webkit-scrollbar{width:4px;}
 .ivc-chat::-webkit-scrollbar-thumb{background:rgba(84, 32, 46,0.2);border-radius:2px;}
+/* Divya Margdarshak welcome: compact by default (phones, short windows), roomier as the window gets taller */
+.gw-scroll{padding-top:12px;}
+.gw-wrap{gap:12px;}
+.gw-head{gap:6px;}
+.gw-lotus{height:56px;width:auto;}
+.gw-title{font-size:26px;line-height:1.2;}
+.gw-quote{font-size:16px;line-height:1.4;}
+.gw-frame{padding:12px;}
+.gw-prompt{margin-bottom:8px;}
+.gw-grid{gap:8px;}
+.gw-card{min-height:64px;padding:8px;gap:6px;}
+.gw-body{margin-top:12px;}
+@media(min-width:640px){
+  .gw-lotus{height:64px;}.gw-title{font-size:30px;}.gw-quote{font-size:17px;}
+  .gw-frame{padding:16px 20px;}.gw-card{min-height:76px;}
+}
+@media(min-width:640px) and (min-height:661px){
+  .gw-scroll{padding-top:22px;}.gw-wrap{gap:16px;}.gw-head{gap:8px;}
+  .gw-lotus{height:72px;}.gw-title{font-size:33px;}.gw-quote{font-size:17.5px;line-height:1.5;}
+  .gw-frame{padding:20px 24px;}.gw-prompt{margin-bottom:12px;}.gw-grid{gap:10px;}
+  .gw-card{min-height:88px;padding:10px 8px;gap:8px;}.gw-body{margin-top:14px;}
+}
+@media(min-width:640px) and (min-height:741px){
+  .gw-scroll{padding-top:34px;}.gw-wrap{gap:22px;}.gw-head{gap:10px;}
+  .gw-lotus{height:84px;}.gw-title{font-size:37px;}.gw-quote{font-size:18.5px;}
+  .gw-frame{padding:26px 30px;}.gw-prompt{margin-bottom:16px;}.gw-grid{gap:14px;}
+  .gw-card{min-height:104px;padding:14px 10px;gap:10px;}.gw-body{margin-top:18px;}
+}
 .ivc-welcome{text-align:center;padding:32px 20px;max-width:620px;margin:0 auto;}
 .ivc-w-om{font-size:50px;margin-bottom:18px;filter:drop-shadow(0 0 20px rgba(84, 32, 46,.5));}
 .ivc-w-title{font-family:'DM Sans', system-ui, sans-serif;font-size:clamp(22px,4vw,34px);color:#54202e;margin-bottom:12px;}
@@ -1190,7 +1218,7 @@ export default function InnerVoiceChat(){
                 content OR the message thread, never both, never split
                 across a side panel. */}
             <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-              <div ref={mainScrollRef} className="flex-1 overflow-y-auto px-4 pb-10 pt-6 md:px-8">
+              <div ref={mainScrollRef} className="gw-scroll flex-1 overflow-y-auto px-4 pb-4 md:px-8">
                 <div className="mx-auto flex max-w-3xl flex-col gap-8">
                   <AnimatePresence mode="popLayout">
                     {restoring&&messages.length===0 ? (

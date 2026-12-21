@@ -116,6 +116,12 @@ const inputCls =
   "w-full rounded-xl border border-[#54202e]/20 bg-white/80 px-4 py-3 text-base text-[#3B1E10] placeholder:text-[#3B1E10]/55 shadow-sm transition focus:border-[#B96F58] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B96F58]/50";
 const labelCls = "mb-2 block text-sm font-semibold text-[#54202e]";
 const cardCls = "rounded-2xl border border-[#54202e]/10 bg-white/75 p-5 shadow-[0_8px_30px_-18px_rgba(84,32,46,0.35)] sm:p-6";
+const FLP_CSS = `
+/* Bhavishya Marg form: one control height and radius, compact checkbox and CTA (page-scoped) */
+.flp-form input[type="date"],.flp-form input[type="time"],.flp-form .ratna-input{height:52px;border-radius:12px;padding-top:0;padding-bottom:0;}
+.flp-form button[type="submit"]{border-radius:14px;font-size:13.5px;}
+.flp-quote p{text-wrap:balance;}
+`;
 const kicker = "mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-[#8E4F43]";
 
 export default function FutureLifePath() {
@@ -235,7 +241,8 @@ export default function FutureLifePath() {
   const verse = result ? (published?.focus === focus && published.verse) || scriptureForFocus(focus) : null;
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-gradient-to-b from-[#FFF8F3] via-[#FAF1E1] to-[#F4E2C0] px-4 pb-24 pt-24 text-[#3B1E10] sm:px-8">
+    <div className="relative min-h-screen overflow-hidden bg-gradient-to-b from-[#FFF8F3] via-[#FAF1E1] to-[#F4E2C0] px-4 pb-6 pt-14 text-[#3B1E10] sm:px-8 sm:pt-10">
+      <style>{FLP_CSS}</style>
       {/* Soft light and rings in the four corners; purely decorative. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div className="absolute -left-40 -top-32 h-[28rem] w-[28rem] rounded-full bg-[#E9C46A]/30 blur-3xl" />
@@ -250,28 +257,28 @@ export default function FutureLifePath() {
         ))}
       </div>
       <div className="relative mx-auto max-w-6xl">
-        <motion.header className="mb-8 text-center" {...enter()}>
-          {/* The logo is a decorative tree on a white background; multiply blending lets the page colour show through the white. */}
+        <motion.header className="mb-4 text-center" {...enter()}>
+          {/* Decorative logo, cut out on a transparent background. */}
           <img
-            src="/images/tools/bhavishya-marg-logo.png"
+            src="/images/bhavishya-marg/bhavishya-marg-logo.webp"
             alt=""
             aria-hidden="true"
-            width={118}
-            height={96}
-            className="mx-auto mb-2 h-20 w-auto select-none mix-blend-multiply sm:h-24"
+            width={640}
+            height={577}
+            className="mx-auto mb-0.5 h-[64px] w-auto select-none sm:h-[80px]"
             draggable={false}
           />
-          <h1 className="t-h1 mb-3 text-[#54202e]">
+          <h1 className="t-h1 mb-1 text-[#54202e]">
             {featName}
           </h1>
           {/* A quote in place of the two plain intro lines. The catalog subtitle itself (used elsewhere) is not changed. */}
-          <blockquote data-testid="flp-quote" className="relative mx-auto mt-5 max-w-xl px-6 sm:px-10">
+          <blockquote data-testid="flp-quote" className="flp-quote relative mx-auto mt-2 max-w-[38rem] px-8 sm:px-12">
             <span aria-hidden="true" className="absolute -top-3 left-0 select-none font-serif text-6xl leading-none text-[#B96F58]/45">“</span>
-            <p className="font-serif text-xl italic leading-relaxed text-[#54202e] sm:text-2xl">
+            <p className="font-serif text-xl italic leading-snug text-[#54202e] sm:text-[1.375rem]">
               {t("innerVoice.life.quote")}
             </p>
-            <span aria-hidden="true" className="absolute -bottom-7 right-0 select-none font-serif text-6xl leading-none text-[#B96F58]/45">”</span>
-            <footer className="mt-4 flex items-center justify-center gap-3 text-xs uppercase tracking-[0.2em] text-[#8E4F43]">
+            <span aria-hidden="true" className="absolute bottom-5 right-0 select-none font-serif text-6xl leading-none text-[#B96F58]/45">”</span>
+            <footer className="mt-2 flex items-center justify-center gap-3 text-xs uppercase tracking-[0.2em] text-[#8E4F43]">
               <span aria-hidden="true" className="h-px w-8 bg-[#B96F58]/50" />
               {t("innerVoice.life.quoteFooter")}
               <span aria-hidden="true" className="h-px w-8 bg-[#B96F58]/50" />
@@ -279,10 +286,8 @@ export default function FutureLifePath() {
           </blockquote>
         </motion.header>
 
-        <div className="mb-10" />
-
         {!result ? (
-          <motion.div key="form" className="mx-auto max-w-4xl" {...enter(0.05)}>
+          <motion.div key="form" className="mx-auto max-w-[860px]" {...enter(0.05)}>
             {loading && <FullScreenLoader title={t("innerVoice.life.loader.title")} description={t("innerVoice.life.loader.description")} steps={[t("innerVoice.life.loader.step1"), t("innerVoice.life.loader.step2"), t("innerVoice.life.loader.step3")]} testId="futurepath-loader" />}
             <form
               onSubmit={(e) => {
@@ -290,10 +295,10 @@ export default function FutureLifePath() {
                 if (!loading) generate();
               }}
               noValidate
-              className="rounded-3xl border border-[#B96F58]/25 bg-gradient-to-br from-white/90 to-[#FFF7E8] p-5 shadow-[0_18px_50px_-28px_rgba(84,32,46,0.45)] sm:p-8"
+              className="flp-form rounded-3xl border border-[#B96F58]/25 bg-gradient-to-br from-white/90 to-[#FFF7E8] p-4 shadow-[0_18px_50px_-28px_rgba(84,32,46,0.45)] sm:px-6 sm:py-5"
               aria-busy={loading}
             >
-              <div className="grid gap-5 md:grid-cols-3">
+              <div className="grid gap-3.5 md:grid-cols-3">
                 <BirthDateTimePlaceFields
                   dob={dob}
                   onDobChange={setDob}
@@ -357,7 +362,7 @@ export default function FutureLifePath() {
               <button
                 type="submit"
                 disabled={loading}
-                className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#54202e] to-[#7A3515] px-6 py-4 text-sm font-bold uppercase tracking-[0.15em] text-[#FBF1DC] shadow-lg shadow-[#54202e]/25 transition hover:from-[#6B2A0E] hover:to-[#8A3E1A] hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B96F58] disabled:cursor-not-allowed disabled:opacity-60"
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#54202e] to-[#7A3515] px-6 py-3.5 text-sm font-bold uppercase tracking-[0.15em] text-[#FBF1DC] shadow-lg shadow-[#54202e]/25 transition hover:from-[#6B2A0E] hover:to-[#8A3E1A] hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B96F58] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? (
                   <>
@@ -369,19 +374,20 @@ export default function FutureLifePath() {
                   </>
                 )}
               </button>
-              <p className="mt-3 text-center text-xs text-[#3B1E10]/65">{t("innerVoice.life.form.privacy")}</p>
+              <p className="mt-2 text-center text-xs text-[#3B1E10]/65">{t("innerVoice.life.form.privacy")}</p>
             </form>
           </motion.div>
         ) : (
           <div aria-live="polite">
-            <motion.p className="mb-5 text-center text-sm font-semibold uppercase tracking-[0.25em] text-[#8E4F43]" {...enter()}>
+            <motion.p className="mb-3 text-center text-sm font-semibold uppercase tracking-[0.25em] text-[#8E4F43]" {...enter()}>
               {featName}
             </motion.p>
 
-            <div className="grid gap-5 lg:grid-cols-12">
-              {/* Left: the calculated calendar, then the verified teaching */}
-              <div className="space-y-5 lg:col-span-7">
-                <motion.section data-testid="flp-panchang" aria-labelledby="flp-panchang-h" className={cardCls} {...enter(0.05)}>
+            {/* Related content stays together: the calendar and the verse in the left column, the explanation, guidance, step and thought in the right.
+                Below lg the wrappers vanish (display: contents) and `order` keeps the reading order: calendar, meaning, guidance, step, thought, verse. */}
+            <div className="flex flex-col gap-4 lg:grid lg:grid-cols-12 lg:items-start lg:gap-5">
+              <div className="contents lg:col-span-7 lg:flex lg:flex-col lg:gap-5">
+                <motion.section data-testid="flp-panchang" aria-labelledby="flp-panchang-h" className={`${cardCls} order-1`} {...enter(0.05)}>
                   <h2 id="flp-panchang-h" className={kicker}>
                     <Moon size={14} aria-hidden="true" /> {t("innerVoice.life.result.panchang")}
                   </h2>
@@ -395,75 +401,74 @@ export default function FutureLifePath() {
                     </p>
                   )}
                   {todayBlock && (
-                    <div className="mt-5 border-t border-[#B96F58]/20 pt-4">
+                    <div className="mt-4 border-t border-[#B96F58]/20 pt-3">
                       <CalendarCard block={todayBlock} icon="sun" hover={hover} />
                     </div>
                   )}
-                  <p className="mt-3 text-xs text-[#3B1E10]/65">{t("innerVoice.life.result.calculated")}</p>
+                  <p className="mt-2 text-xs text-[#3B1E10]/65">{t("innerVoice.life.result.calculated")}</p>
                 </motion.section>
+
+                {/* A verified verse, kept apart from the calculation and from the guidance */}
+                {verse && (
+                  <motion.section data-testid="flp-scripture" className={`${cardCls} order-6`} {...enter(0.3)}>
+                    <h2 className={kicker}>
+                      <BookOpen size={14} aria-hidden="true" /> {t("innerVoice.life.result.gita")}
+                    </h2>
+                    <p className="text-[15px] leading-relaxed text-[#3B1E10]/90">{verse.meaning}</p>
+                    <p className="mt-2 text-sm font-semibold text-[#54202e]">{t("innerVoice.life.result.gitaRef", { ref: verse.reference })}</p>
+                    <p className="mt-1 text-xs text-[#3B1E10]/60">{t("innerVoice.life.result.gitaNote")}</p>
+                  </motion.section>
+                )}
               </div>
 
               {/* Right: what it means, guidance, one step, one thought */}
-              <div className="space-y-5 lg:col-span-5">
+              <div className="contents lg:col-span-5 lg:flex lg:flex-col lg:gap-5">
                 {result.meaning && (
-                  <motion.section className={cardCls} {...enter(0.1)}>
+                  <motion.section className={`${cardCls} order-2`} {...enter(0.1)}>
                     <h2 className={kicker}>
                       <Info size={14} aria-hidden="true" /> {t("innerVoice.life.result.meaning")}
                     </h2>
-                    <p className="text-base leading-relaxed text-[#3B1E10]/90">{meaningText(result.meaning)}</p>
+                    <p className="text-[15px] leading-relaxed text-[#3B1E10]/90">{meaningText(result.meaning)}</p>
                   </motion.section>
                 )}
 
-                <motion.section className={cardCls} {...enter(0.15)}>
+                <motion.section className={`${cardCls} order-3`} {...enter(0.15)}>
                   <h2 className={kicker}>
                     <Compass size={14} aria-hidden="true" /> {t("innerVoice.life.result.guidance")} <span className="font-normal normal-case tracking-normal text-[#3B1E10]/60">· {focusLabel(focus, FOCUS_OPTIONS.find((o) => o.value === focus)?.label ?? "")}</span>
                   </h2>
-                  <p className="text-base leading-relaxed text-[#3B1E10]/90">{result.lifePathOverview}</p>
+                  <p className="text-[15px] leading-relaxed text-[#3B1E10]/90">{result.lifePathOverview}</p>
                 </motion.section>
 
                 <motion.section
-                  className="rounded-2xl border border-[#B96F58]/50 bg-gradient-to-br from-[#FFF4D6] to-[#F8E3AE] p-5 shadow-[0_10px_34px_-18px_rgba(138,100,20,0.6)] sm:p-6"
+                  className="order-4 rounded-2xl border border-[#B96F58]/50 bg-gradient-to-br from-[#FFF4D6] to-[#F8E3AE] p-5 shadow-[0_10px_34px_-18px_rgba(138,100,20,0.6)]"
                   {...enter(0.2)}
                 >
                   <h2 className={kicker}>
                     <Lightbulb size={14} aria-hidden="true" /> {t("innerVoice.life.result.step")}
                   </h2>
-                  <p className="text-lg font-medium leading-relaxed text-[#54202e]">{result.oneGoodStep}</p>
+                  <p className="text-base font-medium leading-relaxed text-[#54202e]">{result.oneGoodStep}</p>
                 </motion.section>
 
                 {result.thought && (
-                  <motion.section className="rounded-2xl border border-[#54202e]/10 bg-white/60 px-5 py-4 text-center" {...enter(0.25)}>
+                  <motion.section className="order-5 rounded-2xl border border-[#54202e]/10 bg-white/60 px-5 py-3 text-center" {...enter(0.25)}>
                     <h2 className="mb-1 text-xs font-semibold uppercase tracking-[0.22em] text-[#8E4F43]">{t("innerVoice.life.result.thought")}</h2>
                     <p className="font-serif text-lg italic leading-relaxed text-[#54202e]">“{result.thought}”</p>
                   </motion.section>
                 )}
               </div>
-          {/* A verified verse, kept apart from the calculation and from the guidance */}
-          {verse && (
-            <motion.section data-testid="flp-scripture" className={`${cardCls} lg:col-span-12`} {...enter(0.3)}>
-              <h2 className={kicker}>
-                <BookOpen size={14} aria-hidden="true" /> {t("innerVoice.life.result.gita")}
-              </h2>
-              <p className="text-base leading-relaxed text-[#3B1E10]/90">{verse.meaning}</p>
-              <p className="mt-2 text-sm font-semibold text-[#54202e]">{t("innerVoice.life.result.gitaRef", { ref: verse.reference })}</p>
-              <p className="mt-1 text-xs text-[#3B1E10]/60">{t("innerVoice.life.result.gitaNote")}</p>
-            </motion.section>
-          )}
-            </div>
-
-            <div className="mx-auto mt-5 max-w-4xl">
-              <AskDivyaSection feature="futurePath" context={[result.meaning, result.lifePathOverview, result.oneGoodStep].filter(Boolean).join("\n")} />
             </div>
 
             {error && (
-              <div role="alert" className="mx-auto mt-4 max-w-4xl rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-800">
+              <div role="alert" className="mt-4 rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-800">
                 {error}
               </div>
             )}
           </div>
         )}
-        <div className="mx-auto mt-10 max-w-3xl">
-          <FeatureFaq feature="futurePath" />
+        {/* Ask Divya and the FAQ share one row on wide screens and stack on narrow ones. */}
+        <div className={`mx-auto mt-6 sm:mt-8 ${result ? "grid items-start gap-4 lg:grid-cols-2 lg:gap-5" : "max-w-[860px]"}`}>
+          {result && <AskDivyaSection feature="futurePath" className="!mt-0 !max-w-none" context={[result.meaning, result.lifePathOverview, result.oneGoodStep].filter(Boolean).join("\n")} />}
+          <FeatureFaq feature="futurePath" className="!max-w-none !px-0 !pb-2 !pt-0" />
         </div>
       </div>
     </div>
@@ -476,7 +481,7 @@ function CalendarCard({ block, icon, hover }: { block: CalendarBlock; icon: "moo
   const Icon = icon === "sun" ? Sun : Moon;
   return (
     <div>
-      <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#54202e]">
+      <p className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm font-semibold text-[#54202e]">
         <Icon size={15} aria-hidden="true" className="text-[#B96F58]" /> {blockTitle(block.title)}
         <span className="text-xs font-normal text-[#3B1E10]/60">· {blockReckoned(block.reckoned)}</span>
       </p>

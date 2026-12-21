@@ -20,6 +20,9 @@ function Cover({ src, alt }: { src: string | null; alt: string }) {
   );
 }
 
+// A very soft peach tint (the site's blush), light enough to read as a quiet detail on the ivory card.
+const CARD_WAVE = "rgba(245, 220, 208, 0.42)";
+
 const HomeBlogSection = () => {
   const [posts, setPosts] = useState<BlogCard[] | null>(null); // null = loading
 
@@ -38,7 +41,7 @@ const HomeBlogSection = () => {
   if (posts && posts.length === 0) return null;
 
   return (
-    <section className="relative z-10 w-full py-3 md:py-4 lg:py-[22px]" aria-labelledby="home-blog-h">
+    <section className="relative z-20 w-full py-3 md:py-4 lg:py-[22px]" aria-labelledby="home-blog-h">
       <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
         <div className="mb-5 flex flex-col gap-4 text-center md:mb-6 sm:flex-row sm:items-end sm:justify-between sm:text-left">
           <div>
@@ -71,11 +74,15 @@ const HomeBlogSection = () => {
                 </div>
               ))
             : posts.map((post) => (
-                <Link key={post.id} to={`/blog/${post.slug}`} className="hl-card group flex flex-col overflow-hidden">
+                <Link key={post.id} to={`/blog/${post.slug}`} className="hl-card group relative flex flex-col overflow-hidden">
+                  {/* One soft wave along the foot of every card: the same shape and height on all four, clipped by the card's rounded corners and kept behind the text. */}
+                  <svg aria-hidden="true" data-testid="blog-card-wave" viewBox="0 0 400 44" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 h-10 w-full sm:h-11">
+                    <path d="M0 26C60 12 120 10 190 24C260 38 330 40 400 20V44H0Z" fill={CARD_WAVE} />
+                  </svg>
                   <div className="hl-img-zoom aspect-video w-full overflow-hidden bg-home-parchment">
                     <Cover src={post.coverImageUrl} alt={post.coverImageAlt || post.title} />
                   </div>
-                  <article className="flex flex-1 flex-col p-5">
+                  <article className="relative z-10 flex flex-1 flex-col p-5">
                     {post.category && (
                       <span className="font-home-sans text-xs font-semibold uppercase tracking-wider text-home-gerua">{post.category.name}</span>
                     )}
