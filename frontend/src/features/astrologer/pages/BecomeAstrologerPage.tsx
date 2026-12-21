@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { BadgeCheck, FileText, MessageCircleQuestion, ShieldCheck, Sparkles, UserCheck } from "lucide-react";
+import { BadgeCheck, FileText, ShieldCheck, UserCheck } from "lucide-react";
 import { useAuthStore } from "@/store/authStore";
 import { useAuthHydrated } from "@/features/auth/hooks/useAuthHydrated";
 import { useAstrologerApplication } from "../hooks/useAstrologerApplication";
@@ -19,7 +19,7 @@ const ELIGIBILITY = [
   "You agree to our professional conduct policy and verification process.",
 ];
 
-/** Public landing page (Part 2): benefits, process, eligibility, CTA. No OTP phone step anywhere in this flow. */
+/** Public landing page (Part 2): benefits, process, eligibility, CTA. */
 export default function BecomeAstrologerPage() {
   const ready = useAuthHydrated();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
@@ -37,9 +37,6 @@ export default function BecomeAstrologerPage() {
   return (
     <section className="page-top mx-auto w-full max-w-5xl px-4 pb-6 sm:px-6 md:pb-8">
       <header className="rounded-2xl border border-[#54202e]/20 bg-[#FFF8F3] p-8 text-center sm:p-12">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#54202e]/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#54202e]">
-          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Join Bhagya
-        </span>
         <h1 className="mt-4 font-home-serif text-4xl font-semibold text-[#54202e] sm:text-5xl">Become an Astrologer</h1>
         <p className="mx-auto mt-4 max-w-2xl text-lg text-[#805B58]">
           Share your knowledge of Vedic astrology, Tarot, Numerology and more with people looking for guidance — reach genuine
@@ -84,10 +81,10 @@ export default function BecomeAstrologerPage() {
         </ol>
       </section>
 
-      <section className="mt-[var(--space-section)] grid gap-4 sm:grid-cols-2 md:gap-6">
+      <section className="mt-12 rounded-2xl border border-[#54202e]/20 bg-[#FFF8F3] p-6 sm:p-8">
         <div>
           <h2 className="font-home-serif text-2xl font-semibold text-[#54202e]">Eligibility</h2>
-          <ul className="mt-4 space-y-2 text-base text-[#805B58]">
+          <ul className="mt-4 grid gap-x-10 gap-y-3 text-base text-[#805B58] sm:grid-cols-2">
             {ELIGIBILITY.map((item) => (
               <li key={item} className="flex gap-2">
                 <BadgeCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#54202e]" aria-hidden="true" /> {item}
@@ -95,26 +92,7 @@ export default function BecomeAstrologerPage() {
             ))}
           </ul>
         </div>
-        <div className="rounded-2xl border border-[#54202e]/20 bg-[#FFF8F3] p-5">
-          <h2 className="flex items-center gap-2 font-home-serif text-xl font-semibold text-[#54202e]">
-            <MessageCircleQuestion className="h-5 w-5" aria-hidden="true" /> A note on phone numbers
-          </h2>
-          <p className="mt-2 text-base text-[#805B58]">
-            We collect a contact phone number for coordination only — there is no OTP or mobile verification step anywhere in
-            the astrologer application process.
-          </p>
-        </div>
       </section>
-
-      <div className="mt-12 text-center">
-        <Link
-          to={ctaTo}
-          state={ctaState}
-          className="inline-flex items-center justify-center rounded-lg bg-[#54202e] px-6 py-3 text-base font-semibold text-[#FCEAE1] hover:bg-[#722E40]"
-        >
-          {ctaLabel}
-        </Link>
-      </div>
     </section>
   );
 }

@@ -10,7 +10,7 @@ import FeatureFaq from "@/components/FeatureFaq";
 import FullScreenLoader from "@/components/Loader/FullScreenLoader";
 import { FEATURES } from "@/data/featureCatalog";
 import { useFeatureTitle } from "@/hooks/useFeatureTitle";
-import { Compass, Loader2, Sun, Moon, Lightbulb, BookOpen, Sparkles, Info } from "lucide-react";
+import { Compass, Loader2, Sun, Moon, Lightbulb, BookOpen, Info } from "lucide-react";
 import { API_BASE_URL } from "@/lib/api";
 import { authedFetch, requireSignIn, SignInRequiredError } from "@/lib/authedFetch";
 import { publishedScriptureForFocus, scriptureForFocus } from "@/lib/lifePathScripture";
@@ -365,7 +365,7 @@ export default function FutureLifePath() {
                   </>
                 ) : (
                   <>
-                    <Sparkles size={16} aria-hidden="true" /> {t("innerVoice.life.form.generate")}
+{t("innerVoice.life.form.generate")}
                   </>
                 )}
               </button>

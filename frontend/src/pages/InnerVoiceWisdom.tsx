@@ -6,7 +6,7 @@ import FullScreenLoader from "@/components/Loader/FullScreenLoader";
 import { FEATURES } from "@/data/featureCatalog";
 import { useFeatureTitle } from "@/hooks/useFeatureTitle";
 import { Link } from "react-router-dom";
-import { BookOpen, Bookmark, Check, Compass, Copy, Leaf, Lightbulb, Link2, RotateCcw, Sparkles, type LucideIcon } from "lucide-react";
+import { BookOpen, Bookmark, Check, Compass, Copy, Leaf, Lightbulb, Link2, RotateCcw, type LucideIcon, Orbit } from "lucide-react";
 import LotusOm from "@/components/ai-guru/LotusOm";
 import { useAuthStore } from "@/store/authStore";
 import { requireSignIn } from "@/lib/authedFetch";
@@ -380,7 +380,7 @@ export default function InnerVoiceWisdom() {
               {display.transliteration && <div className="ivw-roman">{display.transliteration}</div>}
               {display.wordByWord && (
                 <>
-                  <div className="ivw-wbw-divider"><Sparkles size={14} aria-hidden="true" /></div>
+                  <div className="ivw-wbw-divider"></div>
                   <div className="ivw-wbw-lbl">{t("innerVoice.wisdom.wordByWord")}</div>
                   <div className="ivw-wbw">{display.wordByWord}</div>
                 </>
@@ -391,7 +391,7 @@ export default function InnerVoiceWisdom() {
             <div className="ivw-sections">
               {display.meaning && <div className="ivw-sec meaning"><Field icon={BookOpen} label={t("innerVoice.wisdom.sections.meaning")} text={display.meaning} textClass="gold" /></div>}
               {display.application && <div className="ivw-sec application"><Field icon={Compass} label={t("innerVoice.wisdom.sections.application")} text={display.application} /></div>}
-              {display.deeperWisdom && <div className="ivw-sec wisdom"><Field icon={Sparkles} label={t("innerVoice.wisdom.sections.deeper")} text={display.deeperWisdom} textClass="italic" /></div>}
+              {display.deeperWisdom && <div className="ivw-sec wisdom"><Field icon={Orbit} label={t("innerVoice.wisdom.sections.deeper")} text={display.deeperWisdom} textClass="italic" /></div>}
               {display.action && <div className="ivw-sec action"><Field icon={Leaf} label={t("innerVoice.wisdom.sections.action")} text={display.action} /></div>}
               {display.reflectionQuestion && <div className="ivw-sec reflect"><Field icon={Lightbulb} label={t("innerVoice.wisdom.sections.reflect")} text={display.reflectionQuestion} textClass="italic" /></div>}
               {display.relatedVerse && <div className="ivw-sec related"><Field icon={Link2} label={t("innerVoice.wisdom.sections.related")} text={display.relatedVerse} textClass="small" /></div>}

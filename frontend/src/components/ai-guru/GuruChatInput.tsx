@@ -1,7 +1,7 @@
 import { forwardRef, type KeyboardEvent } from "react";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
-import { Sparkles, Mic, Send, CircleDot } from "lucide-react";
+import { Mic, Send, CircleDot } from "lucide-react";
 
 interface GuruChatInputProps {
   value: string;
@@ -50,7 +50,7 @@ const GuruChatInput = forwardRef<HTMLTextAreaElement, GuruChatInputProps>(
         transition={{ duration: 0.28, ease: "easeInOut" }}
         className={`flex w-full items-center gap-3 rounded-2xl border bg-[#FFF8F3] px-4 py-2.5 focus-within:border-[#54202e]/40 focus-within:shadow-[0_0_0_3px_rgba(255,157,77,0.12)] ${disabled ? "opacity-60" : ""}`}
       >
-        <Sparkles className="h-4 w-4 shrink-0 text-[#54202e]" />
+
         <textarea
           maxLength={1000}
           ref={ref}

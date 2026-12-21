@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Sparkles } from "lucide-react";
+import {  } from "lucide-react";
 import { useInterpretBirthChart, type HumanReadableInterpretation } from "@/hooks/useInterpretation";
 import { SimpleReading, hasReading, type StructuredReading } from "@/components/astrology/SimpleReading";
 import type { KundaliResult } from "./types";
@@ -63,7 +63,7 @@ export const KundaliAiReading = ({ k }: { k: KundaliResult }) => {
 
   return (
     <section className="bc-card" data-testid="kundali-ai-reading" aria-label={t("aiReading.title")}>
-      <h2 className="bc-title mb-1 flex items-center gap-2"><Sparkles className="h-5 w-5" aria-hidden />{t("aiReading.title")}</h2>
+      <h2 className="bc-title mb-1 flex items-center gap-2">{t("aiReading.title")}</h2>
       <p className="bc-sub">{t("aiReading.intro")}</p>
 
       {!data && (

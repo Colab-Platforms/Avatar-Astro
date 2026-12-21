@@ -184,6 +184,17 @@ export function createAstrologerRouter(): Router {
     }),
   );
 
+  router.delete(
+    "/application/documents/:id",
+    wrap(async (req, res) => {
+      const removed = await svc.removeExtraDocument(req.user!.id, String(req.params.id));
+      if (removed.storagePublicId) {
+        void deletePrivateDocument(removed.storagePublicId, removed.storageResourceType as "image" | "raw").catch((e) => console.error("[astrologer] failed to purge removed document:", e));
+      }
+      sendResponse(res, true, { removed: true }, "Document removed");
+    }),
+  );
+
   router.post(
     "/application/submit",
     wrap(async (req, res) => {

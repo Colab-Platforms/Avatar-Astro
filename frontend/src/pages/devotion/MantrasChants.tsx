@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { BookOpen, Download, Flame, Flower2, Moon, Mountain, Music, Pause, Play, Repeat, Shell, SkipBack, SkipForward, Sparkles, Sun, Sunrise, X } from "lucide-react";
+import { BookOpen, Download, Flame, Flower2, Moon, Mountain, Music, Pause, Play, Repeat, Shell, SkipBack, SkipForward, Orbit, Sun, Sunrise, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -12,7 +12,7 @@ import { CATEGORY_LABEL, MANTRA_CATALOG, MANTRA_CATEGORIES, categoryOfRecord, ma
 import "./MantrasChants.css";
 
 const ICON: Record<string, LucideIcon> = {
-  gayatri: Sun, mahamrityunjaya: Moon, omnamahshivaya: Mountain, harekrishna: Music, gamganapataye: Sparkles,
+  gayatri: Sun, mahamrityunjaya: Moon, omnamahshivaya: Mountain, harekrishna: Music, gamganapataye: Orbit,
   hanuman: Flame, mahalakshmi: Flower2, saraswati: BookOpen, vishnu: Shell, shriramjairam: Sunrise,
 };
 

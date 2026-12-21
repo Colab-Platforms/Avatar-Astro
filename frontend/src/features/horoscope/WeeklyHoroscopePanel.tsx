@@ -1,4 +1,4 @@
-import { AlertCircle, Activity, Briefcase, Coins, Hash, Heart, Home, Lightbulb, Palette, RotateCw, Sparkles, Sun, type LucideIcon } from "lucide-react";
+import { AlertCircle, Activity, Briefcase, Coins, Hash, Heart, Home, Lightbulb, Palette, RotateCw, Sun, type LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { intlTag } from "@/features/muhurat/format";
 import { useWeeklyHoroscope, type WeeklySections } from "./useWeeklyHoroscope";
@@ -71,7 +71,7 @@ export default function WeeklyHoroscopePanel({ sign }: { sign: string | null }) 
 
       {sign && isLoading && (
         <div role="status" aria-live="polite">
-          <p className="mb-4 flex items-center justify-center gap-2 text-sm text-[#805B58]"><Sparkles className="h-4 w-4 animate-pulse text-[#B96F58]" aria-hidden />{t("horoscope.weekly.loading")}</p>
+          <p className="mb-4 flex items-center justify-center gap-2 text-sm text-[#805B58]">{t("horoscope.weekly.loading")}</p>
           <div className="grid gap-4 md:grid-cols-2" aria-hidden>
             {CARDS.map(({ key }) => (
               <div key={key} className={`h-36 animate-pulse rounded-2xl border border-[#B96F58]/30 bg-gradient-to-br from-[#FBF1DF] to-[#F2E0C2] ${key === "overview" ? "md:col-span-2 md:h-44" : ""}`} />

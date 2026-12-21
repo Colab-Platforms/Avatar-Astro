@@ -623,7 +623,24 @@
       "direction": "Direction of travel",
       "notSpecified": "Not specified",
       "directionNote": "If given, the weekday on which that direction is unfavourable (Dishashool) is left out.",
-      "submit": "Find Muhurat"
+      "submit": "Find Muhurat",
+      "errBirthTime": "Please enter the time of birth, or clear the date of birth.",
+      "errBirthPlace": "Please select the birth place from the search results.",
+      "errBirthAny": "Enter your birth details, or your birth nakshatra or Moon sign, or choose General.",
+      "locationNote": "Sunrise, sunset, Rahu Kaal and every Muhurat window depend on the place. Times are calculated for the location you choose and shown in its local time zone, not your browser's.",
+      "modeLegend": "General or personalized",
+      "modeGeneral": "General Muhurat",
+      "modePersonal": "Personalized (my birth details)",
+      "personalNote": "With birth details, the Moon's Tara Bala and Chandra Bala are checked for every time. Birth-chart (lagna and planet) matching is not performed.",
+      "birthDate": "Date of birth",
+      "birthTime": "Time of birth",
+      "birthPlace": "Birth place",
+      "orKnown": "Or, if you already know them:",
+      "knownNakshatra": "Birth nakshatra",
+      "knownSign": "Birth Moon sign",
+      "generalNote": "A general Muhurat uses no birth details and is not personalized to you.",
+      "conventionLabel": "Panchang convention",
+      "conventionDefault": "Drik Ganita · Lahiri (Chitrapaksha) ayanamsa · Amanta months (the default, and the only one calculated). Traditions differ between regions; the exact rules used are shown with your results."
     },
     "weekdayShort": {
       "sun": "Sun",
@@ -686,7 +703,10 @@
       "dates": "Qualifying dates",
       "windows": "Qualifying time windows",
       "festivalDays": "Festival and observance days",
-      "xOfY": "{{a}} of {{b}}"
+      "xOfY": "{{a}} of {{b}}",
+      "mode": "Mode",
+      "personalized": "Personalized",
+      "general": "General Muhurat (not personalized)"
     },
     "results": {
       "confidenceConsensus": "The core lists for this event (tithi, nakshatra, weekday) agree across the Panchang references consulted.",
@@ -743,7 +763,22 @@
       "evaluatedFor": "Evaluated for {{event}}",
       "rulesApplied": "Rules applied",
       "restOn": "What these rules rest on",
-      "limits": "Limits and uncertainty"
+      "limits": "Limits and uncertainty",
+      "detailedPanchang": "Detailed Panchang & Calculation",
+      "allTimesIn": "All times are local to the event place:",
+      "lagnaTitle": "Lagna (rising sign) during this window",
+      "lagnaNote": "Shown for your priest's reference; it does not include or exclude a time here.",
+      "choghadiya": "Choghadiya at the start",
+      "favourable": "favourable",
+      "notFavourable": "not counted as favourable",
+      "solarNoon": "Solar noon",
+      "dayLength": "Day length",
+      "appliedTitle": "Required conditions checked and cleared",
+      "prefsTitle": "Preferred conditions",
+      "personalTitle": "Personalized checks at the start",
+      "avoid": "Avoid",
+      "relaxedNote": "Broader shortlist: your own weekday and time-of-day filters were set aside. Every required restriction for this event still applies.",
+      "topOnly": "Show only Excellent and Good windows"
     },
     "noResult": {
       "title": "No suitable {{event}} found in these dates",
@@ -756,7 +791,13 @@
       "needsNote": "The event's traditional rules are not changed to produce a result. Another date, place or period is what can change the outcome.",
       "longer": "Search a longer period (until {{date}})",
       "changeRange": "Change date range",
-      "changeLocation": "Change location"
+      "changeLocation": "Change location",
+      "examined": "Dates examined",
+      "mainConditions": "Main conditions that removed candidate times",
+      "wholeOf": "the whole daytime on {{w}} dates, part of it on {{p}} more",
+      "relaxCan": "Setting aside your own weekday and time-of-day filters would give {{w}} windows on {{d}} dates. Every required religious restriction would still apply.",
+      "relaxCannot": "Setting aside your own filters would not help: the required restrictions alone leave no time in this range.",
+      "relaxBtn": "Show the broader shortlist"
     },
     "share": {
       "text": "{{event}}: {{date}}, {{range}} ({{place}}, local time). Tithi {{paksha}} {{tithi}}, Nakshatra {{nakshatra}}. Traditional Jyotish guidance, not a guarantee. Found with Muhurat Finder on Bhagya.",
@@ -765,6 +806,14 @@
       "note1": "Traditional Jyotish guidance for personal and cultural",
       "note2": "use. Not a prediction or a guarantee of any outcome.",
       "icsDescription": "{{range}} local time. {{paksha}} {{tithi}}, {{nakshatra}}. Traditional Jyotish guidance, not a guarantee. Confirm the final time with your priest or jyotishi."
+    },
+    "methodology": {
+      "title": "How this was calculated",
+      "rules": "Rule profile: required, preferred, quality",
+      "required": "Required (a time that fails any of these is removed)",
+      "preferred": "Preferred (these rank windows; they never remove one)",
+      "quality": "Additional quality factors",
+      "review": "Where traditions differ"
     }
   },
   "guru": {
@@ -1677,7 +1726,12 @@
       "am": "AM",
       "pm": "PM",
       "timeHint": "Optional, but the Lagna, houses and an exact Moon sign need your birth time. Without it, anything that changes during your birth date is marked uncertain.",
-      "submit": "Show My Profile"
+      "submit": "Show My Profile",
+      "cardTitle": "Your birth details",
+      "cardIntro": "The more exact your birth time and place, the more accurate your chart.",
+      "groupName": "Name",
+      "groupDob": "Date of birth",
+      "groupTime": "Time of birth"
     },
     "loading": {
       "step1": "Finding your Moon sign (Janma Rashi)",
@@ -1812,7 +1866,10 @@
       "grahaInHouse": "{{name}} ({{planet}}) in house {{house}}",
       "aria": "{{title}}. Lagna {{lagna}}. {{label}}",
       "d1": "Rashi chart (D1)",
-      "d9": "Navamsa chart (D9)"
+      "d9": "Navamsa chart (D9)",
+      "keyExalted": "Exalted",
+      "keyDebilitated": "Debilitated",
+      "keyNormal": "Normal"
     },
     "houses": {
       "1": {
@@ -3394,6 +3451,22 @@
       "advD1Term": "D1 and D9 charts",
       "advD1Plain": "D1 is your main birth chart. D9 (Navamsa) is a closer look at inner strength and relationships.",
       "advD1Detail": "Hover over or tap any house or planet in the charts below to see its meaning, lord and aspects for this chart."
+    },
+    "results": {
+      "sections": {
+        "glance": "At a glance",
+        "charts": "Your charts",
+        "chartsCaption": "Calculated from your birth date, time & place — sidereal (Lahiri), whole-sign houses.",
+        "planets": "What your planets are doing",
+        "planetsCaption": "Each graha, the house it sits in, the houses it aspects, and what that means.",
+        "technical": "Technical details",
+        "technicalCaption": "Panchang & full graha positions, calculated for your birth moment.",
+        "deeper": "Go deeper"
+      },
+      "zoneB": {
+        "label": "Your Profile",
+        "caption": "General guidance for your sign & number"
+      }
     }
   },
   "karma": {
@@ -6348,17 +6421,11 @@
     "none": "No mantras in this category yet.",
     "loadError": "Could not load mantras right now. Please try again shortly.",
     "audioError": "This audio could not be played.",
-
     "previous": "Previous",
-
     "next": "Next",
-
     "repeat": "Repeat",
-
     "closePlayer": "Close player",
-
     "seek": "Seek",
-
     "close": "Close",
     "download": "Download",
     "nowPlaying": "Now playing",
@@ -7125,5 +7192,10 @@
       "yoga": "yoga",
       "karana": "karana"
     }
+  },
+  "dasha": {
+    "title": "Vimshottari Dasha",
+    "desc": "Discover your planetary life periods through the traditional 120-year Vimshottari Dasha system. Explore your Mahadasha, Antardasha and Pratyantardasha timelines, understand your current planetary period, and receive personalized Vedic astrology interpretations.",
+    "check": "Check your Vimshottari Dasha"
   }
 }

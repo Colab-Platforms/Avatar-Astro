@@ -3,6 +3,9 @@ import { Link } from "react-router-dom";
 import { Loader2, Plus, Upload, X } from "lucide-react";
 import { useAuthStore } from "@/store/authStore";
 import { AuthApiError } from "@/lib/authClient";
+import { INDIAN_STATES } from "@/features/auth/constants/indianStates";
+import { citiesForState } from "@/features/auth/constants/indianCities";
+import { checkProfilePhotoFace } from "../lib/faceCheck";
 import { Stepper, type StepDef } from "../components/Stepper";
 import {
   useAcceptAgreements,
@@ -14,6 +17,7 @@ import {
   useSubmitApplication,
   useUpdateApplication,
   useUploadDocument,
+  useRemoveDocument,
   useUploadProfilePhoto,
   useWithdrawApplication,
 } from "../hooks/useAstrologerApplication";
@@ -27,13 +31,36 @@ import {
   type DocumentRequirement,
 } from "../types";
 
+// ── Input rules: allowed characters + maximum length per field ──────────────
+const onlyName = (v: string) => v.replace(/[^\p{L}\p{M}\s.'-]/gu, "").replace(/\s{2,}/g, " ");
+const onlyPlace = (v: string) => v.replace(/[^\p{L}\p{M}\s.,'-]/gu, "").replace(/\s{2,}/g, " ");
+const onlyDigits = (v: string) => v.replace(/\D/g, "");
+const FIELD_RULES: Record<string, { max: number; clean?: (v: string) => string; mode?: "numeric" | "email" }> = {
+  fullLegalName: { max: 60, clean: onlyName },
+  displayName: { max: 40, clean: onlyName },
+  email: { max: 100, clean: (v) => v.replace(/\s/g, ""), mode: "email" },
+  phone: { max: 15, clean: onlyDigits, mode: "numeric" },
+  city: { max: 50, clean: onlyPlace },
+  state: { max: 50, clean: onlyPlace },
+  country: { max: 50, clean: onlyPlace },
+  bio: { max: 500 },
+  yearsOfExperience: { max: 2, clean: onlyDigits, mode: "numeric" },
+  educationBackground: { max: 100 },
+  certificationsText: { max: 150 },
+  professionalIntro: { max: 500 },
+  consultationExperience: { max: 500 },
+};
+const lim = (k: string) => ({ maxLength: FIELD_RULES[k].max, inputMode: FIELD_RULES[k].mode });
+const applyRule = (k: string, v: string) => (FIELD_RULES[k]?.clean ? FIELD_RULES[k].clean!(v) : v).slice(0, FIELD_RULES[k]?.max ?? 1000);
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
 const inputCls =
-  "w-full rounded-lg border border-[#54202e]/30 bg-white px-3 py-2.5 text-base text-[#45232a] focus:border-[#B96F58] focus:outline-none focus:ring-2 focus:ring-[#B96F58]/40";
+  "w-full rounded-lg border border-[#54202e]/30 bg-[#FFF8F3] px-3 py-2.5 text-base text-[#45232a] focus:border-[#B96F58] focus:outline-none focus:ring-2 focus:ring-[#B96F58]/40";
 const labelCls = "mb-1 block text-sm font-medium text-[#54202e]";
 const primaryBtn =
   "inline-flex items-center justify-center gap-2 rounded-lg bg-[#54202e] px-5 py-2.5 text-sm font-semibold text-[#FCEAE1] hover:bg-[#722E40] disabled:cursor-not-allowed disabled:opacity-50";
 const ghostBtn =
-  "inline-flex items-center justify-center gap-2 rounded-lg border border-[#54202e]/30 bg-white px-5 py-2.5 text-sm font-semibold text-[#54202e] hover:bg-[#54202e]/5 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-lg border border-[#54202e]/30 bg-[#FFF8F3] px-5 py-2.5 text-sm font-semibold text-[#54202e] hover:bg-[#54202e]/5 disabled:cursor-not-allowed disabled:opacity-50";
 
 const STEPS: StepDef[] = [
   { key: "personal", label: "Personal" },
@@ -42,9 +69,40 @@ const STEPS: StepDef[] = [
   { key: "review", label: "Review & Submit" },
 ];
 
-function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+const COUNTRIES = ["India", "United States", "United Kingdom", "Canada", "Australia", "United Arab Emirates", "Singapore", "Nepal"] as const;
+const OTHER = "__other";
+const LANGUAGE_OPTIONS = ["Hindi", "English", "Marathi", "Gujarati", "Bengali", "Tamil", "Telugu", "Kannada", "Malayalam", "Punjabi", "Odia", "Urdu", "Sanskrit"] as const;
+const chipCls = (on: boolean) =>
+  `flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm ${on ? "border-[#54202e] bg-[#54202e] text-[#FCEAE1]" : "border-[#54202e]/30 bg-[#FFF8F3] text-[#45232a]"}`;
+
+/** Dropdown of known options with an "Other" choice that reveals a text box (letters only, limited length). */
+function SelectOrOther({ options, value, onChange, placeholder, disabled }: {
+  options: readonly string[]; value: string; onChange: (v: string) => void; placeholder: string; disabled?: boolean;
+}) {
+  const [other, setOther] = useState(value !== "" && !options.includes(value));
   return (
-    <div>
+    <div className="space-y-2">
+      <select
+        className={inputCls}
+        disabled={disabled}
+        value={other ? OTHER : value}
+        onChange={(e) => {
+          if (e.target.value === OTHER) { setOther(true); onChange(""); }
+          else { setOther(false); onChange(e.target.value); }
+        }}
+      >
+        <option value="">{placeholder}</option>
+        {options.map((o) => <option key={o} value={o}>{o}</option>)}
+        <option value={OTHER}>Other (type below)</option>
+      </select>
+      {other && <input className={inputCls} maxLength={50} placeholder="Type here" value={value} onChange={(e) => onChange(onlyPlace(e.target.value).slice(0, 50))} />}
+    </div>
+  );
+}
+
+function Field({ label, hint, children, className }: { label: string; hint?: string; children: React.ReactNode; className?: string }) {
+  return (
+    <div className={className}>
       <label className={labelCls}>{label}</label>
       {children}
       {hint && <p className="mt-1 text-xs text-[#805B58]">{hint}</p>}
@@ -95,7 +153,7 @@ export default function ApplicationWizardPage() {
   }
 
   return (
-    <section className="mx-auto w-full max-w-3xl px-4 pb-16 pt-10 sm:px-6">
+    <section className="mx-auto w-full max-w-6xl px-4 pb-16 pt-10 sm:px-6 lg:px-8">
       <h1 className="font-home-serif text-3xl font-semibold text-[#54202e]">Astrologer Application</h1>
       <p className="mt-1 text-sm text-[#805B58]">
         Signed in as {user?.email}. Your progress is saved automatically as you move between steps.
@@ -127,6 +185,7 @@ function StepPersonal({ application, onNext }: { application: AstrologerApplicat
   const removePhoto = useRemoveProfilePhoto();
   const fileRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
+  const [checkingFace, setCheckingFace] = useState(false);
 
   const [form, setForm] = useState({
     fullLegalName: application.fullLegalName ?? [user?.firstName, user?.lastName].filter(Boolean).join(" "),
@@ -140,9 +199,11 @@ function StepPersonal({ application, onNext }: { application: AstrologerApplicat
   });
 
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-    setForm((f) => ({ ...f, [key]: e.target.value }));
+    setForm((f) => ({ ...f, [key]: applyRule(key, e.target.value) }));
+  // Indian mobile numbers are exactly 10 digits; other countries allow up to 15 (international format).
+  const phoneMax = form.country === "India" ? 10 : 15;
 
-  function onPickPhoto(e: React.ChangeEvent<HTMLInputElement>) {
+  async function onPickPhoto(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
@@ -155,12 +216,35 @@ function StepPersonal({ application, onNext }: { application: AstrologerApplicat
       return;
     }
     setError(null);
+    setCheckingFace(true);
+    const face = await checkProfilePhotoFace(file);
+    setCheckingFace(false);
+    if (!face.ok) {
+      setError(face.reason);
+      return;
+    }
     uploadPhoto.mutate(file);
   }
 
   async function next() {
     if (!form.fullLegalName.trim() || !form.displayName.trim()) {
       setError("Full legal name and display name are required.");
+      return;
+    }
+    if (form.fullLegalName.trim().length < 2 || form.displayName.trim().length < 2) {
+      setError("Names must be at least 2 letters.");
+      return;
+    }
+    if (!EMAIL_RE.test(form.email.trim())) {
+      setError("Enter a valid email address.");
+      return;
+    }
+    if (!form.country || !form.state.trim() || !form.city.trim()) {
+      setError("Select your country, state and city.");
+      return;
+    }
+    if (form.country === "India" ? !/^[6-9]\d{9}$/.test(form.phone) : form.phone.length < 7 || form.phone.length > 15) {
+      setError(form.country === "India" ? "Enter a valid 10-digit Indian mobile number." : "Enter a valid phone number (7 to 15 digits).");
       return;
     }
     if (!application.profilePhotoUrl && !uploadPhoto.data?.profilePhotoUrl) {
@@ -175,15 +259,16 @@ function StepPersonal({ application, onNext }: { application: AstrologerApplicat
   const photoUrl = uploadPhoto.data?.profilePhotoUrl ?? application.profilePhotoUrl;
 
   return (
-    <div className="space-y-5 rounded-2xl border border-[#54202e]/20 bg-[#FFF8F3] p-6">
-      <div className="flex items-center gap-4">
-        <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-full border-2 border-[#B96F58]/60 bg-white">
+    <div className="space-y-5 rounded-2xl border border-[#54202e]/20 bg-[#FCEAE1]/60 p-6 sm:p-8">
+      <div className="grid gap-8 lg:grid-cols-[230px_1fr]">
+      <div className="flex flex-col items-center gap-4 text-center lg:items-start lg:text-left">
+        <div className="relative h-32 w-32 shrink-0 overflow-hidden rounded-full border-2 border-[#B96F58]/60 bg-[#FFF8F3]">
           {photoUrl ? <img src={photoUrl} alt="Profile" className="h-full w-full object-cover" /> : <div className="flex h-full w-full items-center justify-center text-xs text-[#9A8575]">No photo</div>}
         </div>
-        <div>
-          <button type="button" className={ghostBtn} onClick={() => fileRef.current?.click()} disabled={uploadPhoto.isPending}>
-            {uploadPhoto.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
-            {photoUrl ? "Replace photo" : "Upload photo"}
+        <div className="flex flex-col items-center lg:items-start">
+          <button type="button" className={ghostBtn} onClick={() => fileRef.current?.click()} disabled={uploadPhoto.isPending || checkingFace}>
+            {uploadPhoto.isPending || checkingFace ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+            {checkingFace ? "Checking photo…" : photoUrl ? "Replace photo" : "Upload photo"}
           </button>
           {photoUrl && (
             <button type="button" className="ml-2 text-sm text-[#805B58] underline" onClick={() => removePhoto.mutate()} disabled={removePhoto.isPending}>
@@ -191,20 +276,44 @@ function StepPersonal({ application, onNext }: { application: AstrologerApplicat
             </button>
           )}
           <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={onPickPhoto} />
-          <p className="mt-1 text-xs text-[#805B58]">JPEG, PNG or WebP, up to 10 MB. Required.</p>
+          <p className="mt-1 text-xs text-[#805B58]">Clear photo of your face (only you), JPEG, PNG or WebP, up to 10 MB. Required.</p>
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Full legal name"><input className={inputCls} value={form.fullLegalName} onChange={set("fullLegalName")} /></Field>
-        <Field label="Public display name" hint="Shown on your public profile"><input className={inputCls} value={form.displayName} onChange={set("displayName")} /></Field>
-        <Field label="Email"><input type="email" className={inputCls} value={form.email} onChange={set("email")} /></Field>
-        <Field label="Phone" hint="No OTP verification required"><input className={inputCls} value={form.phone} onChange={set("phone")} /></Field>
-        <Field label="City"><input className={inputCls} value={form.city} onChange={set("city")} /></Field>
-        <Field label="State"><input className={inputCls} value={form.state} onChange={set("state")} /></Field>
-        <Field label="Country"><input className={inputCls} value={form.country} onChange={set("country")} /></Field>
+      <div className="grid gap-4 sm:grid-cols-6">
+        <Field className="sm:col-span-3" label="Full legal name"><input className={inputCls} {...lim("fullLegalName")} value={form.fullLegalName} onChange={set("fullLegalName")} /></Field>
+        <Field className="sm:col-span-3" label="Public display name" hint="Shown on your public profile"><input className={inputCls} {...lim("displayName")} value={form.displayName} onChange={set("displayName")} /></Field>
+        <Field className="sm:col-span-3" label="Email"><input type="email" className={inputCls} {...lim("email")} value={form.email} onChange={set("email")} /></Field>
+        <Field className="sm:col-span-3" label="Phone"><input type="tel" className={inputCls} inputMode="numeric" maxLength={phoneMax} placeholder={form.country === "India" ? "10-digit mobile number" : ""} value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: onlyDigits(e.target.value).slice(0, phoneMax) }))} /></Field>
+        <Field className="sm:col-span-2" label="Country">
+          <SelectOrOther
+            key="country"
+            options={COUNTRIES}
+            value={form.country}
+            placeholder="Select country"
+            onChange={(v) => setForm((f) => ({ ...f, country: v, phone: v === "India" ? f.phone.slice(0, 10) : f.phone, state: v === f.country ? f.state : "", city: v === f.country ? f.city : "" }))}
+          />
+        </Field>
+        <Field className="sm:col-span-2" label="State">
+          {form.country === "India" ? (
+            <select className={inputCls} value={form.state} onChange={(e) => setForm((f) => ({ ...f, state: e.target.value, city: "" }))}>
+              <option value="">Select state</option>
+              {INDIAN_STATES.map((st) => <option key={st} value={st}>{st}</option>)}
+            </select>
+          ) : (
+            <input className={inputCls} {...lim("state")} placeholder="State / region" disabled={!form.country} value={form.state} onChange={set("state")} />
+          )}
+        </Field>
+        <Field className="sm:col-span-2" label="City">
+          {form.country === "India" ? (
+            <SelectOrOther key={form.state} options={citiesForState(form.state)} value={form.city} placeholder={form.state ? "Select city" : "Select state first"} disabled={!form.state} onChange={(v) => setForm((f) => ({ ...f, city: v }))} />
+          ) : (
+            <input className={inputCls} {...lim("city")} placeholder="City" disabled={!form.country} value={form.city} onChange={set("city")} />
+          )}
+        </Field>
+        <Field className="sm:col-span-6" label="Short professional biography" hint={`${form.bio.length}/${FIELD_RULES.bio.max} characters`}><textarea className={inputCls} {...lim("bio")} rows={4} value={form.bio} onChange={set("bio")} /></Field>
       </div>
-      <Field label="Short professional biography"><textarea className={inputCls} rows={4} value={form.bio} onChange={set("bio")} /></Field>
+      </div>
 
       {error && <p className="text-sm text-red-700">{error}</p>}
       <div className="flex justify-end gap-3">
@@ -237,6 +346,7 @@ function StepProfessional({
   const [primary, setPrimary] = useState<string | null>(application.specialties.find((s) => s.isPrimary)?.id ?? null);
   const [languages, setLanguages] = useState<string[]>(application.languages);
   const [langInput, setLangInput] = useState("");
+  const [showOtherLang, setShowOtherLang] = useState(application.languages.some((l) => !(LANGUAGE_OPTIONS as readonly string[]).includes(l)));
 
   const otherOption = config.specialties.find((s) => s.key === "other");
   const [customLabel, setCustomLabel] = useState(application.specialties.find((s) => s.key === "other")?.label ?? "");
@@ -249,7 +359,7 @@ function StepProfessional({
     consultationExperience: application.consultationExperience ?? "",
   });
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-    setForm((f) => ({ ...f, [key]: e.target.value }));
+    setForm((f) => ({ ...f, [key]: applyRule(key, e.target.value) }));
 
   function toggleSpecialty(id: string) {
     setSelected((prev) => {
@@ -265,9 +375,14 @@ function StepProfessional({
     });
   }
 
+  const customLanguages = languages.filter((l) => !(LANGUAGE_OPTIONS as readonly string[]).includes(l));
+  function toggleLanguage(l: string) {
+    setLanguages((ls) => (ls.includes(l) ? ls.filter((x) => x !== l) : ls.length < 10 ? [...ls, l] : ls));
+  }
+
   function addLanguage() {
     const v = langInput.trim();
-    if (v && !languages.includes(v)) setLanguages((l) => [...l, v]);
+    if (v && languages.length < 10 && !languages.some((l) => l.toLowerCase() === v.toLowerCase())) setLanguages((l) => [...l, v]);
     setLangInput("");
   }
 
@@ -276,6 +391,7 @@ function StepProfessional({
     if (otherOption && selected.has(otherOption.id) && !customLabel.trim()) return setError("Describe your specialty for \"Other\".");
     if (languages.length === 0) return setError("Add at least one language.");
     if (!form.yearsOfExperience) return setError("Years of experience is required.");
+    if (Number(form.yearsOfExperience) > 60) return setError("Years of experience must be between 0 and 60.");
     setError(null);
     await Promise.all([
       setSpecialties.mutateAsync(
@@ -291,11 +407,11 @@ function StepProfessional({
   }
 
   return (
-    <div className="space-y-5 rounded-2xl border border-[#54202e]/20 bg-[#FFF8F3] p-6">
+    <div className="space-y-5 rounded-2xl border border-[#54202e]/20 bg-[#FCEAE1]/60 p-6 sm:p-8">
       <Field label="Specialties" hint="Select all that apply, then mark one as primary">
         <div className="flex flex-wrap gap-2">
           {config.specialties.map((s) => (
-            <label key={s.id} className={`flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm ${selected.has(s.id) ? "border-[#54202e] bg-[#54202e] text-[#FCEAE1]" : "border-[#54202e]/30 bg-white text-[#45232a]"}`}>
+            <label key={s.id} className={`flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm ${selected.has(s.id) ? "border-[#54202e] bg-[#54202e] text-[#FCEAE1]" : "border-[#54202e]/30 bg-[#FFF8F3] text-[#45232a]"}`}>
               <input type="checkbox" className="sr-only" checked={selected.has(s.id)} onChange={() => toggleSpecialty(s.id)} />
               {s.label}
             </label>
@@ -318,21 +434,36 @@ function StepProfessional({
               className={`${inputCls} mt-1`}
               placeholder="e.g. KP Astrology"
               value={customLabel}
-              onChange={(e) => setCustomLabel(e.target.value)}
+              maxLength={40}
+              onChange={(e) => setCustomLabel(onlyPlace(e.target.value).slice(0, 40))}
             />
             <p className="mt-1 text-xs text-[#805B58]">Shown on your public profile in place of "Other".</p>
           </div>
         )}
       </Field>
 
-      <Field label="Languages spoken">
-        <div className="flex gap-2">
-          <input className={inputCls} value={langInput} onChange={(e) => setLangInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addLanguage(); } }} placeholder="e.g. Hindi" />
-          <button type="button" className={ghostBtn} onClick={addLanguage}><Plus className="h-4 w-4" /> Add</button>
+      <Field label="Languages spoken" hint="Select all that you speak (up to 10)">
+        <div className="flex flex-wrap gap-2">
+          {LANGUAGE_OPTIONS.map((l) => (
+            <label key={l} className={chipCls(languages.includes(l))}>
+              <input type="checkbox" className="sr-only" checked={languages.includes(l)} onChange={() => toggleLanguage(l)} />
+              {l}
+            </label>
+          ))}
+          <label className={chipCls(showOtherLang)}>
+            <input type="checkbox" className="sr-only" checked={showOtherLang} onChange={() => setShowOtherLang((v) => !v)} />
+            Other
+          </label>
         </div>
-        {languages.length > 0 && (
+        {showOtherLang && (
+          <div className="mt-2 flex gap-2">
+            <input className={inputCls} maxLength={30} value={langInput} onChange={(e) => setLangInput(onlyName(e.target.value).slice(0, 30))} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addLanguage(); } }} placeholder="Type another language" />
+            <button type="button" className={ghostBtn} onClick={addLanguage}><Plus className="h-4 w-4" /> Add</button>
+          </div>
+        )}
+        {customLanguages.length > 0 && (
           <ul className="mt-2 flex flex-wrap gap-2">
-            {languages.map((l) => (
+            {customLanguages.map((l) => (
               <li key={l} className="flex items-center gap-1 rounded-full bg-[#54202e]/10 px-3 py-1 text-sm text-[#54202e]">
                 {l}
                 <button type="button" aria-label={`Remove ${l}`} onClick={() => setLanguages((ls) => ls.filter((x) => x !== l))}><X className="h-3.5 w-3.5" /></button>
@@ -343,12 +474,12 @@ function StepProfessional({
       </Field>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Years of professional experience"><input type="number" min={0} className={inputCls} value={form.yearsOfExperience} onChange={set("yearsOfExperience")} /></Field>
-        <Field label="Education / training background"><input className={inputCls} value={form.educationBackground} onChange={set("educationBackground")} /></Field>
+        <Field label="Years of professional experience"><input type="text" className={inputCls} {...lim("yearsOfExperience")} placeholder="e.g. 5" value={form.yearsOfExperience} onChange={set("yearsOfExperience")} /></Field>
+        <Field label="Education / training background"><input className={inputCls} {...lim("educationBackground")} value={form.educationBackground} onChange={set("educationBackground")} /></Field>
       </div>
-      <Field label="Certifications (if any)" hint="Not required — explain your training below if you have no formal certificate"><input className={inputCls} value={form.certificationsText} onChange={set("certificationsText")} /></Field>
-      <Field label="Professional introduction"><textarea className={inputCls} rows={3} value={form.professionalIntro} onChange={set("professionalIntro")} /></Field>
-      <Field label="Consultation experience"><textarea className={inputCls} rows={3} value={form.consultationExperience} onChange={set("consultationExperience")} /></Field>
+      <Field label="Certifications (if any)" hint="Not required — explain your training below if you have no formal certificate"><input className={inputCls} {...lim("certificationsText")} value={form.certificationsText} onChange={set("certificationsText")} /></Field>
+      <Field label="Professional introduction" hint={`${form.professionalIntro.length}/${FIELD_RULES.professionalIntro.max} characters`}><textarea className={inputCls} {...lim("professionalIntro")} rows={3} value={form.professionalIntro} onChange={set("professionalIntro")} /></Field>
+      <Field label="Consultation experience" hint={`${form.consultationExperience.length}/${FIELD_RULES.consultationExperience.max} characters`}><textarea className={inputCls} {...lim("consultationExperience")} rows={3} value={form.consultationExperience} onChange={set("consultationExperience")} /></Field>
 
       {error && <p className="text-sm text-red-700">{error}</p>}
       <div className="flex justify-between gap-3">
@@ -371,8 +502,69 @@ const VERIFICATION_LABEL: Record<string, { label: string; cls: string }> = {
   RESUBMISSION_REQUIRED: { label: "Resubmission required", cls: "bg-red-50 text-red-800" },
 };
 
+const MAX_EXTRA_DOCUMENTS = 5;
+
+/** Any number (up to 5) of additional supporting documents, beyond the fixed slots above. */
+function ExtraDocuments({ application, acceptedMimeTypes }: { application: AstrologerApplication; acceptedMimeTypes: string[] }) {
+  const upload = useUploadDocument();
+  const removeDoc = useRemoveDocument();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [error, setError] = useState<string | null>(null);
+  const extras = application.documents.filter((d) => d.requirementId == null);
+  const canAdd = application.status === "DRAFT" || application.status === "MORE_INFORMATION_REQUIRED";
+
+  function onPick(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!acceptedMimeTypes.includes(file.type)) return setError("Please choose a PDF, JPG or PNG file.");
+    if (file.size > 10 * 1024 * 1024) return setError("File must be 10 MB or smaller.");
+    setError(null);
+    upload.mutate({ file });
+  }
+
+  if (!canAdd && extras.length === 0) return null;
+  return (
+    <div className="space-y-2 rounded-xl border border-dashed border-[#54202e]/30 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p className="font-medium text-[#45232a]">Additional documents</p>
+          <p className="text-xs text-[#805B58]">Want to add more? Upload up to {MAX_EXTRA_DOCUMENTS} more PDF, JPG or PNG files (10 MB each).</p>
+        </div>
+        {canAdd && (
+          <>
+            <input ref={fileRef} type="file" accept={acceptedMimeTypes.join(",")} className="sr-only" onChange={onPick} />
+            <button type="button" className={ghostBtn} onClick={() => fileRef.current?.click()} disabled={upload.isPending || extras.length >= MAX_EXTRA_DOCUMENTS}>
+              {upload.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} Add another document
+            </button>
+          </>
+        )}
+      </div>
+      {extras.length > 0 && (
+        <ul className="space-y-1 text-sm text-[#45232a]">
+          {extras.map((d) => (
+            <li key={d.id} className="flex items-center justify-between gap-3 rounded-lg bg-[#FFF8F3] px-3 py-2">
+              <span className="truncate">{d.fileName}</span>
+              <span className="flex shrink-0 items-center gap-3">
+                <span className="text-xs text-[#805B58]">{VERIFICATION_LABEL[d.verificationStatus]?.label ?? d.verificationStatus}</span>
+                {canAdd && (
+                  <button type="button" aria-label={`Remove ${d.fileName}`} className="text-[#805B58] hover:text-red-700 disabled:opacity-50" disabled={removeDoc.isPending} onClick={() => removeDoc.mutate(d.id)}>
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {error && <p className="text-sm text-red-700">{error}</p>}
+    </div>
+  );
+}
+
 function DocumentSlot({ requirement, application }: { requirement: DocumentRequirement; application: AstrologerApplication }) {
   const upload = useUploadDocument();
+  const removeDoc = useRemoveDocument();
   const fileRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const existing = application.documents.find((d) => d.requirementId === requirement.id);
@@ -397,7 +589,7 @@ function DocumentSlot({ requirement, application }: { requirement: DocumentRequi
   const status = existing ? VERIFICATION_LABEL[existing.verificationStatus] : null;
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-[#54202e]/20 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-2 rounded-xl border border-[#54202e]/20 bg-[#FFF8F3] p-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
         <p className="font-medium text-[#45232a]">{requirement.label}{requirement.isRequired && <span className="ml-1 text-red-700">*</span>}</p>
         {existing ? (
@@ -420,6 +612,11 @@ function DocumentSlot({ requirement, application }: { requirement: DocumentRequi
           {upload.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
           {existing ? "Replace" : "Upload"}
         </button>
+        {existing && !requirement.isRequired && (application.status === "DRAFT" || application.status === "MORE_INFORMATION_REQUIRED") && (
+          <button type="button" className={ghostBtn} disabled={removeDoc.isPending} onClick={() => removeDoc.mutate(existing.id)} aria-label={`Remove ${existing.fileName}`}>
+            {removeDoc.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <X className="h-4 w-4" />} Remove
+          </button>
+        )}
         <input ref={fileRef} type="file" accept={requirement.acceptedMimeTypes.join(",")} className="sr-only" onChange={onPick} />
       </div>
     </div>
@@ -447,12 +644,24 @@ function StepDocuments({
   }, [config.documentRequirements]);
 
   const [choice, setChoice] = useState<Record<string, string>>({});
+  const [docError, setDocError] = useState<string | null>(null);
+
+  const missing = groups.filter(([, options]) => options.some((o) => o.isRequired) && !options.some((o) => application.documents.some((d) => d.requirementId === o.id)));
+
+  function handleNext() {
+    if (missing.length > 0) {
+      setDocError(`Please upload your ${missing.map(([, o]) => o.find((x) => x.isRequired)!.label).join(", ")} to continue.`);
+      return;
+    }
+    setDocError(null);
+    onNext();
+  }
 
   return (
-    <div className="space-y-5 rounded-2xl border border-[#54202e]/20 bg-[#FFF8F3] p-6">
+    <div className="space-y-5 rounded-2xl border border-[#54202e]/20 bg-[#FCEAE1]/60 p-6 sm:p-8">
       <p className="text-sm text-[#805B58]">
-        Upload PDF, JPG or PNG files. Government ID options are listed below — choose the one you can provide. Experience
-        declarations and certificates are reviewed manually; a formal astrology certificate is never required on its own.
+        Your Aadhaar card is required (PDF, JPG or PNG). An experience letter and other supporting documents are optional
+        but help us verify you faster.
       </p>
       {groups.map(([group, options]) => {
         if (options.length === 1) return <DocumentSlot key={options[0].id} requirement={options[0]} application={application} />;
@@ -470,9 +679,12 @@ function StepDocuments({
         );
       })}
 
+      <ExtraDocuments application={application} acceptedMimeTypes={config.documentRequirements[0]?.acceptedMimeTypes ?? ["application/pdf", "image/jpeg", "image/png"]} />
+
+      {docError && missing.length > 0 && <p className="text-sm text-red-700">{docError}</p>}
       <div className="flex justify-between gap-3">
         <button type="button" className={ghostBtn} onClick={onBack}>Back</button>
-        <button type="button" className={primaryBtn} onClick={onNext}>Next</button>
+        <button type="button" className={primaryBtn} onClick={handleNext}>Next</button>
       </div>
     </div>
   );
@@ -502,7 +714,7 @@ function StepReview({ application, onBack }: { application: AstrologerApplicatio
   }
 
   return (
-    <div className="space-y-5 rounded-2xl border border-[#54202e]/20 bg-[#FFF8F3] p-6">
+    <div className="space-y-5 rounded-2xl border border-[#54202e]/20 bg-[#FCEAE1]/60 p-6 sm:p-8">
       <div className="grid gap-4 sm:grid-cols-2">
         <Review k="Full legal name" v={application.fullLegalName} />
         <Review k="Display name" v={application.displayName} />
@@ -514,20 +726,20 @@ function StepReview({ application, onBack }: { application: AstrologerApplicatio
         <Review k="Languages" v={application.languages.join(", ")} />
       </div>
       <div>
-        <p className="text-sm font-medium text-[#54202e]">Documents</p>
-        <ul className="mt-1 space-y-1 text-sm text-[#805B58]">
+        <p className="text-xs font-semibold uppercase tracking-wider text-[#B96F58]">Documents</p>
+        <ul className="mt-1 space-y-1 text-[#45232a]">
           {application.documents.length === 0 && <li className="text-[#9A8575]">No documents uploaded</li>}
           {application.documents.map((d) => <li key={d.id}>{d.fileName} — {VERIFICATION_LABEL[d.verificationStatus]?.label ?? d.verificationStatus}</li>)}
         </ul>
       </div>
 
-      <div className="space-y-2 rounded-xl border border-[#54202e]/20 bg-white p-4">
+      <div className="space-y-2 rounded-xl border border-[#54202e]/20 bg-[#FFF8F3] p-4">
         <p className="font-medium text-[#45232a]">Agreements</p>
         {ALL_AGREEMENT_TYPES.map((type) => (
           <label key={type} className="flex items-start gap-2 text-sm text-[#805B58]">
             <input
               type="checkbox"
-              className="mt-0.5"
+              className="mt-0.5 h-4 w-4 shrink-0 accent-[#54202e]"
               checked={checked.has(type)}
               onChange={() => setChecked((prev) => { const next = new Set(prev); if (next.has(type)) next.delete(type); else next.add(type); return next; })}
             />
@@ -575,7 +787,7 @@ function SubmittedStatusView({ application }: { application: AstrologerApplicati
   return (
     <section className="mx-auto w-full max-w-2xl px-4 pb-16 pt-10 sm:px-6">
       <h1 className="font-home-serif text-3xl font-semibold text-[#54202e]">Astrologer Application</h1>
-      <div className="mt-6 rounded-2xl border border-[#54202e]/20 bg-[#FFF8F3] p-6">
+      <div className="mt-6 rounded-2xl border border-[#54202e]/20 bg-[#FCEAE1]/60 p-6">
         <p className="text-sm text-[#805B58]">Current status</p>
         <p className="mt-1 text-2xl font-semibold text-[#45232a]">{STATUS_LABELS[application.status]}</p>
         {application.timeline.length > 0 && (

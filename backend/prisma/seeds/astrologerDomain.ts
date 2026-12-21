@@ -35,22 +35,17 @@ const DOCUMENT_REQUIREMENTS: {
   isRequired: boolean;
   sortOrder: number;
 }[] = [
-  // One of these satisfies the single required identity slot — the applicant picks one.
-  { group: "IDENTITY_PROOF", key: "identity_passport", label: "Passport", category: "IDENTITY", isRequired: true, sortOrder: 10 },
-  { group: "IDENTITY_PROOF", key: "identity_driving_licence", label: "Driving Licence", category: "IDENTITY", isRequired: true, sortOrder: 20 },
-  { group: "IDENTITY_PROOF", key: "identity_voter_id", label: "Voter ID", category: "IDENTITY", isRequired: true, sortOrder: 30 },
-  // Deliberately no "other government ID" catch-all without legal review — add one here once reviewed.
+  // The only required document. PDF, JPG or PNG are accepted.
+  { group: "IDENTITY_PROOF", key: "identity_aadhaar", label: "Aadhaar Card", category: "IDENTITY", isRequired: true, sortOrder: 10 },
+  // Optional supporting documents.
+  { group: "EXPERIENCE_LETTER", key: "experience_letter", label: "Experience Letter", category: "SUPPORTING", isRequired: false, sortOrder: 20 },
+  { group: "OTHER_SUPPORTING", key: "other_supporting", label: "Other Supporting Document", category: "SUPPORTING", isRequired: false, sortOrder: 30 },
+];
 
-  // Required, but not tied to a certificate specifically — experienced practitioners
-  // without formal paper can satisfy this with a written declaration instead.
-  { group: "EXPERIENCE_DECLARATION", key: "experience_declaration", label: "Professional Experience / Training Declaration", category: "SUPPORTING", isRequired: true, sortOrder: 40 },
-
-  // Optional supporting evidence — never universally required (some practitioners have no formal certificate).
-  { group: "ASTROLOGY_CERTIFICATE", key: "astrology_certificate", label: "Astrology Certificate / Diploma", category: "SUPPORTING", isRequired: false, sortOrder: 50 },
-  { group: "TRAINING_CERTIFICATE", key: "training_certificate", label: "Training Certificate", category: "SUPPORTING", isRequired: false, sortOrder: 60 },
-  { group: "EDUCATION_QUALIFICATION", key: "education_qualification", label: "Relevant Educational Qualification", category: "SUPPORTING", isRequired: false, sortOrder: 70 },
-  { group: "EXPERIENCE_LETTER", key: "experience_letter", label: "Experience Letter / Professional Reference", category: "SUPPORTING", isRequired: false, sortOrder: 80 },
-  { group: "OTHER_SUPPORTING", key: "other_supporting", label: "Other Supporting Evidence", category: "SUPPORTING", isRequired: false, sortOrder: 90 },
+// Earlier requirement slots, now retired. They are deactivated (never deleted) so existing uploads stay linked.
+const RETIRED_DOCUMENT_KEYS = [
+  "identity_passport", "identity_driving_licence", "identity_voter_id", "experience_declaration",
+  "astrology_certificate", "training_certificate", "education_qualification",
 ];
 
 async function main() {
@@ -73,11 +68,12 @@ async function main() {
   for (const d of DOCUMENT_REQUIREMENTS) {
     await prisma.astrologerDocumentRequirement.upsert({
       where: { key: d.key },
-      update: { group: d.group, label: d.label, category: d.category, isRequired: d.isRequired, sortOrder: d.sortOrder, acceptedMimeTypes: IDENTITY_MIME },
+      update: { group: d.group, label: d.label, category: d.category, isRequired: d.isRequired, sortOrder: d.sortOrder, acceptedMimeTypes: IDENTITY_MIME, isActive: true },
       create: { group: d.group, key: d.key, label: d.label, category: d.category, isRequired: d.isRequired, sortOrder: d.sortOrder, acceptedMimeTypes: IDENTITY_MIME },
     });
   }
-  console.log(`✓ ${DOCUMENT_REQUIREMENTS.length} document requirements ready`);
+  await prisma.astrologerDocumentRequirement.updateMany({ where: { key: { in: RETIRED_DOCUMENT_KEYS } }, data: { isActive: false } });
+  console.log(`✓ ${DOCUMENT_REQUIREMENTS.length} document requirements ready, ${RETIRED_DOCUMENT_KEYS.length} retired`);
 }
 
 main()

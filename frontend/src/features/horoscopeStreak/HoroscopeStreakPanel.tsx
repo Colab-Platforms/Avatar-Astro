@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { motion, useReducedMotion } from "framer-motion";
-import { Check, Circle, Flame, Sparkles } from "lucide-react";
+import { Check, Circle, Flame } from "lucide-react";
 import { localDateKey } from "@/lib/karmaScore";
 import { summarize, useStreakDays } from "@/lib/horoscopeStreak";
 import { intlTag } from "@/features/muhurat/format";
@@ -106,7 +106,7 @@ export default function HoroscopeStreakPanel({ className = "" }: { className?: s
         <div className="mt-3" aria-live="polite" data-testid="streak-status">
           {s.completedToday ? (
             <p className="flex items-start gap-2 rounded-xl border border-[#D9A38F]/50 bg-[#D9A38F]/10 px-3 py-2 text-sm" data-testid="completed-state">
-              <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#F6C86A]" aria-hidden />
+
               <span><strong className="block text-[#F6C86A]">{t("streak.completedTitle")}</strong><span className="text-[#FCEAE1]/85">{t("streak.comeBack")}</span></span>
             </p>
           ) : (

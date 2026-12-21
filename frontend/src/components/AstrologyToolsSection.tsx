@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import Tx from "@/i18n/Tx";
-import { Sparkles } from "lucide-react";
+import {  } from "lucide-react";
 import { MUHURAT_FEATURE } from "@/data/featureCatalog";
 import { tools } from "@/data/tools";
 import { useFeatureFlags } from "@/lib/featureFlags";
@@ -24,7 +24,7 @@ const AstrologyToolsSection = () => {
           id="home-tools-h"
           className="hl-serif inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 t-h2 normal-case text-home-ink"
         >
-          <Sparkles className="h-5 w-5 text-home-gold md:h-6 md:w-6" strokeWidth={1.75} aria-hidden="true" />
+
           <Tx k="home.seva.lead" /> <span className="text-home-rose"><Tx k="home.seva.accent" /></span>
         </h2>
       </motion.div>

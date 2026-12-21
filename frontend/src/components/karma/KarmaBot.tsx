@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { CalendarDays, HandHeart, Heart, Lightbulb, Mic, MicOff, RotateCcw, Send, Sparkles, TriangleAlert, User } from "lucide-react";
+import { CalendarDays, HandHeart, Heart, Lightbulb, Mic, MicOff, RotateCcw, Send, TriangleAlert, User, Orbit } from "lucide-react";
 import LotusOm from "@/components/ai-guru/LotusOm";
 import { requireSignIn } from "@/lib/authedFetch";
 import { useAuthStore } from "@/store/authStore";
@@ -23,7 +23,7 @@ type Message =
 
 type CalendarState = { status: "loading" } | { status: "signin" } | { status: "unavailable" } | { status: "ready"; data: TodayCalendar };
 
-const SectionHeading = ({ icon: Icon, children }: { icon: typeof Sparkles; children: string }) => (
+const SectionHeading = ({ icon: Icon, children }: { icon: typeof Orbit; children: string }) => (
   <div className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#B9722F]">
     <Icon className="h-3.5 w-3.5" aria-hidden="true" />
     {children}
@@ -184,7 +184,7 @@ export default function KarmaBot({ onAnswered }: { onAnswered?: (summary: string
             <SectionHeading icon={CalendarDays}>{t("karma.calendarTitle")}</SectionHeading>
             <CalendarChips calendar={calendar.data} />
             <div className="mt-3 rounded-xl bg-white/70 px-3 py-2.5" data-testid="karma-calendar-meaning">
-              <SectionHeading icon={Sparkles}>{t("karma.meaning")}</SectionHeading>
+              <SectionHeading icon={Orbit}>{t("karma.meaning")}</SectionHeading>
               <p className="text-[13px] leading-relaxed text-[#805B58]">{calendarMeaning(calendar.data)}</p>
             </div>
           </>

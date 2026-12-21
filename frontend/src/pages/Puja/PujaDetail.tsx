@@ -1,10 +1,7 @@
 import { useState, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  ArrowLeft, MapPin, Clock, CheckCircle, ChevronLeft, ChevronRight,
-  Plus, Minus, Calendar, Star, Sparkles, ShieldCheck,
-} from 'lucide-react';
+import { ArrowLeft, MapPin, Clock, CheckCircle, ChevronLeft, ChevronRight, Plus, Minus, Calendar, Star, ShieldCheck } from 'lucide-react';
 import { useTemple, isNotFoundError } from '@/features/puja/hooks';
 import type { PublicPuja } from '@/features/puja/types';
 import DevotionLayout from '@/components/DevotionLayout';
@@ -184,7 +181,7 @@ const PujaDetail = () => {
 
               {/* Deity badge */}
               <span className="inline-flex items-center gap-2 text-sm font-semibold tracking-widest uppercase text-primary border border-primary/30 bg-primary/10 px-4 py-2 rounded-full w-fit">
-                <Sparkles className="w-4 h-4" /> {temple.deity}
+{temple.deity}
               </span>
 
               {/* Temple name */}

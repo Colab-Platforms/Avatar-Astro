@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ChevronDown, Heart, Briefcase, Activity, Sparkles, Loader } from 'lucide-react';
+import { ChevronDown, Heart, Briefcase, Activity, Loader } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { zodiacSigns, useZodiacText } from '@/data/zodiacData';
 import { SunTransitDates } from '@/components/zodiac/SunTransit';

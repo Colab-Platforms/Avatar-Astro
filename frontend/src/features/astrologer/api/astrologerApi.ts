@@ -41,10 +41,14 @@ export const astrologerApi = {
     return authRequest<{ removed: boolean }>(`${BASE}/application/photo`, { method: "DELETE" });
   },
 
-  uploadDocument(file: File, requirementId: string) {
+  removeDocument(id: string) {
+    return authRequest<{ removed: boolean }>(`${BASE}/application/documents/${encodeURIComponent(id)}`, { method: "DELETE" });
+  },
+
+  uploadDocument(file: File, requirementId?: string) {
     const form = new FormData();
     form.append("document", file);
-    form.append("requirementId", requirementId);
+    if (requirementId) form.append("requirementId", requirementId);
     return authRequest<{ id: string; requirementId: string | null; fileName: string; version: number; verificationStatus: string }>(
       `${BASE}/application/documents`,
       { method: "POST", body: form },

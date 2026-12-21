@@ -8,10 +8,13 @@ import HoroscopeTabs from "../HoroscopeTabs";
 const body = (sign: string, lucky: object | null = { color: "Gold", number: "7" }) => ({ success: true, data: { sign, weekStart: "2026-11-16", weekEnd: "2026-11-22", timezone: "Asia/Kolkata", system: "w", cached: false, sections: { overview: "O text", career: "C text", love: "L text", finance: "F text", health: "H text", family: "Fam text", advice: "A text", ...(lucky ? { lucky } : {}) } } });
 const mount = () => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><WeeklyHoroscopePanel sign="leo" /></QueryClientProvider>);
 beforeEach(() => vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => body("simha") }))));
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 describe("weekly horoscope design", () => {
   it("the heading has a small 'This week' line, the date range as the main line, and a gold divider", async () => {
+    // The range shown is the current week, so pin "today" (only Date is faked; promises and timers stay real).
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-18T06:00:00Z"));
     mount();
     const header = screen.getByTestId("week-range");
     expect(within(header).getByText("This week")).toBeInTheDocument();

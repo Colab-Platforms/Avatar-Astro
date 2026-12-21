@@ -810,7 +810,24 @@
       "direction": "യാത്രയുടെ ദിശ",
       "notSpecified": "പറഞ്ഞിട്ടില്ല",
       "directionNote": "ദിശ നൽകിയാൽ, ആ ദിശയ്ക്ക് പ്രതികൂലമായ (ദിക്ശൂലം) ദിവസം ഒഴിവാക്കും.",
-      "submit": "മുഹൂർത്തം കണ്ടെത്തൂ"
+      "submit": "മുഹൂർത്തം കണ്ടെത്തൂ",
+      "errBirthTime": "Please enter the time of birth, or clear the date of birth.",
+      "errBirthPlace": "Please select the birth place from the search results.",
+      "errBirthAny": "Enter your birth details, or your birth nakshatra or Moon sign, or choose General.",
+      "locationNote": "Sunrise, sunset, Rahu Kaal and every Muhurat window depend on the place. Times are calculated for the location you choose and shown in its local time zone, not your browser's.",
+      "modeLegend": "General or personalized",
+      "modeGeneral": "General Muhurat",
+      "modePersonal": "Personalized (my birth details)",
+      "personalNote": "With birth details, the Moon's Tara Bala and Chandra Bala are checked for every time. Birth-chart (lagna and planet) matching is not performed.",
+      "birthDate": "Date of birth",
+      "birthTime": "Time of birth",
+      "birthPlace": "Birth place",
+      "orKnown": "Or, if you already know them:",
+      "knownNakshatra": "Birth nakshatra",
+      "knownSign": "Birth Moon sign",
+      "generalNote": "A general Muhurat uses no birth details and is not personalized to you.",
+      "conventionLabel": "Panchang convention",
+      "conventionDefault": "Drik Ganita · Lahiri (Chitrapaksha) ayanamsa · Amanta months (the default, and the only one calculated). Traditions differ between regions; the exact rules used are shown with your results."
     },
     "weekdayShort": {
       "sun": "ഞാ",
@@ -873,7 +890,10 @@
       "dates": "യോഗ്യമായ തീയതികൾ",
       "windows": "യോഗ്യമായ സമയ ഭാഗങ്ങൾ",
       "festivalDays": "ഉത്സവങ്ങളും പ്രത്യേക ദിവസങ്ങളും",
-      "xOfY": "{{b}} ൽ {{a}}"
+      "xOfY": "{{b}} ൽ {{a}}",
+      "mode": "Mode",
+      "personalized": "Personalized",
+      "general": "General Muhurat (not personalized)"
     },
     "results": {
       "confidenceConsensus": "ഈ പരിപാടിക്കുള്ള പ്രധാന പട്ടികകൾ (തിഥി, നക്ഷത്രം, വാരം) പരിശോധിച്ച പഞ്ചാംഗ സ്രോതസ്സുകളിൽ ഒരുപോലെയാണ്.",
@@ -930,7 +950,22 @@
       "evaluatedFor": "{{event}} ന് വിലയിരുത്തിയവ",
       "rulesApplied": "ഉപയോഗിച്ച നിയമങ്ങൾ",
       "restOn": "ഈ നിയമങ്ങൾ എന്തിനെ ആശ്രയിച്ചിരിക്കുന്നു",
-      "limits": "പരിമിതികളും അനിശ്ചിതത്വവും"
+      "limits": "പരിമിതികളും അനിശ്ചിതത്വവും",
+      "detailedPanchang": "Detailed Panchang & Calculation",
+      "allTimesIn": "All times are local to the event place:",
+      "lagnaTitle": "Lagna (rising sign) during this window",
+      "lagnaNote": "Shown for your priest's reference; it does not include or exclude a time here.",
+      "choghadiya": "Choghadiya at the start",
+      "favourable": "favourable",
+      "notFavourable": "not counted as favourable",
+      "solarNoon": "Solar noon",
+      "dayLength": "Day length",
+      "appliedTitle": "Required conditions checked and cleared",
+      "prefsTitle": "Preferred conditions",
+      "personalTitle": "Personalized checks at the start",
+      "avoid": "Avoid",
+      "relaxedNote": "Broader shortlist: your own weekday and time-of-day filters were set aside. Every required restriction for this event still applies.",
+      "topOnly": "Show only Excellent and Good windows"
     },
     "noResult": {
       "title": "ഈ തീയതികളിൽ അനുകൂലമായ {{event}} കണ്ടെത്തിയില്ല",
@@ -943,7 +978,13 @@
       "needsNote": "ഫലം ലഭിക്കാൻ പരിപാടിയുടെ പരമ്പരാഗത നിയമങ്ങൾ മാറ്റുന്നില്ല. മറ്റൊരു തീയതി, സ്ഥലം അല്ലെങ്കിൽ കാലയളവ് ഫലം മാറ്റിയേക്കാം.",
       "longer": "ദൈർഘ്യമേറിയ കാലയളവ് തിരയുക ({{date}} വരെ)",
       "changeRange": "തീയതി പരിധി മാറ്റുക",
-      "changeLocation": "സ്ഥലം മാറ്റുക"
+      "changeLocation": "സ്ഥലം മാറ്റുക",
+      "examined": "Dates examined",
+      "mainConditions": "Main conditions that removed candidate times",
+      "wholeOf": "the whole daytime on {{w}} dates, part of it on {{p}} more",
+      "relaxCan": "Setting aside your own weekday and time-of-day filters would give {{w}} windows on {{d}} dates. Every required religious restriction would still apply.",
+      "relaxCannot": "Setting aside your own filters would not help: the required restrictions alone leave no time in this range.",
+      "relaxBtn": "Show the broader shortlist"
     },
     "share": {
       "text": "{{event}}: {{date}}, {{range}} ({{place}}, പ്രാദേശിക സമയം). തിഥി {{paksha}} {{tithi}}, നക്ഷത്രം {{nakshatra}}. പരമ്പരാഗത ജ്യോതിഷ മാർഗനിർദേശം, ഉറപ്പല്ല. Bhagya യിലെ മുഹൂർത്ത തിരയലിലൂടെ ലഭിച്ചത്.",
@@ -952,6 +993,14 @@
       "note1": "വ്യക്തിപരവും സാംസ്കാരികവുമായ ഉപയോഗത്തിന്",
       "note2": "പരമ്പരാഗത ജ്യോതിഷ മാർഗനിർദേശം. ഇത് പ്രവചനമോ ഒരു ഫലത്തിന്റെയും ഉറപ്പോ അല്ല.",
       "icsDescription": "{{range}} പ്രാദേശിക സമയം. {{paksha}} {{tithi}}, {{nakshatra}}. പരമ്പരാഗത ജ്യോതിഷ മാർഗനിർദേശം, ഉറപ്പല്ല. അന്തിമ സമയം നിങ്ങളുടെ പുരോഹിതനോടോ ജ്യോതിഷിയോടോ ഉറപ്പാക്കുക."
+    },
+    "methodology": {
+      "title": "How this was calculated",
+      "rules": "Rule profile: required, preferred, quality",
+      "required": "Required (a time that fails any of these is removed)",
+      "preferred": "Preferred (these rank windows; they never remove one)",
+      "quality": "Additional quality factors",
+      "review": "Where traditions differ"
     }
   },
   "zodiac": {
@@ -1674,7 +1723,12 @@
       "am": "AM",
       "pm": "PM",
       "timeHint": "ഓപ്ഷണലാണ്, പക്ഷേ ലഗ്നം, ഭാവങ്ങൾ, കൃത്യമായ ചന്ദ്ര രാശി എന്നിവയ്ക്ക് നിങ്ങളുടെ ജനന സമയം ആവശ്യമാണ്. അത് ഇല്ലെങ്കിൽ, ജനനത്തീയതിയിൽ മാറാവുന്ന കാര്യങ്ങൾ അനിശ്ചിതമെന്ന് അടയാളപ്പെടുത്തും.",
-      "submit": "എന്റെ പ്രൊഫൈൽ കാണിക്കുക"
+      "submit": "എന്റെ പ്രൊഫൈൽ കാണിക്കുക",
+      "cardTitle": "Your birth details",
+      "cardIntro": "The more exact your birth time and place, the more accurate your chart.",
+      "groupName": "Name",
+      "groupDob": "Date of birth",
+      "groupTime": "Time of birth"
     },
     "loading": {
       "step1": "നിങ്ങളുടെ ചന്ദ്രരാശി (ജന്മരാശി) കണ്ടെത്തുന്നു",
@@ -1774,6 +1828,24 @@
         "after": {
           "0": "ഇവയെ ആത്മപരിശോധനയ്ക്കുള്ള പരമ്പരാഗത വിവരണങ്ങളായി വായിക്കുക. എന്ത് സംഭവിക്കുമെന്ന് ഇവിടെ ഒന്നിനും പറയാനാവില്ല."
         }
+      },
+      "eyebrow": "The Wisdom of Vedic Astrology",
+      "heading": "Understanding Your Janma Kundali",
+      "intro": "Your Janma Kundali is a map of the sky at the moment you were born. It shows where the Moon, Sun and planets stood, and Vedic astrology reads that map for reflection and self-understanding.",
+      "cardsLabel": "Key parts of a Janma Kundali",
+      "cards": {
+        "rashi": {
+          "title": "Janma Rashi",
+          "text": "The zodiac sign the Moon was in at your birth. In Indian astrology it is the main sign used to describe the mind and temperament."
+        },
+        "nakshatra": {
+          "title": "Nakshatra",
+          "text": "The lunar mansion the Moon was in: one of 27 divisions of the sky, each split into four padas."
+        },
+        "planets": {
+          "title": "Planetary Positions",
+          "text": "Where the Sun, Moon and planets stood in the signs and houses at your birth, when you give an exact birth time."
+        }
       }
     },
     "graha": {
@@ -1791,7 +1863,10 @@
       "grahaInHouse": "{{name}} ({{planet}}) {{house}}-ാം ഭാവത്തിൽ",
       "aria": "{{title}}. ലഗ്നം {{lagna}}. {{label}}",
       "d1": "രാശി ചാർട്ട് (D1)",
-      "d9": "നവാംശ ചാർട്ട് (D9)"
+      "d9": "നവാംശ ചാർട്ട് (D9)",
+      "keyExalted": "Exalted",
+      "keyDebilitated": "Debilitated",
+      "keyNormal": "Normal"
     },
     "houses": {
       "1": {
@@ -1948,6 +2023,9 @@
       "clear": "ദൃഷ്ടികൾ മറയ്ക്കുക",
       "legendSource": "ഗ്രഹത്തിന്റെ സ്വന്തം ഭാവം",
       "legendTarget": "അത് നോക്കുന്ന ഭാവങ്ങൾ"
+    },
+    "calculation": {
+      "method": "Ayanamsa: Lahiri (Chitrapaksha), the standard used in India. It agrees with the Swiss Ephemeris Lahiri to within 0.2 arcseconds."
     }
   },
   "kundali": {
@@ -3116,6 +3194,22 @@
       "advD1Term": "D1, D9 ജാതകങ്ങൾ",
       "advD1Plain": "D1 നിങ്ങളുടെ പ്രധാന ജന്മ ജാതകമാണ്. D9 (നവാംശം) ആന്തരിക ശക്തിയും ബന്ധങ്ങളും അടുത്തുനിന്ന് കാണാനുള്ള മാർഗമാണ്.",
       "advD1Detail": "താഴെയുള്ള ജാതകങ്ങളിൽ ഏത് ഭാവത്തിലോ ഗ്രഹത്തിലോ കഴ്സർ വയ്ക്കുകയോ ടാപ്പ് ചെയ്യുകയോ ചെയ്യുക; ഈ ജാതകത്തിനുള്ള അതിന്റെ അർഥം, അധിപൻ, ദൃഷ്ടികൾ എന്നിവ കാണാം."
+    },
+    "results": {
+      "sections": {
+        "glance": "At a glance",
+        "charts": "Your charts",
+        "chartsCaption": "Calculated from your birth date, time & place — sidereal (Lahiri), whole-sign houses.",
+        "planets": "What your planets are doing",
+        "planetsCaption": "Each graha, the house it sits in, the houses it aspects, and what that means.",
+        "technical": "Technical details",
+        "technicalCaption": "Panchang & full graha positions, calculated for your birth moment.",
+        "deeper": "Go deeper"
+      },
+      "zoneB": {
+        "label": "Your Profile",
+        "caption": "General guidance for your sign & number"
+      }
     }
   },
   "chartAi": {
@@ -3632,7 +3726,18 @@
       "play": "ഓഡിയോ പ്ലേ ചെയ്യുക",
       "progress": "ഓഡിയോ പുരോഗതി",
       "speed": "പ്ലേബാക്ക് വേഗത",
-      "playFailed": "ഓഡിയോ പ്ലേ ചെയ്യാൻ കഴിഞ്ഞില്ല. ദയവായി വീണ്ടും ശ്രമിക്കുക."
+      "playFailed": "ഓഡിയോ പ്ലേ ചെയ്യാൻ കഴിഞ്ഞില്ല. ദയവായി വീണ്ടും ശ്രമിക്കുക.",
+      "guideTitle": "Listen to this guide",
+      "guideHint": "Hear this explained in your language.",
+      "guideChecking": "Preparing the audio guide…",
+      "buffering": "Loading audio…",
+      "nowPlaying": "Playing in {{language}}",
+      "guideUnavailable": "The audio guide in {{language}} is not available yet. You can read the guide below in the meantime.",
+      "guideCheckFailed": "We couldn't load the audio guide right now. Please check your connection and try again.",
+      "guidePlayFailed": "We couldn't play this audio. Please try again.",
+      "volume": "Volume",
+      "mute": "Mute",
+      "unmute": "Unmute"
     }
   },
   "panchangText": {
@@ -5115,6 +5220,175 @@
           "0": "റീഡിംഗ് നിങ്ങളുടെ ഭാവി, ആരോഗ്യം, തൊഴിൽ, ബന്ധങ്ങൾ എന്നിവയെ വിവരിക്കുന്നില്ല, അവയെക്കുറിച്ചുള്ള തീരുമാനങ്ങൾ എടുക്കാൻ ഇത് ഉപയോഗിക്കരുത്."
         }
       }
+    },
+    "standard": {
+      "continuity": "Does the visible crease run continuously?",
+      "fateOrigin": "Where does the Fate Line begin?",
+      "educationAbout": "Palmistry is a cultural practice that associates forms of the hand with traditional meanings. Read these meanings as prompts for reflection.",
+      "educationUse": "Upload one clear palm photo or take one with the camera. Confirm which hand and side appear in the photo. Trace the visible creases and confirm each trace before requesting the standard report.",
+      "educationRules": "The browser measures hand proportions from landmarks and line characteristics from your confirmed traces. The signed-in report uses fixed rules and displays the source for each interpretation.",
+      "disabled": "Palmistry preview is unavailable.",
+      "intro": "Check a clear palm photo, trace the creases you can see, and get a traditional reading based on your confirmed traces.",
+      "privacy": "Your photo stays in this browser. Only the measurements and confirmed line coordinates are sent to generate the report.",
+      "photoGuide": "Use one open palm with fingers slightly spread. Keep the entire hand visible and use even light.",
+      "openCamera": "Open camera",
+      "capture": "Take photo",
+      "previewTitle": "Review your photo",
+      "checkPhoto": "Check photo",
+      "reviewTitle": "Confirm the hand in your photo",
+      "reviewIntro": "Choose the hand you photographed. We compare its thumb orientation with the detected landmarks. Confirm which side faces the camera.",
+      "facing": "Side facing the camera",
+      "choose": "Choose an option",
+      "palmSide": "Palm",
+      "backSide": "Back of hand",
+      "mirrored": "This photo was flipped horizontally, as with some selfie cameras.",
+      "dominance": "Dominant hand",
+      "unknownDominance": "Mixed or unsure",
+      "rejectPhoto": "Use a different photo",
+      "startTracing": "Start tracing",
+      "autoAnalyze": "Find my palm lines",
+      "autoDetecting": "Finding your palm lines…",
+      "detectedTitle": "Review the lines we found",
+      "detectedIntro": "We detected your main palm lines automatically from the photo. The Heart and Head lines are detected directly; the Life and Fate lines are provisional. Generate your report, or adjust any line.",
+      "detectedNote": "Automatic detection is still being refined. You can fine-tune any line, or mark one that is wrong.",
+      "noAutoLines": "We could not confidently detect your palm lines. Retake with an open, evenly lit palm, or adjust the lines yourself.",
+      "adjustLines": "Adjust lines",
+      "autoLimitation": "Automatically detected (provisional, uncalibrated score).",
+      "backOfHand": "This reading needs the palm side. Take another photo with your palm facing the camera.",
+      "facingMismatch": "The hand orientation does not match your choices. Check that the palm faces the camera, and verify the hand and mirror setting.",
+      "lowResolution": "Use a sharper photo at least 320 pixels wide and high.",
+      "multipleHands": "More than one hand was detected. Retake the photo with one open palm.",
+      "croppedHand": "Keep the whole hand and wrist inside the frame with a little space around them.",
+      "traceTitle": "Trace the lines you can see",
+      "traceIntro": "Choose a line, then drag along its visible crease or tap several points on it. With a keyboard, use the arrow keys to move and Enter to add points. Mark any line you cannot trace.",
+      "traceSurface": "Palm photo tracing area",
+      "enhance": "Enhance crease contrast",
+      "outside": "Keep your trace inside the palm, between the wrist and finger bases.",
+      "traceInvalid": "Add at least three separate points along a visible crease, then try again.",
+      "confirmTrace": "Confirm trace",
+      "undo": "Undo point",
+      "resetLine": "Reset line",
+      "markMissing": "Mark not visible",
+      "markUncertain": "Mark unsure",
+      "unset": "Unspecified",
+      "heartEnd": "Where does the Heart Line end on the finger side?",
+      "headOrigin": "How do the Head and Life Lines meet near the thumb?",
+      "lifeSweep": "How far does the Life Line curve away from the thumb?",
+      "pendingDraft": "Confirm or reset each draft trace before generating the report.",
+      "traceReady_one": "{{count}} confirmed line. Unmarked lines will be listed as unobserved.",
+      "traceReady_other": "{{count}} confirmed lines. Unmarked lines will be listed as unobserved.",
+      "traceNeeded": "Confirm at least one visible line to generate a reading.",
+      "generate": "Generate standard report",
+      "generating": "Generating report…",
+      "retryReport": "Retry report",
+      "retake": "Retake photo",
+      "invalidReport": "The report could not verify the observations. Review the traces and try again.",
+      "reportFailed": "The report could not be loaded. Your confirmed traces are still here.",
+      "signInAgain": "Your session ended. Sign in and retry the report.",
+      "rateLimited": "Too many report requests. Wait a minute and try again.",
+      "reportTitle": "Your standard palmistry report",
+      "reportIntro": "This traditional reading is based on the palm lines you confirmed and the hand geometry measured from your photo.",
+      "overlayCaption": "Confirmed traces over your original photo.",
+      "geometryTitle": "Hand geometry",
+      "handType": "Traditional hand shape",
+      "arcLength": "Traced length relative to palm length: {{length}}",
+      "linesTitle": "Major palm lines",
+      "traditionalTitle": "Traditional interpretations",
+      "noRules": "The confirmed details do not match a source rule available in this preview.",
+      "coinNotice": "Generating your reading uses AI and consumes coins from your wallet.",
+      "yourReadingTitle": "Your reading",
+      "readingLoading": "Writing your reading…",
+      "topUpToUnlock": "Top up your wallet to unlock your full written reading ({{coins}} coins).",
+      "topUp": "Top up coins",
+      "retry": "Try again",
+      "ai": {
+        "error": "Your reading could not be generated right now."
+      },
+      "guidanceTitle": "Reflect on your reading",
+      "guidance": "Pick one theme that feels relevant and consider a specific experience that supports it or challenges it.",
+      "limitationsTitle": "Sources and limitations",
+      "unreviewed": "Pending practitioner review",
+      "sources": "Source books",
+      "engineInfo": "Rule catalogue {{version}}",
+      "editTraces": "Edit traces",
+      "lines": {
+        "heart": "Heart Line",
+        "head": "Head Line",
+        "life": "Life Line",
+        "fate": "Fate Line"
+      },
+      "guide": {
+        "heart": "Look below the fingers. Follow the upper crease from the little-finger edge toward the index or middle finger.",
+        "head": "Look across the middle of the palm. Follow the crease from the thumb edge toward the little-finger edge.",
+        "life": "Find the crease that curves around the base of your thumb. Follow it from between the thumb and index finger down toward the wrist.",
+        "fate": "Look for a crease rising from the lower palm toward the middle finger. It can be faint or hard to distinguish."
+      },
+      "status": {
+        "DETECTED": "Confirmed trace",
+        "UNCERTAIN": "Uncertain",
+        "NOT_VISIBLE": "Not visible",
+        "NOT_SUPPORTED": "Unsupported",
+        "NOT_OBSERVED": "Not observed",
+        "DRAFT": "Draft trace",
+        "autoDetected": "Automatically detected (unconfirmed)"
+      },
+      "finger": {
+        "index": "Index finger / palm length",
+        "middle": "Middle finger / palm length",
+        "ring": "Ring finger / palm length",
+        "pinky": "Little finger / palm length"
+      },
+      "characteristics": {
+        "continuity": "Continuity",
+        "originRegion": "Starting region",
+        "length": "Relative length",
+        "shape": "Curvature",
+        "direction": "Direction",
+        "originWithLife": "Origin with Life Line",
+        "terminationRegion": "Ending region",
+        "sweep": "Sweep"
+      },
+      "values": {
+        "continuous": "Continuous, with no visible gap",
+        "wrist": "Near the wrist",
+        "life": "At the Life Line",
+        "moon": "Lower palm, little-finger side (Moon)",
+        "short": "Short",
+        "average": "Medium",
+        "long": "Long",
+        "straight": "Straight",
+        "curved": "Curved",
+        "wavy": "Strongly curved or winding",
+        "across": "Across palm",
+        "sloping": "Slopes toward wrist",
+        "Jupiter": "Below index finger (Jupiter)",
+        "Saturn": "Below middle finger (Saturn)",
+        "between": "Between index and middle fingers",
+        "other": "Elsewhere",
+        "joined": "Joined at the start",
+        "separated": "Separate at the start",
+        "narrow": "Close to the thumb",
+        "moderate": "Moderate curve",
+        "wide": "Wide curve into the palm"
+      },
+      "categories": {
+        "personality": "Personality themes",
+        "mentality": "Thinking and creativity",
+        "relationships": "Relationship themes",
+        "vitality": "Traditional vitality symbolism",
+        "career": "Career themes",
+        "general": "Combined interpretations"
+      },
+      "schools": {
+        "western-classical": "Western classical",
+        "indian-samudrika": "Indian Samudrika"
+      },
+      "limits": {
+        "observation": "Measurements are estimates from a two-dimensional photo and depend on the angle and the trace. Unclear lines produce no personalized interpretation.",
+        "unsupported": "Mount prominence, physical crease depth, secondary lines, signs, and both-hand comparison are outside this preview.",
+        "safety": "Palmistry is a cultural tradition for reflection. The Life Line gives no information about lifespan or health.",
+        "conflicts": "The rule engine found competing interpretations and applied the catalogue’s conflict rules."
+      }
     }
   },
   "namank": {
@@ -6147,17 +6421,11 @@
     "none": "ഈ വിഭാഗത്തിൽ ഇതുവരെ മന്ത്രങ്ങളില്ല.",
     "loadError": "ഇപ്പോൾ മന്ത്രങ്ങൾ ലോഡ് ചെയ്യാനായില്ല. ദയവായി അൽപ്പം കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക.",
     "audioError": "ഈ ഓഡിയോ പ്ലേ ചെയ്യാനായില്ല.",
-
     "previous": "മുമ്പത്തേത്",
-
     "next": "അടുത്തത്",
-
     "repeat": "ആവർത്തിക്കുക",
-
     "closePlayer": "പ്ലേയർ അടയ്ക്കുക",
-
     "seek": "മുന്നോട്ടും പിന്നോട്ടും നീക്കുക",
-
     "close": "അടയ്ക്കുക",
     "download": "ഡൗൺലോഡ്",
     "nowPlaying": "ഇപ്പോൾ പ്ലേ ചെയ്യുന്നു",
@@ -6924,5 +7192,10 @@
       "yoga": "യോഗം",
       "karana": "കരണം"
     }
+  },
+  "dasha": {
+    "title": "Vimshottari Dasha",
+    "desc": "Discover your planetary life periods through the traditional 120-year Vimshottari Dasha system. Explore your Mahadasha, Antardasha and Pratyantardasha timelines, understand your current planetary period, and receive personalized Vedic astrology interpretations.",
+    "check": "Check your Vimshottari Dasha"
   }
 }

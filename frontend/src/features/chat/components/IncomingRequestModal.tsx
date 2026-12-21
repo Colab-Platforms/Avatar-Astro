@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Check, X, Clock, Loader2, Sparkles } from "lucide-react";
+import { Check, X, Clock, Loader2 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import type { ChatSession } from "../api/chatApi";
 
@@ -94,7 +94,7 @@ export default function IncomingRequestModal({ open, session, onAccept, onReject
             <span className="font-bold text-[#45232a]">
               {session.type === "COMPLIMENTARY" || rateRupees === 0 ? (
                 <span className="inline-flex items-center gap-1 text-emerald-800">
-                  <Sparkles className="h-3.5 w-3.5" /> Complimentary
+Complimentary
                 </span>
               ) : (
                 `₹${rateRupees} / min`
