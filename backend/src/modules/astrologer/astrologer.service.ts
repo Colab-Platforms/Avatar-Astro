@@ -281,8 +281,8 @@ export async function assertDocumentReplaceable(applicationId: string, applicati
 }
 
 /**
- * Removes one of the applicant's own optional documents (extras, or an optional slot such as Experience Letter) while the application is still editable.
- * Documents in a required slot (Aadhaar) can only be replaced, never removed. Returns the storage ids so the caller can purge the file.
+ * Removes one of the applicant's own optional documents (extras, or an optional slot such as Other Supporting Document) while the application is still editable.
+ * Documents in a required slot (Aadhaar, Experience Letter) can only be replaced, never removed. Returns the storage ids so the caller can purge the file.
  */
 export async function removeExtraDocument(userId: string, documentId: string): Promise<{ storagePublicId: string | null; storageResourceType: string }> {
   const app = await loadEditableApplication(userId);

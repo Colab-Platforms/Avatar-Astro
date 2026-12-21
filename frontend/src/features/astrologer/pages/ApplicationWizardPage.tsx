@@ -47,7 +47,6 @@ const FIELD_RULES: Record<string, { max: number; clean?: (v: string) => string; 
   yearsOfExperience: { max: 2, clean: onlyDigits, mode: "numeric" },
   educationBackground: { max: 100 },
   certificationsText: { max: 150 },
-  professionalIntro: { max: 500 },
   consultationExperience: { max: 500 },
 };
 const lim = (k: string) => ({ maxLength: FIELD_RULES[k].max, inputMode: FIELD_RULES[k].mode });
@@ -355,7 +354,6 @@ function StepProfessional({
     yearsOfExperience: application.yearsOfExperience?.toString() ?? "",
     educationBackground: application.educationBackground ?? "",
     certificationsText: application.certificationsText ?? "",
-    professionalIntro: application.professionalIntro ?? "",
     consultationExperience: application.consultationExperience ?? "",
   });
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
@@ -478,7 +476,6 @@ function StepProfessional({
         <Field label="Education / training background"><input className={inputCls} {...lim("educationBackground")} value={form.educationBackground} onChange={set("educationBackground")} /></Field>
       </div>
       <Field label="Certifications (if any)" hint="Not required — explain your training below if you have no formal certificate"><input className={inputCls} {...lim("certificationsText")} value={form.certificationsText} onChange={set("certificationsText")} /></Field>
-      <Field label="Professional introduction" hint={`${form.professionalIntro.length}/${FIELD_RULES.professionalIntro.max} characters`}><textarea className={inputCls} {...lim("professionalIntro")} rows={3} value={form.professionalIntro} onChange={set("professionalIntro")} /></Field>
       <Field label="Consultation experience" hint={`${form.consultationExperience.length}/${FIELD_RULES.consultationExperience.max} characters`}><textarea className={inputCls} {...lim("consultationExperience")} rows={3} value={form.consultationExperience} onChange={set("consultationExperience")} /></Field>
 
       {error && <p className="text-sm text-red-700">{error}</p>}
@@ -650,7 +647,9 @@ function StepDocuments({
 
   function handleNext() {
     if (missing.length > 0) {
-      setDocError(`Please upload your ${missing.map(([, o]) => o.find((x) => x.isRequired)!.label).join(", ")} to continue.`);
+      const labels = missing.map(([, o]) => o.find((x) => x.isRequired)!.label);
+      const list = labels.length > 1 ? `${labels.slice(0, -1).join(", ")} and ${labels[labels.length - 1]}` : labels[0];
+      setDocError(`Please upload your ${list} to continue.`);
       return;
     }
     setDocError(null);
@@ -660,7 +659,7 @@ function StepDocuments({
   return (
     <div className="space-y-5 rounded-2xl border border-[#54202e]/20 bg-[#FCEAE1]/60 p-6 sm:p-8">
       <p className="text-sm text-[#805B58]">
-        Your Aadhaar card is required (PDF, JPG or PNG). An experience letter and other supporting documents are optional
+        Your Aadhaar card and an experience letter are required (PDF, JPG or PNG). Other supporting documents are optional
         but help us verify you faster.
       </p>
       {groups.map(([group, options]) => {
