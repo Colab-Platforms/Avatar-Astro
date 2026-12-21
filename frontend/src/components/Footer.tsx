@@ -57,16 +57,16 @@ const Footer = () => {
   const rule = 'rgba(217, 163, 143, 0.32)'; // rose-gold separator
   const dim = '#EBCBBE'; // descriptions (8.6:1 on burgundy)
   const ring = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D9A38F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#54202E]';
-  const linkCls = `w-fit rounded-sm text-[13.5px] font-medium leading-[1.35rem] transition-colors duration-200 text-[#F5DCD0] hover:text-[#D9A38F] hover:underline hover:decoration-1 hover:underline-offset-4 ${ring}`;
+  const linkCls = `w-fit rounded-sm text-[14px] font-normal leading-5 transition-colors duration-200 text-[#F5DCD0] hover:text-[#D9A38F] hover:underline hover:decoration-1 hover:underline-offset-4 ${ring}`;
 
-  const colHead = 'mb-2 text-sm font-semibold uppercase leading-5 tracking-[0.1em]';
+  const colHead = 'mb-2 text-[13px] font-semibold uppercase leading-5 tracking-[0.1em]';
 
   const Star = () => (
     <svg viewBox="0 0 24 24" className="h-3 w-3 shrink-0" fill="#D9A38F" aria-hidden="true"><path d="M12 1l2.4 8.6L23 12l-8.6 2.4L12 23l-2.4-8.6L1 12l8.6-2.4z" /></svg>
   );
   const Heading = ({ children }: { children: string }) => (
-    <div className="mb-2">
-      <p className={colHead} style={{ color: '#FFF4EC', marginBottom: 6 }}>{children}</p>
+    <div className="mb-4">
+      <p className={colHead} style={{ color: '#FFF4EC', marginBottom: 8 }}>{children}</p>
       <span aria-hidden="true" className="block h-px w-10" style={{ background: 'linear-gradient(to right, #D9A38F, transparent)' }} />
     </div>
   );
@@ -74,8 +74,8 @@ const Footer = () => {
   return (
     <footer style={{ background: '#54202E', color: '#F5DCD0' }} className="relative w-full">
       <WaveDivider variant="footer" tone="burgundy" animated />
-      <div className={`mx-auto w-full pb-2 pt-3 ${pad} ${wrap}`}>
-        <div className="grid items-start gap-x-10 gap-y-5 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr] lg:gap-x-12">
+      <div className={`mx-auto w-full pb-6 pt-10 ${pad} ${wrap}`}>
+        <div className="grid items-start gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr] lg:gap-x-16">
           {/* Brand: the existing logo and wordmark, the tagline and the social links */}
           <div className="sm:col-span-2 lg:col-span-1">
             <div className="flex items-center gap-3.5">
@@ -86,10 +86,10 @@ const Footer = () => {
                 BHAGYA
               </p>
             </div>
-            <p className="mt-4 max-w-sm text-base italic leading-relaxed md:text-[17px]">
+            <p className="mt-5 max-w-sm text-[15px] italic leading-7 text-[#EBCBBE]">
               Discover your path, embrace your karma, and let ancient wisdom guide your journey.
             </p>
-            <nav aria-label="Bhagya on social media" className="mt-5">
+            <nav aria-label="Bhagya on social media" className="mt-6">
               <ul className="flex items-center gap-3">
                 {socialLinks.map(({ Icon, href, label }) => (
                   <li key={label}>
@@ -112,7 +112,7 @@ const Footer = () => {
           {/* Explore */}
           <nav aria-label="Explore">
             <Heading>Explore</Heading>
-            <div className="flex flex-col gap-0">
+            <div className="flex flex-col gap-2.5">
               {exploreLinks.filter((l) => !isPathDisabled(l.path)).map((link) => (
                 <Link key={link.path} to={link.path} className={linkCls}>
                   {link.label}
@@ -124,7 +124,7 @@ const Footer = () => {
           {/* Resources */}
           <nav aria-label="Resources">
             <Heading>Resources</Heading>
-            <div className="flex flex-col gap-0">
+            <div className="flex flex-col gap-2.5">
               {resourceLinks.map((link) => (
                 <Link key={link.path} to={link.path} className={linkCls}>
                   {link.label}
@@ -135,12 +135,12 @@ const Footer = () => {
         </div>
 
         {/* Bottom strip */}
-        <div className="mt-4 flex items-center gap-3" aria-hidden="true">
+        <div className="mt-10 flex items-center gap-3" aria-hidden="true">
           <span className="h-px flex-1" style={{ background: `linear-gradient(to right, transparent, ${rule})` }} />
           <Star />
           <span className="h-px flex-1" style={{ background: `linear-gradient(to left, transparent, ${rule})` }} />
         </div>
-        <div className="flex flex-col items-center gap-1.5 pt-2 text-[13px] sm:flex-row sm:justify-center sm:gap-5" style={{ color: dim }}>
+        <div className="flex flex-col items-center gap-1.5 pt-5 text-[13px] sm:flex-row sm:justify-between sm:gap-5" style={{ color: dim }}>
           <p>© {year} Bhagya. All rights reserved.</p>
           <nav aria-label="Legal">
             <ul className="flex items-center gap-4">
