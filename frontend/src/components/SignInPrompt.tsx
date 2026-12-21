@@ -55,10 +55,15 @@ const SignInPrompt = () => {
   }, [open, isAuthenticated, resume, reset]);
 
   const onSubmit = handleSubmit(async (values) => {
-    const result = await loginMutation.mutateAsync({
-      email: values.email.trim().toLowerCase(),
-      password: values.password,
-    });
+    let result: Awaited<ReturnType<typeof loginMutation.mutateAsync>>;
+    try {
+      result = await loginMutation.mutateAsync({
+        email: values.email.trim().toLowerCase(),
+        password: values.password,
+      });
+    } catch {
+      return; // the mutation's onError already showed the message; the dialog stays open
+    }
     if (!isAuthSession(result) && "requiresVerification" in result && result.requiresVerification) {
       hide();
       navigate("/verify-otp", { state: { email: values.email, type: "LOGIN" as const, from } });

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ArrowRight, Car, Scale, Sparkles, UserRound } from "lucide-react";
+import { ArrowRight, Car, Orbit, Scale, UserRound } from "lucide-react";
 import AccordionItem from "@/components/AccordionItem";
 import { PLANET_BY_DIGIT, themeFor } from "@/lib/numerology";
 import { relationBetween } from "./vehicleNumerology";
@@ -67,7 +67,7 @@ export function VehicleHero({ imageAlt, onOpen, plate, example }: { imageAlt: st
 /** Section 2 */
 const WHY = [
   { icon: UserRound, title: "Personal Connection", text: "Your Birth Number and Life Path are worked out from your date of birth. They describe you, and they are the reference every vehicle number is read against." },
-  { icon: Sparkles, title: "Number Energy", text: "Each digit from 1 to 9 has a ruling planet and a traditional theme. A registration number is added up and reduced to one digit to find which theme it carries." },
+  { icon: Orbit, title: "Number Energy", text: "Each digit from 1 to 9 has a ruling planet and a traditional theme. A registration number is added up and reduced to one digit to find which theme it carries." },
   { icon: Scale, title: "Vehicle Compatibility", text: "The planet of the vehicle's number is compared with the planets of your two numbers, using natural planetary friendship. The result is a label such as Strong match or Neutral match, never a prediction." },
 ];
 export function WhyMatters() {
