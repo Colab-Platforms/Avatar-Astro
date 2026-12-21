@@ -731,6 +731,23 @@
    TAROT LANDING SCENE – Design System
    ═══════════════════════════════════════════════════════════════════════════════ */
 
+/* ── Spacing scale (one source for page rhythm) ──────────────────────────────────
+   --space-section : gap between two major sections (mobile 24 / tablet 32 / desktop 44px).
+   --space-section-half : what each section contributes (its top OR bottom padding), so two neighbours add up to --space-section.
+   --space-block : gap between related blocks inside a section (heading to content, card to card). */
+:root {
+  --space-section: 24px;
+  --space-section-half: 12px;
+  --space-block: 12px;
+  --space-block-lg: 16px;
+}
+@media (min-width: 768px) {
+  :root { --space-section: 32px; --space-section-half: 16px; --space-block: 16px; --space-block-lg: 20px; }
+}
+@media (min-width: 1024px) {
+  :root { --space-section: 44px; --space-section-half: 22px; --space-block: 20px; --space-block-lg: 24px; }
+}
+
 /* ── CSS Custom Properties ───────────────────────────────────────────────────── */
 :root {
   --tarot-bg:#FCEAE1;
@@ -1349,8 +1366,13 @@ nav.navbar-gerua [role="menu"] a { border-color: var(--nav-menu-border) !importa
   text-transform: uppercase;
   color: var(--mb-primary);
 }
-.hl-section { padding: 3.5rem 0; }
-@media (min-width: 768px) { .hl-section { padding: 5rem 0; } }
+.hl-section { padding: var(--space-section-half) 0; }
+
+/* Space between the fixed navbar (--nav-h) and the first content of a page. Layout's <main> already adds 2rem, so it is taken off here. */
+:root { --nav-h: 72px; --page-top: 24px; }
+@media (min-width: 768px) { :root { --page-top: 28px; } }
+@media (min-width: 1024px) { :root { --page-top: 32px; } }
+.page-top { padding-top: calc(var(--nav-h) + var(--page-top) - 2rem); }
 
 /* Cards: ivory with a warm border and a soft shadow. */
 .hl-card {

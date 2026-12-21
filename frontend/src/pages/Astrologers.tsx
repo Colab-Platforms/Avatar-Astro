@@ -47,7 +47,7 @@ const Astrologers = () => {
   };
 
   return (
-    <section className="mx-auto w-full max-w-6xl px-4 pb-16 pt-24 sm:px-6 lg:pt-16" data-testid="astrologers-page">
+    <section className="mx-auto w-full max-w-6xl page-top px-4 pb-6 sm:px-6 md:pb-8" data-testid="astrologers-page">
       <header className="text-center">
         <h1 className="t-h1 text-[#54202e]">Consult Astrologers</h1>
         <span aria-hidden="true" className="mx-auto mt-3 block h-[3px] w-14 rounded-full bg-[#B96F58]" />

@@ -21,7 +21,7 @@ const NotFound = () => {
   }, []);
 
   return (
-    <div ref={pageRef} className="min-h-screen flex items-center justify-center">
+    <div ref={pageRef} className="min-h-[60vh] flex items-center justify-center">
       <div className="text-center px-4">
         <div className="not-found-symbol text-8xl md:text-9xl mb-6 text-glow">
 

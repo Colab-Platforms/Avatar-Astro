@@ -1,137 +1,12 @@
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, Users, MapPin, Play, ArrowRight } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { Search, MapPin, Play, ArrowRight } from 'lucide-react';
 import DevotionLayout from '@/components/DevotionLayout';
 import PartnershipModal from '@/components/PartnershipModal';
+import TempleCarousel from './TempleCarousel';
 import { liveTemples as staticTemples, streamCategories, type StreamCategory, type LiveTemple } from '@/data/liveStreams';
 import { useDarshanTemples } from '@/hooks/useDarshanTemples';
 import { useDarshanLiveEvents } from '@/hooks/useDarshanLiveEvents';
-
-// ── Temple card ────────────────────────────────────────────────────────────────
-const TempleCard = ({ temple, index }: { temple: LiveTemple; index: number }) => (
-  <motion.div
-    initial={{ opacity: 0, y: 30 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true }}
-    transition={{ delay: index * 0.07, duration: 0.45 }}
-    className="h-full"
-  >
-    <Link
-      to={`/avatar-live/darshan/${temple.slug}`}
-      className="group flex flex-col h-full"
-      style={{
-        background: 'rgba(84, 32, 46,0.25)', borderRadius: 20,
-        border: '1.5px solid rgba(84, 32, 46,0.13)',
-        boxShadow: '0 4px 20px rgba(84, 32, 46,0.2)',
-        overflow: 'hidden', textDecoration: 'none',
-        transition: 'transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease',
-      }}
-      onMouseEnter={e => {
-        const el = e.currentTarget as HTMLElement;
-        el.style.transform = 'translateY(-5px)';
-        el.style.boxShadow = '0 16px 48px rgba(120,60,20,0.13)';
-        el.style.borderColor = 'rgba(84, 32, 46,0.38)';
-      }}
-      onMouseLeave={e => {
-        const el = e.currentTarget as HTMLElement;
-        el.style.transform = 'translateY(0)';
-        el.style.boxShadow = '0 4px 20px rgba(120,60,20,0.07)';
-        el.style.borderColor = 'rgba(84, 32, 46,0.13)';
-      }}
-    >
-      {/* Thumbnail — 4:3 */}
-      <div style={{ position: 'relative', width: '100%', paddingBottom: '75%', background: temple.gradient, overflow: 'hidden', borderRadius: '18px 18px 0 0', flexShrink: 0 }}>
-        {temple.image && (
-          <img
-            src={`/images/temples/${temple.image}`}
-            alt={temple.name}
-            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center', transition: 'transform 0.6s ease' }}
-            className="group-hover:scale-[1.04]"
-            onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}
-          />
-        )}
-        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, #FFF8F3 0%, transparent 55%)' }} />
-
-        {/* Top tags: Live/Offline status + Category */}
-        <div style={{
-          position: 'absolute', top: 12, left: 12, right: 12,
-          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          gap: 8, flexWrap: 'wrap', pointerEvents: 'none',
-        }}>
-          <div style={{
-            background: temple.isLive ? '#C62828' : 'rgba(255, 248, 243, 0.94)',
-            color: temple.isLive ? '#FFF8F3' : '#45232a',
-            border: temple.isLive ? '1px solid rgba(255,255,255,0.22)' : '1px solid rgba(84, 32, 46,0.22)',
-            boxShadow: '0 2px 8px rgba(69, 35, 42,0.14)',
-            fontSize: 11, fontWeight: 700,
-            padding: '4px 10px', borderRadius: 99, letterSpacing: '0.12em',
-            display: 'inline-flex', alignItems: 'center', gap: 5,
-          }}>
-            <span style={{
-              width: 6, height: 6, borderRadius: '50%',
-              background: temple.isLive ? '#FFF8F3' : '#9C7B62',
-            }} />
-            {temple.isLive ? 'LIVE' : 'OFFLINE'}
-          </div>
-
-          <div style={{
-            background: 'rgba(255, 248, 243, 0.94)',
-            color: '#54202e',
-            border: '1px solid rgba(84, 32, 46,0.22)',
-            boxShadow: '0 2px 8px rgba(69, 35, 42,0.14)',
-            fontSize: 10, padding: '4px 10px', borderRadius: 99,
-            fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase',
-            maxWidth: '100%',
-          }}>
-            {temple.category}
-          </div>
-        </div>
-      </div>
-
-      {/* Card body */}
-      <div className="flex flex-col flex-1 p-4 sm:p-5">
-        <h3
-          className="font-display uppercase tracking-normal sm:tracking-wide leading-tight break-words"
-          style={{
-            fontSize: 'clamp(19px, 1.8vw + 10px, 24px)',
-            fontWeight: 700,
-            color: '#45232a',
-            marginBottom: 6,
-            overflowWrap: 'anywhere',
-          }}
-        >
-          {temple.name}
-        </h3>
-        <p style={{ fontSize: 15, color: '#54202e', fontWeight: 600, marginBottom: 7 }}>{temple.deity}</p>
-        <p style={{ fontSize: 15, color: '#6B4E3D', display: 'flex', alignItems: 'center', gap: 5, marginBottom: 14 }}>
-          <MapPin style={{ width: 13, height: 13, color: '#54202e', flexShrink: 0 }} />
-          <span>{temple.city}, {temple.state}</span>
-        </p>
-
-        <div style={{ marginTop: 'auto' }}>
-          <div style={{ height: 1, background: 'rgba(84, 32, 46,0.08)', marginBottom: 14 }} />
-
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
-            <p style={{ fontSize: 14, color: '#6B4E3D' }}>Darshan: <span style={{ color: '#45232a', fontWeight: 600 }}>{temple.darshanTimings.split('–')[0].trim()}</span></p>
-            <span style={{
-              display: 'inline-flex', alignItems: 'center', gap: 6,
-              background: temple.isLive ? 'linear-gradient(135deg, #54202e 0%, #54202e 100%)' : 'rgba(84, 32, 46,0.08)',
-              color: temple.isLive ? '#FCEAE1' : '#54202e',
-              fontSize: 13, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase',
-              padding: '9px 16px', borderRadius: 10, flexShrink: 0,
-              fontFamily: "'DM Sans', system-ui, sans-serif",
-              border: temple.isLive ? 'none' : '1px solid rgba(84, 32, 46,0.25)',
-            }}>
-              <Play style={{ width: 12, height: 12 }} />
-              {temple.isLive ? 'Watch Live' : 'Set Reminder'}
-            </span>
-          </div>
-        </div>
-      </div>
-    </Link>
-  </motion.div>
-);
 
 // ── Page ───────────────────────────────────────────────────────────────────────
 const DarshanPage = () => {
@@ -166,10 +41,10 @@ const DarshanPage = () => {
 
   return (
     <DevotionLayout>
-      <div className="relative z-10" style={{ paddingTop: 80 }}>
+      <div className="relative z-10 page-top">
 
         {/* ── HERO ──────────────────────────────────────────────────────── */}
-        <section className="text-center px-4 sm:px-8 lg:px-12 pt-8 pb-9 sm:pt-12 sm:pb-11">
+        <section className="text-center px-4 sm:px-8 lg:px-12 pt-2 pb-6 sm:pt-2 sm:pb-8">
           <div style={{ maxWidth: 820, margin: '0 auto' }}>
             <div className="flex items-center justify-center gap-2.5 sm:gap-3 mb-4 sm:mb-5">
               <div className="h-px w-8 sm:w-14" style={{ background: 'linear-gradient(to right, transparent, rgba(84, 32, 46,0.35))' }} />
@@ -235,7 +110,7 @@ const DarshanPage = () => {
         </div>
 
         {/* ── FEATURED LIVE ─────────────────────────────────────────────── */}
-        <section className="px-4 sm:px-8 lg:px-12 pt-7 pb-9 sm:pt-10 sm:pb-12">
+        <section className="px-4 sm:px-8 lg:px-12 pt-5 pb-7 sm:pt-6 sm:pb-9">
           <div style={{ maxWidth: 1280, margin: '0 auto' }}>
             <p style={{ fontSize: 14, fontWeight: 700, letterSpacing: '0.28em', color: '#54202e', textTransform: 'uppercase', marginBottom: 16 }}>
               🔴 Featured Live
@@ -313,7 +188,7 @@ const DarshanPage = () => {
         </section>
 
         {/* ── TEMPLE GRID ───────────────────────────────────────────────── */}
-        <section className="px-4 sm:px-8 lg:px-12 pb-12 sm:pb-16">
+        <section className="px-4 sm:px-8 lg:px-12 pb-8 sm:pb-11">
           <div style={{ maxWidth: 1280, margin: '0 auto' }}>
             <div className="flex flex-wrap items-baseline sm:items-center justify-between gap-2 mb-6">
               <h2 className="font-display font-bold tracking-wide uppercase" style={{ fontSize: 'clamp(24px, 4vw, 33px)', color: '#45232a' }}>
@@ -329,11 +204,7 @@ const DarshanPage = () => {
             </div>
 
             {filtered.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-                {filtered.map((temple, i) => (
-                  <TempleCard key={temple.id} temple={temple} index={i} />
-                ))}
-              </div>
+              <TempleCarousel temples={filtered} autoPlay={query.trim() === ''} />
             ) : (
               <div style={{ textAlign: 'center', paddingTop: 64, paddingBottom: 64 }}>
                 <p style={{ fontSize: 22, color: '#9C7B62', fontFamily: "'DM Sans', system-ui, sans-serif", letterSpacing: '0.1em' }}>No temples found</p>
@@ -344,7 +215,7 @@ const DarshanPage = () => {
         </section>
 
         {/* ── CTA ───────────────────────────────────────────────────────── */}
-        <section className="px-4 sm:px-8 lg:px-12 pb-12 sm:pb-16">
+        <section className="px-4 sm:px-8 lg:px-12 pb-8 sm:pb-11">
           <div style={{ maxWidth: 1280, margin: '0 auto' }}>
             <div
               className="px-5 py-8 sm:px-10 sm:py-9 flex flex-col items-center text-center gap-4"

@@ -35,7 +35,7 @@ export default function BecomeAstrologerPage() {
       : `View application (${STATUS_LABELS[application.status]})`;
 
   return (
-    <section className="mx-auto w-full max-w-5xl px-4 pb-16 pt-10 sm:px-6">
+    <section className="page-top mx-auto w-full max-w-5xl px-4 pb-6 sm:px-6 md:pb-8">
       <header className="rounded-2xl border border-[#54202e]/20 bg-[#FFF8F3] p-8 text-center sm:p-12">
         <h1 className="mt-4 font-home-serif text-4xl font-semibold text-[#54202e] sm:text-5xl">Become an Astrologer</h1>
         <p className="mx-auto mt-4 max-w-2xl text-lg text-[#805B58]">
@@ -68,7 +68,7 @@ export default function BecomeAstrologerPage() {
         ))}
       </div>
 
-      <section className="mt-12" aria-labelledby="how-it-works-h">
+      <section className="mt-[var(--space-section)]" aria-labelledby="how-it-works-h">
         <h2 id="how-it-works-h" className="font-home-serif text-2xl font-semibold text-[#54202e]">How onboarding works</h2>
         <ol className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((step, i) => (

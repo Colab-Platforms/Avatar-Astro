@@ -125,7 +125,7 @@ const PujaDetail = () => {
   if (isError && !isNotFoundError(error)) {
     return (
       <DevotionLayout>
-        <div className="min-h-screen pt-24 flex items-center justify-center">
+        <div className="page-top min-h-[60vh] flex items-center justify-center">
           <div className="text-center">
             <p className="font-display text-3xl tracking-wider text-muted-foreground mb-4">Could not load temple</p>
             <Link to="/puja" className="btn-outline-cosmic px-6 py-3 rounded-lg inline-flex items-center gap-2">
@@ -140,7 +140,7 @@ const PujaDetail = () => {
   if (!temple) {
     return (
       <DevotionLayout>
-        <div className="min-h-screen pt-24 flex items-center justify-center">
+        <div className="page-top min-h-[60vh] flex items-center justify-center">
           <div className="text-center">
             <p className="font-display text-3xl tracking-wider text-muted-foreground mb-4">Temple not found</p>
             <Link to="/puja" className="btn-outline-cosmic px-6 py-3 rounded-lg inline-flex items-center gap-2">
@@ -162,13 +162,13 @@ const PujaDetail = () => {
 
   return (
     <DevotionLayout>
-    <div className="pt-24 pb-24 lg:pb-16 relative z-10">
+    <div className="page-top pb-6 relative z-10">
       <div className="container mx-auto px-6 lg:px-16">
 
         {/* ══════════════════════════════════════════════════════
             HERO — two column
         ══════════════════════════════════════════════════════ */}
-        <div className="flex flex-col lg:flex-row gap-10 lg:gap-16 mb-24">
+        <div className="flex flex-col lg:flex-row gap-6 lg:gap-12 mb-[var(--space-section)]">
 
           {/* LEFT — Image Carousel */}
           <div className="lg:w-[58%]">
@@ -265,8 +265,8 @@ const PujaDetail = () => {
         {/* ══════════════════════════════════════════════════════
             HOW IT WORKS
         ══════════════════════════════════════════════════════ */}
-        <section className="mb-24">
-          <h2 className="font-display tracking-widest uppercase text-center mb-14"
+        <section className="mb-[var(--space-section)]">
+          <h2 className="font-display tracking-widest uppercase text-center mb-8"
               style={{ fontSize: 36 }}>
             <span className="text-foreground">How It </span>
             <span className="text-primary">Works</span>
@@ -298,7 +298,7 @@ const PujaDetail = () => {
         {/* ══════════════════════════════════════════════════════
             AVAILABLE PUJAS
         ══════════════════════════════════════════════════════ */}
-        <section className="mb-24" ref={pujaRef}>
+        <section className="mb-[var(--space-section)]" ref={pujaRef}>
           <h2 className="font-display tracking-widest uppercase mb-4" style={{ fontSize: 36 }}>
             <span className="text-foreground">Available </span>
             <span className="text-primary">Pujas</span>
@@ -367,7 +367,7 @@ const PujaDetail = () => {
         {/* ══════════════════════════════════════════════════════
             BOOKING SUMMARY CARD
         ══════════════════════════════════════════════════════ */}
-        <section className="mb-16">
+        <section className="mb-8">
           <div className="glass-card rounded-2xl p-8 md:p-10 max-w-2xl mx-auto border border-primary/20 shadow-[0_0_60px_rgba(84,32,46,0.08)]">
 
             <div className="flex items-center gap-3 mb-8">

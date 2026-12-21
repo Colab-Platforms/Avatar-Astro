@@ -51,6 +51,11 @@ export async function listApplications(filters: ApplicationListFilters) {
       { displayName: { contains: filters.search, mode: "insensitive" } },
       { email: { contains: filters.search, mode: "insensitive" } },
       { phone: { contains: filters.search, mode: "insensitive" } },
+      // The public profile's name can be edited by the astrologer after approval and drift
+      // from the frozen application record — match it (and the slug) so admins can find
+      // someone by the name visitors actually see on the site.
+      { profile: { is: { displayName: { contains: filters.search, mode: "insensitive" } } } },
+      { profile: { is: { slug: { contains: filters.search, mode: "insensitive" } } } },
     ];
   }
 
@@ -60,7 +65,11 @@ export async function listApplications(filters: ApplicationListFilters) {
       orderBy: { createdAt: "desc" },
       skip: (filters.page - 1) * filters.pageSize,
       take: filters.pageSize,
-      include: { specialties: { include: { specialty: true } }, documents: { where: { isCurrent: true } } },
+      include: {
+        specialties: { include: { specialty: true } },
+        documents: { where: { isCurrent: true } },
+        profile: { select: { displayName: true, slug: true, isPublished: true, isDemo: true, suspendedAt: true } },
+      },
     }),
     prisma.astrologerApplication.count({ where }),
   ]);
@@ -83,6 +92,16 @@ export async function listApplications(filters: ApplicationListFilters) {
       submittedAt: a.submittedAt,
       documentsPending: a.documents.filter((d) => d.verificationStatus === "PENDING" || d.verificationStatus === "UNDER_REVIEW").length,
       documentsVerified: a.documents.filter((d) => d.verificationStatus === "VERIFIED").length,
+      // Null until the application is approved and a public profile exists.
+      profile: a.profile
+        ? {
+            displayName: a.profile.displayName,
+            slug: a.profile.slug,
+            isPublished: a.profile.isPublished,
+            isDemo: a.profile.isDemo,
+            isSuspended: a.profile.suspendedAt !== null,
+          }
+        : null,
     })),
     total,
     page: filters.page,

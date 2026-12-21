@@ -30,6 +30,26 @@ async function defaultSend(msg: Parameters<SendInquiryMail>[0]): Promise<void> {
   console.log(`[inquiry] accepted by mail provider, id=${data?.id}`);
 }
 
+// Separate from the per-IP limiter above: this caps how many thank-you auto-replies one
+// email address can receive per hour, regardless of submitter IP. Without it, the contact
+// form becomes a vector for mail-bombing a third party — an attacker repeatedly submits the
+// form with someone else's address in the "email" field just to trigger our reply to them.
+const THANK_YOU_WINDOW_MS = 60 * 60 * 1000;
+const THANK_YOU_MAX = 3;
+const thankYouCounts = new Map<string, { count: number; resetAt: number }>();
+
+function canSendThankYou(email: string): boolean {
+  const key = email.trim().toLowerCase();
+  const now = Date.now();
+  const entry = thankYouCounts.get(key);
+  if (!entry || entry.resetAt <= now) {
+    thankYouCounts.set(key, { count: 1, resetAt: now + THANK_YOU_WINDOW_MS });
+    return true;
+  }
+  entry.count += 1;
+  return entry.count <= THANK_YOU_MAX;
+}
+
 export function createInquiryRouter(send: SendInquiryMail = defaultSend, save = saveContact): Router {
   const router = Router();
   const json = express.json({ limit: "20kb" });
@@ -58,6 +78,19 @@ export function createInquiryRouter(send: SendInquiryMail = defaultSend, save = 
         } catch {
           console.error("[contact] Support notification failed");
         }
+      }
+      // Best-effort auto-reply to the submitter. Never blocks or fails the response —
+      // the message is already saved and the team already notified above.
+      if (canSendThankYou(parsed.value.email)) {
+        try {
+          const { renderContactThankYouEmail } = await import("../utils/mailer.js");
+          const thankYou = renderContactThankYouEmail(parsed.value.name);
+          await send({ to: parsed.value.email, replyTo: to || parsed.value.email, ...thankYou });
+        } catch {
+          console.error("[contact] Thank-you email failed");
+        }
+      } else {
+        console.warn(`[contact] Skipped thank-you email — per-address limit reached`);
       }
       return res.json({ success: true, message: "Message received successfully" });
     }

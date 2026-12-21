@@ -385,7 +385,7 @@ const DarshanDetail = () => {
 
   return (
     <DevotionLayout>
-      <div style={{ paddingTop: 80 }}>
+      <div className="page-top">
 
         {/* ── BREADCRUMB ──────────────────────────────────────────────── */}
         <div style={{ maxWidth: 1280, margin: '0 auto', padding: '24px 48px 0' }}>

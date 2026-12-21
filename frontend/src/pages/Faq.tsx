@@ -11,7 +11,7 @@ const Faq = () => {
   }, []);
 
   return (
-    <div className="relative z-10 min-h-screen bg-home-ivory pt-24">
+    <div className="relative z-10 page-top min-h-[70vh] bg-home-ivory">
       <FaqSection />
     </div>
   );

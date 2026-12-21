@@ -11,14 +11,14 @@ const AstrologyToolsSection = () => {
   const { isPathDisabled } = useFeatureFlags();
   const visibleTools = tools.filter((t) => t.path !== MUHURAT_FEATURE.path && !isPathDisabled(t.path));
   return (
-  <section id="astrology-tools" tabIndex={-1} className="relative w-full scroll-mt-20 py-10 outline-none md:py-14" aria-labelledby="home-tools-h">
+  <section id="astrology-tools" tabIndex={-1} className="relative w-full scroll-mt-20 py-3 outline-none md:py-4 lg:py-[22px]" aria-labelledby="home-tools-h">
     <div className="relative z-10 mx-auto w-full max-w-[1600px] px-4 sm:px-5 md:px-6 lg:px-8">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.4 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
-        className="mb-8 text-center md:mb-10"
+        className="mb-5 text-center md:mb-6"
       >
         <h2
           id="home-tools-h"

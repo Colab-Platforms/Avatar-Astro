@@ -104,12 +104,16 @@ test("honeypot: filled hidden field is accepted silently but never emailed", asy
   assert.equal(sent.length, 0);
 });
 
-test("contact: requires subject and message; valid message is delivered", async () => {
-  assert.equal((await post("/api/contact/send", { name: "Ravi", email: "r@x.example", subject: "", message: "short" })).status, 400);
-  const r = await post("/api/contact/send", { name: "Ravi", email: "r@x.example", subject: "Question", message: "How do I book a puja?" });
+test("contact: requires subject and message; valid message is delivered, with a thank-you to the submitter", async () => {
+  assert.equal((await post("/api/contact/send", { name: "Ravi", email: "ravi@x.example", subject: "", message: "short" })).status, 400);
+  const r = await post("/api/contact/send", { name: "Ravi", email: "ravi@x.example", subject: "Question", message: "How do I book a puja?" });
   assert.equal(r.status, 200);
-  assert.equal(sent.length, 1);
+  assert.equal(sent.length, 2);
+  assert.equal(sent[0].to, "support@example.test");
   assert.match(sent[0].subject, /Question/);
+  assert.equal(sent[1].to, "ravi@x.example");
+  assert.match(sent[1].subject, /received your message/i);
+  assert.match(sent[1].html, /Thanks for reaching out, Ravi/);
 });
 
 test("rate limit: more than 5 submissions per minute from one IP -> 429", async () => {
@@ -180,4 +184,16 @@ test("contact: persistence failure returns 503 without notifying support", async
   failSave = true;
   assert.equal((await post("/api/contact/send", contact)).status, 503);
   assert.equal(sent.length, 0);
+});
+
+test("contact: thank-you auto-reply is capped per email address so the form can't be used to mail-bomb a third party", async () => {
+  const email = "capped@x.example";
+  for (let i = 0; i < 4; i++) {
+    const r = await post("/api/contact/send", { ...contact, email, subject: `Msg ${i}` });
+    assert.equal(r.status, 200);
+  }
+  const toSubmitter = sent.filter((m) => m.to === email);
+  const toSupport = sent.filter((m) => m.to === "support@example.test");
+  assert.equal(toSupport.length, 4, "support is still notified for every submission");
+  assert.equal(toSubmitter.length, 3, "only 3 thank-you replies go out per address per hour");
 });

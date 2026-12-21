@@ -3,7 +3,7 @@ import LiveDarshanCard from "./LiveDarshanCard";
 import AIGuruCard from "./AIGuruCard";
 
 const FeatureShowcase = () => (
-  <section className="relative w-full scroll-mt-16 py-6 md:py-8" aria-label="Featured experiences">
+  <section className="relative w-full scroll-mt-16 py-3 md:py-4 lg:py-[22px]" aria-label="Featured experiences">
     <div className="relative z-10 mx-auto flex w-full max-w-[1520px] flex-col gap-4 px-4 sm:px-6 lg:px-8">
       <FeaturedCarousel />
 

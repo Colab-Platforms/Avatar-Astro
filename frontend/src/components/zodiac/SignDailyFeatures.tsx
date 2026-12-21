@@ -72,7 +72,7 @@ const SelectedCard = ({ card, sign }: { card: TarotCard; sign: ZodiacSign }) => 
   const shadow = tarotCardShadow(t, card);
   return (
     <motion.div data-testid="card-reveal" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }} transition={{ duration: 0.3 }}
-      className="mx-auto mt-8 grid max-w-2xl gap-5 rounded-2xl border-2 border-[#54202e]/35 bg-[#FFF8F3] p-5 shadow-lg sm:grid-cols-[150px_1fr] md:p-6">
+      className="mx-auto mt-[var(--space-section)] grid max-w-2xl gap-5 rounded-2xl border-2 border-[#54202e]/35 bg-[#FFF8F3] p-5 shadow-lg sm:grid-cols-[150px_1fr] md:p-6">
       <div className="relative mx-auto aspect-[2/3] w-[130px] overflow-hidden rounded-xl border-2 border-[#B96F58] bg-[#2A0F04] shadow-md sm:w-full">
         <TarotArt card={card} />
         <span className="absolute left-0 right-0 top-0 bg-gradient-to-b from-[rgba(18,6,2,.88)] to-transparent px-1 pb-3 pt-1.5 text-center text-xs font-bold tracking-[0.14em] text-[#FCEAE1]">{card.number}</span>
@@ -168,7 +168,7 @@ const Reading = ({ data, sign }: { data: DailyHoroscope; sign: ZodiacSign }) => 
   const luckyColour = s.lucky?.color?.trim();
   const luckyNumber = s.lucky?.number?.trim();
   return (
-    <section aria-label={t("horoscope.daily.readingFor", { sign: z.sign(sign.name) })} className="mt-6" data-testid="daily-reading">
+    <section aria-label={t("horoscope.daily.readingFor", { sign: z.sign(sign.name) })} className="mt-[var(--space-block-lg)]" data-testid="daily-reading">
       <div className="mb-4 rounded-xl bg-[#54202e] p-5 text-[#FCEAE1] md:p-6" data-testid="section-overview">
         <h4 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#D9A38F]"><Sun className="h-4 w-4" aria-hidden /> {t("horoscope.daily.overview")}</h4>
         <p className="mt-2 text-lg leading-relaxed md:text-xl">{s.overview}</p>
@@ -244,7 +244,7 @@ export const HoroscopeContent = ({ sign, load, retry, onRead }: { sign: ZodiacSi
   const readRef = useSeenOnce(load.state === "ready" && tab === "daily", onRead);
 
   return (
-    <section aria-labelledby="today-title-h" className="mt-8" data-testid="horoscope-section">
+    <section aria-labelledby="today-title-h" className="mt-[var(--space-section)]" data-testid="horoscope-section">
       <HoroscopeTabs tab={tab} onChange={setTab} />
 
       <div id="horoscope-tabpanel" role="tabpanel" aria-labelledby={`horoscope-tab-${tab}`}>
@@ -254,7 +254,7 @@ export const HoroscopeContent = ({ sign, load, retry, onRead }: { sign: ZodiacSi
         {/* Daily: kept mounted while hidden, so the loaded reading is still there when you come back. */}
         <div hidden={tab !== "daily"} data-testid="daily-tab-content">
           {blocked && (
-            <div role="alert" className="mx-auto mt-6 max-w-xl rounded-2xl border border-[#54202e]/30 bg-[#FFF8F3] p-5 text-center" data-testid={load.state === "unavailable" ? "reading-unavailable" : "reading-error"}>
+            <div role="alert" className="mx-auto mt-[var(--space-block-lg)] max-w-xl rounded-2xl border border-[#54202e]/30 bg-[#FFF8F3] p-5 text-center" data-testid={load.state === "unavailable" ? "reading-unavailable" : "reading-error"}>
               <p className="font-semibold text-[#54202e]">{load.state === "unavailable" ? t("horoscope.daily.unavailableTitle", { sign: z.sign(sign.name) }) : t("horoscope.daily.errorTitle")}</p>
               <p className="mt-1 text-sm text-[#805B58]">{load.state === "unavailable" ? t("horoscope.daily.unavailableBody") : load.message}</p>
               <button type="button" onClick={retry} className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#54202e] px-4 py-2 text-sm font-semibold text-[#FCEAE1] hover:bg-[#722E40]">
@@ -264,7 +264,7 @@ export const HoroscopeContent = ({ sign, load, retry, onRead }: { sign: ZodiacSi
           )}
 
           {load.state === "loading" && (
-            <div className="mt-6 space-y-3" role="status" aria-label={t("horoscope.daily.loading")} data-testid="reading-loading">
+            <div className="mt-[var(--space-block-lg)] space-y-3" role="status" aria-label={t("horoscope.daily.loading")} data-testid="reading-loading">
               <div className="h-24 animate-pulse rounded-2xl bg-[#54202e]/15" /><div className="h-4 w-2/3 animate-pulse rounded bg-[#54202e]/10" /><div className="h-4 w-1/2 animate-pulse rounded bg-[#54202e]/10" />
             </div>
           )}
@@ -272,7 +272,7 @@ export const HoroscopeContent = ({ sign, load, retry, onRead }: { sign: ZodiacSi
           {load.state === "ready" && (
             <div ref={readRef}>
               <Reading data={load.data} sign={sign} />
-              <p className="mx-auto mt-8 max-w-2xl rounded-xl border border-[#B96F58]/50 bg-[#FFF4EC] p-4 text-center text-sm leading-relaxed text-[#45232a]" data-testid="system-note">
+              <p className="mx-auto mt-[var(--space-section)] max-w-2xl rounded-xl border border-[#B96F58]/50 bg-[#FFF4EC] p-4 text-center text-sm leading-relaxed text-[#45232a]" data-testid="system-note">
                 <Trans i18nKey="horoscope.daily.systemNote" values={{ sign: z.withVedic(sign.name) }} components={{ b: <strong />, i: <em />, l: <Link to="/birth-chart" className="font-semibold text-[#54202e] underline" /> }} />
               </p>
             </div>
