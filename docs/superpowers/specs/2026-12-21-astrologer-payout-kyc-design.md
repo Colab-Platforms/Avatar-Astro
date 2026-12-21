@@ -111,7 +111,8 @@ model AstrologerPayoutAccount {
   panEnc                String  @map("pan_enc")
   panLast4              String  @map("pan_last4")             // last 4 chars of PAN for masked display
   nameOnPan             String  @map("name_on_pan")
-  gstin                 String?
+  gstinEnc              String?   // encrypted like the PAN: a GSTIN contains the PAN (chars 3–12)
+  gstinLast4            String?   // astrologer sees only XXXXXX + last 4
 
   panCardPublicId       String  @map("pan_card_public_id")      // private Cloudinary (authenticated)
   panCardResourceType   String  @map("pan_card_resource_type")

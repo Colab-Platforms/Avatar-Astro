@@ -26,6 +26,9 @@ const HOLDER_RE = /^[\p{L}\p{M}\s.'-]+$/u;
 
 export const digitsOnly = (v: string) => v.trim().replace(/[\s-]/g, "");
 export const upper = (v: string) => v.trim().toUpperCase();
+/** For IFSC / PAN / GSTIN inputs: drops all spaces and upper-cases before capping the length,
+ * so a pasted " sbin0001234" is kept whole instead of being cut off by the field's limit. */
+export const normaliseCode = (v: string, max: number) => v.replace(/\s/g, "").toUpperCase().slice(0, max);
 
 /** Returns the first problem as a message, or null when the form is acceptable. */
 export function validatePayoutForm(v: PayoutFormValues): string | null {

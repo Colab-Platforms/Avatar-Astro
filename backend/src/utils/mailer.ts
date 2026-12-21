@@ -254,27 +254,18 @@ const ASTROLOGER_STATUS_COPY: Record<
  * operational nice-to-have, never something that should block the request that
  * triggered it.
  */
-export async function sendAstrologerAdminAlertEmail(subject: string, heading: string, message: string, applicationId: string, path?: string): Promise<void> {
-  const to = process.env.SUPPORT_EMAIL;
-  if (!resend || !FROM_EMAIL || !to) {
-    console.warn(`[mailer] Skipping astrologer admin alert ("${subject}") — SUPPORT_EMAIL or mailer not configured.`);
-    return;
-  }
-  const reviewUrl = `${process.env.FRONTEND_URL || "http://localhost:3000"}${path ?? `/admin/astrologers/applications/${applicationId}`}`;
-  try {
-    const { data, error } = await resend.emails.send({
-      from: `${APP_NAME} <${FROM_EMAIL}>`,
-      to,
-      subject,
-      html: `
+/** Pure template for admin alerts. Heading and message are HTML-escaped: they carry
+ * astrologer-controlled text (display names, file names). */
+export function renderAstrologerAdminAlertEmail(heading: string, message: string, reviewUrl: string): string {
+  return `
             <div style="font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #f8fafc; padding: 40px 20px;">
             <div style="background-color: #ffffff; border-radius: 24px; padding: 40px; box-shadow: 0 4px 24px rgba(0,0,0,0.06); border: 1px solid #e2e8f0;">
         <div style="text-align: center; margin-bottom: 32px;">
             <h1 style="color: #0f172a; font-size: 28px; font-weight: 800; margin: 0; letter-spacing: -0.5px;">${APP_NAME} Admin</h1>
         </div>
 
-        <h2 style="color: #0f172a; font-size: 22px; font-weight: 700; margin-top: 0; margin-bottom: 12px; line-height: 1.3;">${heading}</h2>
-        <p style="color: #64748b; font-size: 15px; line-height: 1.7; margin-top: 0; margin-bottom: 28px;">${message}</p>
+        <h2 style="color: #0f172a; font-size: 22px; font-weight: 700; margin-top: 0; margin-bottom: 12px; line-height: 1.3;">${escapeHtml(heading)}</h2>
+        <p style="color: #64748b; font-size: 15px; line-height: 1.7; margin-top: 0; margin-bottom: 28px;">${escapeHtml(message)}</p>
 
         <a href="${reviewUrl}" style="display: block; text-align: center; background: linear-gradient(135deg, #4f46e5, #6366f1); color: white; text-decoration: none; padding: 16px 32px; border-radius: 14px; font-weight: 700; font-size: 16px; margin-bottom: 24px;">
             Open in admin panel →
@@ -287,7 +278,22 @@ export async function sendAstrologerAdminAlertEmail(subject: string, heading: st
         </p>
          </div>
         </div>
-            `,
+            `;
+}
+
+export async function sendAstrologerAdminAlertEmail(subject: string, heading: string, message: string, applicationId: string, path?: string): Promise<void> {
+  const to = process.env.SUPPORT_EMAIL;
+  if (!resend || !FROM_EMAIL || !to) {
+    console.warn(`[mailer] Skipping astrologer admin alert ("${subject}") — SUPPORT_EMAIL or mailer not configured.`);
+    return;
+  }
+  const reviewUrl = `${process.env.FRONTEND_URL || "http://localhost:3000"}${path ?? `/admin/astrologers/applications/${applicationId}`}`;
+  try {
+    const { data, error } = await resend.emails.send({
+      from: `${APP_NAME} <${FROM_EMAIL}>`,
+      to,
+      subject,
+      html: renderAstrologerAdminAlertEmail(heading, message, reviewUrl),
     });
     if (error) {
       console.error(`[Resend Error] Failed to send astrologer admin alert to ${to}:`, error);

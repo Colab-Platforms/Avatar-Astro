@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 process.env.DOTENV_CONFIG_PATH = "__status_email_test_no_such_env_file__";
 process.env.FRONTEND_URL = "https://app.example";
 delete process.env.RESEND_API_KEY;
-const { renderAstrologerStatusEmail } = await import("../../../utils/mailer.js");
+const { renderAstrologerStatusEmail, renderAstrologerAdminAlertEmail } = await import("../../../utils/mailer.js");
 const { escapeHtml } = await import("../../../utils/inquiry.js");
 /** Body copy is HTML-escaped (apostrophes become &#39;), so compare against the escaped text. */
 const has = (html: string, text: string) => html.includes(escapeHtml(text));
@@ -44,4 +44,15 @@ test("REINSTATED mentions payout verification only when payout is not verified",
 
 test("statuses without a button render none", () => {
   assert.ok(!renderAstrologerStatusEmail("UNDER_REVIEW").html.includes("<a href"));
+});
+
+test("admin alert escapes astrologer-controlled text such as the display name", () => {
+  const html = renderAstrologerAdminAlertEmail(
+    "Payout details awaiting review",
+    `<a href="https://evil.example">Click</a> has submitted payout details for manual verification.`,
+    "https://app.example/admin/astrologers/payouts/p1",
+  );
+  assert.ok(!html.includes('<a href="https://evil.example">'));
+  assert.ok(has(html, `<a href="https://evil.example">Click</a>`));
+  assert.ok(html.includes('href="https://app.example/admin/astrologers/payouts/p1"'));
 });

@@ -2,7 +2,7 @@ import prisma from "@root/prisma.js";
 import type { Prisma, AstrologerPayoutAccount } from "@prisma/client";
 import { ApiError } from "@/utils/ApiError.js";
 import STATUS_CODES from "@/utils/statusCodes.js";
-import { encryptField, decryptField } from "@/utils/fieldCrypto.js";
+import { encryptField, decryptField, isFieldCryptoConfigured } from "@/utils/fieldCrypto.js";
 import { getSignedDocumentUrl } from "@/config/cloudinary.js";
 import { maskTail, type PayoutInput } from "./payout.validation.js";
 import { canPublish, derivePayoutState, planSubmission, type PayoutState, type PayoutStatus, type SubmissionKind } from "./payout.state.js";
@@ -44,7 +44,7 @@ function toMasked(r: AstrologerPayoutAccount) {
     branchName: r.branchName,
     panMasked: maskTail(r.panLast4),
     nameOnPan: r.nameOnPan,
-    gstin: r.gstin,
+    gstinMasked: r.gstinLast4 ? maskTail(r.gstinLast4) : null,
     bankProofType: r.bankProofType,
     panCardFileName: r.panCardFileName,
     bankProofFileName: r.bankProofFileName,
@@ -86,7 +86,8 @@ export async function submitPayout(
     panEnc: encryptField(input.pan),
     panLast4: input.pan.slice(-4),
     nameOnPan: input.nameOnPan,
-    gstin: input.gstin,
+    gstinEnc: input.gstin ? encryptField(input.gstin) : null,
+    gstinLast4: input.gstin ? input.gstin.slice(-4) : null,
     panCardPublicId: files.panCard.publicId,
     panCardResourceType: files.panCard.resourceType,
     panCardFileName: files.panCard.fileName.slice(0, 200),
@@ -161,6 +162,22 @@ export async function listPayoutsForAdmin(filters: { status?: "PENDING" | "VERIF
   return { items, total };
 }
 
+const PAYOUT_UNAVAILABLE = "Payout details are temporarily unavailable. Please try again later.";
+
+/** Decrypts for admin review; a missing or wrong key is a 503 with a clear server log, never a generic 500. */
+function decryptForAdmin(stored: string): string {
+  if (!isFieldCryptoConfigured()) {
+    console.error("[payout] PAYOUT_ENCRYPTION_KEY missing or invalid — cannot decrypt payout details");
+    throw new ApiError(PAYOUT_UNAVAILABLE, STATUS_CODES.SERVICE_UNAVAILABLE);
+  }
+  try {
+    return decryptField(stored);
+  } catch {
+    console.error("[payout] payout details could not be decrypted — PAYOUT_ENCRYPTION_KEY does not match the stored data");
+    throw new ApiError(PAYOUT_UNAVAILABLE, STATUS_CODES.SERVICE_UNAVAILABLE);
+  }
+}
+
 export async function getPayoutForAdmin(id: string, opts: { signUrl?: (publicId: string, resourceType: "image" | "raw") => string } = {}) {
   const sign = opts.signUrl ?? getSignedDocumentUrl;
   const row = await prisma.astrologerPayoutAccount.findUnique({ where: { id }, include: { profile: { select: PROFILE_SELECT } } });
@@ -176,14 +193,14 @@ export async function getPayoutForAdmin(id: string, opts: { signUrl?: (publicId:
     isCurrent: row.isCurrent,
     isChange: await isChangeRow(row),
     accountHolderName: row.accountHolderName,
-    accountNumber: decryptField(row.accountNumberEnc),
+    accountNumber: decryptForAdmin(row.accountNumberEnc),
     ifsc: row.ifsc,
     accountType: row.accountType,
     bankName: row.bankName,
     branchName: row.branchName,
-    pan: decryptField(row.panEnc),
+    pan: decryptForAdmin(row.panEnc),
     nameOnPan: row.nameOnPan,
-    gstin: row.gstin,
+    gstin: row.gstinEnc ? decryptForAdmin(row.gstinEnc) : null,
     bankProofType: row.bankProofType,
     panCardFileName: row.panCardFileName,
     bankProofFileName: row.bankProofFileName,

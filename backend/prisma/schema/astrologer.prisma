@@ -425,7 +425,7 @@ enum AstrologerBankProofType {
 ///     ON astrologer_payout_accounts(astrologer_profile_id) WHERE is_current = true;
 /// A change requested after verification is inserted isCurrent:false and only becomes current
 /// when verified, so a rejected change never leaves the astrologer without a verified account.
-/// accountNumberEnc / panEnc are AES-256-GCM (utils/fieldCrypto.ts) — never store plain values.
+/// accountNumberEnc / panEnc / gstinEnc are AES-256-GCM (utils/fieldCrypto.ts) — never store plain values.
 model AstrologerPayoutAccount {
   id                  String                 @id @default(cuid())
   astrologerProfileId String                 @map("astrologer_profile_id")
@@ -442,7 +442,9 @@ model AstrologerPayoutAccount {
   panEnc             String                    @map("pan_enc")
   panLast4           String                    @map("pan_last4")
   nameOnPan          String                    @map("name_on_pan")
-  gstin              String?
+  /// GSTIN contains the PAN (characters 3–12), so it is encrypted like the PAN.
+  gstinEnc           String?                   @map("gstin_enc")
+  gstinLast4         String?                   @map("gstin_last4")
 
   // Private Cloudinary (type: authenticated) — admin views only via short-lived signed URLs.
   panCardPublicId       String                  @map("pan_card_public_id")

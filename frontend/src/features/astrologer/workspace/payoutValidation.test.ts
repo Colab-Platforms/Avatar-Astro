@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validatePayoutForm, type PayoutFormValues } from "./payoutValidation";
+import { normaliseCode, validatePayoutForm, type PayoutFormValues } from "./payoutValidation";
 
 const valid = (over: Partial<PayoutFormValues> = {}): PayoutFormValues => ({
   accountHolderName: "Asha Rao",
@@ -48,5 +48,15 @@ describe("validatePayoutForm", () => {
 
   it("requires the declaration", () => {
     expect(validatePayoutForm(valid({ declarationAccepted: false }))).toMatch(/declaration/);
+  });
+});
+
+describe("normaliseCode", () => {
+  it("keeps a pasted code with surrounding spaces whole, upper-cased", () => {
+    expect(normaliseCode(" sbin0001234 ", 11)).toBe("SBIN0001234");
+  });
+
+  it("drops inner spaces and caps at the field length", () => {
+    expect(normaliseCode("abcde 1234f99", 10)).toBe("ABCDE1234F");
   });
 });

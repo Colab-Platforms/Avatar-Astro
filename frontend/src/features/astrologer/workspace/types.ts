@@ -37,7 +37,8 @@ export interface MaskedPayout {
   branchName: string | null;
   panMasked: string;
   nameOnPan: string;
-  gstin: string | null;
+  /** Last 4 characters only — a GSTIN contains the PAN. */
+  gstinMasked: string | null;
   bankProofType: "CANCELLED_CHEQUE" | "PASSBOOK" | "BANK_STATEMENT";
   panCardFileName: string;
   bankProofFileName: string;

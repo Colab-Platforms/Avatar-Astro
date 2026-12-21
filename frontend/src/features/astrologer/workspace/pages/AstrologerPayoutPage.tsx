@@ -2,7 +2,7 @@ import { useState } from "react";
 import { AlertTriangle, CheckCircle2, Clock, Loader2 } from "lucide-react";
 import { btn, card, ErrorBox, field, ghost, labelCls, Loading, PageHeader } from "@/features/dashboard/library/ui";
 import { useOwnPayout, useSubmitPayout } from "../hooks/useAstrologerWorkspace";
-import { digitsOnly, upper, validatePayoutForm, type AccountType, type BankProofType, type PayoutFormValues } from "../payoutValidation";
+import { digitsOnly, normaliseCode, upper, validatePayoutForm, type AccountType, type BankProofType, type PayoutFormValues } from "../payoutValidation";
 import type { MaskedPayout, OwnPayout } from "../types";
 
 const ACCEPT = "application/pdf,image/jpeg,image/png";
@@ -105,7 +105,7 @@ function PayoutSummaryCard({ payout }: { payout: MaskedPayout }) {
     ["Bank", [payout.bankName, payout.branchName].filter(Boolean).join(", ")],
     ["PAN", payout.panMasked],
     ["Name on PAN", payout.nameOnPan],
-    ["GSTIN", payout.gstin ?? "—"],
+    ["GSTIN", payout.gstinMasked ?? "—"],
     ["Bank proof", `${PROOF_LABEL[payout.bankProofType]} (${payout.bankProofFileName})`],
     ["PAN card", payout.panCardFileName],
   ];
@@ -139,7 +139,8 @@ function emptyValues(prefill?: MaskedPayout | null): PayoutFormValues {
     branchName: prefill?.branchName ?? "",
     pan: "",
     nameOnPan: prefill?.nameOnPan ?? "",
-    gstin: prefill?.gstin ?? "",
+    // Never prefilled: the GSTIN contains the PAN, which the server does not send back.
+    gstin: "",
     bankProofType: prefill?.bankProofType ?? "CANCELLED_CHEQUE",
     declarationAccepted: false,
   };
@@ -157,6 +158,11 @@ function PayoutForm({ prefill, onDone, onCancel }: { prefill?: MaskedPayout | nu
     value: v[k] as string,
     maxLength: max,
     onChange: (e: React.ChangeEvent<HTMLInputElement>) => set(k)(e.target.value as never),
+  });
+  // Codes are normalised on change rather than limited by maxLength, so pasted values keep every character.
+  const code = (k: "ifsc" | "pan" | "gstin", max: number) => ({
+    value: v[k],
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => set(k)(normaliseCode(e.target.value, max)),
   });
 
   function pickFile(setter: (f: File | null) => void) {
@@ -218,7 +224,7 @@ function PayoutForm({ prefill, onDone, onCancel }: { prefill?: MaskedPayout | nu
             <input className={field} inputMode="numeric" autoComplete="off" onPaste={(e) => e.preventDefault()} {...text("accountNumberConfirm", 24)} />
           </Field>
           <Field label="IFSC code" hint="11 characters, e.g. SBIN0001234">
-            <input className={`${field} uppercase`} autoComplete="off" {...text("ifsc", 11)} />
+            <input className={`${field} uppercase`} autoComplete="off" {...code("ifsc", 11)} />
           </Field>
           <Field label="Account type">
             <select className={field} value={v.accountType} onChange={(e) => set("accountType")(e.target.value as AccountType)}>
@@ -238,13 +244,13 @@ function PayoutForm({ prefill, onDone, onCancel }: { prefill?: MaskedPayout | nu
         <legend className="font-home-serif text-base font-semibold text-[#45232A]">Tax details</legend>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="PAN" hint="10 characters, e.g. ABCDE1234F">
-            <input className={`${field} uppercase`} autoComplete="off" {...text("pan", 10)} />
+            <input className={`${field} uppercase`} autoComplete="off" {...code("pan", 10)} />
           </Field>
           <Field label="Name as on PAN card">
             <input className={field} {...text("nameOnPan", 100)} />
           </Field>
           <Field label="GSTIN (optional)" hint="Only if you are GST-registered">
-            <input className={`${field} uppercase`} autoComplete="off" {...text("gstin", 15)} />
+            <input className={`${field} uppercase`} autoComplete="off" {...code("gstin", 15)} />
           </Field>
         </div>
       </fieldset>
