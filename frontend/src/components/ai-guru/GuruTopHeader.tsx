@@ -1,7 +1,7 @@
 import { Menu } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import LotusOm from "./LotusOm";
+import DivyaMargdarshakLogo from "./DivyaMargdarshakLogo";
 import LanguageSelector from "@/components/LanguageSelector";
 import { getFallback, hasPreviousAppEntry } from "@/components/backNavigation";
 import { BACK_PILL_CLASS, BackArrow } from "@/components/BackPill";
@@ -40,7 +40,7 @@ const GuruTopHeader = ({ onOpenSidebar }: GuruTopHeaderProps) => {
         <span className="hidden sm:inline">{t("common.back")}</span>
       </button>
       <div className="flex min-w-0 items-center gap-2.5" data-testid="guru-header">
-        <LotusOm size={38} />
+        <DivyaMargdarshakLogo className="h-7 w-auto shrink-0 sm:h-[38px]" />
         <div className="min-w-0">
           <div className="truncate font-home-serif text-base font-semibold leading-tight text-[#592209] sm:text-lg">{t("features.ai-guru.name")}</div>
           <div className="truncate text-[11px] leading-tight text-[#6B4A37]">{t("guru.header.aiGuide")}</div>

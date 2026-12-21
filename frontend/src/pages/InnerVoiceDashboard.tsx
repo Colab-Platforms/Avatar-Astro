@@ -321,6 +321,17 @@ const CSS = `
 .ivd-spin{width:52px;height:52px;border:2px solid rgba(84, 32, 46,.15);border-top-color:#54202e;border-radius:50%;animation:spin 1s linear infinite;}
 @keyframes spin{to{transform:rotate(360deg);}}
 .ivd-ltxt{font-family:'DM Sans', system-ui, sans-serif;font-size:11px;letter-spacing:3px;color:#54202e;text-transform:uppercase;}
+
+/* ── Spacing and alignment pass (page-scoped): compact top and bottom, one content width, tighter header ── */
+.ivd-wrap{padding:52px 32px 32px;}
+@media(max-width:600px){.ivd-wrap{padding:60px 16px 26px;}}
+.ivd-hdr{margin-bottom:22px;}
+.ivd-eyebrow{margin-bottom:10px;}
+.ivd-orn{margin:6px auto 10px;}
+.ivd-title{margin-bottom:6px;}
+.ivd-setup{max-width:860px;padding:28px 32px;margin-bottom:0;}
+.ivd-setup-sub{margin-bottom:20px;}
+@media(max-width:600px){.ivd-setup{padding:20px 16px;}.ivd-setup-sub{margin-bottom:16px;}}
 `;
 
 const ZODIAC = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];

@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { KarmaBlueprintHead, KarmaBreak, KarmaConnected, KarmaDimensions, KarmaHero } from "@/features/innerVoice/KarmaJourney";
+import { useScrollReveal } from "@/hooks/useScrollReveal";
 import { useTranslation } from "react-i18next";
 import AskDivyaSection from "@/features/guru/AskDivyaSection";
 import FeatureFaq from "@/components/FeatureFaq";
@@ -211,96 +213,12 @@ const CSS = `
 .iv-reset-btn:hover{background:rgba(84, 32, 46,.08);color:#54202e;border-color:rgba(84, 32, 46,.5);}
 `;
 
-// ── Animated starfield canvas ──────────────────────────────────────────────
-function StarCanvas() {
-  const canvasRef = useRef(null);
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    let W = window.innerWidth, H = window.innerHeight;
-    canvas.width = W; canvas.height = H;
-
-    // Static stars
-    const stars = Array.from({ length: 180 }, () => ({
-      x: Math.random() * W, y: Math.random() * H,
-      r: Math.random() * 1.4 + 0.2,
-      opacity: Math.random() * 0.5 + 0.1,
-      speed: Math.random() * 0.001 + 0.0005,
-      phase: Math.random() * Math.PI * 2,
-    }));
-
-    // Shooting stars pool
-    const shoots = [];
-    const spawnShoot = () => {
-      shoots.push({
-        x: Math.random() * W * 0.8,
-        y: Math.random() * H * 0.4,
-        len: Math.random() * 160 + 80,
-        speed: Math.random() * 3 + 2,
-        angle: Math.PI / 5 + Math.random() * 0.3,
-        life: 1, dx: 0, dy: 0,
-      });
-    };
-
-    let t = 0, shootTimer = 0;
-    const frame = () => {
-      ctx.clearRect(0, 0, W, H);
-      t += 0.016;
-      shootTimer += 0.016;
-      if (shootTimer > 3.5 + Math.random() * 3) { spawnShoot(); shootTimer = 0; }
-
-      // Draw stars
-      stars.forEach(s => {
-        const op = s.opacity * (0.6 + 0.4 * Math.sin(t * s.speed * 60 + s.phase));
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255,255,255,${op})`;
-        ctx.fill();
-      });
-
-      // Draw shooting stars
-      for (let i = shoots.length - 1; i >= 0; i--) {
-        const s = shoots[i];
-        s.x += Math.cos(s.angle) * s.speed;
-        s.y += Math.sin(s.angle) * s.speed;
-        s.life -= 0.008;
-        if (s.life <= 0) { shoots.splice(i, 1); continue; }
-        const tailX = s.x - Math.cos(s.angle) * s.len;
-        const tailY = s.y - Math.sin(s.angle) * s.len;
-        const grad = ctx.createLinearGradient(tailX, tailY, s.x, s.y);
-        grad.addColorStop(0, `rgba(84, 32, 46,0)`);
-        grad.addColorStop(0.6, `rgba(84, 32, 46,${s.life * 0.5})`);
-        grad.addColorStop(1, `rgba(255,255,255,${s.life * 0.9})`);
-        ctx.beginPath();
-        ctx.moveTo(tailX, tailY);
-        ctx.lineTo(s.x, s.y);
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-        // Head glow
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, 2.5, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255,255,255,${s.life * 0.8})`;
-        ctx.fill();
-      }
-      requestAnimationFrame(frame);
-    };
-    const raf = requestAnimationFrame(frame);
-    const resize = () => {
-      W = window.innerWidth; H = window.innerHeight;
-      canvas.width = W; canvas.height = H;
-    };
-    window.addEventListener("resize", resize);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); };
-  }, []);
-  return <canvas ref={canvasRef} className="iv-canvas" />;
-}
-
 export default function InnerVoice() {
   const { t } = useTranslation();
   useFeatureTitle(FEATURES.karma);
   const [lastThought, setLastThought] = useState("");
+  const revealRef = useRef<HTMLDivElement>(null);
+  useScrollReveal(revealRef, "[data-rv]", []);
 
   useEffect(() => {
     const el = document.createElement("style");
@@ -324,56 +242,42 @@ export default function InnerVoice() {
   const latestScore = karmaHistory[0]?.composite ?? null;
 
   return (
-    <div className="iv-app">
+    <div className="iv-app ivk" ref={revealRef}>
       <style>{CSS}</style>
-      <StarCanvas />
-      {/* Soft light and rings in the corners; purely decorative. */}
-      <div className="iv-deco" aria-hidden="true">
-        <div className="iv-glow" style={{ left: -160, top: -100, width: 440, height: 440, background: "rgba(233,196,106,.32)" }} />
-        <div className="iv-glow" style={{ right: -160, top: 60, width: 420, height: 420, background: "rgba(217,137,95,.22)" }} />
-        <div className="iv-glow" style={{ left: -140, bottom: -160, width: 460, height: 460, background: "rgba(217,137,95,.2)" }} />
-        <div className="iv-glow" style={{ right: -140, bottom: -140, width: 460, height: 460, background: "rgba(233,196,106,.32)" }} />
-        {[0, 1, 2].map((i) => (<div key={"l" + i} className="iv-ring" style={{ left: -110 - i * 45, top: 300 - i * 45, width: 220 + i * 90, height: 220 + i * 90 }} />))}
-        {[0, 1, 2].map((i) => (<div key={"r" + i} className="iv-ring" style={{ right: -110 - i * 45, top: 560 - i * 45, width: 220 + i * 90, height: 220 + i * 90 }} />))}
-      </div>
       <div className="iv-page">
+        <KarmaHero latestScore={latestScore} daysSaved={karmaHistory.length} scoreLabel={t("features.karma-score.name", { defaultValue: FEATURES.karmaScore.name })} daysLabel={t("innerVoice.page.daysSaved")} />
 
-        {/* Hero: a softly glowing lotus, the heading, a sub-heading and a quote */}
-        <div className="iv-hero" style={{ paddingBottom: 36 }}>
-          {/* The Inner Voice logo: light-brown line art on a transparent background. It stays still. */}
-          <span className="iv-hero-om" style={{ filter: "none", marginBottom: 10 }}>
-            <img src="/images/tools/inner-voice-logo.png" alt="" aria-hidden="true" data-testid="inner-voice-logo" width={104} height={118} className="mx-auto select-none" draggable={false} />
-          </span>
-          <h1 className="iv-hero-title" style={{ marginBottom: 10 }}>{t("innerVoice.page.title")}</h1>
-          <h2 className="iv-hero-tagline" style={{ marginBottom: 22, letterSpacing: 3, fontSize: 15 }}>{t("innerVoice.page.tagline")}</h2>
-          <figure className="mx-auto max-w-xl" data-testid="inner-voice-quote">
-            <blockquote className="font-home-serif text-xl italic leading-relaxed text-[#54202e] sm:text-2xl">{t("innerVoice.page.quote")}</blockquote>
-          </figure>
-          {latestScore !== null && (
-            <div className="iv-karma-strip" style={{ marginTop: 28 }}>
-              <div className="iv-ks-item"><div className="iv-ks-val">{latestScore}</div><div className="iv-ks-lbl">{t("features.karma-score.name", { defaultValue: FEATURES.karmaScore.name })}</div></div>
-              <div className="iv-ks-item"><div className="iv-ks-val">{karmaHistory.length}</div><div className="iv-ks-lbl">{t("innerVoice.page.daysSaved")}</div></div>
-            </div>
-          )}
-        </div>
+        <KarmaConnected />
+        <figure className="ivk-wrap ivk-center" data-testid="inner-voice-quote" data-rv style={{ marginTop: 4 }}>
+          <blockquote className="ivk-sub" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontStyle: "italic", color: "#6F2038", fontSize: "clamp(18px,1rem + .6vw,24px)", maxWidth: 680, margin: "0 auto" }}>{t("innerVoice.page.quote")}</blockquote>
+        </figure>
 
+        {/* The existing Daily Reading (calculated Panchang, one stored verse, a focus for the day): signed-in members only, as before */}
         {signedIn && (
-          <div className="iv-container" style={{ paddingBottom: 32 }}>
+          <section className="ivk-wrap ivk-section" aria-label={t("innerVoice.daily.title")}>
             <DailyReadingCard />
-          </div>
+          </section>
         )}
 
-        {/* Know Your Karma guide */}
-        <div className="iv-container" style={{ paddingBottom: 56 }}>
-          <KarmaBot onAnswered={setLastThought} />
-          {lastThought && (
-            <div className="mx-auto mt-6 max-w-3xl">
-              <AskDivyaSection feature="karma" context={`Latest Know Your Karma thought and action: ${lastThought}`} />
-            </div>
-          )}
-        </div>
+        {/* The existing Know Your Karma experience (chat, calendar, suggestions, voice, verse): behaviour unchanged, restyled by .ivk-chat */}
+        <section id="iv-chat" className="ivk-wrap ivk-section" style={{ scrollMarginTop: 96 }}>
+          <KarmaBlueprintHead />
+          <div className="ivk-chat">
+            <KarmaBot onAnswered={setLastThought} />
+            {lastThought && (
+              <div className="mx-auto mt-6 max-w-3xl">
+                <AskDivyaSection feature="karma" context={`Latest Know Your Karma thought and action: ${lastThought}`} />
+              </div>
+            )}
+          </div>
+        </section>
 
-        <FeatureFaq feature="karma" />
+        <KarmaDimensions />
+        <KarmaBreak />
+
+        <div className="ivk-faq">
+          <FeatureFaq feature="karma" />
+        </div>
       </div>
     </div>
   );

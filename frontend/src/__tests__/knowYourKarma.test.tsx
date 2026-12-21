@@ -60,20 +60,36 @@ describe("Inner Voice page", () => {
     }
   });
 
-  it("shows the logo (still, not floating), then the heading, the sub-heading and a quote, with no 'Bhagya' label above", () => {
+  it("opens with the karmic journey hero: eyebrow, heading, supporting text and the call to action", () => {
     mount();
-    const hero = screen.getByTestId("inner-voice-logo");
-    expect(hero.getAttribute("src")).toBe("/images/tools/inner-voice-logo.png");
-    const width = Number(hero.getAttribute("width"));
-    expect(width).toBeGreaterThan(84); // large enough to read
-    expect(width).toBeLessThanOrEqual(150); // but not oversized
-    expect(hero.getAttribute("class") ?? "").not.toContain("lotus-live"); // it does not float
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Inner Voice");
-    expect(screen.getByRole("heading", { level: 2, name: "Know Your Karma for a Better Life" })).toBeInTheDocument();
-    expect(screen.getByTestId("inner-voice-quote")).toHaveTextContent("Every kind thought and small good deed plants a seed for a better tomorrow.");
+    expect(screen.getByText("Your Journey. Your Karma.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Every Action Leaves an Imprint.");
+    expect(screen.getByText(/Your thoughts, choices and actions shape the journey you walk/)).toBeInTheDocument();
+    const cta = screen.getAllByRole("link", { name: /Explore Your Karma/ })[0];
+    expect(cta.getAttribute("href")).toBe("#iv-chat");
     expect(document.body.textContent).not.toMatch(/Bhagavad Gita 2\.47|right to act, but not/);
     expect(document.querySelector(".iv-hero-eyebrow")).toBeNull();
-    expect(document.querySelector(".iv-hero")!.textContent).not.toMatch(/Bhagya/i);
+  });
+
+  it("tells the story in order: connected, the blueprint chat, three dimensions, break the pattern, then the FAQ", () => {
+    mount();
+    const order = [
+      screen.getByRole("heading", { level: 2, name: "Everything Is Connected." }),
+      screen.getByRole("heading", { level: 2, name: "Discover Your Karmic Blueprint." }),
+      screen.getByRole("heading", { level: 3, name: "Sanchita Karma" }),
+      screen.getByRole("heading", { level: 3, name: "Prarabdha Karma" }),
+      screen.getByRole("heading", { level: 3, name: "Kriyamana Karma" }),
+      screen.getByRole("heading", { level: 2, name: /Your past may influence your path\. Your present shapes what comes next\./ }),
+      screen.getByTestId("feature-faq"),
+    ];
+    for (let i = 1; i < order.length; i++) expect(order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    for (const t of ["Thought", "Action", "Consequence"]) expect(screen.getByText(t)).toBeInTheDocument();
+    for (const t of ["Accumulated karma.", "Karma unfolding in the present life.", "Karma created through present actions."]) expect(screen.getByText(t)).toBeInTheDocument();
+  });
+
+  it("keeps the existing quote above the chat", () => {
+    mount();
+    expect(screen.getByTestId("inner-voice-quote")).toHaveTextContent("Every kind thought and small good deed plants a seed for a better tomorrow.");
   });
 
   it("the four feature cards under the chat are gone", () => {
@@ -84,7 +100,7 @@ describe("Inner Voice page", () => {
     expect(document.querySelector(".iv-nav-grid")).toBeNull();
   });
 
-  it("the page order is heading, sub-heading, quote, then the chat box", () => {
+  it("the page order is heading, quote, then the chat box", () => {
     mount();
     const quote = screen.getByTestId("inner-voice-quote");
     const chat = screen.getByRole("region", { name: "Know Your Karma guide" });

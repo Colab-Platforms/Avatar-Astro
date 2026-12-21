@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import LotusOm from "./LotusOm";
+import DivyaMargdarshakLogo from "./DivyaMargdarshakLogo";
 import GuruMemoryControl from "./GuruMemoryControl";
 import { motion } from "framer-motion";
 import {
@@ -78,11 +78,11 @@ const GuruSidebar = ({
   const content = (
     <div className="flex h-full w-full flex-col bg-[#FFF8F3]/95 backdrop-blur-xl">
       {/* Logo */}
-      <div className="flex items-center justify-between gap-3 px-5 pb-4 pt-5">
+      <div className="mb-3 flex h-[61px] items-center justify-between gap-3 border-b border-[#54202e]/10 px-5">
         <div className="flex items-center gap-3">
-          <LotusOm size={40} />
+          <DivyaMargdarshakLogo height={38} className="shrink-0" />
           <div>
-            <div className="font-home-serif text-lg font-semibold leading-tight text-foreground">
+            <div className="whitespace-nowrap font-home-serif text-[15.5px] font-semibold leading-tight text-foreground">
               {t("features.ai-guru.name")}
             </div>
             <div className="text-[11px] leading-tight text-muted-foreground">Guidance with Bhagya</div>

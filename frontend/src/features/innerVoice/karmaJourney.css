@@ -1,0 +1,167 @@
+/* Know Your Karma: page-scoped styles. Every selector starts with .ivk-. Palette: ivory, burgundy, champagne gold, blush, wine. */
+.iv-app.ivk{--ivory:#F5EEE4;--burg:#6F2038;--gold:#B58A50;--gold-ink:#8A6430;--blush:#E7CFC7;--wine:#351824;background:linear-gradient(180deg,#F5EEE4 0%,#F5EEE4 60%,#F1E4D6 100%);color:var(--wine);}
+.ivk-wrap{width:100%;max-width:1160px;margin:0 auto;padding-left:clamp(20px,4vw,48px);padding-right:clamp(20px,4vw,48px);}
+.ivk-center{text-align:center;}
+.ivk-section{padding-top:var(--space-section-half,16px);padding-bottom:var(--space-section-half,16px);}
+.ivk-eyebrow{font-family:'DM Sans',system-ui,sans-serif;font-size:14px;font-weight:600;letter-spacing:.28em;text-transform:uppercase;color:var(--gold-ink);}
+.ivk-h2{font-family:'Cinzel',Georgia,serif;font-weight:600;color:var(--burg);line-height:1.15;font-size:clamp(28px,1.5rem + 1.8vw,46px);text-wrap:balance;}
+.ivk-sub{font-family:'DM Sans',system-ui,sans-serif;color:#5C3A44;font-size:clamp(16px,.95rem + .2vw,18px);line-height:1.7;margin-top:10px;}
+
+/* ── 1. Hero: clean ivory, centred type in the upper-middle, one very faint champagne glow ── */
+.ivk-hero{position:relative;overflow:hidden;text-align:center;padding-bottom:clamp(8px,2vw,24px);background:radial-gradient(46% 62% at 50% 34%,rgba(233,196,106,.16) 0%,rgba(233,196,106,0) 70%);}
+.ivk-hero-in{position:relative;padding-top:clamp(28px,5vh,64px);padding-bottom:0;}
+.ivk-h1{font-family:'Cinzel',Georgia,serif;font-weight:600;color:var(--burg);line-height:1.06;letter-spacing:.005em;font-size:clamp(38px,1.7rem + 3.9vw,88px);max-width:13em;margin:14px auto 16px;text-wrap:balance;}
+.ivk-lead{font-family:'DM Sans',system-ui,sans-serif;color:#4A2C36;font-size:clamp(16.5px,1rem + .3vw,20px);line-height:1.7;max-width:36em;margin:0 auto 26px;}
+.ivk-cta{display:inline-flex;align-items:center;gap:10px;border-radius:999px;background:var(--burg);color:#FBF3EA;font-family:'DM Sans',system-ui,sans-serif;font-weight:600;font-size:15px;letter-spacing:.05em;padding:15px 32px;text-decoration:none;box-shadow:0 12px 26px -16px rgba(53,24,36,.8);transition:background .3s,transform .3s;}
+.ivk-cta:hover{background:var(--wine);transform:translateY(-2px);}
+.ivk-cta:focus-visible{outline:2px solid var(--gold);outline-offset:4px;}
+.ivk-stats{display:flex;justify-content:center;gap:40px;margin-top:26px;}
+.ivk-stats b{display:block;font-family:'Cinzel',Georgia,serif;font-size:30px;color:var(--burg);line-height:1;font-weight:600;}
+.ivk-stats span{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:#6B4752;}
+
+/* ── 2. Everything is connected: a wave of golden thread through three nodes ── */
+.ivk-chain{position:relative;margin-top:0;}
+.ivk-chain-line{position:absolute;left:0;top:0;width:100%;height:110px;overflow:visible;}
+.ivk-chain.is-in path{stroke-dasharray:1;animation:ivk-draw 2.2s cubic-bezier(.3,.6,.2,1) both;}
+.ivk-chain ol{position:relative;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);}
+.ivk-step{position:relative;text-align:center;padding:0 clamp(12px,2vw,32px);}
+.ivk-step-1,.ivk-step-3{padding-top:56px;}
+.ivk-step-2{padding-top:96px;}
+.ivk-node{position:absolute;left:50%;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:var(--ivory);border:1.5px solid var(--gold);box-shadow:0 0 0 5px rgba(181,138,80,.16);}
+.ivk-step-1 .ivk-node,.ivk-step-3 .ivk-node{top:29px;}
+.ivk-step-2 .ivk-node{top:68px;}
+.ivk-step-label{display:block;font-family:'DM Sans',system-ui,sans-serif;font-size:14px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--gold-ink);margin-bottom:8px;}
+.ivk-step-text{display:block;font-family:'Playfair Display',Georgia,serif;font-style:italic;color:var(--burg);font-size:clamp(20px,1rem + .8vw,28px);line-height:1.35;}
+
+/* ── 3. Discover your karmic blueprint: the existing chat, restyled to sit on the page ── */
+.ivk-bp-head{text-align:center;max-width:680px;margin:0 auto 14px;}
+.ivk-seal{display:block;width:52px;height:auto;margin:0 auto 6px;}
+.ivk-chat{max-width:900px;margin:0 auto;}
+.ivk-chat [role="log"]{min-height:96px;max-height:none;overflow:visible;}
+.ivk-chat > section[aria-label],.ivk-chat section[aria-label]{border:0;border-radius:0;background:transparent;box-shadow:none;border-top:1px solid rgba(181,138,80,.55);border-bottom:1px solid rgba(181,138,80,.55);}
+.ivk-chat [data-testid="karma-calendar"]{border-bottom:1px solid rgba(181,138,80,.35);}
+.ivk-chat [data-testid="karma-calendar"] li{background:transparent;border-color:rgba(181,138,80,.55);}
+.ivk-chat [role="log"] > div > span:first-child{display:none;}
+.ivk-chat [role="log"] > div{gap:0;}
+.ivk-chat [role="log"] > div > div{max-width:100%;}
+.ivk-chat [role="log"] div:has(> [data-testid="karma-answer"]){border:0;background:transparent;box-shadow:none;padding:6px 0;max-width:100%;}
+.ivk-chat [role="log"] div:has(> p.font-medium){border:0;background:transparent;box-shadow:none;padding:0;font-family:'Playfair Display',Georgia,serif;font-style:italic;color:var(--burg);}
+.ivk-chat [role="log"] div:has(> p.font-medium) p{font-size:clamp(19px,1.1rem + .4vw,23px);line-height:1.45;}
+/* the answer reads as a numbered report along one gold thread */
+.ivk-chat [data-testid="karma-answer"]{counter-reset:ivk;position:relative;padding-left:42px;font-size:clamp(17px,1rem + .25vw,19px);line-height:1.7;color:var(--wine);}
+.ivk-chat [data-testid="karma-answer"]::before{content:"";position:absolute;left:13px;top:12px;bottom:30px;width:1px;background:linear-gradient(var(--gold),rgba(181,138,80,.15));}
+.ivk-chat [data-testid="karma-answer"] > section{position:relative;counter-increment:ivk;padding-bottom:6px;}
+.ivk-chat [data-testid="karma-answer"] > section::before{content:counter(ivk,upper-roman);position:absolute;left:-42px;top:-2px;width:28px;height:28px;border-radius:50%;background:var(--ivory);border:1px solid var(--gold);font:600 11.5px/26px 'Cinzel',Georgia,serif;text-align:center;color:var(--burg);}
+.ivk-chat [data-testid="karma-answer"] > section > div{font-family:'Cinzel',Georgia,serif;font-size:16px;font-weight:600;letter-spacing:.1em;color:var(--burg);margin-bottom:6px;}
+.ivk-chat [data-testid="karma-answer"] > section > div svg{display:none;}
+.ivk-chat [data-testid="karma-answer"] > section:nth-of-type(3) p{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:clamp(19px,1.1rem + .3vw,22px);color:var(--gold-ink);}
+.ivk-chat [data-testid="karma-verse"]{border:0;border-left:2px solid var(--gold);border-radius:0;background:transparent;}
+/* the question is a burgundy pill; suggestions are quiet lines; the field is an underline */
+.ivk-chat [role="log"] div[class*="bg-[#54202e]"]{background:var(--burg);}
+.ivk-chat [data-testid="karma-suggestions"]{gap:0 28px;}
+.ivk-chat [data-testid="karma-suggestions"] button{min-height:0;border:0;border-bottom:1px solid rgba(181,138,80,.5);border-radius:0;background:transparent;padding:12px 2px;color:#5C3A44;}
+.ivk-chat [data-testid="karma-suggestions"] button:hover{border-bottom-color:var(--burg);color:var(--burg);background:transparent;}
+.ivk-chat textarea{border:0;border-bottom:1px solid var(--gold);border-radius:0;background:transparent;padding-left:2px;}
+.ivk-chat textarea:focus{border-bottom-color:var(--burg);outline:none;box-shadow:0 1px 0 0 var(--burg);}
+.ivk-chat form button[type="submit"]{background:var(--burg);color:#FBF3EA;border-color:var(--burg);}
+.ivk-chat form button[type="submit"]:disabled{background:#B9A2A8;border-color:#B9A2A8;}
+
+/* ── Daily reading: a quiet journal page (the existing DailyReadingCard, restyled) ── */
+.ivk-daily{position:relative;overflow:hidden;max-width:1040px;margin:0 auto;padding:clamp(18px,2.4vw,30px) clamp(18px,3vw,36px);border:1px solid rgba(181,138,80,.5);border-radius:22px;background:linear-gradient(180deg,#FBF6EE 0%,#F5EEE4 100%);color:var(--wine);}
+.ivk-daily-loading{text-align:center;font-size:15px;color:#6B4752;}
+.ivk-daily-rings{position:absolute;right:-96px;top:-96px;width:240px;height:240px;pointer-events:none;}
+.ivk-daily-title{font-family:'Cinzel',Georgia,serif;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--burg);font-size:clamp(24px,1.3rem + 1.2vw,36px);line-height:1.15;margin:4px 0 14px;}
+.ivk-daily-grid{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;padding:14px 0;border-top:1px solid rgba(181,138,80,.4);border-bottom:1px solid rgba(181,138,80,.4);}
+.ivk-daily-grid > div{padding:2px 18px;border-left:1px solid rgba(181,138,80,.4);min-width:0;}
+.ivk-daily-grid > div:first-child{border-left:0;padding-left:0;}
+.ivk-daily-grid dt{font-family:'DM Sans',system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-ink);}
+.ivk-daily-grid dd{margin:5px 0 0;font-family:'DM Sans',system-ui,sans-serif;font-weight:600;font-size:clamp(16px,.95rem + .2vw,18px);color:var(--wine);overflow-wrap:anywhere;}
+.ivk-daily-verse{position:relative;margin:20px 0 0;padding-left:clamp(16px,2.4vw,24px);border-left:2px solid var(--gold);}
+.ivk-daily-verse blockquote{margin:0;font-family:"Noto Serif Devanagari","Tiro Devanagari Sanskrit","Nirmala UI","Mangal",Georgia,serif;font-size:clamp(21px,1.05rem + 1.3vw,31px);line-height:1.65;color:var(--burg);white-space:pre-line;overflow-wrap:anywhere;}
+.ivk-daily-translit{margin:10px 0 0;font-family:'DM Sans',system-ui,sans-serif;font-style:italic;font-size:16.5px;line-height:1.6;color:#6B4752;white-space:pre-line;}
+.ivk-daily-meaning{margin:14px 0 0;font-family:'DM Sans',system-ui,sans-serif;font-size:clamp(16.5px,1rem + .2vw,18.5px);line-height:1.75;color:var(--wine);}
+.ivk-daily-verse figcaption{margin-top:12px;font-family:'DM Sans',system-ui,sans-serif;font-size:15px;letter-spacing:.04em;color:#6B4752;}
+.ivk-daily-focus{margin-top:20px;padding:16px clamp(16px,2.2vw,24px);border-radius:16px;background:#F0E3CF;font-family:'DM Sans',system-ui,sans-serif;font-size:16.5px;line-height:1.7;}
+.ivk-daily-focus-title{margin:0 0 4px;font-family:'Cinzel',Georgia,serif;font-weight:600;font-size:16px;letter-spacing:.1em;text-transform:uppercase;color:var(--burg);}
+.ivk-daily-focus p{margin:0;}
+.ivk-daily-focus .ivk-daily-note{margin-top:10px;font-size:14.5px;color:#6B4752;}
+@media (min-width:900px){
+  .ivk-daily{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:clamp(24px,3vw,44px);align-items:start;}
+  .ivk-daily > .ivk-eyebrow,.ivk-daily > .ivk-daily-title,.ivk-daily > .ivk-daily-grid{grid-column:1 / -1;}
+  .ivk-daily-verse{grid-column:1;}
+  .ivk-daily-focus{grid-column:2;margin-top:20px;align-self:center;}
+}
+@media (max-width:640px){
+  .ivk-daily-grid{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:14px;}
+  .ivk-daily-grid > div:nth-child(odd){border-left:0;padding-left:0;}
+  .ivk-daily-grid > div:nth-child(even){padding-left:16px;}
+}
+
+/* ── 5. Three dimensions: one gold thread through three treatments, side by side on wide screens ── */
+.ivk-dims .ivk-eyebrow{margin-bottom:4px;}
+.ivk-dim-list{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:clamp(16px,3vw,48px);margin-top:clamp(14px,2vw,22px);}
+.ivk-dim-list::before{content:"";position:absolute;left:16.66%;right:16.66%;top:17px;height:1px;background:linear-gradient(90deg,transparent,var(--gold) 12%,var(--gold) 88%,transparent);opacity:.8;}
+.ivk-dim{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 clamp(4px,1vw,16px);}
+.ivk-dim-num{position:relative;z-index:1;width:34px;height:34px;margin-bottom:10px;border-radius:50%;background:var(--ivory);border:1px solid var(--gold);display:grid;place-items:center;font-family:'Cinzel',Georgia,serif;font-size:14px;font-weight:600;color:var(--burg);}
+.ivk-dart{order:-0;width:100%;max-width:230px;height:auto;max-height:118px;margin:2px auto 6px;}
+.ivk-dim-copy{order:2;}
+.ivk-dim h3{font-family:'Cinzel',Georgia,serif;font-weight:600;color:var(--burg);font-size:clamp(22px,1.1rem + .9vw,30px);line-height:1.15;}
+.ivk-dim p{font-family:'DM Sans',system-ui,sans-serif;color:#4A2C36;font-size:clamp(16px,.95rem + .2vw,18px);line-height:1.6;margin-top:6px;}
+.ivk-dim.is-in .ivk-dart [pathLength]{stroke-dasharray:1;animation:ivk-draw 2.4s cubic-bezier(.3,.6,.2,1) both;}
+.ivk-ripples circle{transform-origin:200px 100px;animation:ivk-ripple 6s ease-out infinite;opacity:0;}
+@keyframes ivk-ripple{0%{transform:scale(1);opacity:.7;}100%{transform:scale(2.6);opacity:0;}}
+
+/* ── 6. Break the pattern: a calm, centred continuation of the ivory page ── */
+.ivk-break{position:relative;text-align:center;margin-top:var(--space-section-half,16px);background:radial-gradient(42% 70% at 50% 46%,rgba(233,196,106,.12) 0%,rgba(233,196,106,0) 72%);}
+.ivk-break-in{position:relative;text-align:center;padding-top:clamp(28px,3.6vw,44px);padding-bottom:clamp(28px,3.6vw,44px);}
+.ivk-break-in::before{content:"";display:block;width:64px;height:1px;margin:0 auto clamp(18px,2.4vw,26px);background:linear-gradient(90deg,transparent,#B58A50,transparent);}
+.ivk-break-eyebrow{margin:0;font-family:'DM Sans',system-ui,sans-serif;font-size:14px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:#9A7340;}
+.ivk-break h2{font-family:'Cinzel',Georgia,serif;font-weight:600;color:var(--burg);line-height:1.25;letter-spacing:.005em;font-size:clamp(24px,1.1rem + 1.8vw,42px);max-width:22em;margin:16px auto 28px;text-wrap:balance;}
+.ivk-break-a,.ivk-break-b{display:block;}
+
+/* ── 7. FAQ: compact, hairline rows (the shared accordion is restyled here only) ── */
+.ivk-faq{background:#F1E4D6;}
+.ivk-faq section{max-width:820px;padding-top:clamp(20px,3vw,32px);padding-left:clamp(20px,4vw,48px);padding-right:clamp(20px,4vw,48px);}
+.ivk-faq article{background:transparent;border:0;border-radius:0;padding:0;}
+.ivk-faq article h2{font-size:clamp(24px,1.3rem + 1vw,34px);margin-bottom:8px;text-align:center;color:var(--burg);}
+.ivk-faq article > div > div{border-bottom-color:rgba(181,138,80,.45);}
+.ivk-faq article button{padding-top:14px;padding-bottom:14px;}
+.ivk-faq section{padding-bottom:clamp(14px,2.2vw,30px);}
+
+/* ── Responsive ── */
+@media (max-width:820px){
+  .ivk-hero-in{padding-top:clamp(56px,9vh,76px);}
+  .ivk-h1{text-wrap:wrap;}
+  .ivk-chain-line{display:none;}
+  .ivk-chain ol{grid-template-columns:1fr;position:relative;padding-left:34px;}
+  .ivk-chain ol::before{content:"";position:absolute;left:6px;top:8px;bottom:8px;width:1px;background:linear-gradient(var(--gold),rgba(181,138,80,.25));}
+  .ivk-chain.is-in ol::before{animation:ivk-grow 1.8s cubic-bezier(.3,.6,.2,1) both;transform-origin:top;}
+  @keyframes ivk-grow{from{transform:scaleY(0);}to{transform:scaleY(1);}}
+  .ivk-step{text-align:left;padding:0 0 26px 0;}
+  .ivk-step-1,.ivk-step-2,.ivk-step-3{padding-top:0;}
+  .ivk-step .ivk-node{left:-34px;top:2px !important;margin-left:0;}
+  .ivk-chain{margin-top:12px;}
+  .ivk-dim-copy{grid-column:2;grid-row:1;}
+}
+@media (max-width:640px){
+  .ivk-dim-list{grid-template-columns:1fr;row-gap:6px;padding-left:46px;}
+  .ivk-dim-list::before{left:16px;right:auto;top:8px;bottom:8px;width:1px;height:auto;background:linear-gradient(transparent,var(--gold) 10%,var(--gold) 90%,transparent);}
+  .ivk-dim{display:grid;grid-template-columns:104px 1fr;column-gap:14px;align-items:center;text-align:left;padding:10px 0;}
+  .ivk-dim-num{position:absolute;left:-46px;top:50%;margin:-17px 0 0 0;}
+  .ivk-dart{grid-column:1;grid-row:1;max-width:104px;max-height:70px;margin:0;}
+  .ivk-dart circle:not([fill]),.ivk-dart path{stroke-width:2.4px;}
+}
+@media (max-width:420px){.ivk-stats{gap:24px;}.ivk-cta{padding:14px 26px;}}
+@media (prefers-reduced-motion:reduce){
+    .ivk-ripples circle{opacity:.35;}
+  .ivk-cta{transition:none;}
+}
+
+/* readability: chat chrome that the shared KarmaBot sets in tiny type */
+.ivk-chat [data-testid="karma-calendar"] p,.ivk-chat [data-testid="karma-calendar"] li{font-size:15px;}
+.ivk-chat [data-testid="karma-answer"] p.rounded-xl,.ivk-chat [data-testid="karma-answer"] p.border-t{font-size:14.5px;line-height:1.55;}
+.ivk-chat [data-testid="karma-suggestions"] p{font-size:13.5px;letter-spacing:.14em;}
+.ivk-chat [data-testid="karma-suggestions"] button{font-size:16px;}
+.ivk-chat textarea{font-size:17px;}
+.ivk-chat [role="log"] div[class*="bg-[#54202e]"]{font-size:17px;}
+.ivk-chat section[aria-label] p.text-xs{font-size:14.5px;}

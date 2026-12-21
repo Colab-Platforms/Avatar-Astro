@@ -5651,6 +5651,43 @@
       "quote": "“Every kind thought and small good deed plants a seed for a better tomorrow.”",
       "daysSaved": "Days Saved"
     },
+    "journey": {
+      "eyebrow": "Your Journey. Your Karma.",
+      "heading": "Every Action Leaves an Imprint.",
+      "lead": "Your thoughts, choices and actions shape the journey you walk. Discover the deeper patterns of your karma and understand the path ahead.",
+      "cta": "Explore Your Karma",
+      "connectedHeading": "Everything Is Connected.",
+      "thought": {
+        "label": "Thought",
+        "text": "Where every intention begins."
+      },
+      "action": {
+        "label": "Action",
+        "text": "The choices we make."
+      },
+      "consequence": {
+        "label": "Consequence",
+        "text": "The effects our actions create."
+      },
+      "blueprintHeading": "Discover Your Karmic Blueprint.",
+      "blueprintText": "Explore the deeper patterns and influences connected with your journey.",
+      "dimsEyebrow": "Three Dimensions of Karma",
+      "sanchita": {
+        "name": "Sanchita Karma",
+        "text": "Accumulated karma."
+      },
+      "prarabdha": {
+        "name": "Prarabdha Karma",
+        "text": "Karma unfolding in the present life."
+      },
+      "kriyamana": {
+        "name": "Kriyamana Karma",
+        "text": "Karma created through present actions."
+      },
+      "breakEyebrow": "Break the Pattern",
+      "breakA": "Your past may influence your path.",
+      "breakB": "Your present shapes what comes next."
+    },
     "dashboard": {
       "eyebrow": "Daily Karma Sankhya",
       "intro": "A simple daily score based on the mindful practices you complete. It is symbolic, meant to encourage consistency.",

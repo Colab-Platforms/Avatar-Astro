@@ -8,7 +8,6 @@ import "@/features/ratna/ratna.css";
 import { kundaliApi } from "@/features/kundali/api";
 import type { AyanamsaMode } from "@/features/kundali/types";
 import FullScreenLoader from "@/components/Loader/FullScreenLoader";
-import KundaliArt from "@/features/kundali/KundaliArt";
 import { KundaliIntro } from "@/features/kundali/KundaliLanding";
 import KundaliLearn from "@/features/kundali/KundaliLearn";
 import { useBackOverride } from "../context/NavigationContext";
@@ -307,7 +306,19 @@ export default function App(){
             <div className="grid items-start gap-x-12 gap-y-6 lg:grid-cols-[45fr_55fr]">
               {/* left: eyebrow, heading, one short description, then the artwork (below the form on tablets, hidden on phones) */}
               <div className="lg:col-start-1 lg:row-start-1"><KundaliIntro/></div>
-              <div className="order-3 mx-auto hidden w-full max-w-[20rem] sm:block lg:order-none lg:col-start-1 lg:row-start-2 lg:max-w-[24rem]"><KundaliArt label="A traditional North Indian Janma Kundali chart inside a golden zodiac wheel"/></div>
+              <figure className="order-3 mx-auto hidden w-full max-w-[22rem] sm:block lg:order-none lg:col-start-1 lg:row-start-2 lg:max-w-[28rem]" style={{margin:0}}>
+                <img
+                  src="/images/kundali/janma-kundali-hero.webp"
+                  srcSet="/images/kundali/janma-kundali-hero-640.webp 640w, /images/kundali/janma-kundali-hero.webp 1200w"
+                  sizes="(min-width: 1024px) 28rem, 22rem"
+                  alt="A hand-drawn Janma Kundali on aged paper, with a brass diya, old astrology books and burgundy flowers"
+                  width={1200}
+                  height={900}
+                  loading="eager"
+                  decoding="async"
+                  style={{display:"block",width:"100%",height:"auto",aspectRatio:"4 / 3",objectFit:"cover",WebkitMaskImage:"linear-gradient(to right,transparent,#000 9%,#000 91%,transparent),linear-gradient(to bottom,transparent,#000 9%,#000 91%,transparent)",maskImage:"linear-gradient(to right,transparent,#000 9%,#000 91%,transparent),linear-gradient(to bottom,transparent,#000 9%,#000 91%,transparent)",WebkitMaskComposite:"source-in",maskComposite:"intersect"}}
+                />
+              </figure>
 
               {/* right: the existing birth-details form */}
               <div className="bc-card order-2 lg:order-none lg:col-start-2 lg:row-start-1 lg:row-span-2" style={{background:"#FFF4EC", border:"1px solid rgba(84, 32, 46,0.2)", borderRadius:20, padding:"22px 28px", boxShadow:"0 16px 44px rgba(84, 32, 46,0.1), 0 2px 6px rgba(84, 32, 46,0.05)"}}>
