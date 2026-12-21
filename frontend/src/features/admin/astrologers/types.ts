@@ -20,6 +20,16 @@ export interface AdminApplicationListItem {
   submittedAt: string | null;
   documentsPending: number;
   documentsVerified: number;
+  /** The live public profile, once approved. Its name can differ from the application's. */
+  profile: AdminApplicationListProfile | null;
+}
+
+export interface AdminApplicationListProfile {
+  displayName: string;
+  slug: string;
+  isPublished: boolean;
+  isDemo: boolean;
+  isSuspended: boolean;
 }
 
 export interface AdminApplicationListResult {
