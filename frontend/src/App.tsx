@@ -247,6 +247,12 @@ const AdminAstrologerApplicationDetailPage = lazy(
 const AdminAstrologerSettingsPage = lazy(
   () => import("./features/admin/astrologers/pages/AstrologerSettingsPage"),
 );
+const AdminAstrologerPayoutsPage = lazy(
+  () => import("./features/admin/astrologers/pages/AstrologerPayoutsPage"),
+);
+const AdminAstrologerPayoutDetailPage = lazy(
+  () => import("./features/admin/astrologers/pages/AstrologerPayoutDetailPage"),
+);
 // Shop disabled
 // const ShopPage = lazy(() => import("./pages/Shop/index"));
 // const ShopDetail = lazy(() => import("./pages/Shop/ShopDetail"));
@@ -1039,6 +1045,26 @@ const App = () => {
                     <Suspense fallback={<AdminLazyFallback />}>
                       <MainOnly>
                         <AdminAstrologerApplicationDetailPage />
+                      </MainOnly>
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="astrologers/payouts"
+                  element={
+                    <Suspense fallback={<AdminLazyFallback />}>
+                      <MainOnly>
+                        <AdminAstrologerPayoutsPage />
+                      </MainOnly>
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="astrologers/payouts/:id"
+                  element={
+                    <Suspense fallback={<AdminLazyFallback />}>
+                      <MainOnly>
+                        <AdminAstrologerPayoutDetailPage />
                       </MainOnly>
                     </Suspense>
                   }

@@ -41,6 +41,8 @@ export interface AdminApplicationListResult {
 
 export interface AdminOverview {
   counts: Partial<Record<AstrologerApplicationStatus, number>>;
+  /** Payout submissions (first submissions and change requests) waiting for review. */
+  pendingPayouts: number;
 }
 
 export interface AdminDocument {
@@ -132,6 +134,9 @@ export interface AdminApplicationDetail {
     complimentaryMaxSeconds: number | null;
   } | null;
   user: { id: string; email: string; firstName: string | null; lastName: string | null; isActive: boolean };
+  payoutStatus: PayoutStatus;
+  /** The payout row to open: a pending change request first, otherwise the current row. */
+  payoutAccountId: string | null;
 }
 
 export interface ReadinessResult {
@@ -158,4 +163,52 @@ export interface DocumentRequirementAdmin {
   isRequired: boolean;
   isActive: boolean;
   sortOrder: number;
+}
+
+// ── Payout details review (manual KYC) ───────────────────────────────────────
+export type PayoutStatus = "NOT_SUBMITTED" | "PENDING" | "VERIFIED" | "REJECTED";
+export type PayoutRowStatus = Exclude<PayoutStatus, "NOT_SUBMITTED">;
+export type BankProofType = "CANCELLED_CHEQUE" | "PASSBOOK" | "BANK_STATEMENT";
+
+export interface AdminPayoutListItem {
+  id: string;
+  status: PayoutRowStatus;
+  isCurrent: boolean;
+  isChange: boolean;
+  submittedAt: string;
+  profile: { id: string; displayName: string; slug: string; applicationId: string };
+}
+
+export interface AdminPayoutListResult {
+  items: AdminPayoutListItem[];
+  total: number;
+}
+
+/** Full details for review — the only place the full account number and PAN are shown. */
+export interface AdminPayoutDetail {
+  id: string;
+  status: PayoutRowStatus;
+  isCurrent: boolean;
+  isChange: boolean;
+  accountHolderName: string;
+  accountNumber: string;
+  ifsc: string;
+  accountType: "SAVINGS" | "CURRENT";
+  bankName: string;
+  branchName: string | null;
+  pan: string;
+  nameOnPan: string;
+  gstin: string | null;
+  bankProofType: BankProofType;
+  panCardFileName: string;
+  bankProofFileName: string;
+  panCardUrl: string;
+  bankProofUrl: string;
+  declarationAcceptedAt: string;
+  submittedAt: string;
+  reviewedAt: string | null;
+  rejectionReason: string | null;
+  reviewNotes: string | null;
+  profile: { id: string; displayName: string; slug: string; applicationId: string };
+  history: { id: string; status: PayoutRowStatus; isCurrent: boolean; submittedAt: string; reviewedAt: string | null; rejectionReason: string | null }[];
 }

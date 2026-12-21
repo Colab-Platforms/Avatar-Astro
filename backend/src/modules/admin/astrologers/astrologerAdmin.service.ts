@@ -114,7 +114,7 @@ export async function getOverview() {
   const grouped = await prisma.astrologerApplication.groupBy({ by: ["status"], _count: { _all: true } });
   const counts: Record<string, number> = {};
   for (const g of grouped) counts[g.status] = g._count._all;
-  return { counts };
+  return { counts, pendingPayouts: await payoutSvc.countPendingPayouts() };
 }
 
 export async function getApplicationDetail(applicationId: string) {

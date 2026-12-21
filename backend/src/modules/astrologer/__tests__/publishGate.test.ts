@@ -20,9 +20,11 @@ const stub = {
   astrologerPayoutAccount: {
     findFirst: async () => (payoutStatus ? { status: payoutStatus } : null),
     findMany: async () => payoutRows,
+    count: async ({ where }: any) => payoutRows.filter((r) => r.status === where?.status).length,
   },
   astrologerApplication: {
     findUnique: async () => ({ id: "app-1", profile: { ...profile } }),
+    groupBy: async () => [{ status: "APPROVED", _count: { _all: 2 } }],
   },
   adminAuditLog: { create: async () => ({}) },
 };
@@ -100,4 +102,11 @@ test("admin application detail with no payout rows", async () => {
   const detail = await admin.getApplicationDetail("app-1");
   assert.equal(detail.payoutStatus, "NOT_SUBMITTED");
   assert.equal(detail.payoutAccountId, null);
+});
+
+test("admin overview includes the number of payout submissions awaiting review", async () => {
+  payoutRows = [{ status: "PENDING" }, { status: "PENDING" }, { status: "VERIFIED" }];
+  const overview = await admin.getOverview();
+  assert.equal(overview.pendingPayouts, 2);
+  assert.equal(overview.counts.APPROVED, 2);
 });

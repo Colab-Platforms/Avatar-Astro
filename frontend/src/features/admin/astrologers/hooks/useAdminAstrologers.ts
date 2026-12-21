@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { AuthApiError } from "@/lib/authClient";
 import type { DocumentVerificationStatus } from "@/features/astrologer/types";
 import { astrologerAdminApi, type ListApplicationsParams } from "../api/astrologerAdminApi";
-import type { AstrologerApplicationStatus } from "../types";
+import type { AstrologerApplicationStatus, PayoutRowStatus } from "../types";
 
 export const ADMIN_ASTROLOGERS_QUERY_KEY = ["admin", "astrologers"] as const;
 
@@ -215,5 +215,45 @@ export function useUpsertDocumentRequirement() {
       toast.success("Document requirement saved");
     },
     onError: (e) => toast.error(errorMessage(e, "Could not save document requirement")),
+  });
+}
+
+export function useAdminPayouts(params: { status: PayoutRowStatus; page: number }) {
+  return useQuery({
+    queryKey: [...ADMIN_ASTROLOGERS_QUERY_KEY, "payouts", params] as const,
+    queryFn: () => astrologerAdminApi.listPayouts(params),
+    retry: retryUnlessAuthError,
+    placeholderData: (previous) => previous,
+    staleTime: 15_000,
+  });
+}
+
+export function useAdminPayout(id: string) {
+  return useQuery({
+    queryKey: [...ADMIN_ASTROLOGERS_QUERY_KEY, "payout", id] as const,
+    queryFn: () => astrologerAdminApi.getPayout(id),
+    retry: retryUnlessAuthError,
+    enabled: Boolean(id),
+    // Signed document links expire after 5 minutes; never serve a stale copy.
+    staleTime: 0,
+    gcTime: 0,
+  });
+}
+
+export function useVerifyPayout(id: string) {
+  const invalidate = useInvalidateAstrologers();
+  return useMutation({
+    mutationFn: () => astrologerAdminApi.verifyPayout(id),
+    onSuccess: () => { invalidate(); toast.success("Payout details verified"); },
+    onError: (e) => toast.error(errorMessage(e, "Could not verify payout details")),
+  });
+}
+
+export function useRejectPayout(id: string) {
+  const invalidate = useInvalidateAstrologers();
+  return useMutation({
+    mutationFn: ({ reason, notes }: { reason: string; notes?: string }) => astrologerAdminApi.rejectPayout(id, reason, notes),
+    onSuccess: () => { invalidate(); toast.success("Payout details rejected"); },
+    onError: (e) => toast.error(errorMessage(e, "Could not reject payout details")),
   });
 }

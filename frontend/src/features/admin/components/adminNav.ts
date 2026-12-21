@@ -1,4 +1,4 @@
-import { LayoutDashboard, Users, Activity, MessageCircleHeart, MessageCircleWarning, Flame, Store, FileText, CreditCard, Plug, BarChart3, ScrollText, ShieldCheck, Library, History, AudioLines, UserCog, ClipboardList, Settings, BookOpen, Coins, AlertTriangle, Landmark, Package, Tags, Boxes, Newspaper, Inbox, type LucideIcon, Orbit } from "lucide-react";
+import { LayoutDashboard, Users, Activity, MessageCircleHeart, MessageCircleWarning, Flame, Store, FileText, CreditCard, Plug, BarChart3, ScrollText, ShieldCheck, Library, History, AudioLines, UserCog, ClipboardList, Settings, BookOpen, Coins, AlertTriangle, Banknote, Landmark, Package, Tags, Boxes, Newspaper, Inbox, type LucideIcon, Orbit } from "lucide-react";
 
 /** Live counts the sidebar can show next to an item (see AdminSidebar). */
 export type NavBadge = "chatEscalations" | "billingFailures";
@@ -58,6 +58,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { to: "/admin/astrologers", label: "Astrologers", icon: UserCog, end: true, mainOnly: true },
       { to: "/admin/astrologers/applications", label: "Applications", icon: ClipboardList, mainOnly: true },
+      { to: "/admin/astrologers/payouts", label: "Payouts", icon: Banknote, mainOnly: true },
       { to: "/admin/astrologers/settings", label: "Astrologer Settings", icon: Settings, mainOnly: true },
     ],
   },
