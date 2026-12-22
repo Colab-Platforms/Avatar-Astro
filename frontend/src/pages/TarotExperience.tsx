@@ -2,7 +2,7 @@ import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMe
 import FullScreenLoader from "@/components/Loader/FullScreenLoader";
 import { FEATURES } from "@/data/featureCatalog";
 import { useFeatureTitle } from "@/hooks/useFeatureTitle";
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { authedFetch, requireSignIn, SignInRequiredError } from '@/lib/authedFetch';
 import gsap from 'gsap';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +10,7 @@ import i18n from '@/i18n';
 import { RotateCcw, Shuffle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import TarotArt from '../components/tarot/TarotArt';
+import TarotCardBack from '../components/tarot/TarotCardBack';
 import { TarotCard, ALL_CARDS, MAJOR_ARCANA, shuffleDeck, getCategoryCardImage, tarotCardName, tarotCardKeywords, tarotCardTopLabel, tarotCategoryLabel } from '../data/tarotData';
 import { TarotLandingScene } from '../components/tarot/TarotLandingScene';
 import { useBackOverride } from '../context/NavigationContext';
@@ -43,57 +44,9 @@ const getCardTheme = (card: TarotCard): CardTheme => {
   return SUIT_THEMES[card.suit || ''] ?? SUIT_THEMES.Swords;
 };
 
-// ─── Card Back SVG ────────────────────────────────────────────────────────────
-const CardBackSVG = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 160" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}>
-    <defs>
-      <radialGradient id="cb" cx="50%" cy="50%" r="60%">
-        <stop offset="0%" stopColor="#1a1040" />
-        <stop offset="100%" stopColor="#07050f" />
-      </radialGradient>
-    </defs>
-    <rect width="100" height="160" rx="7" fill="url(#cb)" />
-    <rect x="2.5" y="2.5" width="95" height="155" rx="5.5" fill="none" stroke="#54202e" strokeWidth="1.4" opacity="0.9" />
-    <rect x="5.5" y="5.5" width="89" height="149" rx="4" fill="none" stroke="#54202e" strokeWidth="0.5" opacity="0.4" />
-    <circle cx="50" cy="80" r="38" fill="none" stroke="#54202e" strokeWidth="0.4" opacity="0.4" strokeDasharray="2 5" />
-    <circle cx="50" cy="80" r="28" fill="none" stroke="#54202e" strokeWidth="0.6" opacity="0.45" />
-    <circle cx="50" cy="80" r="16" fill="none" stroke="#54202e" strokeWidth="1" opacity="0.7" />
-    <path d="M50,42 L53.5,66 L72,50 L57,70 L76,80 L57,90 L72,110 L53.5,94 L50,118 L46.5,94 L28,110 L43,90 L24,80 L43,70 L28,50 L46.5,66 Z" fill="none" stroke="#54202e" strokeWidth="0.6" opacity="0.6" />
-    <ellipse cx="50" cy="80" rx="9" ry="6" fill="none" stroke="#54202e" strokeWidth="1" opacity="0.8" />
-    <circle cx="50" cy="80" r="3" fill="#54202e" opacity="0.6" />
-    <circle cx="50" cy="80" r="1.3" fill="#54202e" opacity="0.9" />
-    {Array.from({ length: 12 }, (_, i) => {
-      const a = (i * 30 - 90) * (Math.PI / 180);
-      return <circle key={i} cx={50 + Math.cos(a) * 38} cy={80 + Math.sin(a) * 38} r="1.2" fill="#54202e" opacity="0.7" />;
-    })}
-    {([[10, 11], [90, 11], [10, 149], [90, 149]] as [number, number][]).map(([x, y], i) => (
-      <g key={i}>
-        <circle cx={x} cy={y} r="5.5" fill="none" stroke="#54202e" strokeWidth="0.7" opacity="0.55" />
-        <circle cx={x} cy={y} r="2.5" fill="#54202e" opacity="0.35" />
-      </g>
-    ))}
-    <line x1="50" y1="16" x2="50" y2="26" stroke="#54202e" strokeWidth="0.6" opacity="0.5" />
-    <line x1="50" y1="134" x2="50" y2="144" stroke="#54202e" strokeWidth="0.6" opacity="0.5" />
-    <line x1="16" y1="80" x2="26" y2="80" stroke="#54202e" strokeWidth="0.6" opacity="0.5" />
-    <line x1="74" y1="80" x2="84" y2="80" stroke="#54202e" strokeWidth="0.6" opacity="0.5" />
-  </svg>
-);
-
-/** Real card-back artwork, falling back to the drawn SVG if the asset isn't present yet */
-const CARD_BACK_SRC = '/images/tarot/cards/tarot-card-back.png';
-const CardBackImage: React.FC = () => {
-  const [failed, setFailed] = useState(false);
-  if (failed) return <CardBackSVG />;
-  return (
-    <img
-      src={CARD_BACK_SRC}
-      alt=""
-      draggable={false}
-      onError={() => setFailed(true)}
-      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-    />
-  );
-};
+// ─── Card back: the deck's shared celestial back (same on every card) ──────────────
+const CardBackSVG: React.FC = () => <TarotCardBack />;
+const CardBackImage: React.FC = () => <TarotCardBack />;
 
 // ─── Card Face component ──────────────────────────────────────────────────────
 const CardFace = ({ card, size = 'md', category }: { card: TarotCard; size?: 'sm' | 'md' | 'lg'; category?: string }) => {
@@ -234,10 +187,88 @@ const ShuffleScene = ({ onComplete }: { onComplete: () => void }) => {
   );
 };
 
+// ─── Category card: sequential 3D entrance, gold light sweep, hover tilt, selection animation ──────────────
+const CategoryCard = ({ idx, color, label, art, scene, chosen, dim, reduce, onPick }: {
+  idx: number; color: string; label: string; art?: string; scene?: React.ReactNode;
+  chosen: boolean; dim: boolean; reduce: boolean; onPick: () => void;
+}) => {
+  const tiltRef = useRef<HTMLDivElement>(null);
+  const [hot, setHot] = useState(false);
+  const move = (e: React.MouseEvent) => {
+    const el = tiltRef.current;
+    if (reduce || !el) return;
+    const r = el.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
+    el.style.transform = `perspective(900px) rotateX(${(-py * 7).toFixed(2)}deg) rotateY(${(px * 9).toFixed(2)}deg)`;
+  };
+  const leave = () => { setHot(false); if (tiltRef.current) tiltRef.current.style.transform = ''; };
+  const lit = hot || chosen;
+  return (
+    <motion.div
+      className="qs-cat-card"
+      initial={reduce ? false : { opacity: 0, y: 44, rotateX: -22, scale: 0.92 }}
+      animate={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
+      transition={{ duration: reduce ? 0 : 0.85, delay: reduce ? 0 : 0.55 + idx * 0.1, ease: [0.22, 1, 0.36, 1] }}
+      style={{ width: 232, flexShrink: 0, position: 'relative', cursor: 'pointer', transformPerspective: 900 }}>
+      <motion.div
+        role="button" tabIndex={0} aria-label={label}
+        onMouseEnter={() => setHot(true)} onMouseMove={move} onMouseLeave={leave}
+        onFocus={() => setHot(true)} onBlur={leave}
+        onClick={onPick}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(); } }}
+        animate={{ y: chosen ? -10 : hot ? -8 : 0, scale: chosen ? 1.035 : 1, opacity: dim ? 0.42 : 1 }}
+        transition={{ duration: reduce ? 0 : 0.32, ease: 'easeOut' }}
+        style={{ outline: 'none' }}>
+        <div ref={tiltRef} style={{ transition: 'transform 0.18s ease-out', willChange: 'transform' }}>
+          <div className="qs-cat-frame" style={{
+            position: 'relative', borderRadius: 16, overflow: 'hidden', paddingTop: 26, background: '#FFF8F3',
+            border: `1px solid ${lit ? '#D4AE58' : 'rgba(201,139,42,0.3)'}`,
+            boxShadow: chosen
+              ? '0 0 0 2px #E3C77E, 0 0 38px rgba(201,162,75,0.5), 0 20px 40px -10px rgba(84,32,46,0.4)'
+              : hot
+                ? '0 0 0 1px rgba(212,174,88,0.65), 0 0 26px rgba(201,162,75,0.28), 0 18px 34px -10px rgba(84,32,46,0.42)'
+                : '0 0 12px rgba(201,162,75,0.10), 0 8px 22px -10px rgba(84,32,46,0.28)',
+            transition: 'box-shadow 0.35s, border-color 0.35s',
+          }}>
+            <div className="qs-cat-img" style={{ height: 200, overflow: 'hidden', position: 'relative' }}>
+              {art
+                ? <img src={art} alt={label} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center', display: 'block' }} />
+                : scene}
+              <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 40, background: 'linear-gradient(to bottom, transparent, #FFF8F3)', pointerEvents: 'none' }} />
+            </div>
+            <div className="qs-cat-label-wrap" style={{ padding: '16px 12px 20px', textAlign: 'center', background: '#FFF8F3', minHeight: 64, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <span className="qs-cat-label" style={{
+                fontFamily: "'Cinzel',serif", fontSize: 24, fontWeight: 700, letterSpacing: '0.02em',
+                textTransform: 'uppercase', transition: 'color 0.3s', lineHeight: 1.15, color: lit ? color : '#45232a',
+              }}>{label}</span>
+            </div>
+            <span className="qs-sweep" aria-hidden="true" style={{ animationDelay: `${(0.55 + idx * 0.1 + 0.55).toFixed(2)}s` }} />
+            {chosen && <span className="qs-pulse" aria-hidden="true" />}
+          </div>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+};
+
 // ─── Question Select Scene ────────────────────────────────────────────────────
 const QuestionSelectScene = ({ onSelect }: { onSelect: (q: string) => void }) => {
   const { t } = useTranslation();
-  const [hov, setHov] = useState<string|null>(null);
+  const reduce = !!useReducedMotion();
+  const [chosen, setChosen] = useState<string | null>(null);
+  const pickTimer = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => clearTimeout(pickTimer.current), []);
+  // A short selection animation (the card lifts and a gold ring pulses, the others dim), then the existing handler runs.
+  const pick = (id: string) => {
+    if (chosen) return;
+    if (reduce) { onSelect(id); return; }
+    setChosen(id);
+    pickTimer.current = setTimeout(() => onSelect(id), 460);
+  };
+  // Rise-in for the hero lines: eyebrow, then heading, then description, then the prompt.
+  const rise = (delay: number) => (reduce ? {} : {
+    initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] as const },
+  });
   const canRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -245,23 +276,25 @@ const QuestionSelectScene = ({ onSelect }: { onSelect: (q: string) => void }) =>
     const ctx = c.getContext('2d'); if (!ctx) return;
     const resize = () => { c.width = window.innerWidth; c.height = window.innerHeight; };
     resize(); window.addEventListener('resize', resize);
-    const stars = Array.from({length:220}, () => ({
-      x:Math.random()*window.innerWidth, y:Math.random()*window.innerHeight,
-      r:Math.random()*1.2+0.2, a:Math.random()*0.65+0.1, s:Math.random()*0.006+0.002, p:Math.random()*Math.PI*2
+    // A few champagne-gold motes drifting slowly upward; with reduced motion they are drawn once and stay still.
+    const motes = Array.from({ length: 26 }, () => ({
+      x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight,
+      r: Math.random() * 1.3 + 0.7, a: Math.random() * 0.4 + 0.25, v: Math.random() * 0.14 + 0.05, p: Math.random() * Math.PI * 2,
     }));
-    let f=0, rid:number;
+    let f = 0, rid = 0;
     const draw = () => {
-      ctx.clearRect(0,0,c.width,c.height); f++;
-      stars.forEach(s => {
-        const tw = Math.sin(s.p+f*s.s)*0.3+0.7;
-        ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
-        ctx.fillStyle=`rgba(255,235,180,${s.a*tw})`; ctx.fill();
+      ctx.clearRect(0, 0, c.width, c.height); f++;
+      motes.forEach((m) => {
+        if (!reduce) { m.y -= m.v; if (m.y < -4) { m.y = c.height + 4; m.x = Math.random() * c.width; } }
+        const tw = Math.sin(m.p + f * 0.012) * 0.25 + 0.75;
+        ctx.beginPath(); ctx.arc(m.x + Math.sin(m.p + f * 0.004) * 6, m.y, m.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(201,162,75,${m.a * tw})`; ctx.fill();
       });
-      rid = requestAnimationFrame(draw);
+      if (!reduce) rid = requestAnimationFrame(draw);
     };
     draw();
     return () => { cancelAnimationFrame(rid); window.removeEventListener('resize',resize); };
-  }, []);
+  }, [reduce]);
 
   const meta: Record<string,{icon:string;bg:string;color:string}> = {
     'Career':      {icon:'📈',bg:'#120a00',color:'#54202e'},
@@ -460,107 +493,106 @@ const QuestionSelectScene = ({ onSelect }: { onSelect: (q: string) => void }) =>
   const allIds = ['Career','Love','Marriage','Business','Finance','Health','Life Purpose'];
 
   return (
-    <div style={{
+    // The site layout already gives <main> its top space under the navbar, so only ~36px more is added here.
+    <div className="pt-[66px] sm:pt-[44px]" style={{
       minHeight:'100vh', width:'100%', position:'relative', overflow:'hidden',
       background:'#FCEAE1',
       display:'flex', flexDirection:'column', alignItems:'center',
-      paddingTop:'clamp(96px, 12vw, 112px)', paddingBottom:50, boxSizing:'border-box',
+      paddingBottom:50, boxSizing:'border-box',
     }}>
       <canvas ref={canRef} style={{position:'fixed',inset:0,pointerEvents:'none',zIndex:0}}/>
 
       {/* soft nebula glow — kept minimal, no bright purple blobs */}
-      <div style={{position:'absolute',inset:0,pointerEvents:'none',zIndex:0,
-        background:'radial-gradient(ellipse 50% 32% at 50% 0%, rgba(185, 111, 88,0.05) 0%, transparent 70%),'
-                  +'radial-gradient(ellipse 45% 30% at 15% 90%, rgba(120,60,20,0.05) 0%, transparent 70%),'
-                  +'radial-gradient(ellipse 45% 30% at 85% 90%, rgba(80,40,110,0.045) 0%, transparent 70%)'}}/>
+      <div className="qs-glow" aria-hidden="true" style={{position:'absolute',inset:'-10%',pointerEvents:'none',zIndex:0,
+        background:'radial-gradient(ellipse 46% 34% at 50% 0%, rgba(122,48,66,0.16) 0%, transparent 72%),'
+                  +'radial-gradient(ellipse 40% 30% at 12% 86%, rgba(185,111,88,0.12) 0%, transparent 72%),'
+                  +'radial-gradient(ellipse 40% 30% at 88% 86%, rgba(201,162,75,0.10) 0%, transparent 72%)'}}/>
 
 
       <div style={{position:'relative',zIndex:10,width:'100%',maxWidth:1300,padding:'0 clamp(14px, 4vw, 20px)',boxSizing:'border-box'}}>
-        <div style={{textAlign:'center',marginBottom:'clamp(32px, 5vw, 50px)'}}>
-          <div style={{display:'flex',alignItems:'center',justifyContent:'center',flexWrap:'wrap',gap:'8px 12px',marginBottom:18,padding:'0 8px'}}>
-            <div style={{width:'clamp(16px,5vw,52px)',height:1,background:'linear-gradient(to right,transparent,#FFF8F3)'}}/>
-            <p style={{fontFamily:"'DM Sans', system-ui, sans-serif",fontWeight:600,fontSize:12,letterSpacing:'clamp(0.12em,1vw,0.35em)',color:'#54202e',textTransform:'uppercase',margin:0,textAlign:'center'}}>
-              {FEATURES.tarot.name} 
+        <div style={{textAlign:'center',marginBottom:'clamp(16px, 2.2vw, 26px)',position:'relative'}}>
+          {/* a slow, faint champagne shimmer behind the heading */}
+          <div className="qs-shimmer" aria-hidden="true" />
+          <motion.div {...rise(0.05)} style={{display:'flex',justifyContent:'center',marginBottom:12,position:'relative'}}>
+            <p className="qs-eyebrow">
+              <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M6 0.5L7.2 4.8L11.5 6L7.2 7.2L6 11.5L4.8 7.2L0.5 6L4.8 4.8Z" fill="#C9A24B"/></svg>
+              {FEATURES.tarot.name}
+              <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M6 0.5L7.2 4.8L11.5 6L7.2 7.2L6 11.5L4.8 7.2L0.5 6L4.8 4.8Z" fill="#C9A24B"/></svg>
             </p>
-            <div style={{width:'clamp(16px,5vw,52px)',height:1,background:'linear-gradient(to left,transparent,#FFF8F3)'}}/>
-          </div>
+          </motion.div>
 
-          <h1 style={{fontFamily:"'DM Sans', system-ui, sans-serif",fontWeight:700,margin:'0 auto',lineHeight:1.25,textAlign:'center',maxWidth:840}}>
-            <span style={{display:'block',fontSize:'clamp(24px, 5.5vw, 36px)',color:'#45232a',letterSpacing:0}}>{t('tarot.page.question.line1')}</span>
-            <span style={{display:'block',fontSize:'clamp(24px, 5.5vw, 36px)',color:'#54202e',letterSpacing:0}}>{t('tarot.page.question.line2')}</span>
-          </h1>
-          <p style={{fontFamily:"'DM Sans', system-ui, sans-serif",fontSize:'clamp(15px, 3.6vw, 17px)',color:'rgba(69, 35, 42,0.78)',margin:'14px auto 0',maxWidth:640,lineHeight:1.6}}>{FEATURES.tarot.subtitle}</p>
+          <motion.h1 {...rise(0.2)} className="qs-title" style={{position:'relative'}}>
+            <span className="qs-title-line">{t('tarot.page.question.line1')}</span>{' '}
+            <span className="qs-title-line">{t('tarot.page.question.line2')}</span>
+          </motion.h1>
+          <motion.p {...rise(0.35)} className="qs-desc" style={{position:'relative'}}>{FEATURES.tarot.subtitle}</motion.p>
 
-          <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:'clamp(8px, 3vw, 14px)',marginTop:22}}>
-            <div style={{width:'clamp(18px, 6vw, 48px)',height:1,background:'linear-gradient(to right,transparent,rgba(84, 32, 46,0.5))'}}/>
-            <p style={{fontFamily:"'DM Sans', system-ui, sans-serif",fontSize:'clamp(15px, 3.8vw, 19px)',color:'rgba(69, 35, 42,0.72)',letterSpacing:'0.04em',margin:0,textAlign:'center'}}>{t('tarot.page.question.choose')}</p>
-            <div style={{width:'clamp(18px, 6vw, 48px)',height:1,background:'linear-gradient(to left,transparent,rgba(84, 32, 46,0.5))'}}/>
-          </div>
+          <motion.div {...rise(0.5)} className="qs-choose" style={{position:'relative'}}>
+            <span className="qs-choose-orn" aria-hidden="true"><i /></span>
+            <p>{t('tarot.page.question.choose')}</p>
+            <span className="qs-choose-orn qs-choose-orn--r" aria-hidden="true"><i /></span>
+          </motion.div>
         </div>
 
-        {(() => {
-          const renderCard = (id: string, idx: number) => {
-            const m = meta[id];
-            const isHov = hov === id;
-            return (
-              <motion.div key={id}
-                className="qs-cat-card"
-                onMouseEnter={() => setHov(id)}
-                onMouseLeave={() => setHov(null)}
-                onClick={() => onSelect(id)}
-                animate={{ y: isHov ? -8 : 0 }}
-                transition={{ duration: 0.3, ease: 'easeOut' }}
-                style={{width:232,flexShrink:0,position:'relative',cursor:'pointer'}}>
-                <div style={{
-                  borderRadius:16,overflow:'hidden',
-                  border:`1px solid ${isHov ? m.color+'bb' : 'rgba(201,139,42,0.3)'}`,
-                  boxShadow: isHov
-                    ? `0 0 34px ${m.color}40,0 14px 34px rgba(0,0,0,0.6)`
-                    : '0 0 12px rgba(201,139,42,0.10),0 6px 20px rgba(0,0,0,0.45)',
-                  transition:'box-shadow 0.35s,border-color 0.35s',
-                  paddingTop:26,
-                  background:'#FFF8F3',
-                }}>
-                  <div className="qs-cat-img" style={{height:200,overflow:'hidden',position:'relative'}}>
-                    {cardArt[id]
-                      ? <img src={cardArt[id]} alt={tarotCategoryLabel(t, id)} style={{width:'100%',height:'100%',objectFit:'cover',objectPosition:'center',display:'block'}}/>
-                      : scenes[id]}
-                    <div style={{position:'absolute',left:0,right:0,bottom:0,height:40,
-                      background:'linear-gradient(to bottom, transparent, #FFF8F3)',pointerEvents:'none'}}/>
-                  </div>
-                  <div className="qs-cat-label-wrap" style={{padding:'16px 12px 20px',textAlign:'center',background:'#FFF8F3',minHeight:64,display:'flex',alignItems:'center',justifyContent:'center'}}>
-                    <span className="qs-cat-label" style={{
-                      fontFamily:"'Cinzel',serif",fontSize:24,fontWeight:700,letterSpacing:'0.02em',
-                      textTransform:'uppercase',transition:'color 0.3s',lineHeight:1.15,
-                      color: isHov ? m.color : '#45232a',
-                    }}>{tarotCategoryLabel(t, id)}</span>
-                  </div>
-                </div>
-              </motion.div>
-            );
-          };
-
-          return (
-            <div className="qs-tarot-grid">
-              {allIds.map((id, idx) => renderCard(id, idx))}
-            </div>
-          );
-        })()}
+        <div className="qs-tarot-grid">
+          {allIds.map((id, idx) => (
+            <CategoryCard key={id} idx={idx} color={meta[id].color} label={tarotCategoryLabel(t, id)} art={cardArt[id]} scene={scenes[id]}
+              chosen={chosen === id} dim={!!chosen && chosen !== id} reduce={reduce} onPick={() => pick(id)} />
+          ))}
+        </div>
 
         <style>{`
           .qs-tarot-grid {
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
-            gap: 38px 32px;
+            gap: 28px 28px;
             max-width: 1060px;
             margin: 0 auto;
+            perspective: 1200px;
+          }
+          .qs-eyebrow { display: inline-flex; align-items: center; gap: 10px; margin: 0; padding: 5px 16px; border-radius: 999px; border: 1px solid rgba(201,162,75,.45); background: rgba(255,248,243,.6);
+            font: 600 11.5px/1 'DM Sans', system-ui, sans-serif; letter-spacing: .3em; text-transform: uppercase; color: #8E5A44; }
+          .qs-title { margin: 0 auto; max-width: 980px; text-align: center; font-family: 'Cinzel', Georgia, serif; font-weight: 600; color: #54202e;
+            font-size: clamp(1.625rem, 1.1rem + 2.5vw, 2.75rem); line-height: 1.18; letter-spacing: .01em; text-wrap: balance; }
+          .qs-title-line { display: inline; }
+          @media (max-width: 560px) { .qs-title-line { display: block; } }
+          .qs-desc { margin: 10px auto 0; max-width: 34rem; font: 400 clamp(15px, 3.4vw, 17px)/1.65 'DM Sans', system-ui, sans-serif; color: rgba(69,35,42,.78); text-wrap: balance; }
+          .qs-choose { display: flex; align-items: center; justify-content: center; gap: clamp(10px, 3vw, 16px); margin-top: 14px; }
+          .qs-choose p { margin: 0; font: italic 500 clamp(1.0625rem, 0.95rem + 0.6vw, 1.3125rem)/1.3 'Playfair Display', Georgia, serif; color: #6B2D3B; letter-spacing: .01em; text-align: center; }
+          .qs-choose-orn { display: inline-flex; align-items: center; gap: 6px; width: clamp(26px, 7vw, 54px); }
+          .qs-choose-orn::before { content: ""; flex: 1; height: 1px; background: linear-gradient(to right, transparent, #C9A24B); }
+          .qs-choose-orn i { width: 6px; height: 6px; background: #C9A24B; transform: rotate(45deg); flex: none; }
+          .qs-choose-orn--r { flex-direction: row-reverse; }
+          .qs-choose-orn--r::before { background: linear-gradient(to left, transparent, #C9A24B); }
+          .qs-shimmer { position: absolute; left: 50%; top: 44%; width: min(760px, 92%); height: 130px; transform: translate(-50%, -50%); pointer-events: none; border-radius: 50%;
+            background: radial-gradient(ellipse at 50% 50%, rgba(212,174,88,.30) 0%, rgba(212,174,88,.10) 45%, transparent 72%); filter: blur(14px); animation: qsShimmer 9s ease-in-out infinite alternate; will-change: opacity, transform; }
+          @keyframes qsShimmer { from { opacity: .45; transform: translate(-54%, -50%) scale(.96); } to { opacity: .95; transform: translate(-46%, -50%) scale(1.04); } }
+          .qs-glow { animation: qsDrift 22s ease-in-out infinite alternate; will-change: transform; }
+          @keyframes qsDrift { from { transform: translate3d(-1.5%, -1%, 0) scale(1); opacity: .85; } to { transform: translate3d(1.5%, 1.2%, 0) scale(1.04); opacity: 1; } }
+          /* A champagne-gold light that runs once along the card's border, and again when the card is hovered. */
+          .qs-sweep {
+            position: absolute; inset: 0; border-radius: 16px; padding: 1.5px; pointer-events: none;
+            background: linear-gradient(115deg, transparent 38%, rgba(240,217,160,.95) 50%, transparent 62%) no-repeat;
+            background-size: 260% 100%; background-position: 160% 0;
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor; mask-composite: exclude;
+            animation: qsSweepA 1.5s ease-out both;
+          }
+          .qs-cat-card:hover .qs-sweep { animation: qsSweepB 1.1s ease-out both; }
+          @keyframes qsSweepA { from { background-position: 160% 0; } to { background-position: -60% 0; } }
+          @keyframes qsSweepB { from { background-position: 160% 0; } to { background-position: -60% 0; } }
+          .qs-pulse { position: absolute; inset: 0; border-radius: 16px; border: 2px solid rgba(227,199,126,.9); pointer-events: none; animation: qsPulse .6s ease-out both; }
+          @keyframes qsPulse { from { transform: scale(1); opacity: .9; } to { transform: scale(1.09); opacity: 0; } }
+          @media (prefers-reduced-motion: reduce) {
+            .qs-glow, .qs-sweep, .qs-pulse, .qs-shimmer { animation: none !important; }
+            .qs-sweep { display: none; }
           }
           @media (max-width: 640px) {
             .qs-tarot-grid {
               display: grid;
               grid-template-columns: repeat(2, minmax(0, 1fr));
-              gap: 38px 14px;
+              gap: 28px 14px;
             }
             .qs-tarot-grid .qs-cat-card {
               width: 100% !important;
@@ -581,7 +613,7 @@ const QuestionSelectScene = ({ onSelect }: { onSelect: (q: string) => void }) =>
           }
         `}</style>
 
-        <div style={{textAlign:'center',marginTop:'clamp(36px, 5vw, 50px)'}}>
+        <div style={{textAlign:'center',marginTop:'clamp(24px, 3vw, 36px)'}}>
           <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:'clamp(8px, 3vw, 14px)',opacity:0.9}}>
             <div style={{width:'clamp(18px, 8vw, 55px)',height:1,background:'linear-gradient(to right,transparent,rgba(84, 32, 46,0.55))'}}/>
             <span style={{fontFamily:"'DM Sans', system-ui, sans-serif",fontSize:14,color:'#54202e',letterSpacing:'clamp(0.08em, 0.4vw, 0.2em)',textAlign:'center'}}>{t('tarot.page.question.within')}</span>
@@ -891,9 +923,11 @@ const CardSpreadScene = ({ numCards, positions, question, onComplete }: { numCar
   const guidanceLabel = question ? tarotCategoryLabel(t, question) : t(`tarot.modes.${positionKind}.name`);
 
   return (
-    <div style={{
+    // The site layout already gives <main> its own top space under the navbar, so this page adds only ~36px more
+    // (a little extra on phones so the counter clears the Back button).
+    <div className="pt-[66px] sm:pt-[44px]" style={{
       minHeight: '100vh', width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start',
-      paddingTop: 'clamp(96px, 12vw, 112px)', paddingBottom: '48px', position: 'relative', overflowX: 'clip',
+      paddingBottom: '48px', position: 'relative', overflowX: 'clip',
       background: '#FCEAE1', boxSizing: 'border-box',
     }}>
       <Particles count={32} />

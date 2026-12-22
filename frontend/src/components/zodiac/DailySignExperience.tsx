@@ -8,6 +8,7 @@ import { intlTag } from "@/features/muhurat/format";
 import { useZodiacText, type ZodiacSign } from "@/data/zodiacData";
 import { MAJOR_ARCANA, shuffleDeck, type TarotCard } from "@/data/tarotData";
 import TarotArt from "@/components/tarot/TarotArt";
+import TarotCardFace from "@/components/tarot/TarotCardFace";
 import TarotCardBack from "@/components/tarot/TarotCardBack";
 import HoroscopeStreakPanel from "@/features/horoscopeStreak/HoroscopeStreakPanel";
 import { reportReadingSeen } from "@/lib/horoscopeStreak";
@@ -105,14 +106,12 @@ export const DeckCard = ({ card, slot, flipped, phase, disabled, onFlip }: {
           whileTap={disabled ? {} : { scale: 0.97 }}
           animate={{ rotateY: flipped ? 180 : 0 }}
           transition={{ duration: reduce ? 0.01 : 0.7, ease: "easeInOut" }}
-          className={`group relative block w-full rounded-xl p-0 transition-shadow duration-300 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#54202e] motion-reduce:transition-none ${flipped ? "shadow-[0_0_0_2px_#D9A38F,0_16px_34px_-8px_rgba(193,138,61,0.75)]" : "shadow-[0_8px_18px_-6px_rgba(42,15,4,0.65)] hover:shadow-[0_16px_30px_-8px_rgba(193,138,61,0.6)]"}`}
+          className={`group relative block w-full rounded-[10px] p-0 transition-shadow duration-300 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#54202e] motion-reduce:transition-none ${flipped ? "shadow-[0_0_0_1.5px_#E3C77E,0_0_0_4px_rgba(201,162,75,0.28),0_18px_34px_-10px_rgba(26,7,16,0.8)]" : "shadow-[0_10px_20px_-8px_rgba(26,7,16,0.75)] hover:shadow-[0_16px_28px_-10px_rgba(201,162,75,0.55)]"}`}
           style={{ aspectRatio: "2 / 3", transformStyle: "preserve-3d" }}
         >
-          <span className="absolute inset-0 overflow-hidden rounded-xl border-2 border-[#B96F58] bg-[#2A0F04]" style={{ backfaceVisibility: "hidden" }}><TarotCardBack /></span>
-          <span className="absolute inset-0 overflow-hidden rounded-xl border-2 border-[#D9A38F] bg-[#2A0F04] ring-2 ring-[#54202e]" style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}>
-            <TarotArt card={card} />
-            <span className="absolute left-0 right-0 top-0 bg-gradient-to-b from-[rgba(18,6,2,.88)] to-transparent px-1 pb-3 pt-1.5 text-center text-[11px] font-bold tracking-[0.14em] text-[#FCEAE1]">{card.number}</span>
-            <span className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[rgba(18,6,2,.95)] via-[rgba(18,6,2,.7)] to-transparent px-1 pb-1.5 pt-5 text-center text-[clamp(9px,2.2vw,13px)] font-bold uppercase leading-tight text-[#FCEAE1]">{card.name}</span>
+          <span className="absolute inset-0 overflow-hidden rounded-[10px] bg-[#1A0710]" style={{ backfaceVisibility: "hidden" }}><TarotCardBack /></span>
+          <span className="absolute inset-0 overflow-hidden rounded-[10px] bg-[#1A0710]" style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}>
+            <TarotCardFace card={card} />
           </span>
         </motion.button>
       </motion.div>

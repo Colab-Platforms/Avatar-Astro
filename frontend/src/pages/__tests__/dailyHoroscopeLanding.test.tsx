@@ -44,10 +44,10 @@ describe("Daily Horoscope page", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Daily Horoscope");
     expect(screen.getByText(/Explore the twelve Vedic Rashis/)).toBeInTheDocument();
     const top = screen.getByTestId("landing-top");
-    expect(top.className).toMatch(/lg:grid-cols-\[minmax\(0,1.5fr\)_minmax\(0,1fr\)\]/);
-    const [card, streak] = Array.from(top.children);
-    expect(card.firstElementChild).toBe(screen.getByTestId("profile-header"));
-    expect(streak).toBe(screen.getByTestId("streak-panel"));
+    expect(top.className).toMatch(/lg:grid-cols-\[minmax\(0,1fr\)_minmax\(0,340px\)\]/);
+    const [stage, aside] = Array.from(top.children);
+    expect(stage.firstElementChild).toBe(screen.getByTestId("profile-header"));
+    expect(aside).toContainElement(screen.getByTestId("streak-panel"));
   });
 
   it("the selected Rashi shows English name, Vedic name with Devanagari, element, lord and description; Read Full Profile links to its page", () => {
@@ -72,9 +72,9 @@ describe("Daily Horoscope page", () => {
       expect(items[i].textContent!.indexOf(z.name)).toBeLessThan(items[i].textContent!.indexOf(cap(z.rashi)));
     });
     expect(items.filter((b) => b.getAttribute("aria-pressed") === "true")).toEqual([items[0]]);
-    expect(picker.className).toMatch(/grid-cols-2/);
-    expect(picker.className).toMatch(/md:grid-cols-3/);
-    expect(picker.className).toMatch(/xl:grid-cols-6/);
+    expect(picker.className).toMatch(/overflow-x-auto/); // one scrolling row on phones, nothing hidden
+    expect(picker.className).toMatch(/sm:grid-cols-6/);
+    expect(picker.className).toMatch(/lg:grid-cols-12/);
   });
 
   it("choosing a Rashi changes the card, the reading summary and the link, and keeps the choice in the address", async () => {

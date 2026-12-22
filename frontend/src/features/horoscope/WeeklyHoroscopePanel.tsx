@@ -34,10 +34,10 @@ const Corners = () => (
 
 /** Gold line, small diamond, gold line. */
 const Divider = () => (
-  <div aria-hidden className="mx-auto mt-4 flex max-w-xs items-center gap-3">
-    <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#B96F58]" />
-    <span className="h-2 w-2 rotate-45 bg-[#B96F58]" />
-    <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#B96F58]" />
+  <div aria-hidden className="mx-auto mt-3 flex max-w-[15rem] items-center gap-3 sm:max-w-[17rem]">
+    <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#C9A24B]" />
+    <span className="h-[7px] w-[7px] rotate-45 bg-[#C9A24B]" />
+    <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#C9A24B]" />
   </div>
 );
 
@@ -62,8 +62,8 @@ export default function WeeklyHoroscopePanel({ sign }: { sign: string | null }) 
   return (
     <div data-testid="weekly-panel" className="mx-auto max-w-4xl">
       <header className="mb-8 text-center" data-testid="week-range" aria-label={t("horoscope.weekly.weekOf", { range })}>
-        <p className="text-xs font-semibold uppercase tracking-[0.32em] text-[#B96F58]">{t("horoscope.weekly.thisWeek")}</p>
-        <p className="mt-1 font-display text-2xl tracking-wide text-[#54202E] md:text-3xl">{range}</p>
+        <p className="text-[11.5px] font-medium uppercase tracking-[0.3em] text-[#A07858] sm:text-xs" style={{ fontFamily: "'DM Sans', system-ui, sans-serif" }}>{t("horoscope.weekly.thisWeek")}</p>
+        <p className="mt-1.5 font-medium tracking-[0.03em] text-[#54202E]" style={{ fontFamily: "'Cinzel', Georgia, serif", fontSize: "clamp(1.375rem, 1.1rem + 1.2vw, 1.875rem)", lineHeight: 1.25 }}>{range}</p>
         <Divider />
       </header>
 

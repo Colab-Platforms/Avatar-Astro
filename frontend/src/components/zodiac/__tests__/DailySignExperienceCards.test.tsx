@@ -17,29 +17,20 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("tarot deck design", () => {
-  it("all five card backs show the same detailed artwork, never a plain colour", () => {
+  it("all five card backs show the same detailed drawn artwork, never a plain colour", () => {
     mount();
     const cards = screen.getAllByTestId(/^daily-card-/);
     expect(cards).toHaveLength(5);
-    const srcs = cards.map((c) => within(c).getByTestId("card-back-art").getAttribute("src"));
-    expect(new Set(srcs).size).toBe(1);
-    expect(srcs[0]).toMatch(/tarot-card-back-burgundy\.png$/);
-  });
-
-  it("if the artwork fails to load on a card, that card shows the drawn design instead of a plain rectangle", () => {
-    mount();
-    const first = screen.getByTestId("daily-card-0");
-    fireEvent.error(within(first).getByTestId("card-back-art"));
-    expect(within(first).getByTestId("card-back-drawn")).toBeInTheDocument();
-    expect(within(first).queryByTestId("card-back-art")).toBeNull();
-    expect(within(screen.getByTestId("daily-card-1")).getByTestId("card-back-art")).toBeInTheDocument();
+    const backs = cards.map((c) => within(c).getByTestId("card-back-drawn"));
+    expect(backs).toHaveLength(5);
+    expect(new Set(backs.map((b) => b.querySelectorAll("path").length)).size).toBe(1); // identical design on every card
   });
 
   it("cards have rounded corners, depth, and a hover glow while face-down", () => {
     mount();
     const card = screen.getByTestId("daily-card-2");
-    expect(card.className).toMatch(/rounded-xl/);
-    expect(card.className).toMatch(/hover:shadow-\[0_16px_30px_-8px_rgba\(193,138,61/);
+    expect(card.className).toMatch(/rounded-\[10px\]/);
+    expect(card.className).toMatch(/hover:shadow-\[0_16px_28px_-10px_rgba\(201,162,75/);
     expect(card.className).toMatch(/\bgroup\b/);
     expect(card.querySelector(".group-hover\\:translate-x-full, [class*='group-hover:translate-x-full']")).not.toBeNull();
   });
@@ -52,8 +43,8 @@ describe("tarot deck design", () => {
     expect(screen.getByTestId("daily-card-3")).toHaveAttribute("aria-pressed", "true");
     for (const i of [0, 1, 2, 4]) expect(screen.getByTestId(`daily-card-${i}`)).toHaveAttribute("aria-pressed", "false");
     // the chosen card flips with the page's existing animation and gains a golden glow; its back is still the card's front-facing layer until the flip
-    expect(screen.getByTestId("daily-card-3").className).toMatch(/shadow-\[0_0_0_2px_#D9A38F/);
-    for (const i of [0, 1, 2, 4]) expect(within(screen.getByTestId(`daily-card-${i}`)).getByTestId("card-back-art")).toBeInTheDocument();
+    expect(screen.getByTestId("daily-card-3").className).toMatch(/shadow-\[0_0_0_1\.5px_#E3C77E/);
+    for (const i of [0, 1, 2, 4]) expect(within(screen.getByTestId(`daily-card-${i}`)).getByTestId("card-back-drawn")).toBeInTheDocument();
   });
 
   it("a chosen card reveals its own tarot face (the existing name and number), and the reading still appears", async () => {
@@ -72,7 +63,7 @@ describe("tarot deck design", () => {
       fireEvent.click(screen.getByTestId("shuffle-cards"));
       expect(screen.getByTestId("shuffle-cards")).toBeDisabled();
       for (const c of screen.getAllByTestId(/^daily-card-/)) expect(c).toBeDisabled();
-      expect(screen.getAllByTestId("card-back-art")).toHaveLength(5); // artwork stays visible through the animation
+      expect(screen.getAllByTestId("card-back-drawn")).toHaveLength(5); // artwork stays visible through the animation
       await vi.advanceTimersByTimeAsync(2000);
       expect(screen.getByTestId("shuffle-cards")).not.toBeDisabled();
       expect(screen.getAllByTestId(/^daily-card-/)).toHaveLength(5);
