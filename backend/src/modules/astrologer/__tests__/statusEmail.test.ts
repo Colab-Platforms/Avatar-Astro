@@ -56,3 +56,26 @@ test("admin alert escapes astrologer-controlled text such as the display name", 
   assert.ok(has(html, `<a href="https://evil.example">Click</a>`));
   assert.ok(html.includes('href="https://app.example/admin/astrologers/payouts/p1"'));
 });
+
+test("link base falls back to the Vite dev port locally and the public site in production", async () => {
+  const { getFrontendUrl } = await import("../../../utils/mailer.js");
+  const prevUrl = process.env.FRONTEND_URL;
+  const prevEnv = process.env.NODE_ENV;
+  try {
+    delete process.env.FRONTEND_URL;
+    process.env.NODE_ENV = "development";
+    assert.equal(getFrontendUrl(), "http://localhost:8081");
+    process.env.NODE_ENV = "production";
+    assert.equal(getFrontendUrl(), "https://www.mybhagya.in");
+    process.env.FRONTEND_URL = "https://app.example/";
+    assert.equal(getFrontendUrl(), "https://app.example");
+  } finally {
+    if (prevUrl === undefined) delete process.env.FRONTEND_URL; else process.env.FRONTEND_URL = prevUrl;
+    if (prevEnv === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = prevEnv;
+  }
+});
+
+test("status email includes a plain-text alternative with the link", () => {
+  const { text } = renderAstrologerStatusEmail("APPROVED");
+  assert.ok(text.includes("https://app.example/astrologer-dashboard/payout"));
+});
