@@ -10,6 +10,16 @@ const APP_NAME = process.env.APP_NAME || "Bhagya";
 const SITE_URL = (process.env.SITE_URL || "https://www.mybhagya.in").replace(/\/+$/, "");
 const LOGO_URL = `${SITE_URL}/bhagya-logo.png`;
 
+/**
+ * Base URL for links inside emails. FRONTEND_URL wins; otherwise production falls back to
+ * the public site and local dev to the Vite dev server (port 8081), so links work in both.
+ */
+export function getFrontendUrl(): string {
+  const configured = process.env.FRONTEND_URL?.trim();
+  if (configured) return configured.replace(/\/+$/, "");
+  return process.env.NODE_ENV === "production" ? SITE_URL : "http://localhost:8081";
+}
+
 if (!RESEND_API_KEY || !FROM_EMAIL) {
   console.warn(
     "[mailer] RESEND_API_KEY/SMTP_FROM_EMAIL not set — email sending is disabled.",
@@ -102,7 +112,7 @@ export const sendOtpEmail = async (
  * Send Password Reset Email via Resend
  */
 export const sendPasswordResetEmail = async (email: string, token: string) => {
-  const resetUrl = `${process.env.FRONTEND_URL || "http://localhost:3000"}/reset-password?token=${token}`;
+  const resetUrl = `${getFrontendUrl()}/reset-password?token=${token}`;
   console.log(`[Resend] Sending password reset email to: ${email}`);
   const { client, fromEmail } = requireMailerConfig();
   try {
@@ -185,7 +195,7 @@ export interface AstrologerStatusEmailOptions {
 /** `body` returns plain text; the renderer escapes it. `cta.path` is appended to FRONTEND_URL. */
 const ASTROLOGER_STATUS_COPY: Record<
   AstrologerNotificationStatus,
-  { subject: string; heading: string; body: (reason?: string | null, opts?: AstrologerStatusEmailOptions) => string; cta?: { label: string; path: string } }
+  { subject: string; heading: string; body: (reason?: string | null, opts?: AstrologerStatusEmailOptions) => string; cta?: { label: string; path: string }; steps?: string[] }
 > = {
   SUBMITTED: {
     subject: `Your ${APP_NAME} astrologer application was received`,
@@ -211,6 +221,11 @@ const ASTROLOGER_STATUS_COPY: Record<
     subject: `You're approved as a ${APP_NAME} astrologer!`,
     heading: "Application approved",
     body: () => "Congratulations — your astrologer application has been approved. Next step: add your bank details so we can verify them. Your profile can be published once they're verified.",
+    steps: [
+      "Sign in to your astrologer workspace.",
+      "Open Payout details and enter your bank account information.",
+      "Our team verifies your details, and you can then publish your profile.",
+    ],
     cta: { label: "Add payout details", path: "/astrologer-dashboard/payout" },
   },
   REJECTED: {
@@ -287,7 +302,7 @@ export async function sendAstrologerAdminAlertEmail(subject: string, heading: st
     console.warn(`[mailer] Skipping astrologer admin alert ("${subject}") — SUPPORT_EMAIL or mailer not configured.`);
     return;
   }
-  const reviewUrl = `${process.env.FRONTEND_URL || "http://localhost:3000"}${path ?? `/admin/astrologers/applications/${applicationId}`}`;
+  const reviewUrl = `${getFrontendUrl()}${path ?? `/admin/astrologers/applications/${applicationId}`}`;
   try {
     const { data, error } = await resend.emails.send({
       from: `${APP_NAME} <${FROM_EMAIL}>`,
@@ -342,34 +357,80 @@ export function renderAstrologerStatusEmail(
   status: AstrologerNotificationStatus,
   reason?: string | null,
   opts?: AstrologerStatusEmailOptions,
-): { subject: string; html: string } {
+): { subject: string; html: string; text: string } {
   const copy = ASTROLOGER_STATUS_COPY[status];
-  const frontend = (process.env.FRONTEND_URL || "http://localhost:3000").replace(/\/+$/, "");
-  const button = copy.cta
+  const frontend = getFrontendUrl();
+  const ctaUrl = copy.cta ? `${frontend}${copy.cta.path}` : null;
+  const bodyText = copy.body(reason, opts);
+  const font = "'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif";
+
+  const steps = copy.steps?.length
     ? `
-        <a href="${frontend}${copy.cta.path}" style="display: block; text-align: center; background: linear-gradient(135deg, #4f46e5, #6366f1); color: white; text-decoration: none; padding: 16px 32px; border-radius: 14px; font-weight: 700; font-size: 16px; margin-bottom: 24px;">
-            ${escapeHtml(copy.cta.label)} →
-        </a>`
+              <tr><td style="padding: 8px 0 4px; font-family: ${font}; font-size: 13px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: #64748b;">What happens next</td></tr>
+              <tr><td style="padding-bottom: 20px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;">
+${copy.steps
+  .map(
+    (step, i) => `                  <tr>
+                    <td width="44" valign="top" style="padding: 14px 0 14px 16px; font-family: ${font}; font-size: 15px; font-weight: 700; color: #4f46e5;">${i + 1}.</td>
+                    <td style="padding: 14px 16px 14px 0; font-family: ${font}; font-size: 14px; line-height: 1.6; color: #334155;">${escapeHtml(step)}</td>
+                  </tr>`,
+  )
+  .join("\n")}
+                </table>
+              </td></tr>`
     : "";
-  const html = `
-            <div style="font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #f8fafc; padding: 40px 20px;">
-            <div style="background-color: #ffffff; border-radius: 24px; padding: 40px; box-shadow: 0 4px 24px rgba(0,0,0,0.06); border: 1px solid #e2e8f0;">
-        <div style="text-align: center; margin-bottom: 32px;">
-            <h1 style="color: #0f172a; font-size: 28px; font-weight: 800; margin: 0; letter-spacing: -0.5px;">${APP_NAME}</h1>
-        </div>
 
-        <h2 style="color: #0f172a; font-size: 22px; font-weight: 700; margin-top: 0; margin-bottom: 12px; line-height: 1.3;">${escapeHtml(copy.heading)}</h2>
-        <p style="color: #64748b; font-size: 15px; line-height: 1.7; margin-top: 0; margin-bottom: 24px;">${escapeHtml(copy.body(reason, opts))}</p>
-${button}
-        <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 24px 0;" />
+  const button = ctaUrl
+    ? `
+              <tr><td align="center" style="padding: 8px 0 20px;">
+                <a href="${ctaUrl}" style="display: inline-block; background-color: #4f46e5; color: #ffffff; text-decoration: none; padding: 14px 36px; border-radius: 10px; font-family: ${font}; font-weight: 700; font-size: 15px;">${escapeHtml(copy.cta!.label)}</a>
+              </td></tr>
+              <tr><td align="center" style="padding-bottom: 8px; font-family: ${font}; font-size: 12px; line-height: 1.6; color: #94a3b8;">
+                If the button doesn&#39;t work, copy and paste this link into your browser:<br />
+                <span style="color: #6366f1; word-break: break-all;">${ctaUrl}</span>
+              </td></tr>`
+    : "";
 
-        <p style="color: #94a3b8; font-size: 12px; text-align: center; margin: 0; line-height: 1.5;">
-            Sign in to your ${APP_NAME} account to see the full details of your astrologer application.
-        </p>
-         </div>
-        </div>
-            `;
-  return { subject: copy.subject, html };
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>${escapeHtml(copy.subject)}</title></head>
+<body style="margin: 0; padding: 0; background-color: #f1f5f9;">
+  <div style="display: none; max-height: 0; overflow: hidden; opacity: 0; color: transparent;">${escapeHtml(copy.heading)} — ${APP_NAME}</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #f1f5f9;">
+    <tr><td align="center" style="padding: 32px 16px;">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width: 100%; max-width: 600px; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;">
+        <tr><td align="center" style="background-color: #ffffff; padding: 28px 40px 20px; border-bottom: 3px solid #4f46e5;">
+          <img src="${LOGO_URL}" alt="${APP_NAME}" height="36" style="height: 36px; width: auto; border: 0;" />
+        </td></tr>
+        <tr><td style="padding: 36px 40px 28px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+            <tr><td style="font-family: ${font}; font-size: 22px; font-weight: 700; line-height: 1.3; color: #0f172a; padding-bottom: 12px;">${escapeHtml(copy.heading)}</td></tr>
+            <tr><td style="font-family: ${font}; font-size: 15px; line-height: 1.7; color: #475569; padding-bottom: 20px;">${escapeHtml(bodyText)}</td></tr>${steps}${button}
+          </table>
+        </td></tr>
+        <tr><td style="background-color: #f8fafc; border-top: 1px solid #e2e8f0; padding: 20px 40px; font-family: ${font}; font-size: 12px; line-height: 1.6; color: #94a3b8; text-align: center;">
+          You&#39;re receiving this email because you applied to become an astrologer on ${APP_NAME}.<br />
+          Need help? Just reply to this email and our team will get back to you.<br />
+          &copy; ${new Date().getFullYear()} ${APP_NAME}
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+
+  const text = [
+    copy.heading,
+    "",
+    bodyText,
+    ...(copy.steps?.length ? ["", "What happens next:", ...copy.steps.map((st, i) => `${i + 1}. ${st}`)] : []),
+    ...(ctaUrl ? ["", `${copy.cta!.label}: ${ctaUrl}`] : []),
+    "",
+    `— The ${APP_NAME} team`,
+  ].join("\n");
+
+  return { subject: copy.subject, html, text };
 }
 
 export async function sendAstrologerStatusEmail(email: string, status: AstrologerNotificationStatus, reason?: string | null, opts?: AstrologerStatusEmailOptions): Promise<void> {
@@ -377,13 +438,14 @@ export async function sendAstrologerStatusEmail(email: string, status: Astrologe
     console.warn(`[mailer] Skipping astrologer ${status} email to ${email} — mailer not configured.`);
     return;
   }
-  const { subject, html } = renderAstrologerStatusEmail(status, reason, opts);
+  const { subject, html, text } = renderAstrologerStatusEmail(status, reason, opts);
   try {
     const { data, error } = await resend.emails.send({
       from: `${APP_NAME} <${FROM_EMAIL}>`,
       to: email,
       subject,
       html,
+      text,
     });
 
     if (error) {
