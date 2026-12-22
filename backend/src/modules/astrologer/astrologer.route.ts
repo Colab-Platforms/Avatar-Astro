@@ -7,7 +7,11 @@ import { ApiError } from "@/utils/ApiError.js";
 import STATUS_CODES from "@/utils/statusCodes.js";
 import { sendResponse } from "@/utils/responseUtils.js";
 import { uploadSingleImage } from "@/middleware/upload.js";
-import { uploadSingleDocument } from "@/middleware/documentUpload.js";
+import { uploadSingleDocument, uploadPayoutDocuments } from "@/middleware/documentUpload.js";
+import { isFieldCryptoConfigured } from "@/utils/fieldCrypto.js";
+import { checkPayoutFiles, validatePayoutInput, type UploadedPayoutFile } from "./payout/payout.validation.js";
+import { planSubmission } from "./payout/payout.state.js";
+import * as payoutSvc from "./payout/payout.service.js";
 import { uploadImageBufferWithRetry, deleteImageByPublicId, uploadPrivateDocumentBuffer, deletePrivateDocument } from "@/config/cloudinary.js";
 import { matchesDeclaredType } from "@/utils/fileSignature.js";
 import { isDocumentScanningEnabled, scanBuffer } from "@/services/malwareScan.js";
@@ -17,6 +21,21 @@ import * as svc from "./astrologer.service.js";
 
 const PROFILE_PHOTO_FOLDER = "astrologers/profile-photos";
 const DOCUMENT_FOLDER = "astrologers/verification-documents";
+const PAYOUT_FOLDER = "astrologers/payout-documents";
+const PAYOUT_UNAVAILABLE = "Payout details are temporarily unavailable. Please try again later.";
+
+/** Same malware handling as /application/documents: INFECTED → 400 + audit, SCAN_FAILED → 500, scanning off → allowed. */
+async function scanPayoutFile(req: Request, file: UploadedPayoutFile, profileId: string): Promise<void> {
+  if (!(await isDocumentScanningEnabled())) return;
+  const result = await scanBuffer(file.buffer);
+  if (result.status === "INFECTED") {
+    void writeAudit(req, { action: "astrologer.payout.infected_upload_blocked", entityType: "AstrologerProfile", entityId: profileId, summary: "An uploaded payout document was blocked after testing positive for malware.", metadata: { detail: result.detail } }).catch(() => {});
+    throw new ApiError("This file was rejected by security scanning and was not stored.", STATUS_CODES.BAD_REQUEST);
+  }
+  if (result.status === "SCAN_FAILED") {
+    throw new ApiError("Document scanning is temporarily unavailable. Please try again shortly.", STATUS_CODES.SERVER_ERROR);
+  }
+}
 
 const wrap =
   (fn: (req: AuthRequest, res: Response) => Promise<unknown>) =>
@@ -227,6 +246,66 @@ export function createAstrologerRouter(): Router {
     wrapAstrologer(async (req, res) => {
       const profile = await svc.updateOwnAstrologerProfile(req.user!.id, req.body ?? {});
       sendResponse(res, true, profile, "Profile updated");
+    }),
+  );
+
+  // ── Payout details (manual KYC) ────────────────────────────────────────────
+  router.get(
+    "/payout",
+    requireAstrologer,
+    wrapAstrologer(async (req, res) => sendResponse(res, true, await payoutSvc.getOwnPayout(req.astrologerProfileId!))),
+  );
+
+  router.post(
+    "/payout",
+    requireAstrologer,
+    uploadPayoutDocuments,
+    wrapAstrologer(async (req, res) => {
+      if (!isFieldCryptoConfigured()) {
+        console.error("[astrologer] PAYOUT_ENCRYPTION_KEY missing or invalid — payout submission refused");
+        throw new ApiError(PAYOUT_UNAVAILABLE, STATUS_CODES.SERVICE_UNAVAILABLE);
+      }
+      const profileId = req.astrologerProfileId!;
+      // Everything that can be checked without side effects runs first: nothing is scanned,
+      // uploaded or written until the whole submission is known to be acceptable.
+      const files = checkPayoutFiles((req as Request & { files?: Record<string, UploadedPayoutFile[]> }).files);
+      const input = validatePayoutInput(req.body ?? {});
+      planSubmission(await payoutSvc.getPayoutState(profileId));
+      await scanPayoutFile(req, files.panCard, profileId);
+      await scanPayoutFile(req, files.bankProof, profileId);
+
+      const uploaded: { publicId: string; resourceType: "image" | "raw" }[] = [];
+      let result;
+      try {
+        const pan = await uploadPrivateDocumentBuffer(files.panCard.buffer, PAYOUT_FOLDER, files.panCard.mimetype);
+        uploaded.push(pan);
+        const proof = await uploadPrivateDocumentBuffer(files.bankProof.buffer, PAYOUT_FOLDER, files.bankProof.mimetype);
+        uploaded.push(proof);
+        result = await payoutSvc.submitPayout(
+          profileId,
+          input,
+          {
+            panCard: { ...pan, fileName: files.panCard.originalname },
+            bankProof: { ...proof, fileName: files.bankProof.originalname },
+          },
+          req.ip ?? null,
+        );
+      } catch (err) {
+        for (const u of uploaded) {
+          void deletePrivateDocument(u.publicId, u.resourceType).catch((e) => console.error("[astrologer] cleanup failed for orphaned payout document:", u.publicId, e));
+        }
+        throw err;
+      }
+
+      const profile = await svc.getOwnAstrologerProfile(req.user!.id);
+      void sendAstrologerAdminAlertEmail(
+        result.kind === "PENDING_CHANGE" ? "Astrologer payout details change requested" : "Astrologer payout details submitted",
+        result.kind === "PENDING_CHANGE" ? "Payout details change awaiting review" : "Payout details awaiting review",
+        `${profile.displayName} has submitted payout details for manual verification.`,
+        profile.applicationId,
+        `/admin/astrologers/payouts/${result.id}`,
+      ).catch(() => {});
+      sendResponse(res, true, result, "Payout details submitted for review", STATUS_CODES.CREATED);
     }),
   );
 

@@ -35,10 +35,10 @@ const DOCUMENT_REQUIREMENTS: {
   isRequired: boolean;
   sortOrder: number;
 }[] = [
-  // The only required document. PDF, JPG or PNG are accepted.
+  // Required documents. PDF, JPG or PNG are accepted.
   { group: "IDENTITY_PROOF", key: "identity_aadhaar", label: "Aadhaar Card", category: "IDENTITY", isRequired: true, sortOrder: 10 },
-  // Optional supporting documents.
-  { group: "EXPERIENCE_LETTER", key: "experience_letter", label: "Experience Letter", category: "SUPPORTING", isRequired: false, sortOrder: 20 },
+  { group: "EXPERIENCE_LETTER", key: "experience_letter", label: "Experience Letter", category: "SUPPORTING", isRequired: true, sortOrder: 20 },
+  // Optional supporting document.
   { group: "OTHER_SUPPORTING", key: "other_supporting", label: "Other Supporting Document", category: "SUPPORTING", isRequired: false, sortOrder: 30 },
 ];
 

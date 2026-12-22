@@ -20,7 +20,7 @@ const EXPECTED_DESTINATIONS = [
   "/admin", "/admin/customers", "/admin/activity", "/admin/customer-library", "/admin/admins", "/admin/settings?scope=admin",
   "/admin/reports", "/admin/tools", "/admin/tool-pricing", "/admin/billing-failures", "/admin/astrology-audio", "/admin/inner-voice",
   "/admin/chat-escalations", "/admin/devotion", "/admin/content", "/admin/payments", "/admin/integrations",
-  "/admin/settings", "/admin/astrologers", "/admin/astrologers/applications", "/admin/astrologers/settings", "/admin/puja",
+  "/admin/settings", "/admin/astrologers", "/admin/astrologers/applications", "/admin/astrologers/payouts", "/admin/astrologers/settings", "/admin/puja",
   "/admin/chadhawa", "/admin/devotion-library", "/admin/knowledge", "/admin/contact-messages", "/admin/blog",
 ];
 

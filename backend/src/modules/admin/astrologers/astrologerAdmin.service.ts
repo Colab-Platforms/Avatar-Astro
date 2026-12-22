@@ -9,10 +9,11 @@ import { getSignedDocumentUrl, deletePrivateDocument } from "@/config/cloudinary
 import { isTransitionAllowed } from "@/modules/astrologer/astrologer.types.js";
 import { computeApprovalReadiness } from "@/modules/astrologer/astrologer.service.js";
 import { SCANNING_SETTING_KEY } from "@/services/malwareScan.js";
-import { sendAstrologerStatusEmail, type AstrologerNotificationStatus } from "@/utils/mailer.js";
+import { sendAstrologerStatusEmail, type AstrologerNotificationStatus, type AstrologerStatusEmailOptions } from "@/utils/mailer.js";
 import { generateUniqueAstrologerSlug } from "@/utils/slug.js";
 import { endLiveSessionsForAstrologer } from "@/modules/chat/chat.service.js";
 import { disconnectUserSockets } from "@/realtime/socketServer.js";
+import * as payoutSvc from "@/modules/astrologer/payout/payout.service.js";
 
 const ASTROLOGER_ROLE_NAME = "ASTROLOGER";
 
@@ -23,9 +24,9 @@ async function resolveNotifyEmail(userId: string, applicationEmail: string | nul
   return user?.email ?? null;
 }
 
-function notify(userId: string, applicationEmail: string | null, status: AstrologerNotificationStatus, reason?: string | null): void {
+function notify(userId: string, applicationEmail: string | null, status: AstrologerNotificationStatus, reason?: string | null, opts?: AstrologerStatusEmailOptions): void {
   void resolveNotifyEmail(userId, applicationEmail)
-    .then((email) => { if (email) return sendAstrologerStatusEmail(email, status, reason); })
+    .then((email) => { if (email) return sendAstrologerStatusEmail(email, status, reason, opts); })
     .catch((err) => console.error(`[astrologerAdmin] failed to send ${status} notification:`, err));
 }
 
@@ -113,7 +114,7 @@ export async function getOverview() {
   const grouped = await prisma.astrologerApplication.groupBy({ by: ["status"], _count: { _all: true } });
   const counts: Record<string, number> = {};
   for (const g of grouped) counts[g.status] = g._count._all;
-  return { counts };
+  return { counts, pendingPayouts: await payoutSvc.countPendingPayouts() };
 }
 
 export async function getApplicationDetail(applicationId: string) {
@@ -131,7 +132,11 @@ export async function getApplicationDetail(applicationId: string) {
     },
   });
   if (!app) throw new ApiError("Application not found.", STATUS_CODES.NOT_FOUND);
-  return app;
+  // Payout status of the approved profile, plus the row an admin should open: a pending change
+  // request first (that is what needs review), otherwise the current row.
+  const payout = app.profile ? await payoutSvc.getPayoutState(app.profile.id) : null;
+  const review = payout?.pendingChange?.status === "PENDING" ? payout.pendingChange : payout?.current ?? null;
+  return { ...app, payoutStatus: payout?.status ?? "NOT_SUBMITTED", payoutAccountId: review?.id ?? null };
 }
 
 export async function getReadiness(applicationId: string) {
@@ -419,7 +424,11 @@ export async function reinstateAstrologer(applicationId: string, req: Request) {
     await writeAudit(req, { action: "astrologer.application.reinstated", entityType: "AstrologerApplication", entityId: applicationId, summary: "Astrologer reinstated; publication state left as-is" }, tx);
     return { alreadyReinstated: false as const, userId: app.userId, email: app.email };
   });
-  if (!result.alreadyReinstated) notify(result.userId, result.email, "REINSTATED");
+  if (!result.alreadyReinstated) {
+    const profile = await prisma.astrologerProfile.findUnique({ where: { applicationId }, select: { id: true } });
+    const payoutVerified = profile ? (await payoutSvc.getPayoutStatusForProfile(profile.id)) === "VERIFIED" : false;
+    notify(result.userId, result.email, "REINSTATED", null, { payoutVerified });
+  }
   return result;
 }
 
@@ -427,6 +436,7 @@ export async function setPublication(applicationId: string, isPublished: boolean
   const profile = await prisma.astrologerProfile.findUnique({ where: { applicationId } });
   if (!profile) throw new ApiError("No astrologer profile exists for this application yet.", STATUS_CODES.CONFLICT);
   if (profile.suspendedAt) throw new ApiError("A suspended astrologer's profile cannot be published.", STATUS_CODES.CONFLICT);
+  if (isPublished) await payoutSvc.assertPayoutVerifiedForPublish(profile, "ADMIN");
   const updated = await prisma.astrologerProfile.update({ where: { applicationId }, data: { isPublished, publishedAt: isPublished ? new Date() : profile.publishedAt } });
   await writeAudit(req, { action: "astrologer.profile.publication_changed", entityType: "AstrologerProfile", entityId: profile.id, summary: isPublished ? "Published" : "Unpublished" });
   return updated;
@@ -510,4 +520,42 @@ export async function upsertDocumentRequirement(
     metadata: { note: "Only affects applications submitted after this change — already-submitted applications use their frozen requirementsSnapshot." },
   });
   return saved;
+}
+
+// ── Payout details review (manual KYC) ────────────────────────────────────────
+// Audit summaries carry status only — never account numbers, PAN or file names.
+
+const PAYOUT_STATUSES = ["PENDING", "VERIFIED", "REJECTED"] as const;
+
+/** The contact email from the astrologer's application (notify() falls back to the login email). */
+async function applicationEmailForProfile(profileId: string): Promise<string | null> {
+  const p = await prisma.astrologerProfile.findUnique({ where: { id: profileId }, select: { application: { select: { email: true } } } });
+  return p?.application?.email ?? null;
+}
+
+export async function listPayouts(query: { status?: unknown; page?: unknown; pageSize?: unknown }) {
+  const status = PAYOUT_STATUSES.find((s) => s === query.status) ?? "PENDING";
+  const page = Math.max(1, Number(query.page) || 1);
+  const pageSize = Math.min(100, Math.max(1, Number(query.pageSize) || 20));
+  return payoutSvc.listPayoutsForAdmin({ status, page, pageSize });
+}
+
+export async function getPayoutDetail(id: string, req: Request) {
+  const detail = await payoutSvc.getPayoutForAdmin(id);
+  await writeAudit(req, { action: "astrologer.payout.viewed", entityType: "AstrologerPayoutAccount", entityId: id, summary: `Payout details viewed (status ${detail.status})` });
+  return detail;
+}
+
+export async function verifyPayout(id: string, req: Request) {
+  const result = await payoutSvc.verifyPayout(id, (req as any).user!.id);
+  await writeAudit(req, { action: "astrologer.payout.verified", entityType: "AstrologerPayoutAccount", entityId: id, summary: result.isChange ? "Payout details change verified" : "Payout details verified" });
+  notify(result.userId, await applicationEmailForProfile(result.profileId), "PAYOUT_VERIFIED");
+  return { status: "VERIFIED" as const, ...result };
+}
+
+export async function rejectPayout(id: string, body: { reason?: unknown; notes?: unknown }, req: Request) {
+  const result = await payoutSvc.rejectPayout(id, (req as any).user!.id, typeof body.reason === "string" ? body.reason : "", typeof body.notes === "string" ? body.notes : null);
+  await writeAudit(req, { action: "astrologer.payout.rejected", entityType: "AstrologerPayoutAccount", entityId: id, summary: "Payout details rejected" });
+  notify(result.userId, await applicationEmailForProfile(result.profileId), "PAYOUT_REJECTED", result.reason);
+  return { status: "REJECTED" as const, ...result };
 }

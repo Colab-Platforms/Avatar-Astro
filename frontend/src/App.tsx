@@ -227,6 +227,9 @@ const AstrologerDashboardPage = lazy(
 const AstrologerChatPage = lazy(
   () => import("./features/astrologer/workspace/pages/AstrologerChatPage"),
 );
+const AstrologerPayoutPage = lazy(
+  () => import("./features/astrologer/workspace/pages/AstrologerPayoutPage"),
+);
 const UserChatPage = lazy(() => import("./features/chat/pages/UserChatPage"));
 const UserConversationsPage = lazy(
   () => import("./features/chat/pages/UserConversationsPage"),
@@ -243,6 +246,12 @@ const AdminAstrologerApplicationDetailPage = lazy(
 );
 const AdminAstrologerSettingsPage = lazy(
   () => import("./features/admin/astrologers/pages/AstrologerSettingsPage"),
+);
+const AdminAstrologerPayoutsPage = lazy(
+  () => import("./features/admin/astrologers/pages/AstrologerPayoutsPage"),
+);
+const AdminAstrologerPayoutDetailPage = lazy(
+  () => import("./features/admin/astrologers/pages/AstrologerPayoutDetailPage"),
 );
 // Shop disabled
 // const ShopPage = lazy(() => import("./pages/Shop/index"));
@@ -1041,6 +1050,26 @@ const App = () => {
                   }
                 />
                 <Route
+                  path="astrologers/payouts"
+                  element={
+                    <Suspense fallback={<AdminLazyFallback />}>
+                      <MainOnly>
+                        <AdminAstrologerPayoutsPage />
+                      </MainOnly>
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="astrologers/payouts/:id"
+                  element={
+                    <Suspense fallback={<AdminLazyFallback />}>
+                      <MainOnly>
+                        <AdminAstrologerPayoutDetailPage />
+                      </MainOnly>
+                    </Suspense>
+                  }
+                />
+                <Route
                   path="astrologers/settings"
                   element={
                     <Suspense fallback={<AdminLazyFallback />}>
@@ -1271,6 +1300,14 @@ const App = () => {
                   element={
                     <Suspense fallback={<LazyFallback />}>
                       <AstrologerChatPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="payout"
+                  element={
+                    <Suspense fallback={<LazyFallback />}>
+                      <AstrologerPayoutPage />
                     </Suspense>
                   }
                 />

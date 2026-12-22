@@ -4,6 +4,7 @@ import { AuthApiError } from "@/lib/authClient";
 import { astrologerWorkspaceApi } from "../api/astrologerWorkspaceApi";
 
 export const ASTROLOGER_PROFILE_QUERY_KEY = ["astrologer", "profile", "self"] as const;
+export const ASTROLOGER_PAYOUT_QUERY_KEY = ["astrologer", "payout", "self"] as const;
 
 const errorMessage = (error: unknown, fallback: string) => (error instanceof AuthApiError || error instanceof Error ? error.message : fallback);
 
@@ -56,5 +57,22 @@ export function useUploadAstrologerPhoto() {
     mutationFn: (file: File) => astrologerWorkspaceApi.uploadPhoto(file),
     onSuccess: () => { invalidate(); toast.success("Profile photograph updated"); },
     onError: (e) => toast.error(errorMessage(e, "Photo upload failed")),
+  });
+}
+
+export function useOwnPayout() {
+  return useQuery({ queryKey: ASTROLOGER_PAYOUT_QUERY_KEY, queryFn: () => astrologerWorkspaceApi.getPayout(), staleTime: 30_000 });
+}
+
+export function useSubmitPayout() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (form: FormData) => astrologerWorkspaceApi.submitPayout(form),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ASTROLOGER_PAYOUT_QUERY_KEY });
+      qc.invalidateQueries({ queryKey: ASTROLOGER_PROFILE_QUERY_KEY });
+      toast.success("Payout details submitted for review");
+    },
+    onError: (e) => toast.error(errorMessage(e, "Could not submit your payout details")),
   });
 }

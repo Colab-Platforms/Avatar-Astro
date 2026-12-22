@@ -6,6 +6,7 @@ import { logActivity } from "@/modules/library/library.service.js";
 import { sendAstrologerStatusEmail, sendAstrologerAdminAlertEmail } from "@/utils/mailer.js";
 import { ASTROLOGER_AGREEMENT_TYPES, ASTROLOGER_AGREEMENT_VERSIONS, type AstrologerAgreementTypeKey } from "@/config/astrologerAgreements.js";
 import { REAPPLIABLE_STATUSES, isTransitionAllowed, type DocumentRequirementSnapshotItem, type ReadinessResult } from "./astrologer.types.js";
+import { assertPayoutVerifiedForPublish, getPayoutStatusForProfile } from "./payout/payout.service.js";
 
 type Db = Prisma.TransactionClient | typeof prisma;
 
@@ -281,8 +282,8 @@ export async function assertDocumentReplaceable(applicationId: string, applicati
 }
 
 /**
- * Removes one of the applicant's own optional documents (extras, or an optional slot such as Experience Letter) while the application is still editable.
- * Documents in a required slot (Aadhaar) can only be replaced, never removed. Returns the storage ids so the caller can purge the file.
+ * Removes one of the applicant's own optional documents (extras, or an optional slot such as Other Supporting Document) while the application is still editable.
+ * Documents in a required slot (Aadhaar, Experience Letter) can only be replaced, never removed. Returns the storage ids so the caller can purge the file.
  */
 export async function removeExtraDocument(userId: string, documentId: string): Promise<{ storagePublicId: string | null; storageResourceType: string }> {
   const app = await loadEditableApplication(userId);
@@ -475,7 +476,7 @@ export async function withdrawApplication(userId: string): Promise<AstrologerApp
 export async function getOwnAstrologerProfile(userId: string) {
   const profile = await prisma.astrologerProfile.findUnique({ where: { userId } });
   if (!profile) throw new ApiError("No astrologer profile found for this account.", STATUS_CODES.NOT_FOUND);
-  return profile;
+  return { ...profile, payoutStatus: await getPayoutStatusForProfile(profile.id) };
 }
 
 const PROFILE_EDITABLE_FIELDS = ["displayName", "bio", "yearsOfExperience", "languages", "pricePerMinute"] as const;
@@ -516,6 +517,8 @@ export async function setOwnProfilePhoto(userId: string, url: string | null, pub
 export async function setOwnPublication(userId: string, isPublished: boolean) {
   const profile = await getOwnAstrologerProfile(userId);
   if (profile.suspendedAt) throw new ApiError("Your astrologer access is currently suspended; you cannot publish your profile.", STATUS_CODES.CONFLICT);
+  // Publishing needs verified payout details; an already-live profile keeps its pass until it unpublishes.
+  if (isPublished) await assertPayoutVerifiedForPublish(profile, "ASTROLOGER");
   return prisma.astrologerProfile.update({
     where: { id: profile.id },
     data: { isPublished, publishedAt: isPublished ? new Date() : profile.publishedAt },

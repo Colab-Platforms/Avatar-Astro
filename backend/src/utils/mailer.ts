@@ -173,9 +173,20 @@ export type AstrologerNotificationStatus =
   | "APPROVED"
   | "REJECTED"
   | "SUSPENDED"
-  | "REINSTATED";
+  | "REINSTATED"
+  | "PAYOUT_VERIFIED"
+  | "PAYOUT_REJECTED";
 
-const ASTROLOGER_STATUS_COPY: Record<AstrologerNotificationStatus, { subject: string; heading: string; body: (reason?: string | null) => string }> = {
+export interface AstrologerStatusEmailOptions {
+  /** Only changes the REINSTATED copy: false adds that publishing waits for payout verification. */
+  payoutVerified?: boolean;
+}
+
+/** `body` returns plain text; the renderer escapes it. `cta.path` is appended to FRONTEND_URL. */
+const ASTROLOGER_STATUS_COPY: Record<
+  AstrologerNotificationStatus,
+  { subject: string; heading: string; body: (reason?: string | null, opts?: AstrologerStatusEmailOptions) => string; cta?: { label: string; path: string } }
+> = {
   SUBMITTED: {
     subject: `Your ${APP_NAME} astrologer application was received`,
     heading: "Application received",
@@ -199,7 +210,8 @@ const ASTROLOGER_STATUS_COPY: Record<AstrologerNotificationStatus, { subject: st
   APPROVED: {
     subject: `You're approved as a ${APP_NAME} astrologer!`,
     heading: "Application approved",
-    body: () => "Congratulations — your astrologer application has been approved. Sign in to set up and publish your public profile whenever you're ready.",
+    body: () => "Congratulations — your astrologer application has been approved. Next step: add your bank details so we can verify them. Your profile can be published once they're verified.",
+    cta: { label: "Add payout details", path: "/astrologer-dashboard/payout" },
   },
   REJECTED: {
     subject: `Update on your ${APP_NAME} astrologer application`,
@@ -214,7 +226,22 @@ const ASTROLOGER_STATUS_COPY: Record<AstrologerNotificationStatus, { subject: st
   REINSTATED: {
     subject: `Your ${APP_NAME} astrologer access has been reinstated`,
     heading: "Access reinstated",
-    body: () => "Your astrologer access has been reinstated and you can publish your profile again whenever you're ready.",
+    body: (_reason, opts) =>
+      opts?.payoutVerified === false
+        ? "Your astrologer access has been reinstated. You can publish your profile again once your payout details are verified."
+        : "Your astrologer access has been reinstated and you can publish your profile again whenever you're ready.",
+  },
+  PAYOUT_VERIFIED: {
+    subject: `Your ${APP_NAME} payout details are verified`,
+    heading: "Payout details verified",
+    body: () => "Your bank details have been verified. You can now publish your astrologer profile whenever you're ready.",
+    cta: { label: "Go to your workspace", path: "/astrologer-dashboard" },
+  },
+  PAYOUT_REJECTED: {
+    subject: `Action needed: your ${APP_NAME} payout details`,
+    heading: "Payout details need changes",
+    body: (reason) => reason || "We couldn't verify your bank details. Please check them and submit again.",
+    cta: { label: "Update payout details", path: "/astrologer-dashboard/payout" },
   },
 };
 
@@ -227,27 +254,18 @@ const ASTROLOGER_STATUS_COPY: Record<AstrologerNotificationStatus, { subject: st
  * operational nice-to-have, never something that should block the request that
  * triggered it.
  */
-export async function sendAstrologerAdminAlertEmail(subject: string, heading: string, message: string, applicationId: string): Promise<void> {
-  const to = process.env.SUPPORT_EMAIL;
-  if (!resend || !FROM_EMAIL || !to) {
-    console.warn(`[mailer] Skipping astrologer admin alert ("${subject}") — SUPPORT_EMAIL or mailer not configured.`);
-    return;
-  }
-  const reviewUrl = `${process.env.FRONTEND_URL || "http://localhost:3000"}/admin/astrologers/applications/${applicationId}`;
-  try {
-    const { data, error } = await resend.emails.send({
-      from: `${APP_NAME} <${FROM_EMAIL}>`,
-      to,
-      subject,
-      html: `
+/** Pure template for admin alerts. Heading and message are HTML-escaped: they carry
+ * astrologer-controlled text (display names, file names). */
+export function renderAstrologerAdminAlertEmail(heading: string, message: string, reviewUrl: string): string {
+  return `
             <div style="font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #f8fafc; padding: 40px 20px;">
             <div style="background-color: #ffffff; border-radius: 24px; padding: 40px; box-shadow: 0 4px 24px rgba(0,0,0,0.06); border: 1px solid #e2e8f0;">
         <div style="text-align: center; margin-bottom: 32px;">
             <h1 style="color: #0f172a; font-size: 28px; font-weight: 800; margin: 0; letter-spacing: -0.5px;">${APP_NAME} Admin</h1>
         </div>
 
-        <h2 style="color: #0f172a; font-size: 22px; font-weight: 700; margin-top: 0; margin-bottom: 12px; line-height: 1.3;">${heading}</h2>
-        <p style="color: #64748b; font-size: 15px; line-height: 1.7; margin-top: 0; margin-bottom: 28px;">${message}</p>
+        <h2 style="color: #0f172a; font-size: 22px; font-weight: 700; margin-top: 0; margin-bottom: 12px; line-height: 1.3;">${escapeHtml(heading)}</h2>
+        <p style="color: #64748b; font-size: 15px; line-height: 1.7; margin-top: 0; margin-bottom: 28px;">${escapeHtml(message)}</p>
 
         <a href="${reviewUrl}" style="display: block; text-align: center; background: linear-gradient(135deg, #4f46e5, #6366f1); color: white; text-decoration: none; padding: 16px 32px; border-radius: 14px; font-weight: 700; font-size: 16px; margin-bottom: 24px;">
             Open in admin panel →
@@ -260,7 +278,22 @@ export async function sendAstrologerAdminAlertEmail(subject: string, heading: st
         </p>
          </div>
         </div>
-            `,
+            `;
+}
+
+export async function sendAstrologerAdminAlertEmail(subject: string, heading: string, message: string, applicationId: string, path?: string): Promise<void> {
+  const to = process.env.SUPPORT_EMAIL;
+  if (!resend || !FROM_EMAIL || !to) {
+    console.warn(`[mailer] Skipping astrologer admin alert ("${subject}") — SUPPORT_EMAIL or mailer not configured.`);
+    return;
+  }
+  const reviewUrl = `${process.env.FRONTEND_URL || "http://localhost:3000"}${path ?? `/admin/astrologers/applications/${applicationId}`}`;
+  try {
+    const { data, error } = await resend.emails.send({
+      from: `${APP_NAME} <${FROM_EMAIL}>`,
+      to,
+      subject,
+      html: renderAstrologerAdminAlertEmail(heading, message, reviewUrl),
     });
     if (error) {
       console.error(`[Resend Error] Failed to send astrologer admin alert to ${to}:`, error);
@@ -304,27 +337,30 @@ export function renderContactThankYouEmail(name: string): { subject: string; htm
   return { subject, html, text };
 }
 
-export async function sendAstrologerStatusEmail(email: string, status: AstrologerNotificationStatus, reason?: string | null): Promise<void> {
-  if (!resend || !FROM_EMAIL) {
-    console.warn(`[mailer] Skipping astrologer ${status} email to ${email} — mailer not configured.`);
-    return;
-  }
+/** Pure template for astrologer status emails (no sending). Reasons and all body text are HTML-escaped. */
+export function renderAstrologerStatusEmail(
+  status: AstrologerNotificationStatus,
+  reason?: string | null,
+  opts?: AstrologerStatusEmailOptions,
+): { subject: string; html: string } {
   const copy = ASTROLOGER_STATUS_COPY[status];
-  try {
-    const { data, error } = await resend.emails.send({
-      from: `${APP_NAME} <${FROM_EMAIL}>`,
-      to: email,
-      subject: copy.subject,
-      html: `
+  const frontend = (process.env.FRONTEND_URL || "http://localhost:3000").replace(/\/+$/, "");
+  const button = copy.cta
+    ? `
+        <a href="${frontend}${copy.cta.path}" style="display: block; text-align: center; background: linear-gradient(135deg, #4f46e5, #6366f1); color: white; text-decoration: none; padding: 16px 32px; border-radius: 14px; font-weight: 700; font-size: 16px; margin-bottom: 24px;">
+            ${escapeHtml(copy.cta.label)} →
+        </a>`
+    : "";
+  const html = `
             <div style="font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #f8fafc; padding: 40px 20px;">
             <div style="background-color: #ffffff; border-radius: 24px; padding: 40px; box-shadow: 0 4px 24px rgba(0,0,0,0.06); border: 1px solid #e2e8f0;">
         <div style="text-align: center; margin-bottom: 32px;">
             <h1 style="color: #0f172a; font-size: 28px; font-weight: 800; margin: 0; letter-spacing: -0.5px;">${APP_NAME}</h1>
         </div>
 
-        <h2 style="color: #0f172a; font-size: 22px; font-weight: 700; margin-top: 0; margin-bottom: 12px; line-height: 1.3;">${copy.heading}</h2>
-        <p style="color: #64748b; font-size: 15px; line-height: 1.7; margin-top: 0; margin-bottom: 24px;">${copy.body(reason)}</p>
-
+        <h2 style="color: #0f172a; font-size: 22px; font-weight: 700; margin-top: 0; margin-bottom: 12px; line-height: 1.3;">${escapeHtml(copy.heading)}</h2>
+        <p style="color: #64748b; font-size: 15px; line-height: 1.7; margin-top: 0; margin-bottom: 24px;">${escapeHtml(copy.body(reason, opts))}</p>
+${button}
         <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 24px 0;" />
 
         <p style="color: #94a3b8; font-size: 12px; text-align: center; margin: 0; line-height: 1.5;">
@@ -332,7 +368,22 @@ export async function sendAstrologerStatusEmail(email: string, status: Astrologe
         </p>
          </div>
         </div>
-            `,
+            `;
+  return { subject: copy.subject, html };
+}
+
+export async function sendAstrologerStatusEmail(email: string, status: AstrologerNotificationStatus, reason?: string | null, opts?: AstrologerStatusEmailOptions): Promise<void> {
+  if (!resend || !FROM_EMAIL) {
+    console.warn(`[mailer] Skipping astrologer ${status} email to ${email} — mailer not configured.`);
+    return;
+  }
+  const { subject, html } = renderAstrologerStatusEmail(status, reason, opts);
+  try {
+    const { data, error } = await resend.emails.send({
+      from: `${APP_NAME} <${FROM_EMAIL}>`,
+      to: email,
+      subject,
+      html,
     });
 
     if (error) {
