@@ -148,6 +148,25 @@ const CSS = `
 .ivw-saved-card:hover{border-color:rgba(84, 32, 46,.25);}
 .ivw-saved-src{font-family:'DM Sans', system-ui, sans-serif;font-size:10px;letter-spacing:2px;color:#54202e;margin-bottom:5px;}
 .ivw-saved-prev{font-size:15px;color:#45232a;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* ── Spacing and alignment pass (page-scoped): same rhythm as Bhavishya Marg and Karma Sankhya ── */
+.ivw-wrap{padding:52px 32px 32px;}
+@media(max-width:600px){.ivw-wrap{padding:60px 16px 26px;}}
+.ivw-hdr{margin-bottom:22px;}
+.ivw-h1{font-family:Cinzel,Georgia,serif;font-weight:600;font-size:clamp(1.75rem,1.4rem + 1.2vw,2.375rem);line-height:1.2;text-shadow:none;margin-bottom:0;}
+.ivw-eyebrow{margin-bottom:6px;font-size:11px;}
+.ivw-h1{margin-bottom:8px;}
+.ivw-app .ivw-hdr blockquote{margin-top:12px;}
+.ivw-app .ivw-hdr blockquote p{text-wrap:balance;}
+.ivw-pills{margin-bottom:18px;}
+.ivw-formwrap{max-width:860px;}
+.ivw-form{padding:24px 28px;border-radius:24px;}
+.ivw-btn{border-radius:14px;padding:16px;font-size:13.5px;font-weight:700;letter-spacing:.15em;}
+.ivw-ta{border-radius:12px;}
+@media(max-width:600px){.ivw-form{padding:18px 16px;}}
+.ivw-ta{margin-bottom:16px;min-height:112px;}
+.ivw-qps{margin-bottom:16px;}
+.ivw-faq{max-width:760px;margin-top:24px;}
 `;
 
 // The English text is the value the app already used; the shown text comes from the dictionary (keys in the second column).
@@ -289,20 +308,20 @@ export default function InnerVoiceWisdom() {
             aria-hidden="true"
             width={285}
             height={197}
-            className="mx-auto mb-3 h-24 w-auto select-none mix-blend-multiply sm:h-28"
+            className="mx-auto mb-2 h-20 w-auto select-none mix-blend-multiply sm:h-24"
             style={{ WebkitMaskImage: "radial-gradient(ellipse 62% 60% at 50% 52%, #000 62%, transparent 100%)", maskImage: "radial-gradient(ellipse 62% 60% at 50% 52%, #000 62%, transparent 100%)" }}
             draggable={false}
           />
           <div className="ivw-eyebrow">{t("innerVoice.wisdom.eyebrow")}</div>
           <h1 className="ivw-h1">{featName}</h1>
           {/* A quote in place of the plain subtitle. The catalog subtitle itself (used elsewhere) is not changed. */}
-          <blockquote data-testid="ivw-quote" className="relative mx-auto mt-5 max-w-xl px-6 sm:px-10">
+          <blockquote data-testid="ivw-quote" className="relative mx-auto mt-5 max-w-[40rem] px-8 sm:px-12">
             <span aria-hidden="true" className="absolute -top-3 left-0 select-none font-serif text-6xl leading-none text-[#B96F58]/45">“</span>
-            <p className="font-serif text-xl italic leading-relaxed text-[#54202e] sm:text-2xl">
+            <p className="font-serif text-xl italic leading-snug text-[#54202e] sm:text-[1.5rem]">
               {t("innerVoice.wisdom.quote")}
             </p>
-            <span aria-hidden="true" className="absolute -bottom-7 right-0 select-none font-serif text-6xl leading-none text-[#B96F58]/45">”</span>
-            <footer className="mt-4 flex items-center justify-center gap-3 text-xs uppercase tracking-[0.2em] text-[#8E4F43]">
+            <span aria-hidden="true" className="absolute bottom-5 right-0 select-none font-serif text-6xl leading-none text-[#B96F58]/45">”</span>
+            <footer className="mt-3 flex items-center justify-center gap-3 text-xs uppercase tracking-[0.2em] text-[#8E4F43]">
               <span aria-hidden="true" className="h-px w-8 bg-[#B96F58]/50" />
               {t("innerVoice.wisdom.quoteFooter")}
               <span aria-hidden="true" className="h-px w-8 bg-[#B96F58]/50" />

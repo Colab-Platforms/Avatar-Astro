@@ -25,39 +25,44 @@ export default function DailyReadingCard() {
   if (failed) return null;
   if (!reading) {
     return (
-      <div role="status" className="mx-auto max-w-3xl rounded-3xl border border-[#E58A45]/30 bg-[#FFFBF3] p-6 text-center text-sm text-[#592209]/70">
+      <div role="status" className="ivk-daily ivk-daily-loading">
         {t("innerVoice.daily.loading")}
       </div>
     );
   }
   const c = reading.calendar;
   return (
-    <section data-testid="daily-reading" aria-labelledby="daily-reading-title" className="mx-auto max-w-3xl rounded-3xl border border-[#E58A45]/40 bg-[#FFFBF3] p-6 text-[#301607] shadow-[0_12px_30px_-24px_rgba(89,34,9,.5)] sm:p-8">
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#B4532A]">{t("innerVoice.daily.eyebrow")}</p>
-      <h2 id="daily-reading-title" className="mt-1 font-home-serif text-2xl text-[#592209]">{t("innerVoice.daily.title")}</h2>
+    <section data-testid="daily-reading" aria-labelledby="daily-reading-title" className="ivk-daily">
+      <svg className="ivk-daily-rings" viewBox="0 0 200 200" fill="none" aria-hidden="true" focusable="false">
+        {[34, 62, 90].map((r, i) => (
+          <circle key={r} cx="100" cy="100" r={r} stroke="#B58A50" strokeWidth=".8" opacity={0.55 - i * 0.14} />
+        ))}
+      </svg>
+      <p className="ivk-eyebrow">{t("innerVoice.daily.eyebrow")}</p>
+      <h2 id="daily-reading-title" className="ivk-daily-title">{t("innerVoice.daily.title")}</h2>
 
       {c && (
-        <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-          <div><dt className="text-[#592209]/60">{t("innerVoice.daily.weekday")}</dt><dd className="font-medium">{c.vara}</dd></div>
-          <div><dt className="text-[#592209]/60">{t("innerVoice.daily.tithi")}</dt><dd className="font-medium">{c.tithi} ({c.paksha})</dd></div>
-          <div><dt className="text-[#592209]/60">{t("innerVoice.daily.nakshatra")}</dt><dd className="font-medium">{c.nakshatra}</dd></div>
-          <div><dt className="text-[#592209]/60">{t("innerVoice.daily.month")}</dt><dd className="font-medium">{c.masa}</dd></div>
+        <dl className="ivk-daily-grid">
+          <div><dt>{t("innerVoice.daily.weekday")}</dt><dd>{c.vara}</dd></div>
+          <div><dt>{t("innerVoice.daily.tithi")}</dt><dd>{c.tithi} ({c.paksha})</dd></div>
+          <div><dt>{t("innerVoice.daily.nakshatra")}</dt><dd>{c.nakshatra}</dd></div>
+          <div><dt>{t("innerVoice.daily.month")}</dt><dd>{c.masa}</dd></div>
         </dl>
       )}
 
-      <figure className="mt-6 border-l-2 border-[#E9C46A] pl-4">
-        <blockquote lang="sa" className="whitespace-pre-line font-home-serif text-lg leading-relaxed text-[#592209]">{reading.verse.devanagari}</blockquote>
-        {reading.verse.transliteration && <p className="mt-2 whitespace-pre-line text-sm italic text-[#592209]/70">{reading.verse.transliteration}</p>}
-        <p className="mt-3 text-base leading-relaxed">{reading.verse.meaning}</p>
-        <figcaption className="mt-2 text-xs text-[#592209]/70">
+      <figure className="ivk-daily-verse">
+        <blockquote lang="sa">{reading.verse.devanagari}</blockquote>
+        {reading.verse.transliteration && <p className="ivk-daily-translit">{reading.verse.transliteration}</p>}
+        <p className="ivk-daily-meaning">{reading.verse.meaning}</p>
+        <figcaption>
           {reading.verse.reference} · {reading.verse.origin === "knowledge-base" ? t("innerVoice.daily.reviewed") : t("innerVoice.daily.builtIn")}
         </figcaption>
       </figure>
 
-      <div className="mt-6 rounded-2xl bg-[#F5E9D6]/60 p-4">
-        <p className="text-sm font-semibold text-[#592209]">{t("innerVoice.daily.focusTitle")}</p>
-        <p className="mt-1 text-sm leading-relaxed">{t(`innerVoice.daily.focus.${reading.focus}`)}</p>
-        <p className="mt-2 text-xs text-[#592209]/60">{t("innerVoice.daily.note")}</p>
+      <div className="ivk-daily-focus">
+        <p className="ivk-daily-focus-title">{t("innerVoice.daily.focusTitle")}</p>
+        <p>{t(`innerVoice.daily.focus.${reading.focus}`)}</p>
+        <p className="ivk-daily-note">{t("innerVoice.daily.note")}</p>
       </div>
     </section>
   );

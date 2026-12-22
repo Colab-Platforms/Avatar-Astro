@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
-import LotusOm from "./LotusOm";
+import DivyaMargdarshakLogo from "./DivyaMargdarshakLogo";
 import { GURU_TOPICS, type GuruTopic } from "./topics";
 
 export const GURU_QUOTE = "Trust the universe. Your karma guides you, and your inner voice shows the way.";
@@ -21,22 +21,22 @@ interface Props {
 const WelcomePanel = ({ name, topic, onTopicChange, onStarter, children }: Props) => {
   const { t: tr } = useTranslation();
   return (
-  <div className="mx-auto flex w-full max-w-3xl flex-col items-center gap-6 text-center" data-testid="guru-welcome">
-    <div className="flex flex-col items-center gap-3">
-      <LotusOm size={88} />
-      <h1 className="font-home-serif text-3xl font-semibold text-[#54202e] sm:text-4xl">{tr("guru.welcome.greeting", { name })}</h1>
-      <p className="max-w-xl font-home-serif text-lg italic leading-relaxed text-[#805B58]" data-testid="guru-quote">
+  <div className="gw-wrap mx-auto flex w-full max-w-3xl flex-col items-center text-center" data-testid="guru-welcome">
+    <div className="gw-head flex flex-col items-center">
+      <DivyaMargdarshakLogo variant="emblem" className="gw-lotus" />
+      <h1 className="gw-title font-home-serif font-semibold text-[#54202e]">{tr("guru.welcome.greeting", { name })}</h1>
+      <p className="gw-quote max-w-2xl [text-wrap:balance] font-home-serif italic text-[#805B58]" data-testid="guru-quote">
         &ldquo;{tr("guru.welcome.quote")}&rdquo;
       </p>
     </div>
 
     <section
       aria-label={tr("guru.welcome.startAria")}
-      className="w-full rounded-3xl border border-[#B96F58]/40 bg-[#FFF8F3] p-4 text-left shadow-[0_10px_36px_rgba(84,32,46,0.08)] sm:p-6"
+      className="gw-frame w-full rounded-3xl border border-[#B96F58]/40 bg-[#FFF8F3] text-left shadow-[0_10px_36px_rgba(84,32,46,0.08)]"
       data-testid="guru-frame"
     >
-      <p className="mb-3 text-center text-sm font-medium text-[#805B58]">{tr("guru.welcome.prompt")}</p>
-      <div role="radiogroup" aria-label={tr("guru.welcome.topicGroup")} className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <p className="gw-prompt text-center text-sm font-medium text-[#805B58]">{tr("guru.welcome.prompt")}</p>
+      <div role="radiogroup" aria-label={tr("guru.welcome.topicGroup")} className="gw-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
         {GURU_TOPICS.map((t, i) => {
           const selected = topic?.id === t.id;
           const Icon = t.icon;
@@ -51,12 +51,12 @@ const WelcomePanel = ({ name, topic, onTopicChange, onStarter, children }: Props
               animate={{ opacity: 1, y: 0, transition: { duration: 0.4, delay: i * 0.05 } }}
               whileHover={{ y: -3 }}
               whileTap={{ scale: 0.98 }}
-              className={`flex min-h-[92px] flex-col items-center justify-center gap-2 rounded-2xl border px-2 py-3 text-center transition-shadow focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B96F58] ${
+              className={`gw-card flex flex-col items-center justify-center rounded-2xl border text-center transition-shadow focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B96F58] ${
                 selected ? "shadow-[0_6px_18px_rgba(84,32,46,0.16)]" : "hover:shadow-[0_6px_16px_rgba(84,32,46,0.10)]"
               }`}
               style={{ background: t.tint, borderColor: selected ? t.accent : "rgba(84, 32, 46,0.14)", borderWidth: selected ? 2 : 1 }}
             >
-              <Icon className="h-6 w-6" style={{ color: t.accent }} aria-hidden="true" />
+              <Icon className="h-5 w-5" style={{ color: t.accent }} aria-hidden="true" />
               <span className="text-sm font-semibold leading-tight text-[#45232a]">{tr(`guru.topic.${t.tkey}.title`)}</span>
             </motion.button>
           );
@@ -82,7 +82,7 @@ const WelcomePanel = ({ name, topic, onTopicChange, onStarter, children }: Props
         </div>
       )}
 
-      <div className="mt-4">{children}</div>
+      <div className="gw-body">{children}</div>
     </section>
   </div>
   );
