@@ -5,7 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { AlertTriangle, Briefcase, CalendarDays, Clover, HeartHandshake, Leaf, RotateCw, Shuffle, Smile, Sun, Target, Orbit } from "lucide-react";
 import { useZodiacText, type ZodiacSign } from "@/data/zodiacData";
 import { tarotCardKeywords, tarotCardMeaning, tarotCardName, tarotCardShadow, type TarotCard } from "@/data/tarotData";
-import TarotArt from "@/components/tarot/TarotArt";
+import TarotCardFace from "@/components/tarot/TarotCardFace";
 import HoroscopeTabs, { type HoroscopeTab } from "@/features/horoscope/HoroscopeTabs";
 import WeeklyHoroscopePanel from "@/features/horoscope/WeeklyHoroscopePanel";
 import HoroscopeBasis from "@/features/horoscope/HoroscopeBasis";
@@ -65,30 +65,34 @@ export const HoroscopeTitlePanel = ({ sign, load, today }: { sign: ZodiacSign; l
 
 // ─── Explore More, feature A: Tarot Shuffle Cards ────────────────────────────
 
-/** The picked card: large artwork, name, its themes, the deck's own meaning and what to watch for (all from the deck data). */
+/** The picked card: the artwork beside its title, themes and meaning (all from the deck data). */
 const SelectedCard = ({ card, sign }: { card: TarotCard; sign: ZodiacSign }) => {
   const { t } = useTranslation();
   const z = useZodiacText();
   const shadow = tarotCardShadow(t, card);
   return (
     <motion.div data-testid="card-reveal" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }} transition={{ duration: 0.3 }}
-      className="mx-auto mt-[var(--space-section)] grid max-w-2xl gap-5 rounded-2xl border-2 border-[#54202e]/35 bg-[#FFF8F3] p-5 shadow-lg sm:grid-cols-[150px_1fr] md:p-6">
-      <div className="relative mx-auto aspect-[2/3] w-[130px] overflow-hidden rounded-xl border-2 border-[#B96F58] bg-[#2A0F04] shadow-md sm:w-full">
-        <TarotArt card={card} />
-        <span className="absolute left-0 right-0 top-0 bg-gradient-to-b from-[rgba(18,6,2,.88)] to-transparent px-1 pb-3 pt-1.5 text-center text-xs font-bold tracking-[0.14em] text-[#FCEAE1]">{card.number}</span>
+      className="mx-auto mt-6 grid max-w-3xl items-start gap-5 rounded-2xl border border-[#B8924A]/45 bg-[#FFF8F3] p-4 shadow-[0_14px_36px_-24px_rgba(84,32,46,0.5)] sm:grid-cols-[168px_minmax(0,1fr)] sm:gap-7 sm:p-6">
+      <div className="relative mx-auto aspect-[2/3] w-[150px] overflow-hidden rounded-[10px] bg-[#1A0710] shadow-[0_0_0_1.5px_#E3C77E,0_0_0_4px_rgba(201,162,75,0.25),0_16px_30px_-12px_rgba(26,7,16,0.75)] sm:w-full">
+        <TarotCardFace card={card} />
       </div>
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#805B58]">{t("horoscope.daily.yourCard", { sign: z.sign(sign.name) })}</p>
-        <h4 className="mt-1 text-2xl font-bold text-[#54202e]" data-testid="selected-card-name">{tarotCardName(t, card)}</h4>
-        <p className="mt-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#805B58]">{t("horoscope.daily.cardThemes")}</p>
-        <ul className="mt-1.5 flex flex-wrap gap-2" data-testid="card-themes">
-          {tarotCardKeywords(t, card).map((k) => <li key={k} className="rounded-full border border-[#54202e]/25 bg-[#54202e]/[0.06] px-3 py-0.5 text-sm text-[#54202e]">{k}</li>)}
+      <div className="min-w-0 text-center sm:text-left">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8E4F43]">{t("horoscope.daily.yourCard", { sign: z.sign(sign.name) })}</p>
+        <h4 className="mt-1.5 text-[1.625rem] font-semibold leading-tight text-[#45232a]" style={{ fontFamily: "'Cinzel', Georgia, serif" }} data-testid="selected-card-name">{tarotCardName(t, card)}</h4>
+        <div className="mx-auto mt-2.5 h-px w-16 bg-gradient-to-r from-[#B8924A] to-transparent sm:mx-0" aria-hidden="true" />
+        <p className="mt-3 text-[11.5px] font-semibold uppercase tracking-[0.18em] text-[#805B58]">{t("horoscope.daily.cardThemes")}</p>
+        <ul className="mt-1.5 flex flex-wrap justify-center gap-x-4 gap-y-1 sm:justify-start" data-testid="card-themes">
+          {tarotCardKeywords(t, card).map((k) => (
+            <li key={k} className="inline-flex items-center gap-1.5 text-[13.5px] font-medium uppercase tracking-[0.08em] text-[#54202e]">
+              <span aria-hidden="true" className="h-1 w-1 rotate-45 bg-[#B8924A]" />{k}
+            </li>
+          ))}
         </ul>
-        <p className="mt-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#805B58]">{t("horoscope.daily.cardMeaning")}</p>
-        <p className="mt-1 text-[17px] leading-relaxed text-[#45232a]" data-testid="card-text">{tarotCardMeaning(t, card)}</p>
+        <p className="mt-3.5 text-[11.5px] font-semibold uppercase tracking-[0.18em] text-[#805B58]">{t("horoscope.daily.cardMeaning")}</p>
+        <p className="mt-1 max-w-[62ch] text-[16.5px] leading-[1.7] text-[#45232a]" data-testid="card-text">{tarotCardMeaning(t, card)}</p>
         {shadow && (
-          <p className="mt-3 text-[15px] leading-relaxed text-[#805B58]" data-testid="card-shadow">
-            <strong>{t("tarot.result.watching").trim()}</strong> {shadow}
+          <p className="mt-3 max-w-[62ch] border-l-2 border-[#B8924A]/60 pl-3 text-left text-[15px] leading-relaxed text-[#805B58]" data-testid="card-shadow">
+            <strong className="text-[#54202e]">{t("tarot.result.watching").trim()}</strong> {shadow}
           </p>
         )}
         <p className="mt-3 text-sm italic text-[#805B58]">{t("horoscope.daily.cardNote")}</p>
