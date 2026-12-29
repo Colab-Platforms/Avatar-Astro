@@ -1,0 +1,64 @@
+// Promotional banner for a subscription plan: the marketing copy and the complimentary gifts only.
+// Price, validity and plan details are NOT stored here. subscriptionPlanId points at the plan owned by the
+// subscription management module (a plain string today; add a foreign key once that table exists).
+model PromoOffer {
+  id String @id @default(cuid())
+
+  subscriptionPlanId String  @map("subscription_plan_id")
+  internalName       String  @map("internal_name")
+  /// May contain {count}, replaced by the number of active gifts when autoGiftCount is on.
+  headline           String
+  subtitle           String?
+  autoGiftCount      Boolean @default(true) @map("auto_gift_count")
+  ctaText            String  @default("Subscribe Now") @map("cta_text")
+  /// Internal route or http(s) URL. Empty = use the plan's own checkout path.
+  ctaDestination     String? @map("cta_destination")
+  backgroundImageUrl String? @map("background_image_url")
+  displayLocation    String  @default("HOME_BELOW_HERO") @map("display_location")
+  /// DRAFT | PUBLISHED | ARCHIVED
+  status             String  @default("DRAFT")
+  /// The visibility toggle. A published offer is only shown while this is on and the schedule allows it.
+  isActive           Boolean @default(true) @map("is_active")
+  startsAt           DateTime? @map("starts_at")
+  endsAt             DateTime? @map("ends_at")
+  /// Bumped on every publish; purchase snapshots record it.
+  version            Int     @default(0)
+  /// What the public site shows: the offer and its active gifts exactly as they were when published.
+  /// Editing a draft never changes it, so unpublished edits cannot leak.
+  publishedSnapshot  Json?   @map("published_snapshot")
+
+  createdBy   String?   @map("created_by")
+  updatedBy   String?   @map("updated_by")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  publishedAt DateTime? @map("published_at")
+
+  gifts PromoOfferGift[]
+
+  @@index([status, isActive, displayLocation])
+  @@index([subscriptionPlanId])
+  @@map("promo_offers")
+}
+
+model PromoOfferGift {
+  id      String @id @default(cuid())
+  offerId String @map("offer_id")
+
+  name                    String
+  description             String?
+  imageUrl                String? @map("image_url")
+  quantity                Int     @default(1)
+  /// PHYSICAL | DIGITAL | ENTITLEMENT
+  giftType                String  @default("PHYSICAL") @map("gift_type")
+  displayOrder            Int     @default(0) @map("display_order")
+  fulfilmentInstructions  String? @map("fulfilment_instructions")
+  isActive                Boolean @default(true) @map("is_active")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  offer PromoOffer @relation(fields: [offerId], references: [id], onDelete: Cascade)
+
+  @@index([offerId, displayOrder])
+  @@map("promo_offer_gifts")
+}

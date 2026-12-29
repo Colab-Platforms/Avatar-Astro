@@ -1,4 +1,9 @@
-import { LayoutDashboard, Users, Activity, MessageCircleHeart, MessageCircleWarning, Flame, Store, FileText, CreditCard, Plug, BarChart3, ScrollText, ShieldCheck, Library, History, AudioLines, UserCog, ClipboardList, Settings, BookOpen, Coins, AlertTriangle, Banknote, Landmark, Package, Tags, Boxes, Newspaper, Inbox, type LucideIcon, Orbit } from "lucide-react";
+import {
+  LayoutDashboard, Users, Activity, Sparkles, MessageCircleHeart, MessageCircleWarning, Flame, Store, FileText, CreditCard,
+  Plug, BarChart3, ScrollText, ShieldCheck, Library, History, AudioLines, UserCog, ClipboardList, Settings, BookOpen,
+  Coins, Gift, AlertTriangle, Banknote, Landmark, Package, Tags, Boxes, Newspaper, Inbox, Orbit,
+  type LucideIcon,
+} from "lucide-react";
 
 /** Live counts the sidebar can show next to an item (see AdminSidebar). */
 export type NavBadge = "chatEscalations" | "billingFailures";
@@ -76,6 +81,17 @@ export const NAV_GROUPS: NavGroup[] = [
       // { to: "/admin/shop/products", label: "Shop Products", icon: Boxes, mainOnly: true },
       { to: "/admin/blog", label: "Blog", icon: Newspaper, mainOnly: true },
       { to: "/admin/content", label: "Content & Banners", icon: FileText, mainOnly: true },
+    ],
+  },
+  {
+    id: "subscription",
+    label: "Subscription Management",
+    // ONE group shared with the subscription module. Its pages (Subscription Plans, Active Subscribers, Subscription
+    // Transactions) are added here by that developer; only the three promotional-banner entries below belong to this module.
+    items: [
+      { to: "/admin/promo-offers", label: "Promotional Banners", icon: Gift, mainOnly: true },
+      { to: "/admin/promo-offer-gifts", label: "Gift Management", icon: Package, mainOnly: true },
+      { to: "/admin/promo-offer-placements", label: "Banner Placements", icon: LayoutDashboard, mainOnly: true },
     ],
   },
   {

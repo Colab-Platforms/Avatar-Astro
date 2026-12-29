@@ -479,7 +479,7 @@ const DarshanDetail = () => {
             <div>
               {/* Header */}
               <div style={{ marginBottom: 24 }}>
-                <h1 className="font-display uppercase tracking-wide leading-tight"
+                <h1 className="font-home-serif uppercase tracking-wide leading-tight"
                   style={{ fontSize: 'clamp(34px, 4vw, 50px)', fontWeight: 800, color: '#45232a', marginBottom: 8 }}>
                   {temple.name}
                 </h1>

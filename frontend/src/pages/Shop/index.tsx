@@ -103,8 +103,8 @@ const ShopPage = () => {
             </div>
 
             <h1
-              className="shop-hero-title font-display font-bold tracking-widest uppercase leading-none mb-5"
-              style={{ fontSize: "clamp(54px, 8vw, 96px)" }}
+              className="shop-hero-title font-home-serif font-semibold tracking-[0.06em] uppercase leading-[1.1] mb-5"
+              style={{ fontSize: "clamp(32px, 2rem + 2.2vw, 56px)" }}
             >
               <span style={{ color: "#45232a" }}>Divine </span>
               <span

@@ -154,8 +154,8 @@ const FamilyPage = () => {
               <div style={{ height: 1, width: 56, background: 'linear-gradient(to left, transparent, #FFF8F3)' }} />
             </div>
 
-            <h1 className="font-display font-bold tracking-widest uppercase leading-none mb-5"
-              style={{ fontSize: 'clamp(64px, 10vw, 116px)' }}>
+            <h1 className="font-home-serif font-semibold tracking-[0.06em] uppercase leading-[1.1] mb-5"
+              style={{ fontSize: 'clamp(32px, 2rem + 2.2vw, 56px)' }}>
               <span style={{ color: '#45232a' }}>Family </span>
               <span style={{ background: '#54202e', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
                 Functions

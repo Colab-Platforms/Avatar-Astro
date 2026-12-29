@@ -6,7 +6,7 @@ import FullScreenLoader from "@/components/Loader/FullScreenLoader";
 import { FEATURES } from "@/data/featureCatalog";
 import { useFeatureTitle } from "@/hooks/useFeatureTitle";
 import { Link } from "react-router-dom";
-import { BookOpen, Bookmark, Check, Compass, Copy, Leaf, Lightbulb, Link2, RotateCcw, type LucideIcon, Orbit } from "lucide-react";
+import { BookOpen, Bookmark, Check, Cloud, Compass, Copy, Flower2, HeartHandshake, Hourglass, Leaf, Lightbulb, Link2, Orbit, RotateCcw, Scale, Sparkles, Sprout, Sun, type LucideIcon } from "lucide-react";
 import LotusOm from "@/components/ai-guru/LotusOm";
 import { useAuthStore } from "@/store/authStore";
 import { requireSignIn } from "@/lib/authedFetch";
@@ -54,9 +54,18 @@ const CSS = `
 .ivw-ta::placeholder{color:rgba(69, 35, 42,.6);font-size:14px;}
 
 /* Quick prompts */
-.ivw-qps{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px;}
-.ivw-qp{background:#FFF8F3;border:1px solid rgba(184,137,43,.5);border-radius:50px;padding:8px 16px;font-family:'DM Sans', system-ui, sans-serif;font-style:italic;font-size:15px;color:#805B58;cursor:pointer;transition:all .3s;}
-.ivw-qp:hover{background:#FFF4EC;color:#45232a;border-color:#B96F58;transform:translateY(-1px);}
+.ivw-qps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:8px;margin-bottom:22px;}
+.ivw-qp{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;min-height:76px;padding:12px 14px;text-align:left;background:#FFFBF2;border:1px solid rgba(184,137,43,.45);border-radius:10px;font-family:'DM Sans', system-ui, sans-serif;font-style:normal;font-weight:500;font-size:13.5px;line-height:1.35;color:#54202e;cursor:pointer;transition:background .2s,border-color .2s,color .2s;}
+.ivw-qp svg.ivw-qp-ico{width:18px;height:18px;flex:none;color:#B8892B;transition:color .2s;}
+.ivw-qp:hover{background:#FFF4DC;border-color:#B8892B;}
+.ivw-qp:focus-visible{outline:2px solid #B8892B;outline-offset:2px;}
+.ivw-qp[aria-pressed="true"]{background:#6B2A3A;border-color:#6B2A3A;color:#FBF1DC;}
+.ivw-qp[aria-pressed="true"] svg.ivw-qp-ico{color:#E3C77E;}
+.ivw-qp .ivw-qp-tick{position:absolute;top:8px;right:8px;width:16px;height:16px;border-radius:50%;background:#E3C77E;color:#54202e;display:none;align-items:center;justify-content:center;}
+.ivw-qp[aria-pressed="true"] .ivw-qp-tick{display:flex;}
+.ivw-qp-hint{font-family:'DM Sans', system-ui, sans-serif;font-size:13.5px;line-height:1.45;color:#805B58;margin:-6px 0 12px;}
+@media(min-width:1024px){.ivw-qps{grid-template-columns:repeat(4,minmax(0,1fr));}}
+@media(max-width:360px){.ivw-qp{min-height:70px;padding:10px 11px;font-size:13px;}}
 
 .ivw-btn{width:100%;background:linear-gradient(90deg,#54202e,#7A3515);box-shadow:0 12px 26px -14px rgba(84, 32, 46,.7);font-size:11px;color:#FCEAE1;border:none;border-radius:14px;padding:18px;font-family:'DM Sans', system-ui, sans-serif;font-size:10px;letter-spacing:3px;text-transform:uppercase;cursor:pointer;font-weight:700;transition:all .3s;}
 .ivw-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 12px 40px rgba(84, 32, 46,.4);}
@@ -150,9 +159,9 @@ const CSS = `
 .ivw-saved-prev{font-size:15px;color:#45232a;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 
 /* ── Spacing and alignment pass (page-scoped): same rhythm as Bhavishya Marg and Karma Sankhya ── */
-.ivw-wrap{padding:52px 32px 32px;}
-@media(max-width:600px){.ivw-wrap{padding:60px 16px 26px;}}
-.ivw-hdr{margin-bottom:22px;}
+.ivw-wrap{padding:24px 32px 0;}
+@media(max-width:600px){.ivw-wrap{padding:56px 16px 0;}}
+.ivw-hdr{margin-bottom:16px;}
 .ivw-h1{font-family:Cinzel,Georgia,serif;font-weight:600;font-size:clamp(1.75rem,1.4rem + 1.2vw,2.375rem);line-height:1.2;text-shadow:none;margin-bottom:0;}
 .ivw-eyebrow{margin-bottom:6px;font-size:11px;}
 .ivw-h1{margin-bottom:8px;}
@@ -182,6 +191,19 @@ const QUICK_PROMPTS = [
   "How do I find inner peace?",
   "I feel God has abandoned me",
 ];
+
+// Display wording and icon for each situation. The text sent to the server stays QUICK_PROMPTS[i] (the original wording), so API payloads and verse matching do not change.
+const QUICK_LABELS = [
+  "When my efforts aren't bearing fruit",
+  "When relationships feel difficult",
+  "When I need to find patience",
+  "When I'm searching for direction",
+  "When I'm facing uncertainty",
+  "When I struggle with comparison",
+  "When I seek inner peace",
+  "When I feel distant from the divine",
+];
+const QUICK_ICONS: LucideIcon[] = [Sprout, HeartHandshake, Hourglass, Compass, Cloud, Scale, Flower2, Sun];
 
 function StarCanvas() {
   const canvasRef = useRef(null);
@@ -231,6 +253,8 @@ export default function InnerVoiceWisdom() {
   const { t } = useTranslation();
   const featName = t("features.sacred-shloka.name", { defaultValue: FEATURES.shloka.name });
   const scriptureName = (s: string): string => t(`innerVoice.wisdom.scripture.${SCRIPTURE_KEYS[s] ?? "unknown"}`, { defaultValue: s });
+  const quickLabel = (i: number): string => t(`innerVoice.wisdom.quickLabels.${i}`, { defaultValue: QUICK_LABELS[i] });
+  const [quickIdx, setQuickIdx] = useState<number | null>(null);
   const quickPrompt = (i: number): string => t(`innerVoice.wisdom.quick.${i}`, { defaultValue: QUICK_PROMPTS[i] });
   const [situation, setSituation] = useState("");
   const [scripture, setScripture] = useState("");
@@ -301,27 +325,27 @@ export default function InnerVoiceWisdom() {
       <div className="ivw-wrap">
 
         <div className="ivw-hdr">
-          {/* The logo's own peach background and edge marks are faded out with a soft mask so only the lotus shows. */}
+          {/* Transparent-background artwork (real alpha), so it works on any page colour without a blend mode. */}
           <img
-            src="/images/tools/divya-shloka-logo.png"
+            src="/images/divya-shloka/divya-shloka-lotus.webp"
             alt=""
             aria-hidden="true"
-            width={285}
-            height={197}
-            className="mx-auto mb-2 h-20 w-auto select-none mix-blend-multiply sm:h-24"
-            style={{ WebkitMaskImage: "radial-gradient(ellipse 62% 60% at 50% 52%, #000 62%, transparent 100%)", maskImage: "radial-gradient(ellipse 62% 60% at 50% 52%, #000 62%, transparent 100%)" }}
+            width={1000}
+            height={914}
+            decoding="async"
+            className="mx-auto mb-1 h-auto w-[10.5rem] select-none sm:w-[11.5rem] lg:h-[clamp(130px,21vh,180px)] lg:w-auto"
             draggable={false}
           />
           <div className="ivw-eyebrow">{t("innerVoice.wisdom.eyebrow")}</div>
           <h1 className="ivw-h1">{featName}</h1>
           {/* A quote in place of the plain subtitle. The catalog subtitle itself (used elsewhere) is not changed. */}
-          <blockquote data-testid="ivw-quote" className="relative mx-auto mt-5 max-w-[40rem] px-8 sm:px-12">
-            <span aria-hidden="true" className="absolute -top-3 left-0 select-none font-serif text-6xl leading-none text-[#B96F58]/45">“</span>
-            <p className="font-serif text-xl italic leading-snug text-[#54202e] sm:text-[1.5rem]">
+          <blockquote data-testid="ivw-quote" className="relative mx-auto mt-3 max-w-[38rem] px-7 sm:px-10">
+            <span aria-hidden="true" className="absolute -top-1 left-0 select-none font-serif text-4xl leading-none text-[#B96F58]/45">“</span>
+            <p className="font-serif text-lg italic leading-[1.35] text-[#54202e] sm:text-[1.25rem]">
               {t("innerVoice.wisdom.quote")}
             </p>
-            <span aria-hidden="true" className="absolute bottom-5 right-0 select-none font-serif text-6xl leading-none text-[#B96F58]/45">”</span>
-            <footer className="mt-3 flex items-center justify-center gap-3 text-xs uppercase tracking-[0.2em] text-[#8E4F43]">
+            <span aria-hidden="true" className="absolute bottom-6 right-0 select-none font-serif text-4xl leading-none text-[#B96F58]/45">”</span>
+            <footer className="mt-2 flex items-center justify-center gap-3 text-xs uppercase tracking-[0.2em] text-[#8E4F43]">
               <span aria-hidden="true" className="h-px w-8 bg-[#B96F58]/50" />
               {t("innerVoice.wisdom.quoteFooter")}
               <span aria-hidden="true" className="h-px w-8 bg-[#B96F58]/50" />
@@ -346,14 +370,22 @@ export default function InnerVoiceWisdom() {
                 placeholder={t("innerVoice.wisdom.placeholder")}
                 value={situation}
                 maxLength={MAX_SITUATION_CHARS}
-                onChange={e=>setSituation(e.target.value.slice(0, MAX_SITUATION_CHARS))}
+                onChange={e=>{ setQuickIdx(null); setSituation(e.target.value.slice(0, MAX_SITUATION_CHARS)); }}
               />
 
-              <label className="ivw-flabel">{t("innerVoice.wisdom.quickLabel")}</label>
-              <div className="ivw-qps">
-                {QUICK_PROMPTS.map((p,i)=>(
-                  <button key={p} className="ivw-qp" onClick={()=>fetchWisdom(quickPrompt(i))}>{quickPrompt(i)}</button>
-                ))}
+              <span id="ivw-quick-h" className="ivw-flabel">{t("innerVoice.wisdom.quickHeading", { defaultValue: "What's on your mind today?" })}</span>
+              <p className="ivw-qp-hint">{t("innerVoice.wisdom.quickHint", { defaultValue: "Choose a feeling or situation to find a verse that speaks to you." })}</p>
+              <div className="ivw-qps" role="group" aria-labelledby="ivw-quick-h">
+                {QUICK_PROMPTS.map((p,i)=>{
+                  const Icon = QUICK_ICONS[i];
+                  return (
+                    <button key={p} type="button" className="ivw-qp" aria-pressed={quickIdx===i} onClick={()=>{ setQuickIdx(i); fetchWisdom(quickPrompt(i)); }}>
+                      <Icon className="ivw-qp-ico" aria-hidden="true" strokeWidth={1.6} />
+                      <span>{quickLabel(i)}</span>
+                      <span className="ivw-qp-tick" aria-hidden="true"><Check size={11} strokeWidth={3} /></span>
+                    </button>
+                  );
+                })}
               </div>
 
               {loading ? (
@@ -434,14 +466,14 @@ export default function InnerVoiceWisdom() {
             <div className="ivw-btns">
               <button className="ivw-save" onClick={saveShloka}><Bookmark size={15} aria-hidden="true" /> {t("innerVoice.wisdom.save")}</button>
               <button className="ivw-again" onClick={copyShloka}>{copied ? <><Check size={15} aria-hidden="true" /> {t("innerVoice.wisdom.copied")}</> : <><Copy size={15} aria-hidden="true" /> {t("innerVoice.wisdom.copy")}</>}</button>
-              <button className="ivw-again" onClick={()=>{ setResult(null); setViewingSaved(null); setSituation(""); }}>
+              <button className="ivw-again" onClick={()=>{ setResult(null); setViewingSaved(null); setSituation(""); setQuickIdx(null); }}>
                 <RotateCcw size={15} aria-hidden="true" /> {t("innerVoice.wisdom.again")}
               </button>
             </div>
 
           </div>
         )}
-        <div className="ivw-faq"><FeatureFaq feature="shloka" /></div>
+        <div className="ivw-faq"><FeatureFaq feature="shloka" className="!pb-4 sm:!pb-6" /></div>
       </div>
     </div>
   );
