@@ -8,7 +8,8 @@ import type { FetchPaymentResult } from "@/modules/payment/payment.provider.js";
 import { activate, cancelActivation } from "./activation.js";
 import { lockOrder, lockPurchases, type Tx } from "./locks.js";
 import type { OrderSnapshot } from "./order.service.js";
-import { isFullyRefunded, isStepBack, mainPayment, openExtras, refundTotals } from "./refunds.js";
+import { isFullyRefunded, isStepBack, mainPayment } from "./refunds.js";
+import { flagKeys, flagsOf } from "./review.js";
 import { jobDue } from "./scheduler.js";
 
 export type Outcome = "recorded" | "already" | "duplicate" | "mismatch" | "not_captured";
@@ -53,10 +54,12 @@ export async function recordPayment(tx: Tx, paymentRowId: string, p: VerifiedPay
   if (await tx.paymentOrder.findUnique({ where: { providerPaymentId: p.id }, select: { id: true } })) return done("already");
 
   if (p.amountPaise !== row.amountPaise || p.currency !== "INR" || p.providerOrderId !== row.providerOrderId) {
-    await tx.subscriptionOrder.update({
-      where: { id: orderId },
-      data: { reviewReason: "PAYMENT_MISMATCH", reviewDetail: `Payment ${p.id} on ${p.providerOrderId}: ${p.amountPaise} ${p.currency}. Expected ${row.amountPaise} INR on ${row.providerOrderId}.` },
-    });
+    const detail = `Payment ${p.id} on ${p.providerOrderId}: ${p.amountPaise} ${p.currency}. Expected ${row.amountPaise} INR on ${row.providerOrderId}.`;
+    const listed = order.reviewReason === "PAYMENT_MISMATCH" && order.reviewDetail ? order.reviewDetail.split("\n") : [];
+    // Nothing else records this money, so a second such payment is added to the first and never replaces it.
+    if (!listed.includes(detail) && !order.reviewClosed.includes(flagKeys({ reason: "PAYMENT_MISMATCH", detail })[0])) {
+      await tx.subscriptionOrder.update({ where: { id: orderId }, data: { reviewReason: "PAYMENT_MISMATCH", reviewDetail: [...listed, detail].join("\n") } });
+    }
     return done("mismatch");
   }
 
@@ -124,25 +127,8 @@ export async function recordRefund(tx: Tx, fact: RefundFact): Promise<string | n
   return orderId;
 }
 
-/** Works out from the stored facts whether a person needs to look at this order, so a solved problem clears by itself. */
+/** Stores the most important open flag, so lists can filter on it. */
 export async function refreshReview(tx: Tx, orderId: string): Promise<void> {
-  const o = await tx.subscriptionOrder.findUniqueOrThrow({ where: { id: orderId }, include: { payments: { include: { refunds: true } } } });
-  if (o.reviewReason === "PAYMENT_MISMATCH") return; // money we could not place: only a person can clear it
-  const main = mainPayment(o);
-  const extras = openExtras(o);
-  const { processedPaise } = refundTotals(main);
-  const full = isFullyRefunded(main);
-  const open = o.payments.flatMap((p) => p.refunds).filter((r) => r.handling === "ACTION_REQUIRED");
-  const dispute = open.find((r) => r.kind === "DISPUTE" && !["won", "closed"].includes(r.providerStatus));
-
-  let reason: string | null = null;
-  let detail: string | null = null;
-  if (extras.length) { reason = "DUPLICATE_PAYMENT"; detail = `Extra payment: ${extras.map((p) => p.providerPaymentId).join(", ")}`; }
-  else if (o.activationState === "DUPLICATE_REVIEW") reason = "OVER_PURCHASE_LIMIT";
-  else if (dispute) { reason = "DISPUTE"; detail = `Dispute ${dispute.providerDisputeId}`; }
-  else if (full && o.activationState === "ACTIVE") reason = "REFUND_AFTER_DISPATCH";
-  else if (!full && processedPaise > 0) { reason = "PARTIAL_REFUND"; detail = `${processedPaise} of ${main.amountPaise} paise refunded`; }
-  else if (!full && open.some((r) => r.kind === "REFUND" && r.providerStatus === "failed")) reason = "REFUND_FAILED";
-  else if (o.paymentState === "AWAITING") { reason = o.reviewReason; detail = o.reviewDetail; }
-  await tx.subscriptionOrder.update({ where: { id: orderId }, data: { reviewReason: reason, reviewDetail: detail } });
+  const [flag] = flagsOf(await tx.subscriptionOrder.findUniqueOrThrow({ where: { id: orderId }, include: { payments: { include: { refunds: true } } } }));
+  await tx.subscriptionOrder.update({ where: { id: orderId }, data: { reviewReason: flag?.reason ?? null, reviewDetail: flag?.detail ?? null } });
 }

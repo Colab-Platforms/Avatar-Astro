@@ -18,6 +18,8 @@ export interface GiftDetails {
   subscriber: BirthDetails | null; members: Member[]; shipping: Shipping | null; billing: Address | null;
   contact: { name: string; phone: string };
   submittedAt: string | null; requestedKundalis: number | null;
+  /** Once the parcel has left. */
+  shipment: { courier: string; trackingNumber: string; trackingUrl: string | null } | null;
 }
 
 /** The same list as the server's RELATIONSHIPS. */

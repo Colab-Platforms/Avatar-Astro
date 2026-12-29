@@ -130,6 +130,15 @@ const OrderStatusPage = lazy(
 const AdminOfferEditorPage = lazy(
   () => import("./features/admin/subscriptions/OfferEditorPage"),
 );
+const AdminOrdersPage = lazy(
+  () => import("./features/admin/subscriptions/OrdersPage"),
+);
+const AdminOrderPage = lazy(
+  () => import("./features/admin/subscriptions/OrderPage"),
+);
+const AdminFulfilmentPage = lazy(
+  () => import("./features/admin/subscriptions/FulfilmentPage"),
+);
 const AdminContactMessagesPage = lazy(
   () => import("./features/admin/panel/pages/ContactMessagesPage"),
 );
@@ -1039,6 +1048,36 @@ const App = () => {
                     <Suspense fallback={<AdminLazyFallback />}>
                       <MainOnly>
                         <AdminOfferEditorPage />
+                      </MainOnly>
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="subscriptions/orders"
+                  element={
+                    <Suspense fallback={<AdminLazyFallback />}>
+                      <MainOnly>
+                        <AdminOrdersPage />
+                      </MainOnly>
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="subscriptions/orders/:id"
+                  element={
+                    <Suspense fallback={<AdminLazyFallback />}>
+                      <MainOnly>
+                        <AdminOrderPage />
+                      </MainOnly>
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="subscriptions/fulfilment"
+                  element={
+                    <Suspense fallback={<AdminLazyFallback />}>
+                      <MainOnly>
+                        <AdminFulfilmentPage />
                       </MainOnly>
                     </Suspense>
                   }

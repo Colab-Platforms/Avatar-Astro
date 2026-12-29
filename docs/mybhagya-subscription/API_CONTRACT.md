@@ -73,7 +73,7 @@ only `modules/subscriptions/plan.service.ts` and one foreign key change. No pric
 | GET | `/api/subscriptions/orders` | My purchases |
 | GET | `/api/subscriptions/current` | Subscriptions running now: `{ orderId, planName, startsAt, endsAt }`. There can be several |
 | GET | `/api/subscriptions/gifts` | Every parcel, with its items from the purchase snapshot and one plain `status`. `family` is `{ added, max }`, or null without printed Kundalis. No personal details |
-| GET | `/api/subscriptions/orders/:id/gifts` | `{ gift }`: details, items, `needs`, `missing`, `editable`, `revision`. Every route below answers with the same object |
+| GET | `/api/subscriptions/orders/:id/gifts` | `{ gift }`: details, items, `needs`, `missing`, `editable`, `revision`. `shipment` holds the courier and tracking once the parcel has left. Every route below answers with the same object |
 | PATCH | `/api/subscriptions/orders/:id/gifts` | `{ revision, subscriber?, shipping?, billing? }`. Only the sections sent are saved. They may be incomplete, but what is filled in must be valid. `billing: null` means same as shipping |
 | POST / PATCH / DELETE | `/api/subscriptions/orders/:id/gifts/family[/:memberId]` | Limit comes from the parcel's own items. A member must be complete. PATCH needs `revision`. Adding the identical person again answers 200 without a second copy |
 | POST | `/api/subscriptions/orders/:id/gifts/submit` | `{ revision, kundaliCount, familyConsent, acceptFewer }`. `acceptFewer` is needed when fewer Kundalis are added than bought |
@@ -118,16 +118,21 @@ Customer-facing `state`: `AWAITING_PAYMENT`, `VERIFYING`, `ATTEMPT_FAILED`, `PAI
 | POST | `/offers/:id/cancel-schedule` | Withdraws the scheduled version |
 | POST | `/offers/:id/disable`, `/enable`, `/archive` | `{ revision }`. No delete |
 | GET | `/offers/:id/audit` | Audit records for this offer, paged |
-| GET | `/orders` | Search, filters, sort, pages. No address or birth data |
-| GET | `/orders/:id` | Full detail; the view is audited |
-| POST | `/orders/:id/check-payment` | Asks Razorpay; still available after automatic attempts run out. There is no "mark as paid" |
-| POST | `/orders/:id/resolve-duplicate` | Closes a duplicate-payment flag with a note, once its refund is recorded or it is otherwise settled |
-| POST | `/orders/:id/details/verify`, `/details/clarify`, `/details/reopen` | |
-| POST | `/orders/:id/fulfilment` | Allowed transitions only; courier and tracking on dispatch |
-| PATCH | `/orders/:id/items/:itemId` | Prepared or printed count, never above the requested count |
-| POST | `/orders/:id/notes` | Internal notes |
-| GET | `/orders/export` | CSV through the existing formula-safe `toCsv` |
-| POST | `/orders/:id/emails/:emailId/retry` | |
+| GET | `/orders` | `q` (order number, name, email, phone, tracking), `stage`, `payment` (`PAID`, `UNPAID`), `attention=1`, `sort` (`newest`, `oldest`), `page`. Also returns the count for each stage, the number of flagged orders and of payment messages without an order. No address or birth data |
+| GET | `/orders/:id` | Everything for one order. `gift.actions` lists what can be done now. Opening is audited once an hour for each admin |
+| POST | `/orders/:id/check-payment` | Asks Razorpay. Returns `{ answer, order }`; `answer` is `paid`, `authorized`, `started`, `none` or `unknown`. There is no "mark as paid" |
+| POST | `/orders/:id/close-flag` | `{ reason, note }`. Closes the flag that is showing, of any kind. Moves no money |
+| POST | `/orders/:id/details/verify` | `{ revision }` |
+| POST | `/orders/:id/details/clarify` | `{ revision, message }`, before preparation. The customer's form opens again |
+| POST | `/orders/:id/details/reopen` | `{ revision, message }`, after preparation has started and before sending |
+| POST | `/orders/:id/fulfilment` | `{ revision, to }`. `SHIPPED` needs `courier` and `trackingNumber`, `trackingUrl` is optional; `EXCEPTION` and `RETURNED` need `note` |
+| PATCH | `/orders/:id/shipment` | `{ revision, courier, trackingNumber, trackingUrl }`. Corrects a mistake after sending |
+| PATCH | `/orders/:id/items/:itemId` | `{ revision, prepared }`, while preparing, from 0 to the confirmed number |
+| POST | `/orders/:id/notes` | `{ body }`. Never shown to customers |
+| GET | `/orders/export?stage=` | CSV of delivery details for one stage, through the existing formula-safe `toCsv`. No birth data. Audited with the order ids |
+| POST | `/orders/:id/emails/:emailId/retry` | Phase 7, together with sending |
+
+Every parcel change answers with the whole order. Errors: 409 `STALE_REVISION`, 409 `NOT_ALLOWED_NOW`, 409 `SENDING_HELD`, 400 `INVALID_FIELDS`.
 
 ## Webhook
 

@@ -17,5 +17,3 @@ export function refundTotals(payment: PaymentWithRefunds): { processedPaise: num
 export const isFullyRefunded = (p: PaymentWithRefunds) => refundTotals(p).processedPaise >= p.amountPaise;
 
 export const mainPayment = <P extends { duplicateOfId: string | null }>(o: { payments: P[] }): P => o.payments.find((p) => !p.duplicateOfId)!;
-/** Captured payments beyond the one that counted, not yet given back in full. */
-export const openExtras = (o: { payments: PaymentWithRefunds[] }) => o.payments.filter((p) => p.duplicateOfId && !isFullyRefunded(p));

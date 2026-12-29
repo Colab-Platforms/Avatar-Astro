@@ -115,3 +115,7 @@ CREATE INDEX IF NOT EXISTS "email_outbox_due" ON "email_outbox" ("next_attempt_a
 -- ---- a birth time is given, or explicitly unknown ----
 ALTER TABLE "gift_family_members" DROP CONSTRAINT IF EXISTS "gift_family_members_time";
 ALTER TABLE "gift_family_members" ADD CONSTRAINT "gift_family_members_time" CHECK (((birth_time IS NULL) = birth_time_unknown));
+
+-- ---- never more prepared than were bought ----
+ALTER TABLE "gift_order_items" DROP CONSTRAINT IF EXISTS "gift_order_items_prepared";
+ALTER TABLE "gift_order_items" ADD CONSTRAINT "gift_order_items_prepared" CHECK ((prepared_count >= 0 AND prepared_count <= quantity));

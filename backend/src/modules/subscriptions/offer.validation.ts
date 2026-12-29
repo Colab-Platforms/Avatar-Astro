@@ -23,7 +23,7 @@ type Fields = Record<string, string>;
 const object = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
 const blank = (v: unknown) => v === undefined || v === null || v === "";
 
-function text(fields: Fields, key: string, v: unknown, max: number, min = 0): string {
+export function text(fields: Fields, key: string, v: unknown, max: number, min = 0): string {
   const s = typeof v === "string" ? v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim() : "";
   if (s.length < min) fields[key] = min <= 1 ? "This is required." : `Enter at least ${min} characters.`;
   else if (s.length > max) fields[key] = `Use at most ${max.toLocaleString("en-IN")} characters.`;

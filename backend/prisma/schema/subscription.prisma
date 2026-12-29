@@ -184,6 +184,8 @@ model SubscriptionOrder {
   /// Why a person needs to look at this order. Null when nobody does.
   reviewReason String? @map("review_reason")
   reviewDetail String? @map("review_detail")
+  /// Flags a person has closed, as "REASON:detail". The same fact does not raise its flag again; a new one does.
+  reviewClosed String[] @default([]) @map("review_closed")
 
   createdAt DateTime  @default(now()) @map("created_at")
   updatedAt DateTime? @updatedAt @map("updated_at")
@@ -192,6 +194,7 @@ model SubscriptionOrder {
   subscription UserSubscription?
   giftOrder    GiftOrder?
   emails       EmailOutbox[]
+  notes        SubscriptionOrderNote[]
 
   @@unique([userId, idempotencyKey])
   @@index([userId, createdAt])
@@ -273,6 +276,12 @@ model GiftOrder {
   /// When the customer confirmed they may share their family members' details.
   familyConsentAt   DateTime? @map("family_consent_at")
 
+  courier        String?
+  trackingNumber String?   @map("tracking_number")
+  trackingUrl    String?   @map("tracking_url")
+  shippedAt      DateTime? @map("shipped_at")
+  deliveredAt    DateTime? @map("delivered_at")
+
   createdAt DateTime  @default(now()) @map("created_at")
   updatedAt DateTime? @updatedAt @map("updated_at")
 
@@ -297,9 +306,26 @@ model GiftOrderItem {
   imageUrl    String?              @map("image_url")
   requirement OfferGiftRequirement
   sortOrder   Int                  @default(0) @map("sort_order")
+  /// How many the team has prepared or printed so far.
+  preparedCount Int                @default(0) @map("prepared_count")
 
   @@unique([giftOrderId, code])
   @@map("gift_order_items")
+}
+
+/// Written by the team, never shown to customers.
+model SubscriptionOrderNote {
+  id String @id @default(cuid())
+
+  orderId String            @map("order_id")
+  order   SubscriptionOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  authorEmail String   @map("author_email")
+  body        String
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([orderId, createdAt])
+  @@map("subscription_order_notes")
 }
 
 /// One printed Kundali to prepare. Always complete: an unfinished one is not saved.

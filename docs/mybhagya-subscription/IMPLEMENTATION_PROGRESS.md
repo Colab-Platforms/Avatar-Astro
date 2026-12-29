@@ -5,10 +5,10 @@ Newest status on top. Read this first when resuming, then `DECISIONS.md` and `IM
 ## Now
 
 **Phases 1 and 2 are done. Phase 3 (confirming payment) is built and verified against a fake Razorpay; it stays open until the
-RZP rows run against Razorpay's real test mode, which needs keys.** **Phases 4 (activation) and 5 (gift
-details) are done.** Next: Phase 6 (admin orders and fulfilment).
+RZP rows run against Razorpay's real test mode, which needs keys.** **Phases 4 (activation), 5 (gift
+details) and 6 (admin orders and fulfilment) are done.** Next: Phase 7 (email).
 
-Phases 1 to 4 are committed on `dev-nikhil` (`1102e27`). Phase 5 is uncommitted. Nothing has been pushed by this work, deployed or applied to a hosted database.
+Phases 1 to 5 are committed on `dev-nikhil` (`220c8f5`). Phase 6 is uncommitted. Nothing has been pushed by this work, deployed or applied to a hosted database.
 
 | Phase | State |
 |---|---|
@@ -18,12 +18,12 @@ Phases 1 to 4 are committed on `dev-nikhil` (`1102e27`). Phase 5 is uncommitted.
 | 3 Payment | Built and verified with a fake Razorpay. Open: RZP rows 1, 2, 16, 36 |
 | 4 Activation | Done |
 | 5 Gift details | Done |
-| 6 Admin orders | Not started |
+| 6 Admin orders | Done |
 | 7 Email | Not started |
 | 8 Handover (`HANDOFF.md`) | Not started |
 
-**Do not switch an offer on before Phase 7.** Payment, activation and gift details work, but the team has no order
-screen (Phase 6), and confirmation emails are queued but not sent (Phase 7).
+**Do not switch an offer on before Phase 7.** Everything up to delivery works, but emails are queued and
+not sent: customers get no confirmation and no reminder, and are not told by email when the team asks a question.
 
 ## Needed from others
 
@@ -38,6 +38,29 @@ screen (Phase 6), and confirmation emails are queued but not sent (Phase 7).
 
 Branch `fix/wallet-recharge-recovery`, local commit `f645874`, not pushed. Set `PAYMENT_RECOVERY_FROM` to the go-live time when
 deploying it. The read-only report of past expired orders has **not** been run.
+
+## Phase 6 verification (2026-12-29)
+
+| Check | Result |
+|---|---|
+| Admin orders, offers, orders, payments and gift details on real Postgres | 135 pass, none skipped (22 are new) |
+| Wallet, chat, payment and security suites on real Postgres | 211 pass |
+| `adminPanel` suite | 40 pass, the same 5 fail as before our work |
+| Backend unit suites | 637 pass; subscription unit tests 28 pass |
+| Frontend unit tests | 1793 pass, 9 fail (the baseline `i18n` ones), 11 skipped |
+| Type checks, lint, builds | Same as the baseline |
+| Browser at 360, 768 and 1440 px | Admin orders 66 checks, gift details 78, checkout 114, no page errors |
+| Safeguards removed on purpose | All 10 caught; the same 11 tests pass on the untouched code |
+| Migration `20261230100000_gift_fulfilment` | Additive. Applied to the two local databases; no difference from the Prisma schema |
+
+Not run: Razorpay test mode (no keys), `prisma migrate deploy`, printing on a real printer (checked with the browser's print view).
+
+Found and fixed on the way: quick ticks on prepared gifts were lost while the first one was being saved; a long address pushed the
+phone layout sideways; a second payment that did not match an order replaced the record of the first, and a failed check could
+hide it.
+
+For Phase 7: `POST /orders/:id/emails/:emailId/retry` and its button belong with sending. "Ask the customer" and "Mark as sent"
+do not queue an email yet.
 
 ## Phase 5 verification (2026-12-29)
 
@@ -137,6 +160,7 @@ Faster frontend run: three parallel shards, `npx vitest run --shard=N/3 --maxWor
 
 ## Log
 
+- **2026-12-29** Phase 6 built: Subscription Orders, Gift Fulfilment, order page, print sheet, address export, flags closed with a note.
 - **2026-12-29** Phase 5 built: gift details form, family members, confirming, changing until preparation starts.
 - **2026-12-29** Owner confirmed that buying while a subscription is active is allowed. Phase 4 built: activation, parcels,
   queued confirmation email, refunds after activation, My Gifts, overlap notice at checkout.

@@ -36,6 +36,7 @@ const view = (g: Gift) => ({
   orderId: g.order.id, orderNumber: g.order.orderNumber, offerTitle: (g.order.snapshot as unknown as OrderSnapshot).title, status: giftStatus(g), revision: g.revision, editable: !isLocked(g) && !isConfirmed(g),
   clarification: g.clarification, needs: needsOf(g), missing: missingOf(g), items: g.items.map(publicItem),
   subscriber: g.subscriber as unknown as BirthDetails | null, members: g.members.map(publicMember), shipping: g.shipping as unknown as Shipping | null, billing: g.billing as unknown as Address | null,
+  shipment: g.shippedAt && !["READY", "RETURNED", "CANCELLED"].includes(g.fulfilmentStatus) ? { courier: g.courier, trackingNumber: g.trackingNumber, trackingUrl: g.trackingUrl } : null,
   contact: { name: g.order.contactName, phone: g.order.contactPhone }, submittedAt: g.submittedAt, requestedKundalis: g.requestedKundalis,
 });
 export type GiftDetails = ReturnType<typeof view>;

@@ -357,6 +357,12 @@ function Status({ editor, notice, headingRef }: { editor: Editor; notice: string
             : text}
         </p>
         {gift.clarification && <blockquote className="whitespace-pre-line break-words rounded-xl border border-[#EBCBBE] bg-[#FCEAE1]/60 px-4 py-3 text-sm leading-relaxed text-[#45232A]">{gift.clarification}</blockquote>}
+        {gift.shipment && (
+          <div className="text-sm leading-relaxed text-[#45232A]">
+            <p className="break-words"><span className={label}>{gift.shipment.courier}</span><span className="block break-all">Tracking number {gift.shipment.trackingNumber}</span></p>
+            {gift.shipment.trackingUrl && <a href={gift.shipment.trackingUrl} target="_blank" rel="noopener noreferrer" className={cn(secondary, "mt-3 inline-flex items-center")}>Track parcel<span className="sr-only"> (opens in a new tab)</span></a>}
+          </div>
+        )}
         {notice && <Message>{notice}</Message>}
         {!gift.editable && gift.submittedAt && gift.status !== "CANCELLED" && (
           <div><p className={label}>You confirmed on {fmtIst(gift.submittedAt)}</p><ParcelList gift={gift} count={count} /></div>

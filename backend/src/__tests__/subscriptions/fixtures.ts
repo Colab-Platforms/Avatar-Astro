@@ -17,6 +17,7 @@ export async function wipe(prisma: Db, dom: string) {
   await prisma.paymentOrder.deleteMany({ where: { ...mine, duplicateOfId: { not: null } } });
   await prisma.paymentOrder.deleteMany({ where: mine });
   await prisma.emailOutbox.deleteMany({ where: { order: mine } });
+  await prisma.subscriptionOrderNote.deleteMany({ where: { order: mine } });
   await prisma.giftFamilyMember.deleteMany({ where: { giftOrder: { order: mine } } });
   await prisma.giftOrderItem.deleteMany({ where: { giftOrder: { order: mine } } });
   await prisma.giftOrder.deleteMany({ where: { order: mine } });

@@ -56,6 +56,13 @@ the final rule is shown.
 | I12 | A full refund cancels the subscription and parcel by itself only while nothing has been sent. A parcel marked shipped, delivered, returned or in exception is left to the team | A refund alone does not say what should happen to goods already on their way |
 | I13 | After confirming, the customer can still press Change details until preparation starts, and then has to confirm again | They may change anything until Start preparing, but the team must never prepare something nobody confirmed |
 | I14 | Delivery and billing addresses are in India. The form makes no promise about any PIN code | Phone numbers and couriers are Indian for now; serviceability is still a launch blocker |
+| I15 | One **Close this flag** action for every kind of flag, with a required note. The same fact stays quiet afterwards; a new one raises the flag again | The plan had it only for duplicate payments, but a partial refund or a dispute also has to be settled by a person before the parcel can leave |
+| I16 | A parcel cannot be sent while a refund is in progress, or while a partial refund or a dispute is still flagged | Money and goods must not both leave |
+| I17 | When details are opened again after preparation started, gifts made from birth details count as not prepared | They may have been made from the wrong details |
+| I18 | Asking the customer a question drops their earlier confirmation | They must confirm what is really stored, including the permission for family details |
+| I19 | A returned parcel goes back to ready to send. To change its address, open the details again from there | One way to correct an address, always confirmed by the customer |
+| I20 | The address export covers one stage at a time and never birth details | A courier needs addresses only |
+| I21 | Opening an order is recorded once an hour for each admin | Every reload would bury the entries that matter |
 
 ## Launch blockers (owner)
 

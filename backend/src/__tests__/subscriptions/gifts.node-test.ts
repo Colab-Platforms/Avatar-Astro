@@ -65,8 +65,8 @@ after(async () => {
 
 test("a new parcel says what is needed, and holds nothing invented", { skip }, async () => {
   const g = await read();
-  assert.deepEqual(Object.keys(g).sort(), ["billing", "clarification", "contact", "editable", "items", "members", "missing", "needs", "offerTitle", "orderId", "orderNumber", "requestedKundalis", "revision", "shipping", "status", "submittedAt", "subscriber"]);
-  assert.deepEqual([g.status, g.editable, g.subscriber, g.shipping, g.billing, g.members, g.requestedKundalis], ["NEEDS_DETAILS", true, null, null, null, [], null]);
+  assert.deepEqual(Object.keys(g).sort(), ["billing", "clarification", "contact", "editable", "items", "members", "missing", "needs", "offerTitle", "orderId", "orderNumber", "requestedKundalis", "revision", "shipment", "shipping", "status", "submittedAt", "subscriber"]);
+  assert.deepEqual([g.status, g.editable, g.subscriber, g.shipping, g.billing, g.members, g.requestedKundalis, g.shipment], ["NEEDS_DETAILS", true, null, null, null, [], null, null]);
   assert.deepEqual(g.needs, { subscriberBirth: true, family: 5 });
   assert.deepEqual(g.contact, { name: "Test Buyer", phone: "9876543210" });
   assert.deepEqual(g.missing, { subscriber: ["name", "dateOfBirth", "birthTime", "birthPlace"], shipping: ["name", "phone", "line1", "pincode", "city", "state"], billing: [] });

@@ -1,18 +1,16 @@
-import { Router, type NextFunction, type Request, type Response } from "express";
-import { ApiError } from "@/utils/ApiError.js";
+import { Router, type Request } from "express";
 import STATUS_CODES from "@/utils/statusCodes.js";
 import { sendResponse } from "@/utils/responseUtils.js";
 import { parsePage } from "@/modules/admin/adminPanel.validation.js";
 import { parseDraft, parsePlan } from "./offer.validation.js";
 import { createPlan, listPlans } from "./plan.service.js";
 import * as offers from "./offer.service.js";
+import * as parcels from "./fulfilment.service.js";
+import { exportParcels, listAdminOrders, openAdminOrder } from "./orders.admin.service.js";
+import { wrapFor } from "./wrap.js";
 
-const wrap = (fn: (req: Request, res: Response) => Promise<unknown>) => (req: Request, res: Response, next: NextFunction) =>
-  fn(req, res).catch((err) => {
-    if (err instanceof ApiError) return next(err);
-    console.error("[admin.subscriptions] unexpected error:", err);
-    next(new ApiError("Something went wrong. Please try again.", STATUS_CODES.SERVER_ERROR));
-  });
+const wrap = wrapFor("admin.subscriptions");
+
 
 /** Mounted inside admin.route.ts, so already SUPERADMIN-only (auth("ADMIN") + requireMainAdmin) and no-store. */
 export function createSubscriptionsAdminRouter(): Router {
@@ -35,6 +33,27 @@ export function createSubscriptionsAdminRouter(): Router {
   action("disable", offers.disableOffer, "Offer turned off");
   action("enable", offers.enableOffer, "Offer turned on");
   action("archive", offers.archiveOffer, "Offer archived");
+
+  router.get("/orders", wrap(async (req, res) => sendResponse(res, true, await listAdminOrders(req.query, parsePage(req.query)))));
+  router.get("/orders/export", wrap(async (req, res) => {
+    const { csv, stage } = await exportParcels(req, req.query.stage);
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader("Content-Disposition", `attachment; filename="mybhagya-parcels-${stage.toLowerCase()}-${new Date().toISOString().slice(0, 10)}.csv"`);
+    res.status(STATUS_CODES.OK).send("\ufeff" + csv);
+  }));
+  router.get("/orders/:id", wrap(async (req, res) => sendResponse(res, true, await openAdminOrder(req, req.params.id))));
+  router.post("/orders/:id/check-payment", wrap(async (req, res) => sendResponse(res, true, await parcels.checkPayment(req, req.params.id))));
+  router.patch("/orders/:id/items/:itemId", wrap(async (req, res) => sendResponse(res, true, await parcels.countPrepared(req, req.params.id, req.params.itemId), "Count saved")));
+
+  const step = (method: "post" | "patch", path: string, run: (req: Request, id: string) => Promise<unknown>, message: string) =>
+    router[method](`/orders/:id/${path}`, wrap(async (req, res) => sendResponse(res, true, await run(req, req.params.id), message)));
+  step("post", "details/verify", parcels.verifyDetails, "Details checked");
+  step("post", "details/clarify", parcels.askForDetails, "Question sent to the customer");
+  step("post", "details/reopen", parcels.reopenDetails, "Details opened again");
+  step("post", "fulfilment", parcels.moveParcel, "Parcel updated");
+  step("patch", "shipment", parcels.correctShipment, "Tracking corrected");
+  step("post", "notes", parcels.addNote, "Note added");
+  step("post", "close-flag", parcels.closeFlag, "Flag closed");
 
   return router;
 }

@@ -226,6 +226,9 @@ frontend's `AuthApiError` exposes it. Today error responses always send `data: n
 
 Form status: `DRAFT → SUBMITTED → VERIFIED`, with `NEEDS_CLARIFICATION` returning it to the customer.
 Fulfilment: `AWAITING_DETAILS → PREPARING → READY → SHIPPED → DELIVERED`, plus `EXCEPTION`, `RETURNED`, `CANCELLED`.
+The allowed steps are one table in `fulfilment.rules.ts`. The service checks it under the order lock, and the admin screen shows
+the same list. Preparing needs checked details; ready needs every gift counted; a delivered or lost parcel can become a problem
+or a return; a returned one can be sent again. Every change needs the revision the admin was looking at.
 
 - One parcel. The customer confirms the final Kundali count on submit, and is told plainly how many they have not used.
 - They can change anything until an admin presses **Start preparing**, which covers printing and packing. After that the

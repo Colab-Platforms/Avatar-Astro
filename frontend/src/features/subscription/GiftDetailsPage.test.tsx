@@ -22,7 +22,7 @@ const gift = (over: Json = {}): Json => ({
   orderId: "ord1", orderNumber: "MB-7K2Q9XRT", offerTitle: "Launch offer", status: "NEEDS_DETAILS", revision: 1, editable: true, clarification: null, needs: { subscriberBirth: true, family: 5 },
   missing: { subscriber: ["name", "dateOfBirth", "birthTime", "birthPlace"], shipping: ["name", "phone", "line1", "pincode", "city", "state"], billing: [] },
   items: [item("jap", "Jap Meter", 1, "SHIPPING_ONLY"), item("bracelet", "Horoscope Bracelet", 1, "SUBSCRIBER_BIRTH"), item("kundali", "Printed Kundali", 5, "FAMILY_BIRTH")],
-  subscriber: null, members: [], shipping: null, billing: null, contact: { name: "Asha Rao", phone: "9876543210" }, submittedAt: null, requestedKundalis: null, ...over,
+  subscriber: null, members: [], shipping: null, billing: null, contact: { name: "Asha Rao", phone: "9876543210" }, submittedAt: null, requestedKundalis: null, shipment: null, ...over,
 });
 const ready = (over: Json = {}) => gift({ missing: NOTHING_MISSING, subscriber: birth, shipping, members: [person("m1", "Ravi Rao"), person("m2", "Mira Rao")], revision: 7, ...over });
 
@@ -248,6 +248,15 @@ describe("gift details", () => {
     expect(await screen.findByText("Is the house number right?")).toBeInTheDocument();
   });
 
+  it("shows the courier and a safe tracking link once the parcel has left", async () => {
+    stored = ready({ status: "SHIPPED", editable: false, requestedKundalis: 2, shipment: { courier: "Test Courier", trackingNumber: "TC123", trackingUrl: "https://track.example.com/TC123" } });
+    open();
+    expect(await screen.findByText("Test Courier")).toBeInTheDocument();
+    expect(screen.getByText("Tracking number TC123")).toBeInTheDocument();
+    const link = screen.getByRole("link", { name: /Track parcel/ });
+    expect(link).toHaveAttribute("href", "https://track.example.com/TC123");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  });
   it.each([["PREPARING", /already preparing/], ["SHIPPED", /on their way/], ["CANCELLED", /cancelled/]])("%s: read only, with nothing to press that would fail", async (status, words) => {
     stored = ready({ status, editable: false, requestedKundalis: 2 });
     open();

@@ -71,7 +71,7 @@ everything else uses a fake adapter. Status: ☐ not run · ☑ passed · ✖ fa
 | 31 | Webhook before the order id is linked: kept, then matched | DB | ☑ |
 | 32 | Refund created but not processed: held, not cancelled | DB | ☑ |
 | 33 | Refund event before capture event: not reactivated | DB | ☑ |
-| 34 | Shipping refused while a refund is unresolved | DB | ☐ |
+| 34 | Shipping refused while a refund is unresolved | DB | ☑ |
 | 35 | Idle worker issues no queries until the next due job | DB | ☑ |
 | 36 | `receipt` lookup and duplicate-receipt behaviour in the real API | RZP | ⛔ no test keys |
 | 27 | Typed error `data` reaches the browser; existing errors still send `data: null` | DB, UI | ☑ |
@@ -84,12 +84,12 @@ everything else uses a fake adapter. Status: ☐ not run · ☑ passed · ✖ fa
 | G2 | Two devices adding the last family member: only one succeeds | DB | ☑ |
 | G3 | Old order keeps its limit after the offer changes | DB | ☑ |
 | G4 | Submit with 2 of 5: count confirmed, wording says what is unused | DB, UI | ☑ |
-| G5 | Edit after Start preparing refused; reopen works and is audited | DB | ◐ Refusal done. The admin reopen and its audit belong to Phase 6 |
+| G5 | Edit after Start preparing refused; reopen works and is audited | DB | ☑ |
 | G6 | Draft survives a dropped connection | UI, B | ☑ |
-| A1 | Invalid fulfilment jumps refused | DB | ☐ |
-| A2 | List response contains no address or birth fields | DB | ☐ |
-| A3 | Printed count cannot exceed requested | DB | ☐ |
-| A4 | CSV neutralises formulas | U | ☐ |
+| A1 | Invalid fulfilment jumps refused | DB | ☑ |
+| A2 | List response contains no address or birth fields | DB | ☑ |
+| A3 | Printed count cannot exceed requested | DB | ☑ |
+| A4 | CSV neutralises formulas | DB | ☑ |
 | E1 | Same event twice: one email | DB | ☐ |
 | E2 | Provider down: retried with backoff, order unaffected | DB | ☐ |
 | E5 | Reminder intervals change through the setting, no migration | DB | ☐ |

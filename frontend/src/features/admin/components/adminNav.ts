@@ -1,4 +1,4 @@
-import { LayoutDashboard, Users, Activity, MessageCircleHeart, MessageCircleWarning, Flame, Store, FileText, CreditCard, Plug, BarChart3, ScrollText, ShieldCheck, Library, History, AudioLines, UserCog, ClipboardList, Settings, BookOpen, Coins, AlertTriangle, Banknote, Landmark, Package, Tags, Boxes, Newspaper, Inbox, type LucideIcon, Orbit, BadgePercent } from "lucide-react";
+import { LayoutDashboard, Users, Activity, MessageCircleHeart, MessageCircleWarning, Flame, Store, FileText, CreditCard, Plug, BarChart3, ScrollText, ShieldCheck, Library, History, AudioLines, UserCog, ClipboardList, Settings, BookOpen, Coins, AlertTriangle, Banknote, Landmark, Package, Tags, Boxes, Newspaper, Inbox, type LucideIcon, Orbit, BadgePercent, Gift, ReceiptText } from "lucide-react";
 
 /** Live counts the sidebar can show next to an item (see AdminSidebar). */
 export type NavBadge = "chatEscalations" | "billingFailures";
@@ -82,7 +82,11 @@ export const NAV_GROUPS: NavGroup[] = [
     // Shared group: Subscription Plans (/admin/subscriptions/plans) is added by its own module. See docs/mybhagya-subscription/API_CONTRACT.md.
     id: "subscriptions",
     label: "Subscriptions",
-    items: [{ to: "/admin/subscriptions/offers", label: "Promotional Offers", icon: BadgePercent, mainOnly: true }],
+    items: [
+      { to: "/admin/subscriptions/offers", label: "Promotional Offers", icon: BadgePercent, mainOnly: true },
+      { to: "/admin/subscriptions/orders", label: "Subscription Orders", icon: ReceiptText, mainOnly: true },
+      { to: "/admin/subscriptions/fulfilment", label: "Gift Fulfilment", icon: Gift, mainOnly: true },
+    ],
   },
   {
     id: "administration",

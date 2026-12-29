@@ -15,7 +15,8 @@ import { getOfferOnSale, type PublicOffer } from "./offer.service.js";
 import type { CheckoutProof, Contact, CreateOrderInput } from "./order.validation.js";
 import { askAboutOrder, checkSoon } from "./payment.check.js";
 import { finalizeVerifiedSubscriptionPayment } from "./payment.finalize.js";
-import { mainPayment, openExtras } from "./refunds.js";
+import { mainPayment } from "./refunds.js";
+import { openExtras } from "./review.js";
 
 export const CHECKOUT_MS = 30 * 60_000;
 /** How long one request may take to create the Razorpay order before another may try. Longer than the gateway's own limit. */
@@ -50,7 +51,7 @@ const waitingFor = (userId: string, offerId: string) => ({ userId, offerId, paym
 
 export type CustomerState = "AWAITING_PAYMENT" | "ATTEMPT_FAILED" | "VERIFYING" | "UNDER_REVIEW" | "ABANDONED" | "PAID_ACTIVATING" | "ACTIVE" | "DUPLICATE_REVIEW" | "REFUNDED";
 
-function customerState(o: Order): CustomerState {
+export function customerState(o: Omit<Order, "payments" | "subscription" | "giftOrder">): CustomerState {
   if (o.paymentState === "PAID") {
     if (o.activationState === "CANCELLED") return "REFUNDED";
     return o.activationState === "ACTIVE" || o.activationState === "DUPLICATE_REVIEW" ? o.activationState : "PAID_ACTIVATING";

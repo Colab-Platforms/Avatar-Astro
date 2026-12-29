@@ -65,7 +65,9 @@ export async function workOnOrder(orderId: string): Promise<boolean> {
   if (answer === "paid") return true;
   const stuck = answer === "authorized" && order.verifyingSince && now.getTime() - order.verifyingSince.getTime() > NOT_CAPTURED_AFTER_MS;
   const review = stuck || (!nextCheckAt && answer === "authorized") ? "PAYMENT_NOT_CAPTURED" : !nextCheckAt && answer === "unknown" ? "CHECK_FAILED" : null;
-  await prisma.subscriptionOrder.updateMany({ where: { id: orderId, paymentState: "AWAITING" }, data: { nextCheckAt, ...(review ? { reviewReason: review } : {}) } });
+  await prisma.subscriptionOrder.updateMany({ where: { id: orderId, paymentState: "AWAITING" }, data: { nextCheckAt } });
+  // Never over a payment that could not be placed: that flag is the only record of it.
+  if (review) await prisma.subscriptionOrder.updateMany({ where: { id: orderId, paymentState: "AWAITING", OR: [{ reviewReason: null }, { reviewReason: { not: "PAYMENT_MISMATCH" } }] }, data: { reviewReason: review, reviewDetail: null } });
   return true;
 }
 
