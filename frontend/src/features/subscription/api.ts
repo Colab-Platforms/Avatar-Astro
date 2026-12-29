@@ -30,7 +30,7 @@ export interface CurrentSubscription extends Period { orderId: string; planName:
 export type GiftStatus = "NEEDS_DETAILS" | "NEEDS_CLARIFICATION" | "DETAILS_SENT" | "PREPARING" | "SHIPPED" | "DELIVERED" | "DELAYED" | "CANCELLED";
 
 /** The one parcel that belongs to a purchase. */
-export interface GiftPackage { orderId: string; orderNumber: string; offerTitle: string; purchasedAt: string; subscription: Period | null; status: GiftStatus; items: OfferGift[] }
+export interface GiftPackage { orderId: string; orderNumber: string; offerTitle: string; purchasedAt: string; subscription: Period | null; status: GiftStatus; family: { added: number; max: number } | null; items: OfferGift[] }
 
 /** What was agreed when the order was made. It does not follow later changes to the offer. */
 export interface CustomerOrder {
@@ -39,7 +39,8 @@ export interface CustomerOrder {
   state: OrderState;
   /** Null until activated, and after a full refund. */
   subscription: Period | null;
-  hasGifts: boolean;
+  /** Null when the purchase has no gifts, or is not active yet. */
+  giftStatus: GiftStatus | null;
   /** A second payment arrived for this order. The purchase itself is fine. */
   extraPaymentUnderReview: boolean;
   amountPaise: number;

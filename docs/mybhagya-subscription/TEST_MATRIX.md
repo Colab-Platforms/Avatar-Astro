@@ -81,11 +81,11 @@ everything else uses a fake adapter. Status: ☐ not run · ☑ passed · ✖ fa
 | # | Case | Kind | Status |
 |---|---|---|---|
 | G1 | Finalize twice at once: one subscription, one gift order | DB | ☑ |
-| G2 | Two devices adding the last family member: only one succeeds | DB | ☐ |
-| G3 | Old order keeps its limit after the offer changes | DB | ☐ |
-| G4 | Submit with 2 of 5: count confirmed, wording says what is unused | DB, UI | ☐ |
-| G5 | Edit after Start preparing refused; reopen works and is audited | DB | ☐ |
-| G6 | Draft survives a dropped connection | UI, B | ☐ |
+| G2 | Two devices adding the last family member: only one succeeds | DB | ☑ |
+| G3 | Old order keeps its limit after the offer changes | DB | ☑ |
+| G4 | Submit with 2 of 5: count confirmed, wording says what is unused | DB, UI | ☑ |
+| G5 | Edit after Start preparing refused; reopen works and is audited | DB | ◐ Refusal done. The admin reopen and its audit belong to Phase 6 |
+| G6 | Draft survives a dropped connection | UI, B | ☑ |
 | A1 | Invalid fulfilment jumps refused | DB | ☐ |
 | A2 | List response contains no address or birth fields | DB | ☐ |
 | A3 | Printed count cannot exceed requested | DB | ☐ |

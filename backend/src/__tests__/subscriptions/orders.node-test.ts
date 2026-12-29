@@ -245,7 +245,7 @@ test("reading: only your own orders, and only the agreed fields", { skip }, asyn
   const reads = rzp.reads;
   const mine = await call("GET", `/api/subscriptions/orders/${id}`, alice.token);
   assert.equal(rzp.reads, reads, "reading never calls Razorpay");
-  assert.deepEqual(Object.keys(mine.data.order).sort(), ["amountPaise", "contact", "createdAt", "currency", "extraPaymentUnderReview", "hasGifts", "id", "offer", "orderNumber", "state", "subscription"]);
+  assert.deepEqual(Object.keys(mine.data.order).sort(), ["amountPaise", "contact", "createdAt", "currency", "extraPaymentUnderReview", "giftStatus", "id", "offer", "orderNumber", "state", "subscription"]);
   assert.deepEqual(Object.keys(mine.data.order.offer).sort(), ["description", "gifts", "id", "plan", "shippingPolicy", "terms", "title"]);
   assert.equal((await call("GET", "/api/subscriptions/orders", alice.token)).data.orders.length, 1);
 });

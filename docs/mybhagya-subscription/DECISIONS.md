@@ -54,6 +54,8 @@ the final rule is shown.
 | I10 | A payment with the wrong amount, currency or order is flagged and never activates anything. Only a person can clear that flag | It is money we cannot place |
 | I11 | A subscription starts when its payment is recorded and lasts exactly the agreed number of days | Simple, and the same as checkout says |
 | I12 | A full refund cancels the subscription and parcel by itself only while nothing has been sent. A parcel marked shipped, delivered, returned or in exception is left to the team | A refund alone does not say what should happen to goods already on their way |
+| I13 | After confirming, the customer can still press Change details until preparation starts, and then has to confirm again | They may change anything until Start preparing, but the team must never prepare something nobody confirmed |
+| I14 | Delivery and billing addresses are in India. The form makes no promise about any PIN code | Phone numbers and couriers are Indian for now; serviceability is still a launch blocker |
 
 ## Launch blockers (owner)
 

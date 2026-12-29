@@ -257,10 +257,27 @@ model GiftOrder {
   /// Goes up on every change; an editor holding an older number is refused.
   revision         Int                  @default(1)
 
+  /// Birth details for the subscriber's own gift: { name, dateOfBirth, birthTime, birthTimeUnknown, birthPlace }. May be incomplete.
+  /// Belongs to this parcel only. It is never copied to the profile.
+  subscriber Json?
+  /// { name, phone, line1, line2, landmark, pincode, city, state, country }. May be incomplete.
+  shipping   Json?
+  /// Same shape without phone and landmark. Null means "same as shipping".
+  billing    Json?
+
+  /// What the team asked the customer to check.
+  clarification     String?
+  /// The number of Kundalis the customer confirmed. Null until confirmed.
+  requestedKundalis Int?      @map("requested_kundalis")
+  submittedAt       DateTime? @map("submitted_at")
+  /// When the customer confirmed they may share their family members' details.
+  familyConsentAt   DateTime? @map("family_consent_at")
+
   createdAt DateTime  @default(now()) @map("created_at")
   updatedAt DateTime? @updatedAt @map("updated_at")
 
-  items GiftOrderItem[]
+  items   GiftOrderItem[]
+  members GiftFamilyMember[]
 
   @@index([fulfilmentStatus, createdAt])
   @@map("gift_orders")
@@ -283,6 +300,29 @@ model GiftOrderItem {
 
   @@unique([giftOrderId, code])
   @@map("gift_order_items")
+}
+
+/// One printed Kundali to prepare. Always complete: an unfinished one is not saved.
+model GiftFamilyMember {
+  id String @id @default(cuid())
+
+  giftOrderId String    @map("gift_order_id")
+  giftOrder   GiftOrder @relation(fields: [giftOrderId], references: [id], onDelete: Restrict)
+
+  name             String
+  relationship     String
+  /// The calendar date as entered, YYYY-MM-DD.
+  dateOfBirth      String  @map("date_of_birth")
+  /// "HH:mm" at the birthplace. Null only when birthTimeUnknown.
+  birthTime        String? @map("birth_time")
+  birthTimeUnknown Boolean @default(false) @map("birth_time_unknown")
+  birthPlace       Json    @map("birth_place")
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime? @updatedAt @map("updated_at")
+
+  @@index([giftOrderId, createdAt])
+  @@map("gift_family_members")
 }
 
 enum EmailOutboxState {

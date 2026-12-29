@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSeo } from "@/hooks/useSeo";
 import { AuthApiError } from "@/lib/authClient";
 import { checkoutPath, orderKey, subscriptionApi, type OrderState, type PublicOffer } from "./api";
+import { GIFT_ACTION, GIFT_STATUS, giftDetailsPath } from "./giftStatus";
 import { fmtIst, fmtIstDate } from "./offer";
 import { OfferCard } from "./OfferCard";
 import { Notice, PageSkeleton, Panel, primaryButton, secondaryButton, SubscriptionPage, textLink } from "./ui";
@@ -96,10 +97,12 @@ export default function OrderStatusPage() {
             {message && <Notice ref={notice}><p>{message.text}</p>{message.newOffer && <Link to={checkoutPath(message.newOffer.slug)} className={textLink}>See the new details</Link>}</Notice>}
             {!message?.stop && <p className="text-sm leading-relaxed text-home-muted">{view.text}</p>}
             {order.state === "ACTIVE" && order.subscription && <p className="mt-3 text-sm leading-relaxed text-home-ink">Your subscription runs from {fmtIstDate(order.subscription.startsAt)} until {fmtIstDate(order.subscription.endsAt)}.</p>}
-            {order.state === "ACTIVE" && order.hasGifts && <p className="mt-3 text-sm leading-relaxed text-home-muted">Next, we need a few details to prepare your gifts.</p>}
+            {order.state === "ACTIVE" && order.giftStatus && <p className="mt-3 text-sm leading-relaxed text-home-muted">{order.giftStatus === "NEEDS_DETAILS" ? "Next, we need a few details to prepare your gifts." : `${GIFT_STATUS[order.giftStatus].title}.`}</p>}
             {order.extraPaymentUnderReview && <p className="mt-3 text-sm leading-relaxed text-home-muted">We also received an additional payment for this order. Our team is checking it, and you do not need to do anything.</p>}
             <div className="mt-4 flex flex-col gap-3 empty:hidden">
-              {order.state === "ACTIVE" && order.hasGifts && <Link to="/dashboard/gifts" className={primaryButton}>Go to My Gifts</Link>}
+              {order.state === "ACTIVE" && order.giftStatus && (GIFT_ACTION[order.giftStatus]
+                ? <Link to={giftDetailsPath(order.id)} className={primaryButton}>{GIFT_ACTION[order.giftStatus]}</Link>
+                : <Link to="/dashboard/gifts" className={primaryButton}>Go to My Gifts</Link>)}
               {view.canPay && !message?.stop && <button type="button" onClick={() => void pay()} aria-disabled={busy} className={primaryButton}>Continue to payment</button>}
               {view.canCheck && <button type="button" onClick={() => void check()} aria-disabled={checking} className={secondaryButton}>Check again</button>}
             </div>

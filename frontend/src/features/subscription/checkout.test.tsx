@@ -17,7 +17,7 @@ const gifts = [
   { code: "printed_kundali", title: "Printed Kundali", description: "", quantity: 5, imageUrl: null, requirement: "FAMILY_BIRTH" },
 ];
 const offer = (over = {}) => ({ id: "o1", slug: "launch-offer", versionId: "v1", version: 1, title: "Launch offer", description: "A year with us", pricePaise: 49900, compareAtPaise: null, currency: "INR", purchaseLimit: 1, plan: { code: "y", name: "Yearly", durationDays: 365 }, gifts, startsAt: null, endsAt: null, terms: "These are the terms.", shippingPolicy: "Sent in one parcel.", ...over });
-const order = (over = {}) => ({ id: "ord1", orderNumber: "MB-7K2Q9XRT", state: "AWAITING_PAYMENT", extraPaymentUnderReview: false, subscription: null, hasGifts: true, amountPaise: 49900, currency: "INR", createdAt: "2026-12-28T10:00:00.000Z", contact: { name: "Asha Rao", email: "asha@example.test", phone: "9876543210" }, offer: { id: "o1", title: "Launch offer", description: "", plan: { code: "y", name: "Yearly", durationDays: 365 }, gifts, terms: "These are the terms.", shippingPolicy: "Sent in one parcel." }, ...over });
+const order = (over = {}) => ({ id: "ord1", orderNumber: "MB-7K2Q9XRT", state: "AWAITING_PAYMENT", extraPaymentUnderReview: false, subscription: null, giftStatus: "NEEDS_DETAILS", amountPaise: 49900, currency: "INR", createdAt: "2026-12-28T10:00:00.000Z", contact: { name: "Asha Rao", email: "asha@example.test", phone: "9876543210" }, offer: { id: "o1", title: "Launch offer", description: "", plan: { code: "y", name: "Yearly", durationDays: 365 }, gifts, terms: "These are the terms.", shippingPolicy: "Sent in one parcel." }, ...over });
 const checkout = (over = {}) => ({ provider: "RAZORPAY", keyId: "rzp_test_x", providerOrderId: "order_1", amountPaise: 49900, currency: "INR", timeoutSeconds: 1800, ...over });
 const refuse = (status: number, message: string, data?: Record<string, unknown>) => new AuthApiError(message, status, data);
 
@@ -397,13 +397,21 @@ describe("order page", () => {
     open("/subscribe/orders/ord1");
     expect(await screen.findByRole("heading", { name: "Your subscription is active" })).toBeInTheDocument();
     expect(screen.getByText(/until 29 Dec 2027/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Add gift details" })).toHaveAttribute("href", "/dashboard/gifts/ord1");
+  });
+
+  it("once the details are confirmed, it no longer asks for them", async () => {
+    stored = order({ state: "ACTIVE", giftStatus: "DETAILS_SENT", subscription: { startsAt: "2026-12-28T06:00:00.000Z", endsAt: "2027-12-28T20:00:00.000Z" } });
+    open("/subscribe/orders/ord1");
+    expect(await screen.findByText("We have your details.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Go to My Gifts" })).toHaveAttribute("href", "/dashboard/gifts");
+    expect(screen.queryByText(/we need a few details/)).toBeNull();
   });
 
   it("an order without gifts has no gifts link", async () => {
-    stored = order({ state: "ACTIVE", hasGifts: false, subscription: { startsAt: "2026-12-28T06:00:00.000Z", endsAt: "2027-12-28T20:00:00.000Z" } });
+    stored = order({ state: "ACTIVE", giftStatus: null, subscription: { startsAt: "2026-12-28T06:00:00.000Z", endsAt: "2027-12-28T20:00:00.000Z" } });
     open("/subscribe/orders/ord1");
     await screen.findByRole("heading", { name: "Your subscription is active" });
-    expect(screen.queryByRole("link", { name: "Go to My Gifts" })).toBeNull();
+    expect(screen.queryByRole("link", { name: /gift/i })).toBeNull();
   });
 });

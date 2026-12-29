@@ -17,6 +17,7 @@ export async function wipe(prisma: Db, dom: string) {
   await prisma.paymentOrder.deleteMany({ where: { ...mine, duplicateOfId: { not: null } } });
   await prisma.paymentOrder.deleteMany({ where: mine });
   await prisma.emailOutbox.deleteMany({ where: { order: mine } });
+  await prisma.giftFamilyMember.deleteMany({ where: { giftOrder: { order: mine } } });
   await prisma.giftOrderItem.deleteMany({ where: { giftOrder: { order: mine } } });
   await prisma.giftOrder.deleteMany({ where: { order: mine } });
   await prisma.userSubscription.deleteMany({ where: mine });
@@ -47,4 +48,22 @@ export async function publishVersion(prisma: Db, offerId: string | null, pricePa
     },
     include: { offer: true },
   });
+}
+
+/** A paid and activated order made straight in the database: the real activation code, without any payment provider. */
+export async function paidOrder(prisma: Db, userId: string, over: Record<string, unknown> = {}) {
+  const { allocateOrder } = await import("../../modules/subscriptions/payment.finalize.js");
+  const v = await publishVersion(prisma, null, 49900, over);
+  const gifts = await prisma.promotionalOfferGift.findMany({ where: { versionId: v.id }, orderBy: { sortOrder: "asc" } });
+  const now = new Date();
+  const o = await prisma.subscriptionOrder.create({
+    data: {
+      orderNumber: `MB-T${++n}${Date.now()}`, userId, offerId: v.offerId, offerVersionId: v.id, amountPaise: 49900, contactName: "Test Buyer", contactEmail: "buyer@example.com", contactPhone: "9876543210",
+      snapshot: { title: v.title, purchaseLimit: 1, plan: { name: "Yearly", durationDays: 365 }, gifts: gifts.map((g: any) => ({ code: g.code, title: g.title, description: "", quantity: g.quantity, imageUrl: null, requirement: g.requirement })) },
+      termsAcceptedAt: now, idempotencyKey: `k${n}-${Date.now()}`, checkoutExpiresAt: now, paymentState: "PAID", paidAt: now, activationState: "PENDING",
+      payments: { create: { userId, amountPaise: 49900, provider: "RAZORPAY", purpose: "SUBSCRIPTION_OFFER", status: "SUCCESS", providerPaymentId: `pay_t${n}_${Date.now()}` } },
+    },
+  });
+  await allocateOrder(o.id);
+  return { id: o.id as string, v };
 }

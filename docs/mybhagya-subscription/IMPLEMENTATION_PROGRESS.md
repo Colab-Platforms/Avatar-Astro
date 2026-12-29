@@ -5,9 +5,10 @@ Newest status on top. Read this first when resuming, then `DECISIONS.md` and `IM
 ## Now
 
 **Phases 1 and 2 are done. Phase 3 (confirming payment) is built and verified against a fake Razorpay; it stays open until the
-RZP rows run against Razorpay's real test mode, which needs keys.** **Phase 4 (activation) is done.** Next: Phase 5 (gift details).
+RZP rows run against Razorpay's real test mode, which needs keys.** **Phases 4 (activation) and 5 (gift
+details) are done.** Next: Phase 6 (admin orders and fulfilment).
 
-Everything is uncommitted on `dev-nikhil`. Nothing has been pushed, deployed or applied to a hosted database.
+Phases 1 to 4 are committed on `dev-nikhil` (`1102e27`). Phase 5 is uncommitted. Nothing has been pushed by this work, deployed or applied to a hosted database.
 
 | Phase | State |
 |---|---|
@@ -16,13 +17,13 @@ Everything is uncommitted on `dev-nikhil`. Nothing has been pushed, deployed or 
 | 2 Checkout | Done |
 | 3 Payment | Built and verified with a fake Razorpay. Open: RZP rows 1, 2, 16, 36 |
 | 4 Activation | Done |
-| 5 Gift details | Not started |
+| 5 Gift details | Done |
 | 6 Admin orders | Not started |
 | 7 Email | Not started |
 | 8 Handover (`HANDOFF.md`) | Not started |
 
-**Do not switch an offer on before Phase 7.** Payment and activation work, but customers cannot send their gift details yet
-(Phase 5), the team has no order screen (Phase 6), and confirmation emails are queued but not sent (Phase 7).
+**Do not switch an offer on before Phase 7.** Payment, activation and gift details work, but the team has no order
+screen (Phase 6), and confirmation emails are queued but not sent (Phase 7).
 
 ## Needed from others
 
@@ -38,6 +39,30 @@ Everything is uncommitted on `dev-nikhil`. Nothing has been pushed, deployed or 
 Branch `fix/wallet-recharge-recovery`, local commit `f645874`, not pushed. Set `PAYMENT_RECOVERY_FROM` to the go-live time when
 deploying it. The read-only report of past expired orders has **not** been run.
 
+## Phase 5 verification (2026-12-29)
+
+| Check | Result |
+|---|---|
+| Offers, orders, payments, activation and gift details on real Postgres | 113 pass, none skipped (26 are new) |
+| Wallet, chat, payment and security suites on real Postgres | 211 pass |
+| `adminPanel` suite | 40 pass, the same 5 fail as before our work |
+| Backend unit suites | 637 pass; subscription unit tests 28 pass |
+| Frontend unit tests | 1775 pass, 9 fail (the baseline `i18n` ones), 11 skipped. Two saved-Ratna tests timed out beside other work and passed alone |
+| Type checks, lint, builds | Same as the baseline |
+| Browser at 360, 768 and 1440 px | Gift details 78 checks, checkout 114, no page errors: lost connection, lost answer, two devices, preparation starting while the form is open |
+| Safeguards removed on purpose | Tests fail without the lock, the "preparing" check, the revision check, the owner check or the reduced error log |
+| Migration `20261229120000_gift_details` | Applies to the old schema; no difference from the Prisma schema |
+
+Found in the browser and fixed: a section that was open when preparation started kept a Save button that could never work; My
+Gifts still showed five Kundalis after two were confirmed; the "time not known" tick was too small for a thumb.
+
+For Phase 6: every parcel change must take `lockOrder`. "Ask the customer" sets `formStatus = NEEDS_CLARIFICATION` and
+`clarification`; the customer's form already shows it. "Start preparing" must require a confirmed form.
+
+**Running tests:** never call `tsx --test` without file names. It then runs every test it finds, without the test database. Use
+`test:safe`, `test:db:run -- <files>`, or `--require ./src/__tests__/helpers/forbidDatabase.cjs`. This happened once on
+2026-12-29. The same files were then repeated with all connections blocked: none tried to connect to anything.
+
 ## Phase 4 verification (2026-12-29)
 
 | Check | Result |
@@ -52,7 +77,6 @@ deploying it. The read-only report of past expired orders has **not** been run.
 | Safeguards removed on purpose | Tests fail if a sent parcel can be cancelled, the live plan is used, the limit is ignored or other people's gifts are listed |
 | Migration `20261229100000_subscription_activation` | Applies to the old schema; no difference from the Prisma schema |
 
-For Phase 5: the order page says "we need a few details" for every active order with gifts. Make it follow the form's status.
 For Phase 6: every parcel status change must take the order lock (`lockOrder`), so it cannot cross a refund.
 
 ## Phase 2 and 3 verification (2026-12-29)
@@ -113,6 +137,7 @@ Faster frontend run: three parallel shards, `npx vitest run --shard=N/3 --maxWor
 
 ## Log
 
+- **2026-12-29** Phase 5 built: gift details form, family members, confirming, changing until preparation starts.
 - **2026-12-29** Owner confirmed that buying while a subscription is active is allowed. Phase 4 built: activation, parcels,
   queued confirmation email, refunds after activation, My Gifts, overlap notice at checkout.
 - **2026-12-29** Phase 2 closed. Phase 3 built: finalizer, webhook inbox, refunds and disputes, reconciliation, sleeping worker,

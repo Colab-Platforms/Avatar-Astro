@@ -111,3 +111,7 @@ ALTER TABLE "user_subscriptions" ADD CONSTRAINT "user_subscriptions_period" CHEC
 ALTER TABLE "gift_order_items" DROP CONSTRAINT IF EXISTS "gift_order_items_quantity";
 ALTER TABLE "gift_order_items" ADD CONSTRAINT "gift_order_items_quantity" CHECK ((quantity > 0));
 CREATE INDEX IF NOT EXISTS "email_outbox_due" ON "email_outbox" ("next_attempt_at") WHERE "next_attempt_at" IS NOT NULL;
+
+-- ---- a birth time is given, or explicitly unknown ----
+ALTER TABLE "gift_family_members" DROP CONSTRAINT IF EXISTS "gift_family_members_time";
+ALTER TABLE "gift_family_members" ADD CONSTRAINT "gift_family_members_time" CHECK (((birth_time IS NULL) = birth_time_unknown));

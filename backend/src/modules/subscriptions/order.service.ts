@@ -8,6 +8,7 @@ import prisma from "@root/prisma.js";
 import { ApiError } from "@/utils/ApiError.js";
 import STATUS_CODES from "@/utils/statusCodes.js";
 import { isMockPaymentsEnabled } from "@/modules/payment/mockPayments.js";
+import { giftStatus } from "./gift.service.js";
 import { inTime, paymentGateway, type Gateway } from "./gateway.js";
 import { lockPurchases } from "./locks.js";
 import { getOfferOnSale, type PublicOffer } from "./offer.service.js";
@@ -22,7 +23,7 @@ const CREATE_LEASE_MS = 25_000;
 const CREATE_WAIT_MS = 8_000;
 const CHECK_EVERY_MS = 10_000;
 
-const withPayments = { payments: { include: { refunds: true } }, subscription: true, giftOrder: { select: { id: true } } } as const satisfies Prisma.SubscriptionOrderInclude;
+const withPayments = { payments: { include: { refunds: true } }, subscription: true, giftOrder: { select: { formStatus: true, fulfilmentStatus: true } } } as const satisfies Prisma.SubscriptionOrderInclude;
 type Order = Prisma.SubscriptionOrderGetPayload<{ include: typeof withPayments }>;
 
 /** What the customer agreed to, copied once and never read from the live offer again. */
@@ -64,7 +65,7 @@ export function customerOrder(o: Order) {
   const s = o.snapshot as unknown as OrderSnapshot;
   return {
     id: o.id, orderNumber: o.orderNumber, state: customerState(o), extraPaymentUnderReview: openExtras(o).length > 0, amountPaise: o.amountPaise, currency: o.currency, createdAt: o.createdAt,
-    subscription: o.subscription && !o.subscription.cancelledAt ? { startsAt: o.subscription.startsAt, endsAt: o.subscription.endsAt } : null, hasGifts: !!o.giftOrder,
+    subscription: o.subscription && !o.subscription.cancelledAt ? { startsAt: o.subscription.startsAt, endsAt: o.subscription.endsAt } : null, giftStatus: o.giftOrder && giftStatus(o.giftOrder),
     contact: { name: o.contactName, email: o.contactEmail, phone: o.contactPhone },
     offer: { id: o.offerId, title: s.title, description: s.description, plan: s.plan, gifts: s.gifts, terms: s.terms, shippingPolicy: s.shippingPolicy },
   };

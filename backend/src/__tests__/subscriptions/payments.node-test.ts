@@ -570,7 +570,7 @@ test("an offer without gifts activates and makes no parcel", { skip }, async () 
   const o = await ordered({ gifts: undefined });
   await captured(rzp.pay(o.rzpOrder));
   assert.deepEqual((await package_(o.id)).counts, [1, 0, 0, 1]);
-  assert.equal((await read(o.id)).hasGifts, false);
+  assert.equal((await read(o.id)).giftStatus, null);
 });
 
 test("buying another offer while one is active: its own dates and parcel, and the first is not touched", { skip }, async () => {
@@ -629,7 +629,7 @@ test("reading subscriptions and gifts: only your own, only the agreed fields, an
   assert.deepEqual([(await call("GET", "/api/subscriptions/gifts", bob.token)).data.gifts, (await call("GET", "/api/subscriptions/current", bob.token)).data.subscriptions], [[], []]);
   assert.equal((await call("GET", "/api/subscriptions/gifts")).status, 401);
   const [g] = (await call("GET", "/api/subscriptions/gifts", alice.token)).data.gifts;
-  assert.deepEqual(Object.keys(g).sort(), ["items", "offerTitle", "orderId", "orderNumber", "purchasedAt", "status", "subscription"]);
+  assert.deepEqual(Object.keys(g).sort(), ["family", "items", "offerTitle", "orderId", "orderNumber", "purchasedAt", "status", "subscription"]);
   assert.deepEqual([g.orderId, g.status, g.items.length], [o.id, "NEEDS_DETAILS", 4]);
   assert.deepEqual(Object.keys(g.items[0]).sort(), ["code", "description", "imageUrl", "quantity", "requirement", "title"]);
   const [s] = (await call("GET", "/api/subscriptions/current", alice.token)).data.subscriptions;

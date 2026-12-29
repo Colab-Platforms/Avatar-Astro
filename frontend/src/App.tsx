@@ -198,6 +198,7 @@ const MyOrders = lazy(() =>
   })),
 );
 const MyGiftsPage = lazy(() => import("./features/subscription/MyGiftsPage"));
+const GiftDetailsPage = lazy(() => import("./features/subscription/GiftDetailsPage"));
 const ProfileSettings = lazy(() =>
   import("./features/dashboard/DashboardPages").then((m) => ({
     default: m.ProfileSettings,
@@ -1310,6 +1311,14 @@ const App = () => {
                   element={
                     <Suspense fallback={<LazyFallback />}>
                       <MyGiftsPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="gifts/:orderId"
+                  element={
+                    <Suspense fallback={<LazyFallback />}>
+                      <GiftDetailsPage />
                     </Suspense>
                   }
                 />

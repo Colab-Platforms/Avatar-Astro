@@ -72,15 +72,16 @@ only `modules/subscriptions/plan.service.ts` and one foreign key change. No pric
 | POST | `/api/subscriptions/orders/:id/check` | Asks Razorpay; limited to one per 10 s per order. In between, the stored state is returned |
 | GET | `/api/subscriptions/orders` | My purchases |
 | GET | `/api/subscriptions/current` | Subscriptions running now: `{ orderId, planName, startsAt, endsAt }`. There can be several |
-| GET | `/api/subscriptions/gifts` | Every parcel, with its items from the purchase snapshot and one plain `status` |
-| GET | `/api/subscriptions/orders/:id/gifts` | Gift order, items, what is still missing |
-| PATCH | `/api/subscriptions/orders/:id/gifts` | Save draft sections, with `revision` |
-| POST / PATCH / DELETE | `/api/subscriptions/orders/:id/gifts/family[/:memberId]` | Limit comes from the order snapshot |
-| POST | `/api/subscriptions/orders/:id/gifts/submit` | `{ revision, confirmedKundaliCount, familyConsent }` |
+| GET | `/api/subscriptions/gifts` | Every parcel, with its items from the purchase snapshot and one plain `status`. `family` is `{ added, max }`, or null without printed Kundalis. No personal details |
+| GET | `/api/subscriptions/orders/:id/gifts` | `{ gift }`: details, items, `needs`, `missing`, `editable`, `revision`. Every route below answers with the same object |
+| PATCH | `/api/subscriptions/orders/:id/gifts` | `{ revision, subscriber?, shipping?, billing? }`. Only the sections sent are saved. They may be incomplete, but what is filled in must be valid. `billing: null` means same as shipping |
+| POST / PATCH / DELETE | `/api/subscriptions/orders/:id/gifts/family[/:memberId]` | Limit comes from the parcel's own items. A member must be complete. PATCH needs `revision`. Adding the identical person again answers 200 without a second copy |
+| POST | `/api/subscriptions/orders/:id/gifts/submit` | `{ revision, kundaliCount, familyConsent, acceptFewer }`. `acceptFewer` is needed when fewer Kundalis are added than bought |
+| POST | `/api/subscriptions/orders/:id/gifts/reopen` | "Change details": back to draft until preparation starts. The customer has to confirm again |
 
 `order.state` is one of `AWAITING_PAYMENT`, `ATTEMPT_FAILED`, `VERIFYING`, `UNDER_REVIEW`, `ABANDONED`, `PAID_ACTIVATING`,
 `ACTIVE`, `DUPLICATE_REVIEW`, `REFUNDED`. `order.subscription` holds the dates once active,
-`order.hasGifts` says whether there is a parcel. `order.extraPaymentUnderReview` is true when a second payment for the order is waiting
+`order.giftStatus` is the parcel's status, or null when there is no parcel. `order.extraPaymentUnderReview` is true when a second payment for the order is waiting
 for the team.
 
 | Code | HTTP | Meaning |
@@ -97,6 +98,9 @@ for the team.
 | `SCHEDULE_EXISTS` | 409 | A future version is already scheduled |
 | `DETAILS_LOCKED` | 409 | Preparation has started |
 | `FAMILY_LIMIT` | 409 | Maximum reached |
+| `DETAILS_CONFIRMED` | 409 | Already confirmed; "Change details" first |
+| `DETAILS_MISSING` | 409 | Something is still needed before confirming |
+| `DUPLICATE_MEMBER` | 409 | Same name and date of birth already added |
 
 Customer-facing `state`: `AWAITING_PAYMENT`, `VERIFYING`, `ATTEMPT_FAILED`, `PAID_ACTIVATING`, `ACTIVE`, `REFUNDED`,
 `ABANDONED`,

@@ -89,6 +89,7 @@ function getDashboardTitle(pathname: string): string {
   if (TITLE_BY_PATH[pathname]) return TITLE_BY_PATH[pathname];
   if (pathname.startsWith("/dashboard/readings/")) return "Reading Details";
   if (pathname.startsWith("/dashboard/conversations/")) return "Conversation Details";
+  if (pathname.startsWith("/dashboard/gifts/")) return "My Gifts";
   return "Dashboard";
 }
 
