@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Activity, AlertTriangle, BarChart3, CheckCircle2, Coins, IndianRupee, ShieldCheck, Sparkles, UserPlus, Users, XCircle, BookOpen, Wrench } from "lucide-react";
+import { Activity, AlertTriangle, BarChart3, CheckCircle2, Coins, IndianRupee, ShieldCheck, UserPlus, Users, XCircle, BookOpen, Wrench, Orbit } from "lucide-react";
 import { usePanel, useMainAdmin } from "../panel/api";
 import { QueryView } from "../panel/QueryView";
 import { Badge, Empty, fmtDate, personName } from "../panel/ui";
@@ -119,7 +119,7 @@ export default function AdminOverviewPage() {
                 <QuickActions items={[
                   { to: "/admin/customers", label: "View Customers", icon: Users },
                   { to: "/admin/reports", label: "View Reports", icon: BarChart3 },
-                  { to: "/admin/tools", label: "Astrology Tools", icon: Sparkles },
+                  { to: "/admin/tools", label: "Astrology Tools", icon: Orbit },
                   { to: "/admin/tool-pricing", label: "Tool Pricing", icon: Coins },
                   { to: "/admin/billing-failures", label: "Billing Failures", icon: AlertTriangle },
                   { to: "/admin/admins", label: "Admin Management", icon: ShieldCheck },
@@ -180,7 +180,7 @@ export default function AdminOverviewPage() {
                   {platform.isLoading ? <PanelEmpty>Loading…</PanelEmpty> : platform.error || !platform.data ? <PanelEmpty tone="error">Could not load the platform summary.</PanelEmpty> : (
                     <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
                       <Kpi icon={Activity} label="Live Darshan channels" value={`${platform.data.devotion.liveNow} / ${platform.data.devotion.channels}`} hint="live now / tracked" to="/admin/devotion" />
-                      <Kpi icon={Sparkles} label="Temples · pujas · chadhawas" value={`${platform.data.devotion.temples} · ${platform.data.devotion.pujas} · ${platform.data.devotion.chadhawas}`} hint="catalogue entries" to="/admin/devotion" />
+                      <Kpi icon={Orbit} label="Temples · pujas · chadhawas" value={`${platform.data.devotion.temples} · ${platform.data.devotion.pujas} · ${platform.data.devotion.chadhawas}`} hint="catalogue entries" to="/admin/devotion" />
                       {/* Shop disabled
                       <Kpi icon={Coins} label="Shop products" value={fmtCount(platform.data.commerce.products)} hint={`${platform.data.commerce.categories} categories`} to="/admin/shop-orders" />
                       */}

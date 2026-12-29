@@ -3,7 +3,7 @@ import i18n from "@/i18n";
 import { useGlossary } from "@/i18n/glossary";
 import { motion, useReducedMotion } from "framer-motion";
 import { useTranslation } from "react-i18next";
-import { Bookmark, BookmarkCheck, CalendarPlus, CheckCircle2, Copy, MapPin, Share2, Sparkles, Sun } from "lucide-react";
+import { Bookmark, BookmarkCheck, CalendarPlus, CheckCircle2, Copy, MapPin, Share2, Sun } from "lucide-react";
 import MuhuratCalendar, { DayBar } from "./MuhuratCalendar";
 import { copyText, downloadIcs, shareMuhurat, windowText } from "./sharing";
 import { daysBetween, longDate, placeLabel, range12, shortDate, time12 } from "./format";
@@ -101,7 +101,7 @@ function BestCard({ w, result, day, saver }: { w: MuhuratWindow; result: Muhurat
       <h3 className="text-2xl font-bold text-[#45232a] sm:text-3xl">{longDate(w.date)}</h3>
       <p data-testid="window-time" className="mt-1 text-4xl font-bold text-[#B96F58] sm:text-5xl" style={{ fontFamily: "'Astra','Cinzel',serif" }}>{range12(w.startLocal, w.endLocal)}</p>
       <p className="mt-1 flex items-center gap-1.5 text-sm text-[#805B58]"><MapPin size={14} aria-hidden="true" /> {placeLabel(result.place)} <span className="text-[#805B58]">· {t("muhurat.results.localTime")}</span></p>
-      <div className="mt-2 flex flex-wrap gap-2"><LabelBadge label={w.label} /><Badge><CheckCircle2 size={13} aria-hidden="true" /> {t("muhurat.results.suitable")}</Badge>{w.observances.map((o) => <Badge key={o} tone="fest"><Sparkles size={12} aria-hidden="true" /> {o}</Badge>)}</div>
+      <div className="mt-2 flex flex-wrap gap-2"><LabelBadge label={w.label} /><Badge><CheckCircle2 size={13} aria-hidden="true" /> {t("muhurat.results.suitable")}</Badge>{w.observances.map((o) => <Badge key={o} tone="fest">{o}</Badge>)}</div>
       {day && <div className="mt-3 max-w-sm"><DayBar day={day} className="h-2" /><p className="mt-1 text-[11px] text-[#805B58]">{t("muhurat.results.goldNote", { sunrise: time12(day.sunrise!), sunset: time12(day.sunset!) })}</p></div>}
       <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5">
         <Fact k={g("term", "Tithi")} v={tithiFull(`${w.panchang.paksha} ${w.panchang.tithi}`)} />
@@ -157,7 +157,7 @@ function DateCard({ day, best, result, saver }: { day: DayResult; best: MuhuratW
           <p className="text-sm text-[#805B58]">{day.windows.length === 1 ? t("muhurat.calendar.oneWindow") : t("muhurat.calendar.nWindows", { count: day.windows.length })}</p>
         </div>
         {day.festivals.length > 0 && (
-          <div data-testid="date-festivals" className="flex flex-wrap justify-end gap-1.5">{day.festivals.map((f) => <Badge key={f.id} tone="fest"><Sparkles size={12} aria-hidden="true" /> {g("festival", f.id, f.name)}</Badge>)}</div>
+          <div data-testid="date-festivals" className="flex flex-wrap justify-end gap-1.5">{day.festivals.map((f) => <Badge key={f.id} tone="fest">{g("festival", f.id, f.name)}</Badge>)}</div>
         )}
       </header>
       <div className="mt-3 max-w-sm"><DayBar day={day} className="h-2" /></div>
@@ -237,7 +237,7 @@ function NoResult({ result, canExpand, nextEnd, onExpand, onAgain, onRelax }: { 
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-bold text-[#45232a]">{longDate(d.date)}</span>
                 <span className="rounded-full bg-[#9B2C1D]/10 px-2 py-0.5 text-xs font-bold text-[#9B2C1D]">{t("muhurat.results.notSuitable")}</span>
-                {d.festivals.map((f) => <Badge key={f.id} tone="fest"><Sparkles size={12} aria-hidden="true" /> {g("festival", f.id, f.name)}</Badge>)}
+                {d.festivals.map((f) => <Badge key={f.id} tone="fest">{g("festival", f.id, f.name)}</Badge>)}
                 {d.sunrise && <span className="text-xs text-[#805B58]">{t("muhurat.results.sunrise")} {time12(d.sunrise)} · {t("muhurat.results.sunsetLc")} {time12(d.sunset!)}</span>}
               </div>
               <ul className="mt-2 space-y-1 text-sm text-[#805B58]">

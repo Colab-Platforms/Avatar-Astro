@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
-import { ArrowDown, ChevronDown, Sparkles, Star, Volume2 } from "lucide-react";
+import { ArrowDown, ChevronDown, Star, Volume2 } from "lucide-react";
 import { chaldeanWorking, checkName, destinyWorking, type NameProfile, type Working } from "@/lib/numerology";
 import { comparePronunciation, pronunciationOf } from "@/lib/namePronunciation";
 import { recommendSpellings, type SpellingSuggestion } from "@/lib/nameSpelling";
@@ -129,8 +129,8 @@ export default function RecommendedSpellings({ profile }: { profile: NameProfile
 
   return (
     <section data-testid="recommendations" aria-labelledby="rec-h" className="relative mx-auto my-8 w-full overflow-hidden rounded-[2rem] border border-[#B96F58]/50 bg-gradient-to-b from-[#FFF4EC] to-[#FFF8F3] px-4 py-8 sm:px-8">
-      <Sparkles aria-hidden="true" className="pointer-events-none absolute left-4 top-4 h-6 w-6 text-[#B96F58]/40" />
-      <Sparkles aria-hidden="true" className="pointer-events-none absolute bottom-6 right-6 h-8 w-8 text-[#B96F58]/30" />
+
+
       <h2 id="rec-h" className="text-center text-2xl font-bold text-[#45232a] sm:text-3xl" style={heading}>{t("namank.spell.heading")}</h2>
       <p className="mx-auto mt-1 max-w-xl text-center text-base italic text-[#805B58]">{t("namank.spell.sub")}</p>
 

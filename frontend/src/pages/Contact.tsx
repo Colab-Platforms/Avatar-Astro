@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, Loader2, Mail, Orbit, Phone, Send, Sparkles, Flower2 } from 'lucide-react';
+import { Check, Loader2, Mail, Orbit, Phone, Send, Flower2 } from 'lucide-react';
 import { submitContact } from '@/lib/inquiry';
 import { cleanNameInput, isValidName, NAME_FORMAT_MESSAGE } from '@/lib/inputRules';
 
@@ -42,7 +42,7 @@ function validate(f: Form): Errors {
 
 const TOPICS = [
   { icon: Orbit, title: 'Astrology & Kundli', text: 'Questions about Janma Kundli and astrological services.' },
-  { icon: Sparkles, title: 'Tarot & Numerology', text: 'Enquiries about Tarot Reading and Namank Jyotish.' },
+  { icon: Orbit, title: 'Tarot & Numerology', text: 'Enquiries about Tarot Reading and Namank Jyotish.' },
   { icon: Flower2, title: 'Spiritual Guidance', text: 'Questions about Inner Voice, Books and Mantras.' },
 ];
 

@@ -144,7 +144,7 @@ describe("every result-generating feature is behind the gate, with resume", () =
     ["pages/TarotExperience.tsx", /requireSignIn\(\(\) => \{ void fetchReading/],
     ["pages/BirthChart.tsx", /requireSignIn\(\(\)=>\{void generate\(\);\}\)/],
     ["pages/CompatibilityChecker.tsx", /requireSignIn\(\(\) => \{ void compute\(\); \}\)/],
-    ["pages/PalmReading.tsx", /requireSignIn\(\(\) => handleFile/],
+    ["pages/PalmReading.tsx", /requireSignIn\(\(\) => \{\s*if \(current === run\.current\) void generateReport\(\);/],
     ["pages/RatnaJyotish.tsx", /requireSignIn\(\(\) => \{ void onSubmit/],
     ["components/karma/KarmaBot.tsx", /requireSignIn\(\(\) => \{ void send\(raw, opts\); \}\)/],
     ["pages/InnerVoiceChat.tsx", /requireSignIn\(\(\)=>\{void send\(/],

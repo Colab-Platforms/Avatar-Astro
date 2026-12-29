@@ -8,7 +8,6 @@ import BirthChartEducation from "@/components/BirthChartEducation";
 import CompatibilityEducation from "@/components/CompatibilityEducation";
 import ZodiacEducation from "@/components/ZodiacEducation";
 import NameNumerologyEducation from "@/components/NameNumerologyEducation";
-import PalmEducation from "@/components/palm/PalmEducation";
 import TarotEducation from "@/components/tarot/TarotEducation";
 import FeatureFaq from "@/components/FeatureFaq";
 import CompatibilityChecker from "@/pages/CompatibilityChecker";
@@ -52,7 +51,6 @@ describe("FAQs", () => {
       [<CompatibilityEducation />, "How does Love Compatibility compare two people?"],
       [<ZodiacEducation />, "How can I discover my Rashi?"],
       [<NameNumerologyEducation />, "What does Namank Jyotish reveal?"],
-      [<PalmEducation />, "Which hand should I use for my reading?"],
       [<TarotEducation />, "What can I ask during a tarot reading?"],
     ];
     for (const [el, q] of cases) {

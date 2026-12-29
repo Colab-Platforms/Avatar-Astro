@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
-import { ChevronRight, Briefcase, Heart, HelpCircle, Sparkles } from "lucide-react";
+import { ChevronRight, Briefcase, Heart, HelpCircle, Orbit } from "lucide-react";
 
 interface SuggestedQuestion {
   text: string;
@@ -13,7 +13,7 @@ const SUGGESTED_QUESTIONS: SuggestedQuestion[] = [
   { text: "Why am I facing career obstacles?", key: "career", icon: Briefcase },
   { text: "When will I get married?", key: "marriage", icon: Heart },
   { text: "Why do I feel unlucky?", key: "unlucky", icon: HelpCircle },
-  { text: "Which mantra should I chant?", key: "mantra", icon: Sparkles },
+  { text: "Which mantra should I chant?", key: "mantra", icon: Orbit },
 ];
 
 interface SuggestedQuestionsProps {
@@ -34,7 +34,7 @@ const SuggestedQuestions = ({ onSelectSuggestion }: SuggestedQuestionsProps) => 
   return (
     <div className="rounded-[20px] border border-primary/15 bg-[#FFF8F3]/70 p-5 md:p-6">
       <div className="mb-4 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-        <Sparkles className="h-3.5 w-3.5" />
+
         {t("innerVoice.suggested.title")}
       </div>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">

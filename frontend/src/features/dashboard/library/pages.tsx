@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { BackLink } from "@/components/BackPill";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, Bookmark, BookOpenText, CalendarHeart, Clock, Compass, MessageCircleHeart, PackageOpen, ScrollText, ShieldCheck, Sparkles, Sun, Trash2 } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Bookmark, BookOpenText, CalendarHeart, Clock, Compass, MessageCircleHeart, PackageOpen, ScrollText, ShieldCheck, Sun, Trash2, Orbit } from "lucide-react";
 import { useAuthStore } from "@/store/authStore";
 import { useFeatureFlags } from "@/lib/featureFlags";
 import { isAdminUser } from "@/features/admin/utils/roles";
@@ -43,7 +43,7 @@ function useToggleSave() {
 
 // ── Overview ────────────────────────────────────────────────────────────────
 const QUICK = [
-  { path: "/tarot", title: "Tarot Reading", desc: "Draw cards for the question on your mind.", icon: Sparkles, tone: "gold" as const },
+  { path: "/tarot", title: "Tarot Reading", desc: "Draw cards for the question on your mind.", icon: Orbit, tone: "gold" as const },
   { path: "/horoscopes", title: "Daily Horoscope", desc: "Today's guidance, written for your sign.", icon: Sun, tone: "brown" as const },
   { path: "/inner-voice/chat", title: "Talk to Divya Margdarshak", desc: "Ask anything, in your own words.", icon: MessageCircleHeart, tone: "sage" as const },
   { path: "/birth-chart", title: "Birth Chart", desc: "See the sky as it stood at your birth.", icon: Compass, tone: "plum" as const },
@@ -152,7 +152,7 @@ export function Overview() {
         <section aria-labelledby="rr-h">
           <SectionHeader id="rr-h" title="Recent readings" action={!empty && <Link to="/dashboard/readings" className={textLink}>See all</Link>} />
           {empty ? (
-            <Empty icon={Sparkles} title="Your journey begins here" body="You have no readings or conversations yet. Start with any quick action above and the result will be kept here automatically." />
+            <Empty icon={Orbit} title="Your journey begins here" body="You have no readings or conversations yet. Start with any quick action above and the result will be kept here automatically." />
           ) : d.recentReadings.length === 0 ? (
             <p className="text-sm text-[#6E5D4E]">No readings yet.</p>
           ) : (
@@ -230,7 +230,7 @@ function ReadingsList({ savedOnly }: { savedOnly: boolean }) {
       {q.isLoading ? <Loading /> : q.error || !q.data ? <ErrorBox error={q.error} onRetry={() => q.refetch()} /> : q.data.items.length === 0 ? (
         savedOnly && !active ? <Empty icon={Bookmark} title="Nothing saved yet" body="Tap the bookmark on any reading to keep it here." action={<Link to="/dashboard/readings" className={btn}>Browse my readings</Link>} />
           : active ? <Empty title="No readings match" body="Try a different search or clear the filters." />
-          : <Empty icon={Sparkles} title="No readings yet" body="Readings you generate while signed in are saved here automatically." action={<Link to="/tarot" className={btn}>Try a Tarot reading</Link>} />
+          : <Empty icon={Orbit} title="No readings yet" body="Readings you generate while signed in are saved here automatically." action={<Link to="/tarot" className={btn}>Try a Tarot reading</Link>} />
       ) : (
         <>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">{q.data.items.map((r: ReadingCard) => <ReadingCardView key={r.id} r={r} onToggleSave={save.toggle} saving={save.busy} />)}</div>

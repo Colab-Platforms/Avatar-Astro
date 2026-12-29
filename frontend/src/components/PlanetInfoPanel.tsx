@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { X, Star, Zap, AlertTriangle, Briefcase, Heart, Activity, Sparkles } from 'lucide-react';
+import { X, Star, Zap, AlertTriangle, Briefcase, Heart, Activity } from 'lucide-react';
 import { Planet, PlanetaryInfluence, ZodiacSign, PLANET_DETAILS } from '@/data/planetaryData';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useTranslation } from 'react-i18next';
@@ -293,7 +293,7 @@ export const PlanetInfoPanel = ({ planet, influence, isOpen, onClose, zodiacSign
             }}
           >
             <p className="text-[9px] uppercase tracking-widest text-white/45 mb-2 flex items-center gap-1.5">
-              <Sparkles className="w-2.5 h-2.5" style={{ color: planet.color }} />
+
               {t("kundali.planetInfo.cosmicReading")}
             </p>
             <p className="text-xs leading-relaxed text-white/80">{pt("aiInterpretation", detail.aiInterpretation)}</p>

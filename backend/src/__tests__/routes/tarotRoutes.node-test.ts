@@ -55,7 +55,7 @@ beforeEach(() => {
   process.env.OPENROUTER_API_KEY = SECRET;
 });
 
-async function post(body: unknown, ip = `10.1.0.${++ipCounter}`, token: string | null = userToken) {
+async function post(body: unknown, ip = `10.1.0.${++ipCounter}`, token: string | null = jwt.sign({ id: `test-user-${ipCounter}`, role: "USER" }, process.env.JWT_SECRET!)) {
   const res = await realFetch(`${base}/api/tarot/reading`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Forwarded-For": ip, ...(token ? { Authorization: `Bearer ${token}` } : {}) },

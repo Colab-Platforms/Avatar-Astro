@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Loader2, MessageCircle, PhoneOff, Send, Wallet, WifiOff, Check, X, Sparkles } from "lucide-react";
+import { ArrowLeft, Loader2, MessageCircle, PhoneOff, Send, Wallet, WifiOff, Check, X } from "lucide-react";
 import { toast } from "sonner";
 import { useChatSession } from "../hooks/useChatSession";
 import { chatApi, type ChatSenderRole } from "../api/chatApi";
@@ -272,7 +272,7 @@ export default function ChatWindow({ sessionId, role, onBack, basePath = "/chat"
       {freeToPaidAlert && status === "ACTIVE" && (
         <div className="flex items-center justify-between border-b border-emerald-200 bg-emerald-50 px-4 py-2 text-xs text-emerald-950">
           <div className="flex items-center gap-1.5">
-            <Sparkles className="h-4 w-4 text-emerald-700 shrink-0" />
+
             <span>
               Your complimentary minutes have ended. The consultation is now active at ₹
               {Math.round(session?.ratePerMinutePaise ? session.ratePerMinutePaise / 100 : 0)}/min.

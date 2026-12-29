@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { BrandMark } from "@/components/BrandMark";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { ExternalLink, LogOut, Menu, MessageCircle, PanelLeftClose, PanelLeftOpen, ShieldAlert, UserCog, X, type LucideIcon } from "lucide-react";
+import { ExternalLink, Landmark, LogOut, Menu, MessageCircle, PanelLeftClose, PanelLeftOpen, ShieldAlert, UserCog, X, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { useLogoutMutation } from "@/features/auth/hooks/useAuthMutations";
@@ -36,10 +36,12 @@ interface Item {
 const NAV: Item[] = [
   { to: "/astrologer-dashboard", label: "Profile", icon: UserCog, end: true },
   { to: "/astrologer-dashboard/chat", label: "Chats", icon: MessageCircle },
+  { to: "/astrologer-dashboard/payout", label: "Payout details", icon: Landmark },
 ];
 
 const TITLE_BY_PATH: Record<string, string> = {
   "/astrologer-dashboard": "Your Astrologer Profile",
+  "/astrologer-dashboard/payout": "Payout details",
 };
 
 function getTitle(pathname: string): string {

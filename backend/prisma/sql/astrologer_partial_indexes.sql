@@ -42,3 +42,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS astrologer_applications_one_active_per_user
 CREATE UNIQUE INDEX IF NOT EXISTS astrologer_documents_one_current_per_requirement
   ON astrologer_documents (application_id, requirement_id)
   WHERE is_current = true;
+
+-- Partial unique index (Prisma cannot express it): at most one current payout row per profile.
+CREATE UNIQUE INDEX IF NOT EXISTS astrologer_payout_one_current_per_profile
+  ON astrologer_payout_accounts (astrologer_profile_id)
+  WHERE is_current = true;

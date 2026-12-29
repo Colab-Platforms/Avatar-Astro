@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useGlossary } from "@/i18n/glossary";
 import { rashiWithVedic } from "@/lib/rashiNames";
 import { useTranslation } from "react-i18next";
-import { AlertTriangle, ChevronDown, Heart, Moon, Search, Sparkles, Star } from "lucide-react";
+import { AlertTriangle, ChevronDown, Heart, Moon, Search, Star } from "lucide-react";
 import { BABY_NAMES, type BabyName } from "./names";
 import { filterKind, modernPicks, possibleSyllables, preferredNameFit, searchNames, suggestionsFor, KIND_LABEL, MIN_NAMES, type KindFilter } from "./matchNames";
 import { useFavourites } from "./favourites";
@@ -136,7 +136,7 @@ export default function BabyNameResults({ result, preference, preferredName }: {
           <circle cx="200" cy="200" r="150" fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray="3 7" />
           <circle cx="200" cy="200" r="110" fill="none" stroke="currentColor" strokeWidth="1" />
         </svg>
-        <Sparkles aria-hidden="true" className="pointer-events-none absolute bottom-5 left-6 h-6 w-6 text-[#D9A38F]/40" />
+
         <Moon aria-hidden="true" className="pointer-events-none absolute bottom-5 right-6 h-8 w-8 text-[#D9A38F]/30" />
 
         <div className="relative flex flex-col items-center gap-6 text-center md:flex-row md:gap-10 md:text-left">

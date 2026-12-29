@@ -48,7 +48,8 @@ describe("Overview", () => {
     expect(screen.getByRole("link", { name: /Latest reading/ })).toHaveAttribute("href", "/dashboard/readings/r1");
     expect(screen.getByRole("link", { name: /Latest conversation/ })).toHaveAttribute("href", "/dashboard/conversations/c1");
     expect(screen.getByRole("link", { name: /Last used feature/ })).toHaveAttribute("href", "/tarot");
-    expect(urls()).toEqual(["/me/overview"]);
+    // The overview loads its own data, plus the astrologer-application status card.
+    expect(urls().sort()).toEqual(["/astrologer/application", "/me/overview"]);
   });
   it("welcomes a brand-new user with an empty state and real feature links", async () => {
     authRequest.mockResolvedValue(overview({ stats: { readings: 0, savedReadings: 0, featuresExplored: 0, conversations: 0, lastActiveAt: null }, continue: { reading: null, conversation: null, lastFeature: null }, recentReadings: [], recentActivity: [] }));

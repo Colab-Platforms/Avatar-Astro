@@ -3,6 +3,9 @@ import type {
   AdminApplicationDetail,
   AdminApplicationListResult,
   AdminOverview,
+  AdminPayoutDetail,
+  AdminPayoutListResult,
+  PayoutRowStatus,
   AstrologerApplicationStatus,
   DocumentRequirementAdmin,
   DocumentVerificationStatus,
@@ -22,6 +25,23 @@ export interface ListApplicationsParams {
 }
 
 export const astrologerAdminApi = {
+  listPayouts({ status = "PENDING", page = 1, pageSize = 20 }: { status?: PayoutRowStatus; page?: number; pageSize?: number } = {}) {
+    const query = new URLSearchParams({ status, page: String(page), pageSize: String(pageSize) });
+    return authRequest<AdminPayoutListResult>(`${BASE}/payouts?${query.toString()}`);
+  },
+
+  getPayout(id: string) {
+    return authRequest<AdminPayoutDetail>(`${BASE}/payouts/${id}`);
+  },
+
+  verifyPayout(id: string) {
+    return authRequest<unknown>(`${BASE}/payouts/${id}/verify`, { method: "POST" });
+  },
+
+  rejectPayout(id: string, reason: string, notes?: string) {
+    return authRequest<unknown>(`${BASE}/payouts/${id}/reject`, { method: "POST", body: { reason, notes } });
+  },
+
   getOverview() {
     return authRequest<AdminOverview>(`${BASE}/overview`);
   },

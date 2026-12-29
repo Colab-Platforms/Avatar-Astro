@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Tx from "@/i18n/Tx";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useReducedMotion } from "framer-motion";
 import { useFeatureFlags } from "@/lib/featureFlags";
 import { FEATURES } from "@/data/featureCatalog";
@@ -78,7 +78,7 @@ const Hero = () => {
 
           <div className="flex flex-col gap-3 sm:flex-row">
             <a href={`#${NEXT_SECTION_ID}`} onClick={scrollToNext} className="hero-cta group w-full sm:w-auto">
-              <Sparkles className="hero-cta-icon h-4 w-4" aria-hidden="true" />
+
               <Tx k="home.hero.cta" />
               <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
             </a>

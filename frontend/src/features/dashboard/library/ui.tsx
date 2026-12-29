@@ -1,9 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import {
-  AlertTriangle, Bookmark, BookmarkCheck, CalendarHeart, CircleUserRound, Compass, Gem, Hand, HeartHandshake, MessageCircleHeart,
-  MoonStar, ScrollText, Sparkles, Sun, Type, Waypoints, type LucideIcon,
-} from "lucide-react";
+import { AlertTriangle, Bookmark, BookmarkCheck, CalendarHeart, CircleUserRound, Compass, Gem, Hand, HeartHandshake, MessageCircleHeart, MoonStar, ScrollText, Sun, Type, Waypoints, type LucideIcon, Orbit } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ReadingCard } from "./api";
 
@@ -22,7 +19,7 @@ export const textLink = `rounded text-sm font-medium text-[#7A2E0A] underline-of
 export const labelCls = "text-xs font-medium text-[#6E5D4E]";
 
 export const FEATURE_ICON: Record<string, LucideIcon> = {
-  tarot: Sparkles, horoscope: Sun, "birth-chart": Compass, compatibility: HeartHandshake, "name-analysis": Type, "palm-reading": Hand,
+  tarot: Orbit, horoscope: Sun, "birth-chart": Compass, compatibility: HeartHandshake, "name-analysis": Type, "palm-reading": Hand,
   gemstone: Gem, karma: Waypoints, shloka: ScrollText, "life-path": MoonStar, journal: ScrollText, "guru-report": ScrollText,
   "ai-guru": MessageCircleHeart, "inner-voice": MessageCircleHeart,
 };
@@ -96,7 +93,7 @@ export function ErrorBox({ error, onRetry }: { error: Error | null; onRetry?: ()
   );
 }
 
-export function Empty({ icon: Icon = Sparkles, title, body, action }: { icon?: LucideIcon; title: string; body?: string; action?: ReactNode }) {
+export function Empty({ icon: Icon = Orbit, title, body, action }: { icon?: LucideIcon; title: string; body?: string; action?: ReactNode }) {
   return (
     <div className={cn(card, "flex flex-col items-center gap-3 border-dashed px-6 py-14 text-center")}>
       <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#FCEAE1] text-[#7A2E0A] ring-8 ring-[#FCEAE1]/50"><Icon className="h-6 w-6" aria-hidden="true" /></span>

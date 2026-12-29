@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, Users, Activity, Sparkles, MessageCircleHeart, MessageCircleWarning, Flame, Store, FileText, CreditCard,
   Plug, BarChart3, ScrollText, ShieldCheck, Library, History, AudioLines, UserCog, ClipboardList, Settings, BookOpen,
-  Coins, Gift, AlertTriangle, Landmark, Package, Tags, Boxes, Newspaper, Inbox,
+  Coins, Gift, AlertTriangle, Banknote, Landmark, Package, Tags, Boxes, Newspaper, Inbox, Orbit,
   type LucideIcon,
 } from "lucide-react";
 
@@ -50,7 +50,7 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "astrology",
     label: "Astrology & Tools",
     items: [
-      { to: "/admin/tools", label: "Astrology Tools", icon: Sparkles, mainOnly: true },
+      { to: "/admin/tools", label: "Astrology Tools", icon: Orbit, mainOnly: true },
       { to: "/admin/tool-pricing", label: "Tool Pricing", icon: Coins, mainOnly: true },
       { to: "/admin/astrology-audio", label: "Astrology Audio", icon: AudioLines, mainOnly: true },
       { to: "/admin/inner-voice", label: "Inner Voice", icon: MessageCircleHeart, mainOnly: true },
@@ -63,6 +63,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { to: "/admin/astrologers", label: "Astrologers", icon: UserCog, end: true, mainOnly: true },
       { to: "/admin/astrologers/applications", label: "Applications", icon: ClipboardList, mainOnly: true },
+      { to: "/admin/astrologers/payouts", label: "Payouts", icon: Banknote, mainOnly: true },
       { to: "/admin/astrologers/settings", label: "Astrologer Settings", icon: Settings, mainOnly: true },
     ],
   },

@@ -2,7 +2,7 @@
  * The inside of one navigation dropdown entry (Astrology Seva, Inner Voice, Books & Mantras): icon, name and, where the name carries one, its secondary label.
  * Used by the desktop dropdown and the mobile accordion, so both read the same. Names and routes come from the feature catalog.
  */
-import { Activity, ArrowRight, Baby, BookOpen, CalendarClock, Car, Gem, Hand, Hash, Heart, Layers, MessageCircleHeart, Music2, Orbit, Route, ScrollText, Sparkles, Sun, type LucideIcon } from "lucide-react";
+import { Activity, ArrowRight, Baby, BookOpen, CalendarClock, Car, Gem, Hand, Hash, Heart, Layers, MessageCircleHeart, Music2, Orbit, Route, ScrollText, Sun, type LucideIcon } from "lucide-react";
 import "./sevaMenu.css";
 
 const ICONS: Record<string, LucideIcon> = {
@@ -17,7 +17,7 @@ const ICONS: Record<string, LucideIcon> = {
   "/lucky-vehicle-number": Car,
   "/muhurat-finder": CalendarClock,
   // Inner Voice
-  "/inner-voice": Sparkles,
+  "/inner-voice": Orbit,
   "/inner-voice/chat": MessageCircleHeart,
   "/inner-voice/dashboard": Activity,
   "/inner-voice/future-path": Route,
@@ -34,7 +34,7 @@ export const splitFeatureName = (name: string): [string, string | null] => {
 };
 
 export const SevaMenuItem = ({ path, name }: { path: string; name: string }) => {
-  const Icon = ICONS[path] ?? Sparkles;
+  const Icon = ICONS[path] ?? Orbit;
   const [primary, secondary] = splitFeatureName(name);
   return (
     <>

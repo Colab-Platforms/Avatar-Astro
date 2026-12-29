@@ -1,6 +1,6 @@
 // Real journeys: open a feature from another page, fill and submit it, then use the site's Back button.
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, useLocation, useNavigate } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AnimatedRoutes } from "@/App";
@@ -79,15 +79,21 @@ describe("Back from an in-page result returns to the form first, then to the pre
 
   it("Lucky Vehicle Number", async () => {
     await start("/lucky-vehicle-number");
-    await screen.findByRole("button", { name: /Find My Lucky Numbers/ }, { timeout: 5000 });
+    // The page opens on a landing screen; the calculator form is in a dialog opened by the call-to-action.
+    fireEvent.click(await screen.findByRole("button", { name: "Find My Lucky Number" }, { timeout: 8000 }));
+    await settle();
+    const dialog = await screen.findByRole("dialog", {}, { timeout: 5000 });
     type(/Date of Birth/, "1990-07-14");
     type(/Exact Time of Birth/, "06:45");
     await press("Pick Delhi");
-    await press(/Find My Lucky Numbers/);
+    fireEvent.click(within(dialog).getByRole("button", { name: "Calculate My Lucky Number" }));
+    await settle();
     expect(screen.getByTestId("vehicle-result")).toBeInTheDocument();
     await back();
     expect(path).toBe("/lucky-vehicle-number");
-    expect(screen.getByLabelText(/Date of Birth/)).toHaveValue("1990-07-14");
+    // Back from the result returns to the landing page (the calculator lives in a dialog that opens from it).
+    expect(screen.queryByTestId("vehicle-result")).toBeNull();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Your Vehicle. Your Lucky Number.");
     await back();
     expect(path).toBe("/blog");
   });

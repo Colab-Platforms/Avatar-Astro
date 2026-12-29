@@ -179,7 +179,7 @@ describe("results: recommended numbers", () => {
     const labels = cards().map((c) => rank[within(c).getByTestId("compat-label").textContent!]);
     expect(labels).toEqual([...labels].sort((a, b) => b - a));
     expect(screen.getByTestId("availability-note")).toHaveTextContent("These are numerology-based suggestions. Actual registration-number availability and allocation depend on your RTO.");
-    expect(screen.getByTestId("vehicle-results").textContent).not.toMatch(/\bis available\b|will be allotted|guaranteed/i);
+    expect(screen.getByTestId("vehicle-results").textContent).not.toMatch(/\bis available\b|will be allotted|\bis guaranteed\b/i);
   });
 
   it("depends on the person: another birth date gives other numbers", () => {

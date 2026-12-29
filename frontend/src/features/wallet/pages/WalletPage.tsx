@@ -11,7 +11,7 @@ const REASON_LABEL: Record<WalletTransaction["reason"], string> = {
   REFUND: "Refund",
   ADJUSTMENT: "Adjustment",
   SIGNUP_BONUS: "Signup bonus",
-  TOOL_EXECUTION: "AI tool",
+  TOOL_EXECUTION: "AI feature",
   RESERVATION_RELEASE: "Reservation released",
 };
 
@@ -43,7 +43,7 @@ export default function WalletPage() {
         <StatCard icon={Coins} tone="gold" value={formatRupees(data.balancePaise)} label="Total balance" />
         <StatCard icon={ShieldCheck} tone="sage" value={formatRupees(data.purchasedBalancePaise)} label="Purchased" />
         <StatCard icon={PlusCircle} tone="brown" value={formatRupees(data.promotionalBalancePaise)} label="Promotional" hint="Spent first" />
-        <StatCard icon={Lock} tone="plum" value={formatRupees(data.reservedBalancePaise)} label="Held in reservations" hint="In an active chat or AI tool run" />
+        <StatCard icon={Lock} tone="plum" value={formatRupees(data.reservedBalancePaise)} label="Held in reservations" hint="In an active chat or AI feature run" />
       </div>
 
       <div className={`mt-6 ${card}`}>
@@ -51,7 +51,7 @@ export default function WalletPage() {
           <h2 className="text-sm font-semibold text-[#45232A]">Recent transactions</h2>
         </div>
         {data.transactions.length === 0 ? (
-          <Empty icon={Coins} title="No transactions yet" body="Recharges, chats and AI tool usage will show up here." />
+          <Empty icon={Coins} title="No transactions yet" body="Recharges, chats and AI feature usage will show up here." />
         ) : (
           <ul className="divide-y divide-[#EBCBBE]">
             {data.transactions.map((t) => {

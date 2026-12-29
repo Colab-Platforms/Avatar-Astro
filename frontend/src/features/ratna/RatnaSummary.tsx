@@ -1,7 +1,5 @@
 import { Link } from "react-router-dom";
-import {
-  BadgeCheck, CalendarDays, CircleDashed, CircleHelp, Clock, Gem, Globe2, Hand, MapPin, Moon, Orbit, ScrollText, Sparkles, Star, Sunrise,
-} from "lucide-react";
+import { BadgeCheck, CalendarDays, CircleDashed, CircleHelp, Clock, Gem, Globe2, Hand, MapPin, Moon, Orbit, ScrollText, Star, Sunrise } from "lucide-react";
 import GemStage from "./GemStage";
 import Accordion from "./Accordion";
 import { StoneName } from "./RatnaCard";
@@ -91,7 +89,7 @@ const GemHero = ({ result }: { result: RatnaResult }) => {
         </div>
         <div className="min-w-0 text-center md:text-left">
           <p className="flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#9C2F57] sm:text-sm md:justify-start">
-            <Sparkles className="h-4 w-4 shrink-0" aria-hidden />
+
             {t("ratnaResult.recommended")}
           </p>
           <StoneName stone={stone} shownName={n.stone(stone.name)} as="h2" testId="recommended-stone"

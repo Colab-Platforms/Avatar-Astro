@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Moon, Orbit, Sparkles } from "lucide-react";
+import { Moon, Orbit } from "lucide-react";
 import type { EducationBlock } from "@/components/EducationSection";
 import AstrologyGuideSection from "@/components/astrology/guide/AstrologyGuideSection";
 import { FEATURES } from "@/data/featureCatalog";
@@ -74,7 +74,7 @@ export default function BirthChartEducation() {
   }));
   const cards = [
     { id: "rashi", icon: Moon, title: tx("birthChart.education.cards.rashi.title", "Janma Rashi"), text: tx("birthChart.education.cards.rashi.text", "The zodiac sign the Moon was in at your birth. In Indian astrology it is the main sign used to describe the mind and temperament.") },
-    { id: "nakshatra", icon: Sparkles, title: tx("birthChart.education.cards.nakshatra.title", "Nakshatra"), text: tx("birthChart.education.cards.nakshatra.text", "The lunar mansion the Moon was in: one of 27 divisions of the sky, each split into four padas.") },
+    { id: "nakshatra", icon: Orbit, title: tx("birthChart.education.cards.nakshatra.title", "Nakshatra"), text: tx("birthChart.education.cards.nakshatra.text", "The lunar mansion the Moon was in: one of 27 divisions of the sky, each split into four padas.") },
     { id: "planets", icon: Orbit, title: tx("birthChart.education.cards.planets.title", "Planetary Positions"), text: tx("birthChart.education.cards.planets.text", "Where the Sun, Moon and planets stood in the signs and houses at your birth, when you give an exact birth time.") },
   ];
   return (

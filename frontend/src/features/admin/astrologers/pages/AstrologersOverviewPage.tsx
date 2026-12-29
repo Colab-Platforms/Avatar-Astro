@@ -28,6 +28,11 @@ export default function AstrologersOverviewPage() {
       {overview.isLoading && <Loading label="Loading overview…" />}
       {overview.error && <ErrorState message="Could not load the overview." onRetry={() => overview.refetch()} />}
       {overview.data && (
+        <div className="mb-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          <Stat label="Payouts pending review" value={overview.data.pendingPayouts ?? 0} to="/admin/astrologers/payouts" />
+        </div>
+      )}
+      {overview.data && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {STATUS_ORDER.map(({ key, label }) => (
             <Stat

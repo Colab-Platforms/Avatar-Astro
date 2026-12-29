@@ -132,9 +132,10 @@ describe("Customer detail page", () => {
     await screen.findByText("Sign-in history");
     expect(screen.getByText(/Signed in/)).toBeInTheDocument();
     expect(screen.getByText(/Reading content is not saved on the server/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "View all activity" })).toHaveAttribute("href", "/admin/activity?userId=u1");
-    const rateLimitRow = screen.getByText("AI Tarot Reading").closest("tr")!;
-    expect(within(rateLimitRow).getAllByText("5")).toHaveLength(2);
+    expect(screen.getByRole("link", { name: /^View all activity/ })).toHaveAttribute("href", "/admin/activity?userId=u1");
+    // "AI Tarot Reading" now also appears in the tool-usage table, so pick the rate-limit row (shows the limit twice).
+    const rateLimitRow = screen.getAllByText("AI Tarot Reading").map((el) => el.closest("tr")!).find((tr) => tr && within(tr).queryAllByText("5").length === 2);
+    expect(rateLimitRow).toBeTruthy();
     expect(calls()).toContain("/admin/customers/u1");
   });
 

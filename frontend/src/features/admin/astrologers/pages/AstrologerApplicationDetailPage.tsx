@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { useParams } from "react-router-dom";
-import { ErrorState, fmtDate, ghostBtn, inputClass, Loading, PageHeader, primaryBtn } from "@/features/admin/panel/ui";
+import { Link, useParams } from "react-router-dom";
+import { Badge, ErrorState, fmtDate, ghostBtn, inputClass, Loading, PageHeader, primaryBtn } from "@/features/admin/panel/ui";
+import { PAYOUT_LABEL, PUBLISH_BLOCKED_ADMIN } from "../payoutLabels";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
@@ -147,7 +148,22 @@ export default function AstrologerApplicationDetailPage() {
             )}
             {status === "APPROVED" && (
               <>
-                <button className={ghostBtn} onClick={() => setPublication.mutate(!a.profile?.isPublished)} disabled={setPublication.isPending}>
+                {a.payoutAccountId ? (
+                  <Link to={`/admin/astrologers/payouts/${a.payoutAccountId}`} title="Payout details">
+                    <Badge tone={a.payoutStatus === "VERIFIED" ? "good" : a.payoutStatus === "REJECTED" ? "bad" : "warn"}>Payout: {PAYOUT_LABEL[a.payoutStatus]}</Badge>
+                  </Link>
+                ) : (
+                  <Badge tone="warn">Payout: {PAYOUT_LABEL[a.payoutStatus]}</Badge>
+                )}
+                <button
+                  className={ghostBtn}
+                  onClick={() => {
+                    if (a.profile?.isPublished && a.payoutStatus !== "VERIFIED" && !window.confirm("They won't be able to republish until their payout details are verified. Unpublish anyway?")) return;
+                    setPublication.mutate(!a.profile?.isPublished);
+                  }}
+                  disabled={setPublication.isPending || (!a.profile?.isPublished && a.payoutStatus !== "VERIFIED")}
+                  title={!a.profile?.isPublished && a.payoutStatus !== "VERIFIED" ? PUBLISH_BLOCKED_ADMIN : undefined}
+                >
                   {a.profile?.isPublished ? "Unpublish profile" : "Publish profile"}
                 </button>
                 {a.profile?.isComplimentary ? (

@@ -162,6 +162,27 @@ export function createAstrologerAdminRouter(): Router {
     }),
   );
 
+  // Payout details review (manual KYC).
+  router.get(
+    "/payouts",
+    wrap(async (req, res) => sendResponse(res, true, await svc.listPayouts(req.query))),
+  );
+
+  router.get(
+    "/payouts/:id",
+    wrap(async (req, res) => sendResponse(res, true, await svc.getPayoutDetail(String(req.params.id), req))),
+  );
+
+  router.post(
+    "/payouts/:id/verify",
+    wrap(async (req, res) => sendResponse(res, true, await svc.verifyPayout(String(req.params.id), req), "Payout details verified")),
+  );
+
+  router.post(
+    "/payouts/:id/reject",
+    wrap(async (req, res) => sendResponse(res, true, await svc.rejectPayout(String(req.params.id), req.body ?? {}, req), "Payout details rejected")),
+  );
+
   // Settings: document-scanning toggle, specialties, document requirements — all config-driven.
   router.get(
     "/settings/scanning",

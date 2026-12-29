@@ -63,7 +63,7 @@ beforeEach(() => {
   delete process.env.GROQ_MODEL;
 });
 
-async function post(path: string, body: unknown, ip = `10.0.0.${++ipCounter}`, token: string | null = userToken) {
+async function post(path: string, body: unknown, ip = `10.0.0.${++ipCounter}`, token: string | null = jwt.sign({ id: `test-user-${ipCounter}`, role: "USER" }, process.env.JWT_SECRET!)) {
   const res = await realFetch(base + path, {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Forwarded-For": ip, ...(token ? { Authorization: `Bearer ${token}` } : {}) },
@@ -190,7 +190,7 @@ test("chat: rate limit returns 429", async () => {
 import { buildTodayPanchang, validatePanchang, localParts } from "../../modules/gemstone/panchang.today.js";
 import { computePanchang } from "../../modules/gemstone/panchang.js";
 
-async function getJson(path: string, token: string | null = userToken) {
+async function getJson(path: string, token: string | null = jwt.sign({ id: `test-user-${ipCounter}`, role: "USER" }, process.env.JWT_SECRET!)) {
   const res = await realFetch(base + path, { headers: { "X-Forwarded-For": `10.1.0.${++ipCounter}`, ...(token ? { Authorization: `Bearer ${token}` } : {}) } });
   return { status: res.status, data: await res.json().catch(() => null) };
 }

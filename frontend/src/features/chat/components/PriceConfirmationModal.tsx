@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Loader2, Sparkles, Wallet, Clock, ShieldCheck } from "lucide-react";
+import { Loader2, Wallet, Clock, ShieldCheck } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import type { Astrologer } from "@/data/astrologers";
 import type { ChatEligibility } from "../api/chatApi";
@@ -106,7 +106,7 @@ export default function PriceConfirmationModal({
           {freeMins > 0 && (
             <div className="flex items-center justify-between rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs text-emerald-900">
               <span className="flex items-center gap-1.5 font-medium">
-                <Sparkles className="h-3.5 w-3.5 text-emerald-700" /> Complimentary Allowance
+Complimentary Allowance
               </span>
               <span className="font-semibold">{freeMins} mins free</span>
             </div>
