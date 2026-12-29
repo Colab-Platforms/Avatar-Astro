@@ -16,7 +16,7 @@ import { createKnowledgeAdminRouter } from "@/modules/knowledge/knowledge.admin.
 import { createBillingFailuresRouter } from "./billingFailures.route.js";
 import { createPaymentRefundsAdminRouter } from "./paymentRefunds.route.js";
 import { createBlogAdminRouter } from "@/modules/blog/blog.admin.route.js";
-import { createPromoOfferAdminRouter } from "@/modules/promoOffer/promoOffer.admin.route.js";
+import { createSubscriptionsAdminRouter } from "@/modules/subscriptions/subscriptions.admin.route.js";
 
 const router = Router();
 
@@ -58,8 +58,8 @@ router.use("/refunds", createPaymentRefundsAdminRouter());
 // Blog management: articles, categories and image upload.
 router.use("/blog", createBlogAdminRouter());
 
-// Promotional subscription banners and their gifts (price comes from the subscription module, never stored here).
-router.use("/promo-offers", createPromoOfferAdminRouter());
+// Subscriptions: promotional offers (and, later, their orders and gift fulfilment).
+router.use("/subscriptions", createSubscriptionsAdminRouter());
 
 // Admin panel modules (overview, users, tools, content, reports, audit...).
 router.use(createAdminPanelRouter());

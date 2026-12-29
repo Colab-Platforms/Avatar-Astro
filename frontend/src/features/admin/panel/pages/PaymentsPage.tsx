@@ -5,17 +5,19 @@ import { Badge, Card, Empty, fmtDate, ghostBtn, inputClass, PageHeader, Pager, p
 import { fmtCount, fmtRupees } from "../../overview/format";
 
 type Status = "CREATED" | "SUCCESS" | "FAILED" | "EXPIRED";
+type Purpose = "WALLET_RECHARGE" | "DASHA_REPORT" | "SUBSCRIPTION_OFFER";
 interface Data {
-  items: { id: string; amountPaise: number; provider: "MOCK" | "RAZORPAY"; status: Status; providerPaymentId: string | null; createdAt: string; completedAt: string | null; user: { id: string; firstName: string | null; lastName: string | null; email: string } }[];
+  items: { id: string; amountPaise: number; provider: "MOCK" | "RAZORPAY"; status: Status; providerPaymentId: string | null; createdAt: string; completedAt: string | null; purpose: Purpose; isExtraPayment: boolean; orderNumber: string | null; user: { id: string; firstName: string | null; lastName: string | null; email: string } }[];
   page: number; pageSize: number; total: number; totalPages: number;
   summary: { razorpayRevenuePaise: number; razorpayByStatus: Partial<Record<Status, number>> };
 }
 
 const TONE = { SUCCESS: "good", FAILED: "bad", EXPIRED: "neutral", CREATED: "warn" } as const;
 const LABEL: Record<Status, string> = { SUCCESS: "Successful", FAILED: "Failed", EXPIRED: "Abandoned", CREATED: "Awaiting payment" };
+const PURPOSE: Record<Purpose, string> = { WALLET_RECHARGE: "Wallet top-up", DASHA_REPORT: "Dasha report", SUBSCRIPTION_OFFER: "Offer" };
 const STATUSES = Object.keys(LABEL) as Status[];
 
-/** Wallet top-up orders (Razorpay), newest first. The Overview's payment figures link here with the same status and dates. */
+/** Every payment order (Razorpay), newest first. The Overview's payment figures link here with the same status and dates. */
 export default function PaymentsPage() {
   const [params, setParams] = useSearchParams();
   const status = STATUSES.includes(params.get("status") as Status) ? (params.get("status") as Status) : "";
@@ -39,7 +41,7 @@ export default function PaymentsPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-5">
-      <PageHeader title="Payments & Plans" subtitle="Wallet top-up orders paid through Razorpay. Revenue counts successful orders only; amounts are in rupees." />
+      <PageHeader title="Payments & Plans" subtitle="Wallet top-ups, Dasha reports and offers paid through Razorpay. Revenue counts successful orders only; amounts are in rupees." />
       <QueryView q={q}>
         {(d) => (
           <>
@@ -68,13 +70,14 @@ export default function PaymentsPage() {
               </form>
 
               {d.items.length === 0 ? (
-                <Empty title="No payments match" hint={status || from ? "Try a different status or date range." : "Top-ups will appear here as customers recharge their wallets."} />
+                <Empty title="No payments match" hint={status || from ? "Try a different status or date range." : "Payments will appear here as customers pay."} />
               ) : (
-                <Table head={["When", "Customer", "Amount", "Status", "Payment ref"]}>
+                <Table head={["When", "Customer", "For", "Amount", "Status", "Payment ref"]}>
                   {d.items.map((o) => (
                     <tr key={o.id}>
                       <td className="whitespace-nowrap px-3 py-2 text-xs">{fmtDate(o.completedAt ?? o.createdAt)}</td>
                       <td className="px-3 py-2"><span className="block font-medium">{personName(o.user)}</span><span className="block text-xs text-[#6B6259]">{o.user.email}</span></td>
+                      <td className="px-3 py-2 text-xs"><span className="block">{PURPOSE[o.purpose]}</span>{o.orderNumber && <span className="block whitespace-nowrap text-[#6B6259]">{o.orderNumber}</span>}{o.isExtraPayment && <Badge tone="warn">Extra payment</Badge>}</td>
                       <td className="px-3 py-2 tabular-nums">{fmtRupees(o.amountPaise)}{o.provider === "MOCK" && <span className="ml-1 text-xs text-[#6B6259]">(test order)</span>}</td>
                       <td className="px-3 py-2"><Badge tone={TONE[o.status]}>{LABEL[o.status]}</Badge></td>
                       <td className="px-3 py-2 font-mono text-xs text-[#6B6259]">{o.providerPaymentId ?? "—"}</td>

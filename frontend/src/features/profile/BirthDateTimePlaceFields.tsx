@@ -24,7 +24,11 @@ export interface BirthDateTimePlaceFieldsProps {
   dobDescribedBy?: string;
   dobRequired?: boolean;
   showUnknownToggle?: boolean;
+  /** Messages for the fields. Each one is linked to its field and marks it as invalid. */
+  errors?: { dob?: string; time?: string; place?: string };
 }
+
+const FieldError = ({ id, text }: { id: string; text?: string }) => (text ? <p id={id} className="mt-1 text-sm font-medium text-[#9B2C1D]">{text}</p> : null);
 
 /**
  * Shared birth date, birth time (with optional unknown-time checkbox) and birthplace picker
@@ -53,6 +57,7 @@ export default function BirthDateTimePlaceFields({
   dobDescribedBy,
   dobRequired = false,
   showUnknownToggle = true,
+  errors = {},
 }: BirthDateTimePlaceFieldsProps) {
   return (
     <>
@@ -70,8 +75,10 @@ export default function BirthDateTimePlaceFields({
           disabled={disabled}
           onChange={(e) => onDobChange(e.target.value)}
           className={inputClassName}
-          aria-describedby={dobDescribedBy}
+          aria-describedby={errors.dob ? `${dobId}-error` : dobDescribedBy}
+          aria-invalid={errors.dob ? true : undefined}
         />
+        <FieldError id={`${dobId}-error`} text={errors.dob} />
       </div>
 
       <div>
@@ -85,7 +92,10 @@ export default function BirthDateTimePlaceFields({
           disabled={disabled || timeUnknown}
           onChange={(e) => onTimeChange(e.target.value)}
           className={inputClassName}
+          aria-describedby={errors.time ? `${timeId}-error` : undefined}
+          aria-invalid={errors.time ? true : undefined}
         />
+        <FieldError id={`${timeId}-error`} text={errors.time} />
         {showUnknownToggle && (
           <label className="mt-2 flex cursor-pointer items-center gap-2 text-xs text-[#4A3A2C]">
             <input
@@ -102,7 +112,7 @@ export default function BirthDateTimePlaceFields({
 
       <div>
         <span className={labelClassName}>{placeLabel}</span>
-        <LocationPicker value={place} onSelect={onPlaceChange} disabled={disabled} />
+        <LocationPicker value={place} onSelect={onPlaceChange} disabled={disabled} error={errors.place} />
         {placeHint && <p className="mt-1.5 text-xs text-[#6E5D4E]">{placeHint}</p>}
       </div>
     </>

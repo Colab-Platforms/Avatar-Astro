@@ -2,6 +2,7 @@ import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { useAuthStore } from "@/store/authStore";
 import { useAuthHydrated } from "@/features/auth/hooks/useAuthHydrated";
+import { peekReturnPath } from "@/lib/returnPath";
 
 function AuthSpinner() {
   return (
@@ -66,7 +67,7 @@ export function GoogleOnboardingRoute() {
   }
 
   if (user?.profileCompleted) {
-    return <Navigate to="/" replace />;
+    return <Navigate to={peekReturnPath() ?? "/"} replace />;
   }
 
   return <Outlet />;

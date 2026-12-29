@@ -20,11 +20,14 @@ export const apiEnvelopeSchema = z.object({
 
 export class AuthApiError extends Error {
   status: number;
+  /** Typed details from the backend, e.g. { code: "STALE_REVISION" }. Undefined for most errors. */
+  data?: Record<string, unknown>;
 
-  constructor(message: string, status: number) {
+  constructor(message: string, status: number, data?: Record<string, unknown>) {
     super(message);
     this.name = "AuthApiError";
     this.status = status;
+    this.data = data;
   }
 }
 
@@ -143,6 +146,7 @@ export async function authRequest<T = unknown>(
     throw new AuthApiError(
       rawBody?.message ?? `Request failed (${response.status})`,
       response.status,
+      rawBody?.data && typeof rawBody.data === "object" ? rawBody.data : undefined,
     );
   }
 

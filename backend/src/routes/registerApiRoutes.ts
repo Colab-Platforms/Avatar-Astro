@@ -29,8 +29,8 @@ import { createDashaRouter } from "../modules/dasha/dasha.route.js";
 import { createChatRouter } from "../modules/chat/chat.route.js";
 import { createAstrologerChatRouter } from "../modules/chat/chat.astrologer.route.js";
 import { createBlogPublicRouter } from "../modules/blog/blog.public.route.js";
-
-import { createPromoOfferPublicRouter } from "../modules/promoOffer/promoOffer.public.route.js";
+import { createSubscriptionOffersRouter } from "../modules/subscriptions/offers.public.route.js";
+import { createSubscriptionsRouter } from "../modules/subscriptions/subscriptions.route.js";
 
 export function registerApiRoutes(app: Express) {
   app.use("/api", healthRoutes);
@@ -78,11 +78,13 @@ export function registerApiRoutes(app: Express) {
   app.use("/api/public", createPublicContentRouter());
   app.use("/api/darshan", darshanRoutes);
 
-  // Active subscription promo banner (public, read-only; drafts, archived and out-of-window offers are never returned).
-  app.use("/api/promo-offers", createPromoOfferPublicRouter());
-
   // Published blog articles (public, read-only; drafts and scheduled posts are never returned).
   app.use("/api/blog", createBlogPublicRouter());
+
+  // Subscription offers that can be bought now (public, read-only).
+  app.use("/api/subscription-offers", createSubscriptionOffersRouter());
+  // A signed-in customer's own offer purchases.
+  app.use("/api/subscriptions", createSubscriptionsRouter());
 
   // Astrologer onboarding: applicant application/document flow (signed-in USER), and the
   // public published-astrologer directory (read-only, no auth). SUPERADMIN review/approval

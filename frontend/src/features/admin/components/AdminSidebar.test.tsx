@@ -21,7 +21,8 @@ const EXPECTED_DESTINATIONS = [
   "/admin/reports", "/admin/tools", "/admin/tool-pricing", "/admin/billing-failures", "/admin/astrology-audio", "/admin/inner-voice",
   "/admin/chat-escalations", "/admin/devotion", "/admin/content", "/admin/payments", "/admin/integrations",
   "/admin/settings", "/admin/astrologers", "/admin/astrologers/applications", "/admin/astrologers/payouts", "/admin/astrologers/settings", "/admin/puja",
-  "/admin/chadhawa", "/admin/devotion-library", "/admin/knowledge", "/admin/contact-messages", "/admin/blog", "/admin/promo-offers", "/admin/promo-offer-gifts", "/admin/promo-offer-placements",
+  "/admin/chadhawa", "/admin/devotion-library", "/admin/knowledge", "/admin/contact-messages", "/admin/blog",
+  "/admin/subscriptions/offers", "/admin/subscriptions/orders", "/admin/subscriptions/fulfilment",
 ];
 
 function Where() { const l = useLocation(); return <p data-testid="where">{l.pathname}</p>; }

@@ -156,6 +156,7 @@ export function createDashboardRouter(): Router {
           where, orderBy: { createdAt: "desc" }, skip: (page - 1) * pageSize, take: pageSize,
           select: {
             id: true, amountPaise: true, provider: true, status: true, providerPaymentId: true, createdAt: true, completedAt: true,
+            purpose: true, duplicateOfId: true, subscriptionOrder: { select: { orderNumber: true } },
             user: { select: { id: true, firstName: true, lastName: true, email: true } },
           },
         }),
@@ -163,7 +164,7 @@ export function createDashboardRouter(): Router {
         prisma.paymentOrder.aggregate({ where: { provider: "RAZORPAY", status: "SUCCESS" }, _sum: { amountPaise: true } }),
       ]);
       sendResponse(res, true, {
-        items: rows.map((o) => ({ ...o, providerPaymentId: o.providerPaymentId ? `…${o.providerPaymentId.slice(-6)}` : null })),
+        items: rows.map(({ duplicateOfId, subscriptionOrder, ...o }) => ({ ...o, isExtraPayment: !!duplicateOfId, orderNumber: subscriptionOrder?.orderNumber ?? null, providerPaymentId: o.providerPaymentId ? `…${o.providerPaymentId.slice(-6)}` : null })),
         page, pageSize, total, totalPages: Math.max(1, Math.ceil(total / pageSize)),
         summary: {
           razorpayRevenuePaise: revenue._sum.amountPaise ?? 0,

@@ -43,6 +43,8 @@ enum PaymentOrderStatus {
 enum PaymentPurpose {
   WALLET_RECHARGE
   DASHA_REPORT
+  /// One payment attempt for a SubscriptionOrder. NEVER touches a wallet; settled only by modules/subscriptions.
+  SUBSCRIPTION_OFFER
 }
 
 enum PaymentRefundKind {
@@ -232,6 +234,18 @@ model PaymentOrder {
   /// For DASHA_REPORT: the birth-profile key the unlock is for (set by the server, never by the client).
   purposeRef String?        @map("purpose_ref")
 
+  /// Set exactly when purpose is SUBSCRIPTION_OFFER (CHECK in custom_db_objects.sql). The next three are used only then.
+  subscriptionOrderId String?            @map("subscription_order_id")
+  subscriptionOrder   SubscriptionOrder? @relation(fields: [subscriptionOrderId], references: [id], onDelete: Restrict)
+  /// When we last started asking the provider to create its order. Stops two requests creating one each.
+  createStartedAt     DateTime?          @map("create_started_at")
+  /// A second captured payment on one provider order gets its own row: this holds the real provider order id
+  /// (providerOrderId is unique, so it stays empty there) and duplicateOf points at the payment that counted.
+  providerOrderRef    String?            @map("provider_order_ref")
+  duplicateOfId       String?            @map("duplicate_of_id")
+  duplicateOf         PaymentOrder?      @relation("PaymentDuplicates", fields: [duplicateOfId], references: [id], onDelete: Restrict)
+  duplicates          PaymentOrder[]     @relation("PaymentDuplicates")
+
   createdAt   DateTime  @default(now()) @map("created_at")
   completedAt DateTime? @map("completed_at")
 
@@ -241,6 +255,8 @@ model PaymentOrder {
   @@index([userId, status])
   @@index([providerOrderId])
   @@index([userId, purpose, purposeRef, status])
+  @@index([subscriptionOrderId])
+  @@index([duplicateOfId])
   @@map("payment_orders")
 }
 
@@ -271,6 +287,17 @@ model PaymentRefund {
   @@map("payment_refunds")
 }
 
+/// Only offer purchases use anything but DONE. Everything else is stored after it has been handled, as before.
+enum PaymentWebhookState {
+  DONE
+  /// Saved, not processed yet, or the last try failed.
+  PENDING
+  /// Genuine, but we do not know its order yet.
+  UNMATCHED
+  /// Automatic tries have run out. Kept for a person.
+  FAILED
+}
+
 /// Idempotency store for inbound payment webhooks.
 model PaymentWebhookEvent {
   id        String          @id @default(cuid())
@@ -279,6 +306,13 @@ model PaymentWebhookEvent {
   eventType String          @map("event_type")
   payload   Json?
   createdAt DateTime        @default(now()) @map("created_at")
+
+  state         PaymentWebhookState @default(DONE)
+  attempts      Int                 @default(0)
+  /// When to try next. Moved forward when a try starts, so a crash in the middle is retried by itself.
+  nextAttemptAt DateTime?           @map("next_attempt_at")
+  processedAt   DateTime?           @map("processed_at")
+  lastError     String?             @map("last_error")
 
   @@index([provider, eventType])
   @@map("payment_webhook_events")

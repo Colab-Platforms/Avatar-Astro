@@ -14,7 +14,7 @@ vi.mock("@/lib/authedFetch", () => ({ authedFetch: vi.fn() }));
 import PaymentsPage from "./pages/PaymentsPage";
 
 const order = (over: object = {}) => ({
-  id: "o1", amountPaise: 4900, provider: "RAZORPAY", status: "SUCCESS", providerPaymentId: "…ab12cd", createdAt: "2026-11-15T05:00:00.000Z", completedAt: "2026-11-15T05:01:00.000Z",
+  id: "o1", amountPaise: 4900, provider: "RAZORPAY", status: "SUCCESS", providerPaymentId: "…ab12cd", createdAt: "2026-11-15T05:00:00.000Z", completedAt: "2026-11-15T05:01:00.000Z", purpose: "WALLET_RECHARGE", isExtraPayment: false, orderNumber: null,
   user: { id: "u1", firstName: "Meera", lastName: "Rao", email: "meera@example.com" }, ...over,
 });
 const data = (items: unknown[], over: object = {}) => ({
@@ -35,6 +35,14 @@ const calls = () => authRequest.mock.calls.map((c) => String(c[0]));
 
 describe("Payments page", () => {
   beforeEach(() => { authRequest.mockReset(); authRequest.mockResolvedValue(data([order(), order({ id: "o2", status: "FAILED", completedAt: null, amountPaise: 9900 }), order({ id: "o3", provider: "MOCK", amountPaise: 2000 })])); });
+
+  it("says what each payment was for, and marks an extra payment on an offer order", async () => {
+    authRequest.mockResolvedValue(data([order(), order({ id: "o2", purpose: "SUBSCRIPTION_OFFER", orderNumber: "MB-7K2Q9XRT", isExtraPayment: true })]));
+    mount();
+    expect(await screen.findByText("Wallet top-up")).toBeInTheDocument();
+    expect(screen.getByText("MB-7K2Q9XRT")).toBeInTheDocument();
+    expect(screen.getAllByText("Extra payment")).toHaveLength(1);
+  });
 
   it("lists real orders with rupee amounts, status and totals, and flags test orders", async () => {
     mount();

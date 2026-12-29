@@ -1,7 +1,7 @@
 import {
-  LayoutDashboard, Users, Activity, Sparkles, MessageCircleHeart, MessageCircleWarning, Flame, Store, FileText, CreditCard,
+  LayoutDashboard, Users, Activity, MessageCircleHeart, MessageCircleWarning, Flame, Store, FileText, CreditCard,
   Plug, BarChart3, ScrollText, ShieldCheck, Library, History, AudioLines, UserCog, ClipboardList, Settings, BookOpen,
-  Coins, Gift, AlertTriangle, Banknote, Landmark, Package, Tags, Boxes, Newspaper, Inbox, Orbit,
+  Coins, Gift, AlertTriangle, Banknote, Landmark, Package, Tags, Boxes, Newspaper, Inbox, Orbit, BadgePercent, ReceiptText,
   type LucideIcon,
 } from "lucide-react";
 
@@ -84,14 +84,13 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    id: "subscription",
-    label: "Subscription Management",
-    // ONE group shared with the subscription module. Its pages (Subscription Plans, Active Subscribers, Subscription
-    // Transactions) are added here by that developer; only the three promotional-banner entries below belong to this module.
+    // Shared group: Subscription Plans (/admin/subscriptions/plans) is added by its own module. See docs/mybhagya-subscription/API_CONTRACT.md.
+    id: "subscriptions",
+    label: "Subscriptions",
     items: [
-      { to: "/admin/promo-offers", label: "Promotional Banners", icon: Gift, mainOnly: true },
-      { to: "/admin/promo-offer-gifts", label: "Gift Management", icon: Package, mainOnly: true },
-      { to: "/admin/promo-offer-placements", label: "Banner Placements", icon: LayoutDashboard, mainOnly: true },
+      { to: "/admin/subscriptions/offers", label: "Promotional Offers", icon: BadgePercent, mainOnly: true },
+      { to: "/admin/subscriptions/orders", label: "Subscription Orders", icon: ReceiptText, mainOnly: true },
+      { to: "/admin/subscriptions/fulfilment", label: "Gift Fulfilment", icon: Gift, mainOnly: true },
     ],
   },
   {

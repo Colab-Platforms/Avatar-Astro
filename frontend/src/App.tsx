@@ -120,17 +120,27 @@ const AdminPaymentsPage = lazy(() =>
     default: m.PaymentsAdminPage,
   })),
 );
+const AdminOffersPage = lazy(
+  () => import("./features/admin/subscriptions/OffersPage"),
+);
+const SubscribePage = lazy(() => import("./features/subscription/SubscribePage"));
+const OrderStatusPage = lazy(
+  () => import("./features/subscription/OrderStatusPage"),
+);
+const AdminOfferEditorPage = lazy(
+  () => import("./features/admin/subscriptions/OfferEditorPage"),
+);
+const AdminOrdersPage = lazy(
+  () => import("./features/admin/subscriptions/OrdersPage"),
+);
+const AdminOrderPage = lazy(
+  () => import("./features/admin/subscriptions/OrderPage"),
+);
+const AdminFulfilmentPage = lazy(
+  () => import("./features/admin/subscriptions/FulfilmentPage"),
+);
 const AdminContactMessagesPage = lazy(
   () => import("./features/admin/panel/pages/ContactMessagesPage"),
-);
-const AdminPromoGiftsPage = lazy(() =>
-  import("./features/admin/panel/pages/PromoOffersPage").then((m) => ({ default: m.GiftManagementPage })),
-);
-const AdminPromoPlacementsPage = lazy(() =>
-  import("./features/admin/panel/pages/PromoOffersPage").then((m) => ({ default: m.BannerPlacementsPage })),
-);
-const AdminPromoOffersPage = lazy(
-  () => import("./features/admin/panel/pages/PromoOffersPage"),
 );
 const AdminBlogPage = lazy(
   () => import("./features/admin/panel/pages/BlogPage"),
@@ -196,6 +206,8 @@ const MyOrders = lazy(() =>
     default: m.MyOrders,
   })),
 );
+const MyGiftsPage = lazy(() => import("./features/subscription/MyGiftsPage"));
+const GiftDetailsPage = lazy(() => import("./features/subscription/GiftDetailsPage"));
 const ProfileSettings = lazy(() =>
   import("./features/dashboard/DashboardPages").then((m) => ({
     default: m.ProfileSettings,
@@ -421,6 +433,28 @@ export const AnimatedRoutes = () => {
           </PageTransition>
         }
       />
+      <Route
+        path="/subscribe/:slug"
+        element={
+          <PageTransition>
+            <Suspense fallback={<LazyFallback />}>
+              <SubscribePage />
+            </Suspense>
+          </PageTransition>
+        }
+      />
+      <Route element={<ProtectedRoute />}>
+        <Route
+          path="/subscribe/orders/:id"
+          element={
+            <PageTransition>
+              <Suspense fallback={<LazyFallback />}>
+                <OrderStatusPage />
+              </Suspense>
+            </PageTransition>
+          }
+        />
+      </Route>
       <Route
         path="/contact"
         element={
@@ -970,36 +1004,6 @@ const App = () => {
                   }
                 />
                 <Route
-                  path="promo-offer-gifts"
-                  element={
-                    <Suspense fallback={<AdminLazyFallback />}>
-                      <MainOnly>
-                        <AdminPromoGiftsPage />
-                      </MainOnly>
-                    </Suspense>
-                  }
-                />
-                <Route
-                  path="promo-offer-placements"
-                  element={
-                    <Suspense fallback={<AdminLazyFallback />}>
-                      <MainOnly>
-                        <AdminPromoPlacementsPage />
-                      </MainOnly>
-                    </Suspense>
-                  }
-                />
-                <Route
-                  path="promo-offers"
-                  element={
-                    <Suspense fallback={<AdminLazyFallback />}>
-                      <MainOnly>
-                        <AdminPromoOffersPage />
-                      </MainOnly>
-                    </Suspense>
-                  }
-                />
-                <Route
                   path="blog"
                   element={
                     <Suspense fallback={<AdminLazyFallback />}>
@@ -1015,6 +1019,66 @@ const App = () => {
                     <Suspense fallback={<AdminLazyFallback />}>
                       <MainOnly>
                         <AdminContentPage />
+                      </MainOnly>
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="subscriptions/offers"
+                  element={
+                    <Suspense fallback={<AdminLazyFallback />}>
+                      <MainOnly>
+                        <AdminOffersPage />
+                      </MainOnly>
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="subscriptions/offers/new"
+                  element={
+                    <Suspense fallback={<AdminLazyFallback />}>
+                      <MainOnly>
+                        <AdminOfferEditorPage />
+                      </MainOnly>
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="subscriptions/offers/:id"
+                  element={
+                    <Suspense fallback={<AdminLazyFallback />}>
+                      <MainOnly>
+                        <AdminOfferEditorPage />
+                      </MainOnly>
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="subscriptions/orders"
+                  element={
+                    <Suspense fallback={<AdminLazyFallback />}>
+                      <MainOnly>
+                        <AdminOrdersPage />
+                      </MainOnly>
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="subscriptions/orders/:id"
+                  element={
+                    <Suspense fallback={<AdminLazyFallback />}>
+                      <MainOnly>
+                        <AdminOrderPage />
+                      </MainOnly>
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="subscriptions/fulfilment"
+                  element={
+                    <Suspense fallback={<AdminLazyFallback />}>
+                      <MainOnly>
+                        <AdminFulfilmentPage />
                       </MainOnly>
                     </Suspense>
                   }
@@ -1279,6 +1343,22 @@ const App = () => {
                   element={
                     <Suspense fallback={<LazyFallback />}>
                       <MyOrders />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="gifts"
+                  element={
+                    <Suspense fallback={<LazyFallback />}>
+                      <MyGiftsPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="gifts/:orderId"
+                  element={
+                    <Suspense fallback={<LazyFallback />}>
+                      <GiftDetailsPage />
                     </Suspense>
                   }
                 />

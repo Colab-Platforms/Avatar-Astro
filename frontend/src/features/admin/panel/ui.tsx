@@ -13,7 +13,7 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
-        <h2 className="text-2xl font-semibold tracking-tight text-[#1F1B16] sm:text-[1.75rem]">{title}</h2>
+        <h2 className="break-words text-2xl font-semibold tracking-tight text-[#1F1B16] sm:text-[1.75rem]">{title}</h2>
         {subtitle && <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[#6B6259]">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -137,10 +137,10 @@ export function Field({ label, children, hint, htmlFor }: { label: string; child
   );
 }
 
-export function Table({ head, children }: { head: string[]; children: ReactNode }) {
+export function Table({ head, children, label }: { head: string[]; children: ReactNode; label?: string }) {
   return (
     <div className="overflow-x-auto rounded-xl border border-[#E8E3DC] bg-white">
-      <table className="w-full min-w-[560px] text-left text-sm">
+      <table aria-label={label} className="w-full min-w-[560px] text-left text-sm">
         <thead className="bg-[#F7F4EF] text-xs font-medium text-[#6B6259]">
           <tr>{head.map((h) => <th key={h} scope="col" className="px-3 py-2.5 font-medium">{h}</th>)}</tr>
         </thead>

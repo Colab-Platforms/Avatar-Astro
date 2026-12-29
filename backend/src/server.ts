@@ -4,6 +4,7 @@ import { resumeAllActiveSessions, stopBillingTimers } from "./modules/chat/billi
 import { initSocketServer, clearPresenceTimers } from "./realtime/socketServer.js";
 import { createShutdownController, installProcessHandlers } from "./utils/lifecycle.js";
 import { startReconciliationJob, stopReconciliationJob } from "./modules/payment/reconciliation.job.js";
+import { startSubscriptionWorker, stopSubscriptionWorker } from "./modules/subscriptions/subscription.worker.js";
 import prisma from "@root/prisma.js";
 import type { Express } from "express";
 
@@ -46,6 +47,7 @@ export function startServer(app: Express) {
               });
             }),
         },
+        { name: "stop subscription worker", run: () => stopSubscriptionWorker() },
         { name: "disconnect database", run: () => prisma.$disconnect() },
       ],
     }),
@@ -57,6 +59,7 @@ export function startServer(app: Express) {
   // service horizontally without first moving presence to a shared store and electing one scheduler.
   resumeAllActiveSessions().catch((err) => console.error("[chat.billing] failed to resume active sessions:", err));
   startReconciliationJob(); // daily read-only ledger/stale-hold sweep; first run ~5 min after boot
+  startSubscriptionWorker(); // offer purchases: saved webhooks and unresolved payments; sleeps until the next one is due
 
   httpServer.listen(port, () => {
     console.log(`✓ Server running on http://localhost:${port}`);
