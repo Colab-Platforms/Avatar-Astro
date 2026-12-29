@@ -13,6 +13,16 @@ npm run test:db:run -- src/__tests__/financial/chatSettlement.node-test.ts   # o
 npm run test:db:down     # remove the container and its data
 ```
 
+## Trying the site by hand
+
+```bash
+npm run dev:local              # in backend/: API on http://localhost:5000, then `npm run dev` in frontend/
+npm run dev:local -- --fresh   # the same, after deleting what you made
+```
+
+It uses its own database (`mybhagya_local`) in the same container and blanks every name in `backend/.env`, so payments are pretend,
+no email is sent and nothing reaches the hosted database. AI, OTP, Google sign-in and image upload do not work in this mode.
+
 ## Safety
 
 Everything goes through `assertSafeTestDatabase()` (`config.mjs`). It refuses unless the URL is exactly

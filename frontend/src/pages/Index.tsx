@@ -8,7 +8,6 @@ import HomeBlogSection from "@/components/HomeBlogSection";
 import WhyAstrologySection from "@/components/WhyAstrologySection";
 import FaqSection from "@/components/FaqSection";
 import PublishedBanners from "@/components/PublishedBanners";
-import OfferBanner from "@/features/subscription/OfferBanner";
 
 /* ── Component ─────────────────────────────────────────────────────────── */
 
@@ -24,9 +23,6 @@ const Index = () => {
 
           {/* ── BANNERS PUBLISHED FROM THE ADMIN PANEL (renders nothing if none) ── */}
           <PublishedBanners />
-
-          {/* ── CURRENT OFFER (temporary; only with VITE_SUBSCRIPTION_BANNER=true) ── */}
-          <OfferBanner />
 
           {/* ── ASTROLOGY TOOLS ──────────────────────────────────────── */}
           <AstrologyToolsSection />

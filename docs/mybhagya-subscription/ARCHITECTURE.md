@@ -102,6 +102,23 @@ One function, `resolveVersions(versions, now)`, answers this for the banner, the
 
 So a live ₹499 version stays on sale until the moment the ₹699 version starts, with no timer involved.
 
+### The ad
+
+`components/promo/SubscriptionOfferPopup.tsx` opens about 5 seconds after landing on the home page, once per page load, when an
+offer is on sale and the visitor has no running subscription. `useHomeOffer.ts` turns the first live offer into what the design
+draws: price, length, gifts and pictures come from the offer, and there is no fallback offer. The button goes to
+`/subscribe/:slug`. To take the ad down, disable the offer in the admin.
+
+### The duplicate tables from `main`
+
+`20261228120000_add_promo_offers` created `promo_offers` and `promo_offer_gifts`. It stays as history, and
+`20261230120000_remove_duplicate_promo_offers` drops both tables. If either holds a row it stops and deletes nothing. Then:
+re-create those offers under Promotional Offers, empty the two tables, run
+`npx prisma migrate resolve --rolled-back 20261230120000_remove_duplicate_promo_offers`, and deploy again.
+
+**`prisma db push` skips that check.** The two tables are no longer in the Prisma schema, so a push would remove them itself.
+Before pushing to a shared database, look whether they exist and are empty.
+
 ## Money
 
 Admin input is a string. The server accepts `^\d+(\.\d{1,2})?$` and converts by string arithmetic, no floats.

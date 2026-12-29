@@ -13,7 +13,7 @@ tax invoices, automatic refunds.
 | Phase | Builds | Done when |
 |---|---|---|
 | 1 Offers | Migrations for plans, offers, versions, gifts; money parser; admin API; Promotional Offers screens; public read; typed error data | P1–P16, 27 |
-| 2 Checkout | Temporary banner behind `VITE_SUBSCRIPTION_BANNER`; saved login return path; `/subscribe/:slug`; order creation | C1–C9 |
+| 2 Checkout | Temporary banner (since replaced by the ad from `main`); saved login return path; `/subscribe/:slug`; order creation | C1–C9 |
 | 3 Payment | Purpose + link column, webhook inbox, finalizer, status page, worker, reconciliation | Payment rows 1–36. The gate stays open until the RZP rows run with test keys |
 | 4 Activation | Subscription and gift order creation, My Gifts list, retry | G1 |
 | 5 Gift details | Four-section form, family members, address, submit and lock | G2–G6 |

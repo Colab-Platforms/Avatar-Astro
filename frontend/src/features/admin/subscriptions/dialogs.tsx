@@ -89,8 +89,8 @@ export function NewPlanDialog({ onCreated, onClose }: { onCreated: (plan: Plan) 
         <DialogTitle>New plan</DialogTitle>
         <DialogDescription>The subscription a customer gets when they buy the offer.</DialogDescription>
         <form className="space-y-4" onSubmit={submit} noValidate>
-          <FormField id="plan-name" label="Plan name" error={fields.name}>{(a) => <input {...a} className={inputClass} value={name} onChange={(e) => setName(e.target.value)} />}</FormField>
-          <FormField id="plan-days" label="Length in days" error={fields.durationDays}>{(a) => <input {...a} inputMode="numeric" className={inputClass} value={days} onChange={(e) => setDays(e.target.value)} />}</FormField>
+          <FormField id="plan-name" label="Plan name (optional)" hint="Leave empty to call it “MyBhagya subscription”." error={fields.name}>{(a) => <input {...a} className={inputClass} value={name} onChange={(e) => setName(e.target.value)} />}</FormField>
+          <FormField id="plan-days" label="How many days it lasts" hint="Counted from the day the customer pays. 365 is one year." error={fields.durationDays}>{(a) => <input {...a} inputMode="numeric" className={inputClass} value={days} onChange={(e) => setDays(e.target.value)} />}</FormField>
           {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-900">{error}</p>}
           <div className="flex justify-end"><button type="submit" className={primaryBtn} disabled={busy}>Add plan</button></div>
         </form>

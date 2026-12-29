@@ -116,10 +116,13 @@ export function parseDraft(body: unknown): DraftInput {
   return out;
 }
 
+/** Shown to customers in emails and orders when the admin gives a plan no name. */
+const DEFAULT_PLAN_NAME = "MyBhagya subscription";
+
 export function parsePlan(body: unknown): PlanInput {
   const b = object(body);
   const fields: Fields = {};
-  const out = { name: text(fields, "name", b.name, 80, 2), description: text(fields, "description", b.description, 500), durationDays: whole(fields, "durationDays", b.durationDays, 1, 3650) };
+  const out = { name: text(fields, "name", b.name, 80) || DEFAULT_PLAN_NAME, description: text(fields, "description", b.description, 500), durationDays: whole(fields, "durationDays", b.durationDays, 1, 3650) };
   if (Object.keys(fields).length) throw invalidFields(fields);
   return out;
 }

@@ -71,8 +71,10 @@ test("a gift title without Latin letters still gets a code", () => {
   assert.deepEqual(parseDraft(draft({ gifts: [gift({ code: undefined, title: "जप मीटर" })] })).gifts[0].code, "gift_1");
 });
 
-test("plans need a name and a whole number of days", () => {
+test("plans need a whole number of days, and the name is optional", () => {
   assert.deepEqual(parsePlan({ name: " Premium Annual ", durationDays: 365 }), { name: "Premium Annual", description: "", durationDays: 365 });
-  assert.deepEqual(Object.keys(fieldsOf(() => parsePlan({ name: "", durationDays: 0 }))).sort(), ["durationDays", "name"]);
+  for (const name of [undefined, null, "", "  "]) assert.equal(parsePlan({ name, durationDays: 365 }).name, "MyBhagya subscription");
+  assert.deepEqual(Object.keys(fieldsOf(() => parsePlan({ name: "", durationDays: 0 }))), ["durationDays"]);
+  assert.deepEqual(Object.keys(fieldsOf(() => parsePlan({ name: "x".repeat(81), durationDays: 30 }))), ["name"]);
   assert.deepEqual(Object.keys(fieldsOf(() => parsePlan({ name: "A plan", durationDays: 3651 }))), ["durationDays"]);
 });

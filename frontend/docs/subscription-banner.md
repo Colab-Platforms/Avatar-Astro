@@ -1,33 +1,17 @@
-# Subscription promo banner - frontend integration
+# Subscription ad
 
-Homepage banner below the hero, above the astrology tools (`src/pages/Index.tsx` -> `PromoOfferBanner`).
+The ad shows the offer that is on sale now. Price, gifts, pictures and dates are edited in Admin > Subscriptions >
+Promotional Offers and nowhere else. With no offer on sale, nothing is shown.
 
-## Files
-- `src/components/promo/SubscriptionOfferBanner.tsx` - the reusable banner (presentation only).
-- `src/components/promo/PromoOfferBanner.tsx` - homepage slot. Uses local config; `VITE_PROMO_OFFER_SOURCE=api` switches to the offer API.
-- `src/config/subscriptionOffer.config.ts` - TEMPORARY local data (price, currency, headline, gifts) and the `handleSubscribeClick` placeholder. Replace with real data / checkout.
-- `src/lib/promoOffers.ts` - `PromoOffer` / `PromoGift` types, `formatPrice`, `resolveHeadline`, API hook.
+| File | What it does |
+|---|---|
+| `src/components/promo/SubscriptionOfferPopup.tsx` | The pop-up on the home page: timing, closing, focus. Mounted in `App.tsx` |
+| `src/components/promo/GiftTicket.tsx` | The ticket inside the pop-up. Drawing only |
+| `src/components/promo/useHomeOffer.ts` | Turns the live offer into what the design draws. The fixed wording (headline, button) is here |
+| `src/components/promo/SubscriptionOfferBanner.tsx`, `PromoOfferBanner.tsx` | The wide version. Not on any page; `<PromoOfferBanner />` can be placed anywhere |
+| `src/lib/promoOffers.ts` | The shape the design draws, headline and price formatting |
 
-## Component props (`SubscriptionOfferBanner`)
-| Prop | Type | Notes |
-|---|---|---|
-| `offer.plan.price` / `offer.plan.currency` | number / ISO code | formatted with `Intl` (en-IN), e.g. INR 499 -> ₹499 |
-| `offer.headline` | string | `{count}` is replaced by the number of gifts |
-| `offer.subtitle`, `offer.ctaText` | string | |
-| `offer.gifts[]` | `{id, name, imageUrl, quantity, displayOrder?}` | count = `gifts.length`; sorted by `displayOrder`; `quantity > 1` shows ×N unless the name already has the number |
-| `offer.backgroundImageUrl` | string \| null | optional photo under the velvet |
-| `onCtaClick(offer)` | function | Subscribe Now handler. When set, the banner never navigates itself |
-| `visible` | boolean (default true) | false renders nothing |
-| `preview`, `className` | | inert button / extra classes |
-
-Without `onCtaClick`, the button uses `offer.ctaDestination` or `plan.checkoutPath`; with neither it is inert (no route is assumed).
-
-## Layout
-Container-query based (follows the banner's own width): desktop 35% brand/price/CTA + 65% gifts (~3.1:1 with up to 4 gifts); 5+ gifts wrap into a 3/4-column grid; mobile is a 2-column grid.
-
-## Dev preview
-`/?promoGifts=6&promoPrice=1299` overrides gift count and price (dev builds only).
-
-## Integration points for the backend developer
-1. Replace `LOCAL_SUBSCRIPTION_OFFER` (or set `VITE_PROMO_OFFER_SOURCE=api`) with the real offer + plan price.
-2. Implement `handleSubscribeClick` (or pass `onCtaClick`) once the checkout route is confirmed.
+- `{count}` in the headline is the number of different gifts. A quantity above 1 shows as "×5" unless the name already has the number.
+- A gift without a picture gets a gift icon. Ready pictures are in `public/images/promo/` (for example `/images/promo/gift-kundli.webp`).
+- The pop-up is not shown to a customer whose subscription is running.
+- Try it on your computer: `backend/scripts/test-db/README.md`, "Trying the site by hand".

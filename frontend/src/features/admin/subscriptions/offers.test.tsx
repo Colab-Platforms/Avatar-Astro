@@ -281,10 +281,10 @@ describe("offer editor", () => {
     await screen.findByLabelText("Title");
     click("New plan");
     const dialog = await screen.findByRole("dialog");
-    fireEvent.change(within(dialog).getByLabelText("Plan name"), { target: { value: "Gold" } });
-    fireEvent.change(within(dialog).getByLabelText("Length in days"), { target: { value: "180" } });
+    expect(within(dialog).getByLabelText("Plan name (optional)")).toHaveValue("");
+    fireEvent.change(within(dialog).getByLabelText("How many days it lasts"), { target: { value: "180" } });
     fireEvent.click(within(dialog).getByRole("button", { name: "Add plan" }));
     await waitFor(() => expect(screen.getByLabelText("Subscription plan")).toHaveValue("p2"));
-    expect(sent("POST", "/plans")).toEqual([{ name: "Gold", durationDays: 180 }]);
+    expect(sent("POST", "/plans")).toEqual([{ name: "", durationDays: 180 }]);
   });
 });

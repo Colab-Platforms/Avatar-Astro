@@ -18,6 +18,10 @@ the final rule is shown.
 | O9 | Only a **completed** full refund of the activating payment, before dispatch, ends the subscription and cancels the parcel. Everything else about refunds is reviewed by a person. |
 | O10 | The wallet recharge recovery defect is fixed separately, on its own branch, with a read-only report for past orders. No past balance is changed without explicit approval. |
 | O11 | The worker must let the Neon database go idle. |
+| O12 | `main` brought a second promo offers system. **Ours is the only one.** Its API, admin pages and Prisma models are removed; its two tables are dropped by a migration that refuses if they hold data. |
+| O13 | The ad from `main` appears as the **pop-up only**. The wide banner stays in the code, on no page. |
+| O14 | The ad's headline is the design's fixed wording, "Subscribe & Get N FREE Gifts"; N counts the kinds of gift in the live offer. "FREE" is an advertising claim and belongs in the terms review before launch. |
+| O15 | A plan's **name is optional**: left empty, it is stored as "MyBhagya subscription". Its length in days stays required, because it sets the end date. The ads do not show the length for now; the checkout page does. |
 
 ## Rules in force
 

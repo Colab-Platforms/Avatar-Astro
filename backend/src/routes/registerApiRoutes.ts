@@ -32,8 +32,6 @@ import { createBlogPublicRouter } from "../modules/blog/blog.public.route.js";
 import { createSubscriptionOffersRouter } from "../modules/subscriptions/offers.public.route.js";
 import { createSubscriptionsRouter } from "../modules/subscriptions/subscriptions.route.js";
 
-import { createPromoOfferPublicRouter } from "../modules/promoOffer/promoOffer.public.route.js";
-
 export function registerApiRoutes(app: Express) {
   app.use("/api", healthRoutes);
   app.use("/api/zodiac", ...feature("zodiac"));
@@ -79,9 +77,6 @@ export function registerApiRoutes(app: Express) {
   app.use("/api/me", createMeRouter());
   app.use("/api/public", createPublicContentRouter());
   app.use("/api/darshan", darshanRoutes);
-
-  // Active subscription promo banner (public, read-only; drafts, archived and out-of-window offers are never returned).
-  app.use("/api/promo-offers", createPromoOfferPublicRouter());
 
   // Published blog articles (public, read-only; drafts and scheduled posts are never returned).
   app.use("/api/blog", createBlogPublicRouter());

@@ -2,12 +2,16 @@ import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import SubscriptionOfferBanner, { giftColumns } from "../SubscriptionOfferBanner";
-import { MOCK_OFFER, resolveHeadline, safeCtaHref, type PromoOffer } from "@/lib/promoOffers";
+import { resolveHeadline, safeCtaHref, type PromoOffer } from "@/lib/promoOffers";
+
+const OFFER: PromoOffer = {
+  id: "o1", headline: "Subscribe & Get {count} FREE Gifts", subtitle: "Subscription Offer", autoGiftCount: true, ctaText: "Subscribe Now",
+  ctaDestination: null, backgroundImageUrl: null, gifts: [], plan: { price: 499, currency: "INR", validityDays: null },
+};
 
 const make = (n: number, over: Partial<PromoOffer> = {}): PromoOffer => ({
-  ...MOCK_OFFER,
-  giftCount: n,
-  gifts: Array.from({ length: n }, (_, i) => ({ id: `g${i}`, name: `Gift ${i + 1}`, description: null, imageUrl: null, quantity: 1, giftType: "PHYSICAL" })),
+  ...OFFER,
+  gifts: Array.from({ length: n }, (_, i) => ({ id: `g${i}`, name: `Gift ${i + 1}`, imageUrl: null, quantity: 1 })),
   ...over,
 });
 const view = (o: PromoOffer) => render(<MemoryRouter><SubscriptionOfferBanner offer={o} /></MemoryRouter>);
@@ -22,7 +26,7 @@ describe("SubscriptionOfferBanner", () => {
     }
   });
   it("shows the plan price, never a banner-owned one", () => {
-    view(make(4, { plan: { ...MOCK_OFFER.plan, price: 699 } }));
+    view(make(4, { plan: { ...OFFER.plan, price: 699 } }));
     expect(screen.getByTestId("promo-price").textContent).toContain("₹699");
   });
   it("renders no hamper and no empty compartments without gifts", () => {
@@ -34,12 +38,11 @@ describe("SubscriptionOfferBanner", () => {
     expect(resolveHeadline({ headline: "Subscribe & Get {count} FREE Gifts", autoGiftCount: true }, 1)).toBe("Subscribe & Get 1 FREE Gift");
     expect(resolveHeadline({ headline: "Festive offer", autoGiftCount: false }, 4)).toBe("Festive offer");
   });
-  it("links the button to the offer destination or the plan checkout, and refuses unsafe links", () => {
+  it("links the button to the offer destination, and refuses unsafe links", () => {
     view(make(4, { ctaDestination: "/subscribe" }));
     expect(screen.getByRole("link", { name: "Subscribe Now" }).getAttribute("href")).toBe("/subscribe");
-    const withPlanPath = { ...MOCK_OFFER, plan: { ...MOCK_OFFER.plan, checkoutPath: "/checkout/x" } };
-    expect(safeCtaHref({ ...withPlanPath, ctaDestination: "javascript:alert(1)" })).toBe("/checkout/x");
-    expect(safeCtaHref({ ...withPlanPath, ctaDestination: null })).toBe("/checkout/x");
+    expect(safeCtaHref({ ctaDestination: "javascript:alert(1)" })).toBeNull();
+    expect(safeCtaHref({ ctaDestination: "//evil.example" })).toBeNull();
   });
   it("does not navigate, and assumes no route, until a checkout route exists", () => {
     view(make(4));

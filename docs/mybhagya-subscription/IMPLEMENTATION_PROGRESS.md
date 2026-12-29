@@ -6,9 +6,11 @@ Newest status on top. Read this first when resuming, then `DECISIONS.md` and `IM
 
 **Phases 1 and 2 are done. Phase 3 (confirming payment) is built and verified against a fake Razorpay; it stays open until the
 RZP rows run against Razorpay's real test mode, which needs keys.** **Phases 4 (activation), 5 (gift
-details), 6 (admin orders and fulfilment) and 7 (email) are done.** Next: bring in the ad design from `main`, then Phase 8 (handover).
+details), 6 (admin orders and fulfilment) and 7 (email) are done.** `main` is merged and its ad design is connected to our
+offer. Next: Phase 8 (handover).
 
-Phases 1 to 6 are committed on `dev-nikhil` (`82d9032`). Phase 7 is uncommitted. Nothing has been pushed by this work, deployed or applied to a hosted database.
+Phases 1 to 7 are committed on `dev-nikhil` (`e9a6593`), and so is the merge of `main` (`7349e20`). Connecting the ad and removing the
+duplicate offers system is uncommitted. `backup/before-main-merge-20261229` marks the branch before the merge. Nothing has been pushed by this work, deployed or applied to a hosted database.
 
 | Phase | State |
 |---|---|
@@ -38,6 +40,21 @@ Phases 1 to 6 are committed on `dev-nikhil` (`82d9032`). Phase 7 is uncommitted.
 
 Branch `fix/wallet-recharge-recovery`, local commit `f645874`, not pushed. Set `PAYMENT_RECOVERY_FROM` to the go-live time when
 deploying it. The read-only report of past expired orders has **not** been run.
+
+## Merge of `main` and the ad (2026-12-29)
+
+| Check | Result |
+|---|---|
+| Pop-up tests | 8 pass; 3 safeguards removed on purpose, all caught |
+| Browser: 320, 375, 768, 812 (sideways) and 1366 px | The ad fits and its pictures load. Ad, sign-in, pretend payment and active subscription work; the subscriber then sees no ad |
+| Subscription suites on real Postgres | 161 pass. `adminPanel`: 40 pass, the same 5 fail |
+| Subscription unit tests | 38 pass |
+| Frontend unit tests | 9 baseline `i18n` failures, plus 1 that came with `main`: `zodiac.landing.eyebrow` is not in `en.json` (visitors see the built-in text). `zodiacDetailAllSigns` timed out once on a busy computer and passes alone |
+| Type checks, lint, builds | Same as the baseline, plus 2 lint warnings from the ad files |
+| `20261230120000_remove_duplicate_promo_offers` | On a scratch database: refuses with a row present, removes both tables when empty. No difference from the Prisma schema |
+
+Not run: the wallet, chat and payment suites (no backend source file differs from `e9a6593`), and `prisma migrate deploy`. Whether `main`'s
+migration was ever run on the hosted database is unknown.
 
 ## Phase 7 verification (2026-12-29)
 

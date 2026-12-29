@@ -1,5 +1,5 @@
 import {
-  LayoutDashboard, Users, Activity, Sparkles, MessageCircleHeart, MessageCircleWarning, Flame, Store, FileText, CreditCard,
+  LayoutDashboard, Users, Activity, MessageCircleHeart, MessageCircleWarning, Flame, Store, FileText, CreditCard,
   Plug, BarChart3, ScrollText, ShieldCheck, Library, History, AudioLines, UserCog, ClipboardList, Settings, BookOpen,
   Coins, Gift, AlertTriangle, Banknote, Landmark, Package, Tags, Boxes, Newspaper, Inbox, Orbit, BadgePercent, ReceiptText,
   type LucideIcon,
@@ -91,9 +91,6 @@ export const NAV_GROUPS: NavGroup[] = [
       { to: "/admin/subscriptions/offers", label: "Promotional Offers", icon: BadgePercent, mainOnly: true },
       { to: "/admin/subscriptions/orders", label: "Subscription Orders", icon: ReceiptText, mainOnly: true },
       { to: "/admin/subscriptions/fulfilment", label: "Gift Fulfilment", icon: Gift, mainOnly: true },
-      { to: "/admin/promo-offers", label: "Promotional Banners", icon: Gift, mainOnly: true },
-      { to: "/admin/promo-offer-gifts", label: "Gift Management", icon: Package, mainOnly: true },
-      { to: "/admin/promo-offer-placements", label: "Banner Placements", icon: LayoutDashboard, mainOnly: true },
     ],
   },
   {

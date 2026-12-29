@@ -29,6 +29,8 @@ databases. Nothing has been applied to a hosted database, so the table can still
 What we need from any plan table: a stable id, a display name, a duration in days, and an "active" flag. If theirs differs,
 only `modules/subscriptions/plan.service.ts` and one foreign key change. No price belongs here; offers carry their own.
 
+`main`'s own `promo_offers` system is removed (`DECISIONS.md` O12). New work on offers or gifts goes into `modules/subscriptions`.
+
 **Questions for them:** is the table name free, do you store duration in days, and which migration timestamp are you using?
 
 | Area | Owner | Route |

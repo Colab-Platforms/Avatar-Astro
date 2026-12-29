@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AuthApiError, authRequest } from "@/lib/authClient";
 import { peekReturnPath, rememberReturnPath } from "@/lib/returnPath";
 import { useAuthStore } from "@/store/authStore";
-import OfferBanner from "./OfferBanner";
 import OrderStatusPage from "./OrderStatusPage";
 import SubscribePage from "./SubscribePage";
 
@@ -44,7 +43,6 @@ function open(path = "/subscribe/launch-offer") {
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <MemoryRouter initialEntries={[path]}>
         <Routes>
-          <Route path="/" element={<OfferBanner />} />
           <Route path="/subscribe/:slug" element={<SubscribePage />} />
           <Route path="/subscribe/orders/:id" element={<OrderStatusPage />} />
           <Route path="/login" element={<p>login page</p>} />
@@ -236,29 +234,11 @@ describe("paying", () => {
 });
 
 describe("C6 and C9", () => {
-  it("no live offer: no price anywhere, and no banner", async () => {
-    vi.stubEnv("VITE_SUBSCRIPTION_BANNER", "true");
+  it("no live offer: no price anywhere", async () => {
     live = null;
-    const page = open();
+    open();
     expect(await screen.findByText("This offer is not available")).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/₹/);
-    page.unmount();
-    const { container } = open("/");
-    await waitFor(() => expect(request).toHaveBeenCalledWith("/subscription-offers", expect.anything()));
-    expect(container).toBeEmptyDOMElement();
-  });
-
-  it("the banner shows the live price and leads to checkout, only when it is switched on", async () => {
-    const off = open("/");
-    expect(off.container).toBeEmptyDOMElement();
-    expect(request).not.toHaveBeenCalled();
-    off.unmount();
-    vi.stubEnv("VITE_SUBSCRIPTION_BANNER", "true");
-    open("/");
-    const banner = await screen.findByRole("region", { name: "Launch offer" });
-    expect(banner).toHaveTextContent("₹499");
-    fireEvent.click(within(banner).getByRole("link"));
-    expect(await screen.findByRole("heading", { level: 1 })).toBeInTheDocument();
   });
 
   it("our own wording promises neither delivery everywhere nor premium tools", async () => {

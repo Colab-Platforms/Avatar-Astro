@@ -3,21 +3,19 @@ import { createPortal } from "react-dom";
 import { useLocation } from "react-router-dom";
 import { X } from "lucide-react";
 import GiftTicket from "./GiftTicket";
-import { useHomeOffer } from "./useHomeOffer";
-import { useHasActiveSubscription } from "@/config/subscriptionOffer.config";
+import { useHomeOffer, useMayAdvertise } from "./useHomeOffer";
 
 export const POPUP_DELAY_MS = 5000;
-/** Never interrupt these flows (matched as path prefixes). The pop-up only opens on "/" anyway. */
-const BLOCKED = ["/login", "/register", "/verify-otp", "/forgot-password", "/reset-password", "/onboarding", "/checkout", "/payment", "/subscribe", "/admin"];
 
 /** True once it has opened in this page load, so moving around the site and back does not re-open it. A new visit (page load) shows it again. */
 let shownThisVisit = false;
 
-/** Subscription offer modal. Shows on every visit, ~5s after the visitor lands on the homepage (once per page load). */
+/** Subscription offer modal. Opens ~5s after a visitor without a running subscription lands on the homepage, once per page load, and only while an offer is on sale. */
 export default function SubscriptionOfferPopup() {
   const { pathname } = useLocation();
-  const { offer, onCtaClick } = useHomeOffer();
-  const subscribed = useHasActiveSubscription();
+  const onHome = pathname === "/";
+  const offer = useHomeOffer(onHome);
+  const allowed = useMayAdvertise(onHome && !!offer);
   const [open, setOpen] = useState(false);
   const [wide, setWide] = useState(() => window.matchMedia("(min-width: 680px)").matches);
   useEffect(() => {
@@ -28,7 +26,7 @@ export default function SubscriptionOfferPopup() {
   }, []);
   const closeRef = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
-  const eligible = pathname === "/" && !BLOCKED.some((p) => pathname.startsWith(p)) && !subscribed && !!offer;
+  const eligible = onHome && allowed && !!offer;
 
   useEffect(() => {
     if (!eligible || shownThisVisit) return;
@@ -64,20 +62,19 @@ export default function SubscriptionOfferPopup() {
     return () => { document.body.style.overflow = prev; document.removeEventListener("keydown", onKey); };
   }, [open, close]);
 
-  // Navigating away from the homepage while open simply closes it.
-  useEffect(() => { if (pathname !== "/") setOpen(false); }, [pathname]);
+  // Leaving the homepage closes it, and so does the offer ending while it is open.
+  useEffect(() => { if (!onHome || !offer) setOpen(false); }, [onHome, offer]);
 
   if (!open || !offer) return null;
-  const card = <GiftTicket offer={offer} onCtaClick={(o) => { onCtaClick?.(o); close(); }} />;
   return createPortal(
     <div className="fixed inset-0 z-[1000] flex items-center justify-center p-3 sm:p-6" data-popup-root data-testid="subscription-popup">
       <style>{POPUP_CSS}</style>
       <div className="spp-overlay absolute inset-0 bg-black/55" onClick={close} aria-hidden="true" />
       <div role="dialog" aria-modal="true" aria-label="Subscription offer" className="spp-dialog relative">
-        <button ref={closeRef} type="button" onClick={close} aria-label="Close" className="absolute right-3 top-3 z-20 grid h-7 w-7 place-items-center rounded-full border border-[#E8C26B]/70 bg-[#3a0d1f]/95 text-[#F4D98A] transition hover:bg-[#5a1830] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFF2D4]">
+        <button ref={closeRef} type="button" onClick={close} aria-label="Close" className="absolute right-3 top-3 z-20 grid h-7 w-7 before:absolute before:-inset-2 before:content-[''] place-items-center rounded-full border border-[#E8C26B]/70 bg-[#3a0d1f]/95 text-[#F4D98A] transition hover:bg-[#5a1830] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFF2D4]">
           <X className="h-4 w-4" />
         </button>
-        <ScaledCard key={wide ? "wide" : "narrow"} designW={wide ? TICKET_W : 340} maxW={wide ? TICKET_W : 380}>{card}</ScaledCard>
+        <ScaledCard key={wide ? "wide" : "narrow"} designW={wide ? TICKET_W : 340} maxW={wide ? TICKET_W : 380}><GiftTicket offer={offer} /></ScaledCard>
       </div>
     </div>,
     document.body,
