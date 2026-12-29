@@ -16,7 +16,7 @@ import { NavigationProvider } from "./context/NavigationContext";
 import PageTransition from "./components/PageTransition";
 import Index from "./pages/Index";
 import DailyHoroscopes from "./pages/DailyHoroscopes";
-import InstallPrompt from "./pwa/InstallPrompt";
+import SubscriptionOfferPopup from "./components/promo/SubscriptionOfferPopup";
 import ZodiacSigns from "./pages/ZodiacSigns";
 import ZodiacDetail from "./pages/ZodiacDetail";
 import CompatibilityChecker from "./pages/CompatibilityChecker";
@@ -122,6 +122,15 @@ const AdminPaymentsPage = lazy(() =>
 );
 const AdminContactMessagesPage = lazy(
   () => import("./features/admin/panel/pages/ContactMessagesPage"),
+);
+const AdminPromoGiftsPage = lazy(() =>
+  import("./features/admin/panel/pages/PromoOffersPage").then((m) => ({ default: m.GiftManagementPage })),
+);
+const AdminPromoPlacementsPage = lazy(() =>
+  import("./features/admin/panel/pages/PromoOffersPage").then((m) => ({ default: m.BannerPlacementsPage })),
+);
+const AdminPromoOffersPage = lazy(
+  () => import("./features/admin/panel/pages/PromoOffersPage"),
 );
 const AdminBlogPage = lazy(
   () => import("./features/admin/panel/pages/BlogPage"),
@@ -716,7 +725,8 @@ const App = () => {
         <BrowserRouter>
           <Toaster />
           <Sonner />
-          <InstallPrompt />
+          {/* The old Install App pop-up (src/pwa/InstallPrompt.tsx) is intentionally no longer mounted. */}
+          <SubscriptionOfferPopup />
           <SignInPrompt />
           <AnnouncementBar />
           <Routes>
@@ -946,6 +956,36 @@ const App = () => {
                     <Suspense fallback={<AdminLazyFallback />}>
                       <MainOnly>
                         <AdminContactMessagesPage />
+                      </MainOnly>
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="promo-offer-gifts"
+                  element={
+                    <Suspense fallback={<AdminLazyFallback />}>
+                      <MainOnly>
+                        <AdminPromoGiftsPage />
+                      </MainOnly>
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="promo-offer-placements"
+                  element={
+                    <Suspense fallback={<AdminLazyFallback />}>
+                      <MainOnly>
+                        <AdminPromoPlacementsPage />
+                      </MainOnly>
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="promo-offers"
+                  element={
+                    <Suspense fallback={<AdminLazyFallback />}>
+                      <MainOnly>
+                        <AdminPromoOffersPage />
                       </MainOnly>
                     </Suspense>
                   }

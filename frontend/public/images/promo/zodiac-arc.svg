@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 410" width="800" height="410" fill="none" stroke="#D4AF37" stroke-linecap="round">
+  <g opacity=".55">
+    <path d="M20 400A380 380 0 0 1 780 400" stroke-width="1.6"/>
+    <path d="M70 400A330 330 0 0 1 730 400" stroke-width="1"/>
+    <path d="M140 400A260 260 0 0 1 660 400" stroke-width="1.6"/>
+    <path d="M150 400A250 250 0 0 1 650 400" stroke-width=".8" stroke-dasharray="2 7"/>
+    <g stroke-width="1">
+      <path d="M140 400L70 400M153.6 322.5L97 289.8M200 255.4L137 205.8M269 209.5L215 142"/>
+      <path d="M520 255.4L450 167M600 209.5L538 154M660 400L730 400M646.4 322.5L703 289.8M531 209.5L585 142"/>
+      <path d="M400 140V20M274 163L205 60M526 163L595 60"/>
+    </g>
+  </g>
+  <g fill="#D4AF37" stroke="none" opacity=".7" font-family="'Segoe UI Symbol','Noto Sans Symbols','Apple Symbols',serif" font-size="30" text-anchor="middle">
+    <text x="108" y="360" transform="rotate(-72 108 360)">&#9800;&#xFE0E;</text>
+    <text x="150" y="250" transform="rotate(-50 150 250)">&#9801;&#xFE0E;</text>
+    <text x="250" y="150" transform="rotate(-28 250 150)">&#9802;&#xFE0E;</text>
+    <text x="400" y="85">&#9803;&#xFE0E;</text>
+    <text x="550" y="150" transform="rotate(28 550 150)">&#9804;&#xFE0E;</text>
+    <text x="650" y="250" transform="rotate(50 650 250)">&#9805;&#xFE0E;</text>
+  </g>
+  <g fill="#F5D48A" stroke="none" opacity=".8">
+    <path d="M60 60l3 9 9 3-9 3-3 9-3-9-9-3 9-3zM740 120l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM330 30l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM470 50l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
+  </g>
+</svg>
