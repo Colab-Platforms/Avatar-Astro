@@ -8,6 +8,7 @@ import {
   CalendarHeart,
   Coins,
   ExternalLink,
+  Gift,
   Home,
   LogOut,
   Menu,
@@ -61,6 +62,7 @@ const GROUPS: { label: string; items: Item[] }[] = [
     items: [
       { to: "/dashboard/bookings", label: "My Bookings", icon: CalendarCheck },
       { to: "/dashboard/orders", label: "My Orders", icon: PackageOpen },
+      { to: "/dashboard/gifts", label: "My Gifts", icon: Gift },
     ],
   },
   {
@@ -79,6 +81,7 @@ const TITLE_BY_PATH: Record<string, string> = {
   "/dashboard/conversations": "My Conversations",
   "/dashboard/bookings": "My Bookings",
   "/dashboard/orders": "My Orders",
+  "/dashboard/gifts": "My Gifts",
   "/dashboard/profile": "Profile & Settings",
 };
 

@@ -22,6 +22,7 @@ const EXPECTED_DESTINATIONS = [
   "/admin/chat-escalations", "/admin/devotion", "/admin/content", "/admin/payments", "/admin/integrations",
   "/admin/settings", "/admin/astrologers", "/admin/astrologers/applications", "/admin/astrologers/payouts", "/admin/astrologers/settings", "/admin/puja",
   "/admin/chadhawa", "/admin/devotion-library", "/admin/knowledge", "/admin/contact-messages", "/admin/blog",
+  "/admin/subscriptions/offers",
 ];
 
 function Where() { const l = useLocation(); return <p data-testid="where">{l.pathname}</p>; }

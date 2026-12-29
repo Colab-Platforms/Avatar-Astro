@@ -81,6 +81,7 @@ declare module "razorpay" {
       create(params: RazorpayOrderOptions): Promise<RazorpayOrder>;
       fetch(orderId: string): Promise<RazorpayOrder>;
       fetchPayments(orderId: string): Promise<{ entity: string; count: number; items: RazorpayPayment[] }>;
+      all(params: { receipt?: string; count?: number }): Promise<{ items: RazorpayOrder[] }>;
     };
     payments: {
       fetch(paymentId: string): Promise<RazorpayPayment>;

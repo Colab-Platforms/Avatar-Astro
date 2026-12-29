@@ -13,6 +13,7 @@ import {
   type GoogleOnboardingFormValues,
 } from "../schemas/authSchemas";
 import { safeZodResolver } from "../utils/safeZodResolver";
+import { peekReturnPath } from "@/lib/returnPath";
 
 export default function GoogleOnboardingPage() {
   const navigate = useNavigate();
@@ -48,7 +49,7 @@ export default function GoogleOnboardingPage() {
       return;
     }
     if (user?.profileCompleted) {
-      navigate("/", { replace: true });
+      navigate(peekReturnPath() ?? "/", { replace: true });
     }
   }, [isAuthenticated, user?.profileCompleted, navigate]);
 
@@ -62,7 +63,7 @@ export default function GoogleOnboardingPage() {
       city: values.city.trim(),
       dateOfBirth: values.dateOfBirth,
     });
-    navigate("/", { replace: true });
+    navigate(peekReturnPath() ?? "/", { replace: true });
   });
 
   return (

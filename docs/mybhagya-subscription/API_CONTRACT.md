@@ -1,0 +1,131 @@
+# API contract (approved 2026-12-28; each section is final once its phase ships)
+
+Envelope: `{ status, data, message }`, as in the rest of the API. Amounts are integer paise. Times are ISO 8601 UTC; the
+admin UI shows IST. Typed failures put `{ code, … }` in `data`.
+
+## For the banner and plans developer
+
+- **Read the offer:** `GET /api/subscription-offers` (public) returns offers that can be bought now, newest first. An empty
+  list means show nothing. Never fall back to a price.
+- **Start checkout:** link to `checkoutPath(offer.slug)` from `features/subscription/api`, which is `/subscribe/:slug`.
+  Sign-in, summary and payment are handled from there. Do not pass an amount.
+- **Do not claim** that a subscription unlocks tools, or that delivery covers all of India. Show the offer's own text.
+
+### Shared plan table: proposal awaiting the other developer's agreement
+
+Their branch was not reachable from this session (the remote refused the SSH key), and the last fetched copy of every
+remote branch contains no plan code. Until they confirm, this migration exists only in this branch and on local test
+databases. Nothing has been applied to a hosted database, so the table can still be renamed or reshaped freely.
+
+| `subscription_plans` column | Type | Meaning |
+|---|---|---|
+| `id` | text, primary key | |
+| `code` | text, unique | Stable identifier, e.g. `premium-annual` |
+| `name`, `description` | text | Shown to customers |
+| `duration_days` | integer, 1 to 3650 | Length of a subscription |
+| `is_active` | boolean | Can new offers use it? |
+| `created_at`, `updated_at` | timestamp | |
+
+What we need from any plan table: a stable id, a display name, a duration in days, and an "active" flag. If theirs differs,
+only `modules/subscriptions/plan.service.ts` and one foreign key change. No price belongs here; offers carry their own.
+
+**Questions for them:** is the table name free, do you store duration in days, and which migration timestamp are you using?
+
+| Area | Owner | Route |
+|---|---|---|
+| Subscription Plans | Other developer | `/admin/subscriptions/plans` (reserved, not built here) |
+| Promotional Offers | This branch | `/admin/subscriptions/offers` |
+| Subscription Orders | This branch | `/admin/subscriptions/orders` |
+| Gift Fulfilment | This branch | `/admin/subscriptions/fulfilment` |
+
+- All four sit in the nav group `subscriptions` in `features/admin/components/adminNav.ts`. This branch adds the group with
+  Promotional Offers only; each page is added when it works.
+- **Likely merge conflicts:** `App.tsx`, `adminNav.ts` and its test's destination list, `Index.tsx`, `registerApiRoutes.ts`,
+  `admin.route.ts`, `custom_db_objects.sql`, and any migration that also creates `subscription_plans`.
+
+```jsonc
+// GET /api/subscription-offers → data.offers[]
+{ "id": "…", "slug": "launch-offer", "versionId": "…", "version": 3,
+  "title": "…", "description": "…",
+  "pricePaise": 49900, "compareAtPaise": null, "currency": "INR", "purchaseLimit": 1,
+  "plan": { "name": "…", "durationDays": 365 },
+  "startsAt": null, "endsAt": null,
+  "gifts": [{ "code": "jap_meter", "title": "…", "quantity": 1, "imageUrl": null, "requirement": "SHIPPING_ONLY" }],
+  "terms": "…", "shippingPolicy": "…" }
+```
+
+## Public
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/api/subscription-offers` | Cached in the server for at most 30 s, never past the next start or end time, and dropped on every admin change |
+| GET | `/api/subscription-offers/:slug` | 404 when it cannot be bought now |
+
+## Customer (signed in; other people's orders answer 404)
+
+| Method | Path | Notes |
+|---|---|---|
+| POST | `/api/subscriptions/orders` | `{ offerId, versionId, contact: { name, email, phone }, acceptedTerms: true, idempotencyKey }`. 201 new, 200 reopened. Returns `{ order, checkout }`; `checkout` is null when the order is already paid |
+| POST | `/api/subscriptions/orders/:id/resume` | Reopen an unpaid order |
+| POST | `/api/subscriptions/orders/:id/verify` | `razorpay_payment_id`, `razorpay_order_id`, `razorpay_signature`. Returns `{ order }`. A bad signature is 400 `BAD_SIGNATURE`. If Razorpay cannot be asked, 200 with state `VERIFYING` |
+| GET | `/api/subscriptions/orders/:id` | Stored state only, safe to poll |
+| POST | `/api/subscriptions/orders/:id/check` | Asks Razorpay; limited to one per 10 s per order. In between, the stored state is returned |
+| GET | `/api/subscriptions/orders` | My purchases |
+| GET | `/api/subscriptions/current` | Subscriptions running now: `{ orderId, planName, startsAt, endsAt }`. There can be several |
+| GET | `/api/subscriptions/gifts` | Every parcel, with its items from the purchase snapshot and one plain `status` |
+| GET | `/api/subscriptions/orders/:id/gifts` | Gift order, items, what is still missing |
+| PATCH | `/api/subscriptions/orders/:id/gifts` | Save draft sections, with `revision` |
+| POST / PATCH / DELETE | `/api/subscriptions/orders/:id/gifts/family[/:memberId]` | Limit comes from the order snapshot |
+| POST | `/api/subscriptions/orders/:id/gifts/submit` | `{ revision, confirmedKundaliCount, familyConsent }` |
+
+`order.state` is one of `AWAITING_PAYMENT`, `ATTEMPT_FAILED`, `VERIFYING`, `UNDER_REVIEW`, `ABANDONED`, `PAID_ACTIVATING`,
+`ACTIVE`, `DUPLICATE_REVIEW`, `REFUNDED`. `order.subscription` holds the dates once active,
+`order.hasGifts` says whether there is a parcel. `order.extraPaymentUnderReview` is true when a second payment for the order is waiting
+for the team.
+
+| Code | HTTP | Meaning |
+|---|---|---|
+| `OFFER_CHANGED` | 409 | Version is no longer current; `data.offer` holds the new one |
+| `OFFER_UNAVAILABLE` | 409 | Disabled, not started or ended |
+| `PURCHASE_LIMIT` | 409 | Limit for this offer reached, counted across all its versions |
+| `PAYMENT_UNRESOLVED` | 409 | An earlier payment is still being checked; `data.orderId` |
+| `ORDER_REPLACED` | 409 | A newer version was accepted instead; this order cannot be reopened |
+| `PAYMENT_NOT_STARTED` | 503 | Razorpay did not create its order. Nothing was charged; trying again is safe |
+| `PAYMENTS_UNAVAILABLE` | 503 | Payments are not configured |
+| `STALE_REVISION` | 409 | Edited elsewhere; reload |
+| `INVALID_FIELDS` | 400 | `data.fields` maps field to message |
+| `SCHEDULE_EXISTS` | 409 | A future version is already scheduled |
+| `DETAILS_LOCKED` | 409 | Preparation has started |
+| `FAMILY_LIMIT` | 409 | Maximum reached |
+
+Customer-facing `state`: `AWAITING_PAYMENT`, `VERIFYING`, `ATTEMPT_FAILED`, `PAID_ACTIVATING`, `ACTIVE`, `REFUNDED`,
+`ABANDONED`,
+`DUPLICATE_REVIEW` (paid, but above the purchase limit: "your additional payment is under review").
+
+## Admin (`/api/admin/subscriptions`, SUPERADMIN, audited)
+
+| Method | Path | Notes |
+|---|---|---|
+| GET / POST | `/plans` | Minimal list and create |
+| GET / POST | `/offers` | `?q=&status=&page=&pageSize=` |
+| GET | `/offers/:id` | Live, scheduled and draft versions, what publishing would change, history |
+| PUT | `/offers/:id/draft` | `{ revision, price: "499.50", purchaseLimit, startsAt, endsAt, gifts[], … }`; price is a decimal string. Creates the draft if there is none |
+| POST | `/offers/:id/publish` | `{ revision, reason? }`. A future `startsAt` schedules it and leaves the live version on sale |
+| POST | `/offers/:id/cancel-schedule` | Withdraws the scheduled version |
+| POST | `/offers/:id/disable`, `/enable`, `/archive` | `{ revision }`. No delete |
+| GET | `/offers/:id/audit` | Audit records for this offer, paged |
+| GET | `/orders` | Search, filters, sort, pages. No address or birth data |
+| GET | `/orders/:id` | Full detail; the view is audited |
+| POST | `/orders/:id/check-payment` | Asks Razorpay; still available after automatic attempts run out. There is no "mark as paid" |
+| POST | `/orders/:id/resolve-duplicate` | Closes a duplicate-payment flag with a note, once its refund is recorded or it is otherwise settled |
+| POST | `/orders/:id/details/verify`, `/details/clarify`, `/details/reopen` | |
+| POST | `/orders/:id/fulfilment` | Allowed transitions only; courier and tracking on dispatch |
+| PATCH | `/orders/:id/items/:itemId` | Prepared or printed count, never above the requested count |
+| POST | `/orders/:id/notes` | Internal notes |
+| GET | `/orders/export` | CSV through the existing formula-safe `toCsv` |
+| POST | `/orders/:id/emails/:emailId/retry` | |
+
+## Webhook
+
+`POST /api/payments/razorpay/webhook` (existing URL). Add `order.paid` to the subscribed events in the Razorpay Dashboard;
+keep the current five. That is a manual change for the owner.

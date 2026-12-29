@@ -7,6 +7,7 @@ import {
   markOrderFailed,
   recordRefundOrDispute,
 } from "./payment.service.js";
+import { processEventSoon, takeWebhookEvent } from "@/modules/subscriptions/subscription.webhook.js";
 
 /**
  * Handles incoming Razorpay webhooks with timing-safe HMAC signature verification
@@ -93,6 +94,12 @@ export async function razorpayWebhookHandler(
     });
     if (existingEvent) {
       res.status(200).json({ status: "ok", duplicate: true });
+      return;
+    }
+    // Offer purchases, and payments nobody recognises, are saved first and processed after we answer.
+    if (await takeWebhookEvent({ eventId, eventType, payload: eventPayload.payload })) {
+      res.status(200).json({ status: "ok" });
+      processEventSoon(eventId);
       return;
     }
   } catch (err) {

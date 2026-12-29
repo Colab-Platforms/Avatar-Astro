@@ -120,6 +120,16 @@ const AdminPaymentsPage = lazy(() =>
     default: m.PaymentsAdminPage,
   })),
 );
+const AdminOffersPage = lazy(
+  () => import("./features/admin/subscriptions/OffersPage"),
+);
+const SubscribePage = lazy(() => import("./features/subscription/SubscribePage"));
+const OrderStatusPage = lazy(
+  () => import("./features/subscription/OrderStatusPage"),
+);
+const AdminOfferEditorPage = lazy(
+  () => import("./features/admin/subscriptions/OfferEditorPage"),
+);
 const AdminContactMessagesPage = lazy(
   () => import("./features/admin/panel/pages/ContactMessagesPage"),
 );
@@ -187,6 +197,7 @@ const MyOrders = lazy(() =>
     default: m.MyOrders,
   })),
 );
+const MyGiftsPage = lazy(() => import("./features/subscription/MyGiftsPage"));
 const ProfileSettings = lazy(() =>
   import("./features/dashboard/DashboardPages").then((m) => ({
     default: m.ProfileSettings,
@@ -412,6 +423,28 @@ export const AnimatedRoutes = () => {
           </PageTransition>
         }
       />
+      <Route
+        path="/subscribe/:slug"
+        element={
+          <PageTransition>
+            <Suspense fallback={<LazyFallback />}>
+              <SubscribePage />
+            </Suspense>
+          </PageTransition>
+        }
+      />
+      <Route element={<ProtectedRoute />}>
+        <Route
+          path="/subscribe/orders/:id"
+          element={
+            <PageTransition>
+              <Suspense fallback={<LazyFallback />}>
+                <OrderStatusPage />
+              </Suspense>
+            </PageTransition>
+          }
+        />
+      </Route>
       <Route
         path="/contact"
         element={
@@ -980,6 +1013,36 @@ const App = () => {
                   }
                 />
                 <Route
+                  path="subscriptions/offers"
+                  element={
+                    <Suspense fallback={<AdminLazyFallback />}>
+                      <MainOnly>
+                        <AdminOffersPage />
+                      </MainOnly>
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="subscriptions/offers/new"
+                  element={
+                    <Suspense fallback={<AdminLazyFallback />}>
+                      <MainOnly>
+                        <AdminOfferEditorPage />
+                      </MainOnly>
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="subscriptions/offers/:id"
+                  element={
+                    <Suspense fallback={<AdminLazyFallback />}>
+                      <MainOnly>
+                        <AdminOfferEditorPage />
+                      </MainOnly>
+                    </Suspense>
+                  }
+                />
+                <Route
                   path="payments"
                   element={
                     <Suspense fallback={<AdminLazyFallback />}>
@@ -1239,6 +1302,14 @@ const App = () => {
                   element={
                     <Suspense fallback={<LazyFallback />}>
                       <MyOrders />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="gifts"
+                  element={
+                    <Suspense fallback={<LazyFallback />}>
+                      <MyGiftsPage />
                     </Suspense>
                   }
                 />

@@ -1,0 +1,317 @@
+// Subscription plans and admin-priced promotional offers. See docs/mybhagya-subscription/.
+// CHECK constraints and the one-draft-per-offer partial index are in prisma/sql/custom_db_objects.sql (and the migration).
+
+/// Minimal shared plan. Proposed contract with the Subscription Plans module, which may extend it: API_CONTRACT.md.
+/// Deliberately has no price: an offer carries its own.
+model SubscriptionPlan {
+  id String @id @default(cuid())
+
+  code         String  @unique
+  name         String
+  description  String  @default("")
+  durationDays Int     @map("duration_days")
+  isActive     Boolean @default(true) @map("is_active")
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime? @updatedAt @map("updated_at")
+
+  offerVersions PromotionalOfferVersion[]
+  subscriptions UserSubscription[]
+
+  @@map("subscription_plans")
+}
+
+enum OfferVersionState {
+  DRAFT
+  PUBLISHED
+  /// A scheduled version that was cancelled before it started. Never sold.
+  WITHDRAWN
+}
+
+enum OfferGiftRequirement {
+  SHIPPING_ONLY
+  SUBSCRIBER_BIRTH
+  FAMILY_BIRTH
+}
+
+/// The stable identity of an offer. Purchase limits are counted against this id, never against a version.
+model PromotionalOffer {
+  id String @id @default(cuid())
+
+  slug       String    @unique
+  /// Goes up on every admin change; an editor holding an older number is refused.
+  revision   Int       @default(1)
+  disabledAt DateTime? @map("disabled_at")
+  archivedAt DateTime? @map("archived_at")
+
+  createdById String?   @map("created_by_id")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime? @updatedAt @map("updated_at")
+
+  versions PromotionalOfferVersion[]
+  orders   SubscriptionOrder[]
+
+  @@map("promotional_offers")
+}
+
+/// Everything a customer agrees to. Frozen once published. Which version is on sale is worked out from effectiveFrom and
+/// endsAt on every read (offer.rules.ts), so a schedule needs no timer and never ends the current version early.
+model PromotionalOfferVersion {
+  id String @id @default(cuid())
+
+  offerId String           @map("offer_id")
+  offer   PromotionalOffer @relation(fields: [offerId], references: [id], onDelete: Restrict)
+
+  versionNumber Int               @map("version_number")
+  state         OfferVersionState @default(DRAFT)
+
+  title       String
+  description String @default("")
+
+  planId           String?           @map("plan_id")
+  plan             SubscriptionPlan? @relation(fields: [planId], references: [id], onDelete: Restrict)
+  /// Copied from the plan when published, so editing a plan never changes a live offer.
+  planName         String?           @map("plan_name")
+  planDurationDays Int?              @map("plan_duration_days")
+
+  pricePaise     Int? @map("price_paise")
+  compareAtPaise Int? @map("compare_at_paise")
+  purchaseLimit  Int  @default(1) @map("purchase_limit")
+
+  startsAt DateTime? @map("starts_at")
+  endsAt   DateTime? @map("ends_at")
+
+  terms          String @default("")
+  shippingPolicy String @default("") @map("shipping_policy")
+
+  /// Set when published: startsAt if that is in the future, otherwise the moment of publishing.
+  effectiveFrom DateTime? @map("effective_from")
+  publishedAt   DateTime? @map("published_at")
+  publishedById String?   @map("published_by_id")
+  changeReason  String?   @map("change_reason")
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime? @updatedAt @map("updated_at")
+
+  gifts  PromotionalOfferGift[]
+  orders SubscriptionOrder[]
+
+  @@unique([offerId, versionNumber])
+  @@index([state, effectiveFrom])
+  @@index([planId])
+  @@map("promotional_offer_versions")
+}
+
+model PromotionalOfferGift {
+  id String @id @default(cuid())
+
+  versionId String                  @map("version_id")
+  version   PromotionalOfferVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+
+  code        String
+  title       String
+  description String               @default("")
+  quantity    Int
+  imageUrl    String?              @map("image_url")
+  requirement OfferGiftRequirement
+  sortOrder   Int                  @default(0) @map("sort_order")
+
+  @@unique([versionId, code])
+  @@map("promotional_offer_gifts")
+}
+
+enum SubscriptionPaymentState {
+  /// Waiting for a payment, or for news of one. It never means "certainly unpaid".
+  AWAITING
+  PAID
+}
+
+enum SubscriptionActivationState {
+  /// Not paid.
+  NONE
+  /// Paid. Waiting to be allocated or activated.
+  PENDING
+  ACTIVE
+  /// Paid, but above the purchase limit. A person decides.
+  DUPLICATE_REVIEW
+  /// The payment was refunded in full before anything was sent.
+  CANCELLED
+}
+
+/// One accepted purchase. What the customer agreed to is copied into `snapshot` and never read from the live offer again.
+model SubscriptionOrder {
+  id          String @id @default(cuid())
+  /// The short reference people use, e.g. MB-7K2Q9XRT.
+  orderNumber String @unique @map("order_number")
+
+  userId         String                  @map("user_id")
+  user           User                    @relation(fields: [userId], references: [id], onDelete: Restrict)
+  offerId        String                  @map("offer_id")
+  offer          PromotionalOffer        @relation(fields: [offerId], references: [id], onDelete: Restrict)
+  offerVersionId String                  @map("offer_version_id")
+  offerVersion   PromotionalOfferVersion @relation(fields: [offerVersionId], references: [id], onDelete: Restrict)
+
+  snapshot    Json
+  amountPaise Int    @map("amount_paise")
+  currency    String @default("INR")
+
+  contactName     String   @map("contact_name")
+  contactEmail    String   @map("contact_email")
+  contactPhone    String   @map("contact_phone")
+  termsAcceptedAt DateTime @map("terms_accepted_at")
+  idempotencyKey  String   @map("idempotency_key")
+
+  paymentState      SubscriptionPaymentState @default(AWAITING) @map("payment_state")
+  /// Until when checkout may be opened without asking the provider again. Not evidence that no payment will arrive.
+  checkoutExpiresAt DateTime                 @map("checkout_expires_at")
+  /// Set when the customer accepted a newer version instead. A late payment on this order is still honoured.
+  supersededAt      DateTime?                @map("superseded_at")
+  paidAt            DateTime?                @map("paid_at")
+
+  activationState SubscriptionActivationState @default(NONE) @map("activation_state")
+  /// When this purchase took one of the customer's allowed purchases of the offer.
+  allocatedAt     DateTime?                   @map("allocated_at")
+
+  /// The customer or the provider says a payment is on its way, but it is not captured yet.
+  verifyingSince  DateTime? @map("verifying_since")
+  attemptFailedAt DateTime? @map("attempt_failed_at")
+  /// When the worker next looks at this order: to ask the provider about an unpaid one, or to finish a paid one.
+  /// Null when there is nothing left to do, or the tries have run out.
+  nextCheckAt     DateTime? @map("next_check_at")
+  checkAttempts   Int       @default(0) @map("check_attempts")
+  lastCheckedAt   DateTime? @map("last_checked_at")
+
+  /// Why a person needs to look at this order. Null when nobody does.
+  reviewReason String? @map("review_reason")
+  reviewDetail String? @map("review_detail")
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime? @updatedAt @map("updated_at")
+
+  payments     PaymentOrder[]
+  subscription UserSubscription?
+  giftOrder    GiftOrder?
+  emails       EmailOutbox[]
+
+  @@unique([userId, idempotencyKey])
+  @@index([userId, createdAt])
+  @@index([offerId, userId, paymentState])
+  @@index([offerVersionId])
+  @@map("subscription_orders")
+}
+
+/// One bought period. Active means: not cancelled, and now lies between startsAt and endsAt. A customer can have several at once.
+model UserSubscription {
+  id String @id @default(cuid())
+
+  userId  String            @map("user_id")
+  user    User              @relation(fields: [userId], references: [id], onDelete: Restrict)
+  planId  String            @map("plan_id")
+  plan    SubscriptionPlan  @relation(fields: [planId], references: [id], onDelete: Restrict)
+  /// The purchase it came from. Unique, so one purchase can never give two subscriptions.
+  orderId String            @unique @map("order_id")
+  order   SubscriptionOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  planName    String    @map("plan_name")
+  startsAt    DateTime  @map("starts_at")
+  endsAt      DateTime  @map("ends_at")
+  cancelledAt DateTime? @map("cancelled_at")
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime? @updatedAt @map("updated_at")
+
+  @@index([userId, endsAt])
+  @@index([planId])
+  @@map("user_subscriptions")
+}
+
+/// What the customer has told us.
+enum GiftFormStatus {
+  DRAFT
+  SUBMITTED
+  NEEDS_CLARIFICATION
+  VERIFIED
+}
+
+/// Where the parcel is.
+enum GiftFulfilmentStatus {
+  AWAITING_DETAILS
+  PREPARING
+  READY
+  SHIPPED
+  DELIVERED
+  EXCEPTION
+  RETURNED
+  CANCELLED
+}
+
+/// The one parcel that belongs to a purchase. Physical gifts only: nothing here is a credit or a balance.
+model GiftOrder {
+  id String @id @default(cuid())
+
+  orderId String            @unique @map("order_id")
+  order   SubscriptionOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  formStatus       GiftFormStatus       @default(DRAFT) @map("form_status")
+  fulfilmentStatus GiftFulfilmentStatus @default(AWAITING_DETAILS) @map("fulfilment_status")
+  /// Goes up on every change; an editor holding an older number is refused.
+  revision         Int                  @default(1)
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime? @updatedAt @map("updated_at")
+
+  items GiftOrderItem[]
+
+  @@index([fulfilmentStatus, createdAt])
+  @@map("gift_orders")
+}
+
+/// Copied from the purchase snapshot. Quantities never follow later changes to the offer.
+model GiftOrderItem {
+  id String @id @default(cuid())
+
+  giftOrderId String    @map("gift_order_id")
+  giftOrder   GiftOrder @relation(fields: [giftOrderId], references: [id], onDelete: Restrict)
+
+  code        String
+  title       String
+  description String               @default("")
+  quantity    Int
+  imageUrl    String?              @map("image_url")
+  requirement OfferGiftRequirement
+  sortOrder   Int                  @default(0) @map("sort_order")
+
+  @@unique([giftOrderId, code])
+  @@map("gift_order_items")
+}
+
+enum EmailOutboxState {
+  PENDING
+  SENT
+  FAILED
+  CANCELLED
+}
+
+/// Emails to send, written together with the change they report. dedupeKey makes "once" a database rule.
+model EmailOutbox {
+  id String @id @default(cuid())
+
+  dedupeKey String             @unique @map("dedupe_key")
+  type      String
+  recipient String
+  orderId   String?            @map("order_id")
+  order     SubscriptionOrder? @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  state         EmailOutboxState @default(PENDING)
+  attempts      Int              @default(0)
+  nextAttemptAt DateTime?        @map("next_attempt_at")
+  providerId    String?          @map("provider_id")
+  lastError     String?          @map("last_error")
+  sentAt        DateTime?        @map("sent_at")
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime? @updatedAt @map("updated_at")
+
+  @@index([orderId])
+  @@map("email_outbox")
+}

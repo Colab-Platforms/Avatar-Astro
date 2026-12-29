@@ -41,6 +41,22 @@ export interface PaymentProviderAdapter {
   verifyWebhookSignature(rawBody: Buffer | string, signature: string): boolean;
 }
 
+export interface ProviderOrder extends CreateOrderResult {
+  receipt: string | null;
+}
+
+/**
+ * Reads that tell "there is nothing" apart from "could not ask". They throw when the provider cannot be reached, where
+ * fetchOrderPayments returns an empty list. Anything that decides whether a customer has paid must use these.
+ */
+export interface PaymentLookup {
+  /** Null when the provider has no such order. */
+  readOrder(providerOrderId: string): Promise<ProviderOrder | null>;
+  /** The provider order created with this receipt, or null if there is none. */
+  findOrderByReceipt(receipt: string): Promise<CreateOrderResult | null>;
+  readOrderPayments(providerOrderId: string): Promise<FetchPaymentResult[]>;
+}
+
 /**
  * Timing-safe string comparison to protect against timing attacks on HMAC signatures.
  */
@@ -55,7 +71,7 @@ export function timingSafeEqualString(a: string, b: string): boolean {
 /**
  * Razorpay Live/Test Gateway Adapter
  */
-export class RazorpayPaymentProvider implements PaymentProviderAdapter {
+export class RazorpayPaymentProvider implements PaymentProviderAdapter, PaymentLookup {
   private keyId: string | null = null;
   private keySecret: string | null = null;
   private webhookSecret: string | null = null;
@@ -180,6 +196,36 @@ export class RazorpayPaymentProvider implements PaymentProviderAdapter {
     }
   }
 
+  private requireClient(): Razorpay {
+    if (!this.client) throw new ApiError("Razorpay is not configured", STATUS_CODES.SERVICE_UNAVAILABLE);
+    return this.client;
+  }
+
+  public async findOrderByReceipt(receipt: string): Promise<CreateOrderResult | null> {
+    const res = await this.requireClient().orders.all({ receipt, count: 10 });
+    // Compared again here, so a filter that is ignored or matches loosely can never hand back someone else's order.
+    const order = (res.items || []).find((o) => o.receipt === receipt);
+    return order ? { providerOrderId: order.id, amountPaise: Number(order.amount), currency: order.currency } : null;
+  }
+
+  public async readOrder(providerOrderId: string): Promise<ProviderOrder | null> {
+    try {
+      const o = await this.requireClient().orders.fetch(providerOrderId);
+      return { providerOrderId: o.id, receipt: o.receipt ?? null, amountPaise: Number(o.amount), currency: o.currency };
+    } catch (err) {
+      if ((err as { statusCode?: number })?.statusCode === 400) return null; // Razorpay's answer for an id it does not know
+      throw err;
+    }
+  }
+
+  public async readOrderPayments(providerOrderId: string): Promise<FetchPaymentResult[]> {
+    const res = await this.requireClient().orders.fetchPayments(providerOrderId);
+    if (!Array.isArray(res?.items)) throw new ApiError("Unexpected answer from Razorpay", STATUS_CODES.SERVICE_UNAVAILABLE);
+    return res.items.map((p) => ({
+      id: p.id, providerOrderId: p.order_id, amountPaise: Number(p.amount), currency: p.currency, status: p.status, captured: Boolean(p.captured), method: p.method, email: p.email, contact: p.contact,
+    }));
+  }
+
   public verifyCheckoutSignature(params: {
     orderId: string;
     paymentId: string;
@@ -202,7 +248,7 @@ export class RazorpayPaymentProvider implements PaymentProviderAdapter {
 /**
  * Mock provider for local development / testing without live gateway credentials.
  */
-export class MockPaymentProvider implements PaymentProviderAdapter {
+export class MockPaymentProvider implements PaymentProviderAdapter, PaymentLookup {
   isConfigured(): boolean {
     return true;
   }
@@ -232,6 +278,18 @@ export class MockPaymentProvider implements PaymentProviderAdapter {
   }
 
   async fetchOrderPayments(_providerOrderId: string): Promise<FetchPaymentResult[]> {
+    return [];
+  }
+
+  async findOrderByReceipt(_receipt: string): Promise<CreateOrderResult | null> {
+    return null;
+  }
+
+  async readOrder(_providerOrderId: string): Promise<ProviderOrder | null> {
+    return null;
+  }
+
+  async readOrderPayments(_providerOrderId: string): Promise<FetchPaymentResult[]> {
     return [];
   }
 

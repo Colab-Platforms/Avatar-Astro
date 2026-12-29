@@ -188,6 +188,11 @@ export async function creditOrderOnce(
     }
     const order = rows[0];
 
+    // An offer purchase is settled only by modules/subscriptions. Money for it must never become wallet balance.
+    if (order.purpose === "SUBSCRIPTION_OFFER") {
+      throw new ApiError("This payment is for a subscription offer, not a wallet recharge", STATUS_CODES.CONFLICT);
+    }
+
     // Helper to record the webhook event inside the same transaction using ON CONFLICT DO NOTHING
     // so that concurrent duplicates never abort the PostgreSQL transaction.
     const recordWebhookEventIfPresent = async () => {
@@ -440,7 +445,8 @@ export async function markOrderFailed(
 
   const run = async (tx: Prisma.TransactionClient) => {
     const res = await tx.paymentOrder.updateMany({
-      where: { id: params.orderId, status: "CREATED" },
+      // One failed attempt does not close an offer purchase: the same order can still be paid.
+      where: { id: params.orderId, status: "CREATED", purpose: { not: "SUBSCRIPTION_OFFER" } },
       data: { status: "FAILED" },
     });
 
@@ -481,6 +487,7 @@ export async function sweepAbandonedOrders(olderThanMinutes = 60) {
     where: {
       status: "CREATED",
       createdAt: { lt: threshold },
+      purpose: { not: "SUBSCRIPTION_OFFER" }, // checked and closed by modules/subscriptions
     },
     take: 50,
   });

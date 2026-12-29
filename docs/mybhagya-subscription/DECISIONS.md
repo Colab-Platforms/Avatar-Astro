@@ -1,0 +1,67 @@
+# Decisions
+
+The owner approved the design on 2026-12-28 with the conditions below. Where a condition changed an earlier default, only
+the final rule is shown.
+
+## Made by the owner
+
+| # | Decision |
+|---|---|
+| O1 | A purchase activates a **minimal shared plan**: a plan table (admin sets the duration) and a subscription record with start and end dates. The other developer can extend it. |
+| O2 | The offer price is the full amount the customer pays. One total, no PIN code before payment. |
+| O3 | **One parcel once confirmed.** All four gifts are physical and ship together. The customer confirms the final Kundali count and can change details until packing starts. |
+| O4 | Payments **extend `payment_orders`** with a new purpose. Small, tested edits to live payment code are accepted. |
+| O5 | No claim that a subscription unlocks premium tools until access rules exist and are verified. |
+| O6 | No customer-facing promise of delivery to every PIN code until courier serviceability is verified. Delivery wording comes only from the admin's own shipping text. |
+| O7 | Scheduling a future version never removes the version that is live now. |
+| O8 | Duplicate captured payments: keep both records, allocate one package, flag the other, tell the customer it is under review, a person resolves it. Never store an invented Razorpay order id. |
+| O9 | Only a **completed** full refund of the activating payment, before dispatch, ends the subscription and cancels the parcel. Everything else about refunds is reviewed by a person. |
+| O10 | The wallet recharge recovery defect is fixed separately, on its own branch, with a read-only report for past orders. No past balance is changed without explicit approval. |
+| O11 | The worker must let the Neon database go idle. |
+
+## Rules in force
+
+| # | Question | Rule |
+|---|---|---|
+| D1 | Buying again | Limit per customer per offer, default 1, set by the admin. Purchases are counted against the **offer id**, so a new price, gift list or version never resets the count |
+| D1b | Buying while a subscription is active | No stacking, no extension. The existing subscription is not touched. The new purchase gets its own record that starts when its payment is confirmed. Checkout shows those dates, and the existing end date, before payment. **Owner confirmed on 2026-12-29:** the purchase is allowed, not blocked |
+| D2 | When packing starts | When an admin presses **Start preparing**. After that the customer contacts support. An admin can reopen the details; this is audited |
+| D3 | Can the subscriber be one of the five? | Yes, relationship "Self" |
+| D4 | Unknown birth time | Allowed with an explicit tick, shown to the team as "Time unknown" |
+| D5 | Claim deadline | None. Reminders at 24 hours, 3 days and 7 days, then stop. Intervals live in one setting and change without a migration |
+| D6 | Unpaid order validity | 30 minutes. This limits opening or reopening checkout. It is **not** evidence that Razorpay can no longer take a payment |
+| D7 | Refunds | Issued by a person in the Razorpay Dashboard; we record and reconcile them. See O9 |
+| D8 | Gender | Not collected unless the Kundali team asks for it |
+| D9 | Delivery address | Country fixed to India, 6-digit PIN |
+| D10 | Receipt | The confirmation email is a payment receipt, not a tax invoice |
+| D11 | Who can do what | SUPERADMIN does everything, as today. No role changes |
+| D12 | Languages | English only for the new screens and emails |
+| D13 | Two orders both paid, over the limit | The first to be finalized activates, the second is flagged. Checked again during finalization, not only when the order is created |
+
+## Implementation calls (Claude's; correct any of them)
+
+| # | Call | Why |
+|---|---|---|
+| I1 | The purchase limit is part of the versioned offer content, like the price, but purchases are counted per offer id | It gets the same preview, publish, history and audit as the price |
+| I2 | The version with the latest start time governs. When it ends, the offer ends; an older version does not come back | An old price returning on its own would surprise people. The publish screen says this |
+| I3 | One scheduled version at a time. An immediate publish is allowed while one is scheduled; the schedule still applies later, and the publish screen says so | Allows an urgent price fix without losing the schedule |
+| I4 | Plan name and duration are copied into the version when it is published | Editing a plan must not silently change a live offer |
+| I5 | At most one gift per offer can need family birth details | Otherwise "how many family members?" has two answers |
+| I6 | Price range ₹1 to ₹1,00,000 | ₹1 is Razorpay's documented minimum; the ceiling guards against typing errors |
+| I7 | A small "New plan" form (name, days) sits inside the offer editor until the Subscription Plans screen exists | An offer needs a plan, and that screen belongs to the other developer |
+| I8 | A purchase refunded in full no longer counts towards the purchase limit | The customer ended up with nothing, so they may buy again |
+| I9 | A second payment on one order never blocks or delays the purchase itself. It is kept, flagged for the team, and the customer is told it is being checked | The first payment is good; only the extra one needs a decision |
+| I10 | A payment with the wrong amount, currency or order is flagged and never activates anything. Only a person can clear that flag | It is money we cannot place |
+| I11 | A subscription starts when its payment is recorded and lasts exactly the agreed number of days | Simple, and the same as checkout says |
+| I12 | A full refund cancels the subscription and parcel by itself only while nothing has been sent. A parcel marked shipped, delivered, returned or in exception is left to the team | A refund alone does not say what should happen to goods already on their way |
+
+## Launch blockers (owner)
+
+1. Offer and subscription terms.
+2. Privacy Policy and Terms pages. The footer links to both, and neither exists.
+3. Shipping and delivery serviceability.
+4. Refund and cancellation policy.
+5. How long to keep personal and family birth details. Nothing is deleted automatically until this is set.
+6. GST receipt or invoice requirements.
+
+No legal, tax or refund wording is invented in code. The terms and shipping fields are typed by the admin.
