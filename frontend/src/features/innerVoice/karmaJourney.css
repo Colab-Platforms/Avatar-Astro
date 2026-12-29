@@ -10,7 +10,7 @@
 /* ── 1. Hero: clean ivory, centred type in the upper-middle, one very faint champagne glow ── */
 .ivk-hero{position:relative;overflow:hidden;text-align:center;padding-bottom:clamp(8px,2vw,24px);background:radial-gradient(46% 62% at 50% 34%,rgba(233,196,106,.16) 0%,rgba(233,196,106,0) 70%);}
 .ivk-hero-in{position:relative;padding-top:clamp(28px,5vh,64px);padding-bottom:0;}
-.ivk-h1{font-family:'Cinzel',Georgia,serif;font-weight:600;color:var(--burg);line-height:1.06;letter-spacing:.005em;font-size:clamp(38px,1.7rem + 3.9vw,88px);max-width:13em;margin:14px auto 16px;text-wrap:balance;}
+.ivk-h1{font-family:'Cinzel',Georgia,serif;font-weight:600;color:var(--burg);line-height:1.06;letter-spacing:.005em;font-size:clamp(38px,1.7rem + 2.6vw,64px);max-width:13em;margin:14px auto 16px;text-wrap:balance;}
 .ivk-lead{font-family:'DM Sans',system-ui,sans-serif;color:#4A2C36;font-size:clamp(16.5px,1rem + .3vw,20px);line-height:1.7;max-width:36em;margin:0 auto 26px;}
 .ivk-cta{display:inline-flex;align-items:center;gap:10px;border-radius:999px;background:var(--burg);color:#FBF3EA;font-family:'DM Sans',system-ui,sans-serif;font-weight:600;font-size:15px;letter-spacing:.05em;padding:15px 32px;text-decoration:none;box-shadow:0 12px 26px -16px rgba(53,24,36,.8);transition:background .3s,transform .3s;}
 .ivk-cta:hover{background:var(--wine);transform:translateY(-2px);}

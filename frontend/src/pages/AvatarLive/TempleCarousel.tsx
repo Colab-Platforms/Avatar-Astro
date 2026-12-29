@@ -356,6 +356,7 @@ const TempleCarousel = ({ temples, autoPlay = true }: TempleCarouselProps) => {
                 aria-label={`Go to slide ${i + 1} of ${pageCount}`}
                 aria-current={active}
                 onClick={() => goToPage(i)}
+                className="relative before:absolute before:-inset-x-0.5 before:-inset-y-3 before:content-['']"
                 style={{
                   height: 8,
                   width: active ? 26 : 8,

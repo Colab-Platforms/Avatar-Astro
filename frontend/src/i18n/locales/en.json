@@ -5910,6 +5910,18 @@
       "question": "What are you going through?",
       "placeholder": "Describe your situation honestly and specifically...\n\nExample: \"I worked hard for 2 years on my startup. It failed. I feel God doesn't reward honest effort.\"",
       "quickLabel": "Or pick a quick situation",
+      "quickHeading": "What's on your mind today?",
+      "quickHint": "Choose a feeling or situation to find a verse that speaks to you.",
+      "quickLabels": {
+        "0": "When my efforts aren't bearing fruit",
+        "1": "When relationships feel difficult",
+        "2": "When I need to find patience",
+        "3": "When I'm searching for direction",
+        "4": "When I'm facing uncertainty",
+        "5": "When I struggle with comparison",
+        "6": "When I seek inner peace",
+        "7": "When I feel distant from the divine"
+      },
       "quick": {
         "0": "I keep failing despite working hard",
         "1": "My relationship is breaking apart",

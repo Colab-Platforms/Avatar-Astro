@@ -4,7 +4,9 @@ import { Minus, Plus } from "lucide-react";
 import { usePublicContent } from "@/lib/publicContent";
 import { homeFaqs } from "@/data/homeFaqs";
 
-const FaqSection = () => {
+/** pageTitle: render the heading as the page H1 (standalone /faq page); the homepage keeps an H2. */
+const FaqSection = ({ pageTitle = false }: { pageTitle?: boolean }) => {
+  const Heading = pageTitle ? "h1" : "h2";
   // FAQs published from the admin panel are listed after the built-in ones.
   const published = usePublicContent("FAQ").map((f) => ({ question: f.title, answer: f.body }));
   const allFaqs = [...homeFaqs, ...published];
@@ -14,9 +16,9 @@ const FaqSection = () => {
       <div className="grid gap-6 lg:grid-cols-[0.8fr_1.3fr] lg:gap-12">
         <div className="text-center lg:text-left">
           <p className="hl-eyebrow mb-3"><Tx k="home.faq.eyebrow" /></p>
-          <h2 id="home-faq-h" className="hl-serif t-h2 text-home-ink">
+          <Heading id="home-faq-h" className="hl-serif t-h2 text-home-ink">
             <Tx k="home.faq.lead" /> <span className="text-home-rose"><Tx k="home.faq.accent" /></span>
-          </h2>
+          </Heading>
           <p className="mx-auto mt-4 max-w-sm font-home-sans t-body italic text-home-muted lg:mx-0">
             <Tx k="home.faq.body" />
           </p>

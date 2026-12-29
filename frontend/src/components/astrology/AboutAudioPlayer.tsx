@@ -203,7 +203,7 @@ export default function AboutAudioPlayer({ toolSlug, variant = "default", classN
           </button>
 
           <div className="min-w-[10rem] flex-1">
-            <div className="relative flex h-6 items-center rounded-full focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#8E4F43]">
+            <div className="relative flex h-6 max-md:h-8 items-center rounded-full focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#8E4F43]">
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#D9A38F]/35">
                 <div className="h-full rounded-full bg-[#B96F58] transition-[width] duration-200 motion-reduce:transition-none" style={{ width: `${pct}%` }} />
               </div>

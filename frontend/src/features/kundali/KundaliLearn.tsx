@@ -242,7 +242,7 @@ export function KundaliNavagraha() {
                 aria-label={`Show grahas from ${GRAHAS[i].name}`}
                 aria-current={i === index ? "true" : undefined}
                 onClick={() => goTo(i)}
-                className={`h-1.5 rounded-full transition-all duration-300 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B96F58] ${i === index ? "w-6 bg-[#54202E]" : "w-1.5 bg-[#D9A38F] hover:bg-[#B96F58]"}`}
+                className={`relative h-1.5 rounded-full before:absolute before:-inset-x-1 before:-inset-y-[13px] before:content-[''] transition-all duration-300 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B96F58] ${i === index ? "w-6 bg-[#54202E]" : "w-1.5 bg-[#D9A38F] hover:bg-[#B96F58]"}`}
               />
             ))}
           </div>

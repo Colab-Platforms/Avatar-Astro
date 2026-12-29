@@ -53,8 +53,8 @@ const DarshanPage = () => {
             </div>
 
             <h1
-              className="font-display font-bold tracking-wide sm:tracking-[0.08em] uppercase leading-[1.08] mb-4 sm:mb-5 break-words"
-              style={{ fontSize: 'clamp(36px, 5.5vw, 68px)' }}
+              className="font-home-serif font-semibold tracking-wide sm:tracking-[0.06em] uppercase leading-[1.1] mb-4 sm:mb-5 break-words"
+              style={{ fontSize: 'clamp(32px, 2rem + 2.2vw, 56px)' }}
             >
               <span style={{ color: '#45232a' }}>Live </span>
               <span style={{ color: '#54202e' }}>Darshan</span>
