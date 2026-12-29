@@ -17,7 +17,7 @@ const ShopDetail = () => {
   if (!product || (isError && isNotFoundError(error))) {
     return (
       <DevotionLayout>
-        <div className="min-h-screen pt-24 flex items-center justify-center">
+        <div className="min-h-screen pt-[72px] flex items-center justify-center">
           <div className="text-center">
             <p className="font-display text-3xl tracking-wider text-muted-foreground mb-4">
               Product not found
@@ -37,7 +37,7 @@ const ShopDetail = () => {
   if (isError) {
     return (
       <DevotionLayout>
-        <div className="min-h-screen pt-24 flex items-center justify-center">
+        <div className="min-h-screen pt-[72px] flex items-center justify-center">
           <div className="text-center">
             <p className="font-display text-3xl tracking-wider text-muted-foreground mb-4">
               Could not load product
@@ -56,7 +56,7 @@ const ShopDetail = () => {
 
   return (
     <DevotionLayout>
-    <div className="pt-24 pb-16 relative z-10">
+    <div className="pt-[72px] pb-16 relative z-10">
       <div className="container mx-auto px-6 lg:px-16 py-10">
 
         <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-start">
@@ -97,7 +97,7 @@ const ShopDetail = () => {
               {product.category.name}
             </span>
 
-            <h1 className="font-display text-3xl md:text-4xl tracking-widest uppercase text-foreground leading-tight mb-4">
+            <h1 className="font-home-serif text-3xl md:text-4xl tracking-widest uppercase text-foreground leading-tight mb-4">
               {product.name}
             </h1>
 

@@ -20,8 +20,8 @@ const ZodiacDetail = () => {
 
   if (!zodiac) {
     return (
-      <main className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center px-4 pt-24 text-center">
-        <h1 className="mb-3 font-display text-3xl text-primary">{t("zodiac.detail.notFoundTitle")}</h1>
+      <main className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center px-4 pt-[72px] text-center">
+        <h1 className="mb-3 font-home-serif text-3xl text-primary">{t("zodiac.detail.notFoundTitle")}</h1>
         <p className="mb-6 text-muted-foreground">{t("zodiac.detail.notFoundBody", { sign })}</p>
         <Link to="/zodiac" className="btn-outline-cosmic rounded-lg px-6 py-3">
           {t("zodiac.detail.viewAll")}

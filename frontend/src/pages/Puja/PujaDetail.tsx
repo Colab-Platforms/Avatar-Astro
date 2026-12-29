@@ -189,7 +189,7 @@ const PujaDetail = () => {
 
               {/* Temple name */}
               <div>
-                <h1 className="font-display tracking-widest uppercase text-foreground leading-none mb-3"
+                <h1 className="font-home-serif tracking-widest uppercase text-foreground leading-none mb-3"
                     style={{ fontSize: 44 }}>
                   {temple.name}
                 </h1>

@@ -82,7 +82,7 @@ const Blog = () => {
     `rounded-full border px-4 py-1.5 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#54202e] ${active ? "border-[#54202e] bg-[#54202e] text-[#FCEAE1]" : "border-[#54202e]/30 bg-white/60 text-[#45232a] hover:bg-[#FCEAE1]"}`;
 
   return (
-    <div className="relative z-10 min-h-screen pb-12 pt-24">
+    <div className="relative z-10 min-h-screen pb-12 pt-[72px]">
       <div className="container mx-auto px-4">
         <div className="mb-10 text-center">
           <h1 className="t-h1 mb-4 text-primary">Celestial Blog</h1>

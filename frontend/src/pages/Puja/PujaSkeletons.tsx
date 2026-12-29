@@ -95,7 +95,7 @@ export const PujaListSkeleton = () => (
 export const PujaDetailSkeleton = () => (
   <DevotionLayout>
     <style>{SHIMMER_CSS}</style>
-    <div className="pt-24 pb-24 lg:pb-16 relative z-10">
+    <div className="pt-[72px] pb-24 lg:pb-16 relative z-10">
       <div className="container mx-auto px-6 lg:px-16">
         
         {/* Back Link Skeleton */}

@@ -100,7 +100,7 @@ const BlogArticle = () => {
   });
 
   return (
-    <div className="relative z-10 min-h-screen pb-16 pt-24">
+    <div className="relative z-10 min-h-screen pb-16 pt-[72px]">
       <style>{PROSE_CSS}</style>
       <div className="container mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         <Link to="/blog" className="mb-6 inline-flex items-center gap-2 text-sm text-primary hover:underline">

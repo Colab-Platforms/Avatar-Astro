@@ -161,7 +161,7 @@ const ChadhawaDetail = () => {
   if (isError && !isNotFoundError(error)) {
     return (
       <DevotionLayout>
-        <div className="min-h-screen pt-24 flex items-center justify-center">
+        <div className="min-h-screen pt-[72px] flex items-center justify-center">
           <div className="text-center">
             <p className="font-display text-3xl tracking-wider text-muted-foreground mb-4">Could not load temple</p>
             <Link to="/chadhawa" className="btn-outline-cosmic px-6 py-3 rounded-lg inline-flex items-center gap-2">
@@ -176,7 +176,7 @@ const ChadhawaDetail = () => {
   if (!temple) {
     return (
       <DevotionLayout>
-        <div className="min-h-screen pt-24 flex items-center justify-center">
+        <div className="min-h-screen pt-[72px] flex items-center justify-center">
           <div className="text-center">
             <p className="font-display text-3xl tracking-wider text-muted-foreground mb-4">Temple not found</p>
             <Link to="/chadhawa" className="btn-outline-cosmic px-6 py-3 rounded-lg inline-flex items-center gap-2">
@@ -246,7 +246,7 @@ const ChadhawaDetail = () => {
 
               {/* Temple name */}
               <div>
-                <h1 className="font-display text-4xl md:text-5xl tracking-widest uppercase text-foreground leading-tight mb-2">
+                <h1 className="font-home-serif text-4xl md:text-5xl tracking-widest uppercase text-foreground leading-tight mb-2">
                   {temple.name}
                 </h1>
                 <div className="flex items-center gap-2 text-muted-foreground text-sm mt-2">

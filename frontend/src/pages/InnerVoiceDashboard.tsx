@@ -47,7 +47,7 @@ const CSS = `
 .ivd-back:hover{color:#54202e;}
 .ivd-hdr{text-align:center;margin-bottom:44px;}
 .ivd-eyebrow{font-family:'DM Sans', system-ui, sans-serif;font-size:11px;letter-spacing:5px;color:#54202e;text-transform:uppercase;margin-bottom:14px;}
-.ivd-title{font-family:'DM Sans', system-ui, sans-serif;font-size:clamp(30px,5vw,48px);color:#54202e;text-shadow:0 0 40px rgba(84, 32, 46,.3);margin-bottom:10px;}
+.ivd-title{font-family:Cinzel, Georgia, serif;font-size:clamp(30px,5vw,48px);color:#54202e;text-shadow:0 0 40px rgba(84, 32, 46,.3);margin-bottom:10px;}
 .ivd-sub{color:rgba(69, 35, 42,0.83);font-style:italic;font-size:19px;line-height:1.7;}
 
 /* Setup form */

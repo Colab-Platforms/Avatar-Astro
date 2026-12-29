@@ -53,7 +53,7 @@ export const ShopListSkeleton = () => (
 export const ShopDetailSkeleton = () => (
   <DevotionLayout>
     <style>{SHIMMER_CSS}</style>
-    <div className="pt-24 pb-16 relative z-10">
+    <div className="pt-[72px] pb-16 relative z-10">
       <div className="container mx-auto px-6 lg:px-16 py-10">
         <div className="shop-shimmer-bg" style={{ width: 110, height: 14, borderRadius: 4, marginBottom: 40 }} />
 

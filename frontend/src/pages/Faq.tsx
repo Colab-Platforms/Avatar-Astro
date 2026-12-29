@@ -12,7 +12,7 @@ const Faq = () => {
 
   return (
     <div className="relative z-10 page-top min-h-[70vh] bg-home-ivory">
-      <FaqSection />
+      <FaqSection pageTitle />
     </div>
   );
 };

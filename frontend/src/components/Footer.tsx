@@ -57,7 +57,7 @@ const Footer = () => {
   const rule = 'rgba(217, 163, 143, 0.32)'; // rose-gold separator
   const dim = '#EBCBBE'; // descriptions (8.6:1 on burgundy)
   const ring = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D9A38F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#54202E]';
-  const linkCls = `w-fit rounded-sm text-[13.5px] font-medium leading-[1.35rem] transition-colors duration-200 text-[#F5DCD0] hover:text-[#D9A38F] hover:underline hover:decoration-1 hover:underline-offset-4 ${ring}`;
+  const linkCls = `w-fit rounded-sm max-md:inline-flex max-md:min-h-9 max-md:min-w-9 max-md:items-center text-[13.5px] font-medium leading-[1.35rem] transition-colors duration-200 text-[#F5DCD0] hover:text-[#D9A38F] hover:underline hover:decoration-1 hover:underline-offset-4 ${ring}`;
 
   const colHead = 'mb-2 text-sm font-semibold uppercase leading-5 tracking-[0.1em]';
 
@@ -147,7 +147,7 @@ const Footer = () => {
               {legalLinks.map((l, i) => (
                 <li key={l.path} className="flex items-center gap-4">
                   {i > 0 && <span aria-hidden="true" className="h-3 w-px" style={{ background: rule }} />}
-                  <Link to={l.path} className={`rounded-sm transition-colors duration-200 hover:text-[#D9A38F] hover:underline hover:underline-offset-4 ${ring}`}>{l.label}</Link>
+                  <Link to={l.path} className={`rounded-sm max-md:inline-flex max-md:min-h-9 max-md:items-center transition-colors duration-200 hover:text-[#D9A38F] hover:underline hover:underline-offset-4 ${ring}`}>{l.label}</Link>
                 </li>
               ))}
             </ul>
