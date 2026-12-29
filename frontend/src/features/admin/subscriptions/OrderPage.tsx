@@ -10,7 +10,7 @@ import { QueryView } from "../panel/QueryView";
 import { Badge, Card, ghostBtn, inputClass, PageHeader } from "../panel/ui";
 import { ActionButton } from "./ActionButton";
 import { fmtIst } from "./ist";
-import { ANSWER, EMAIL, EMAIL_STATE, HELD, orderApi, PAYMENT, REVIEW, STAGE, type Action, type GiftItem, type OrderDetail, type Parcel, type PaymentAnswer } from "./orders";
+import { ANSWER, EMAIL, emailProblem, EMAILS_OFF, HELD, orderApi, PAYMENT, REVIEW, STAGE, type Action, type GiftItem, type OrderDetail, type OrderEmail, type Parcel, type PaymentAnswer } from "./orders";
 import { AddressBlock, Birth, MemberList } from "./People";
 import { StepDialog, type Step } from "./StepDialog";
 import { WorkSheet } from "./WorkSheet";
@@ -30,12 +30,12 @@ const trackingFields = (g: Parcel) => [
 /** The button text, and what is asked before it happens. */
 function stepFor(a: Action, g: Parcel): Step {
   switch (a) {
-    case "clarify": return { title: "Ask the customer", action: "Send question", text: "The customer sees your question on their gift page. Their form opens again, and they have to confirm it again.", fields: [{ key: "message", label: "What should they check?", long: true }] };
-    case "reopen": return { title: "Open the details again?", action: "Open details again", text: "Preparation stops and the customer can change everything again. Gifts made from birth details count as not prepared, because they may have to be made again.", fields: [{ key: "message", label: "What should they check?", long: true, hint: "The customer sees this." }] };
+    case "clarify": return { title: "Ask the customer", action: "Send question", text: "The customer sees your question on their gift page. Their form opens again, and they have to confirm it again.", fields: [{ key: "message", label: "What should they check?", long: true, hint: "This text is also sent by email, so leave out birth details and addresses." }] };
+    case "reopen": return { title: "Open the details again?", action: "Open details again", text: "Preparation stops and the customer can change everything again. Gifts made from birth details count as not prepared, because they may have to be made again.", fields: [{ key: "message", label: "What should they check?", long: true, hint: "This text is also sent by email, so leave out birth details and addresses." }] };
     case "PREPARING": return { title: "Start preparing?", action: "Start preparing", text: "From now on the customer can no longer change their details. They see that you are preparing their gifts." };
     case "READY": return g.stage === "RETURNED" ? { title: "Send it again?", action: "Ready to send again", text: "The old tracking details are removed. You enter new ones when you send it." } : { title: "Ready to send?", action: "Ready to send", text: "Every gift is prepared and packed in one parcel." };
-    case "SHIPPED": return g.stage === "PROBLEM" ? { title: "On its way again?", action: "On its way again", text: "The courier is delivering the same parcel. The tracking details stay as they are." } : { title: "Mark as sent", action: "Mark as sent", text: "The customer sees these details on their gift page.", fields: trackingFields(g) };
-    case "shipment": return { title: "Correct tracking", action: "Correct tracking", text: "The customer sees the corrected details at once.", fields: trackingFields(g) };
+    case "SHIPPED": return g.stage === "PROBLEM" ? { title: "On its way again?", action: "On its way again", text: "The courier is delivering the same parcel. The tracking details stay as they are." } : { title: "Mark as sent", action: "Mark as sent", text: "The customer gets these details by email and sees them on their gift page.", fields: trackingFields(g) };
+    case "shipment": return { title: "Correct tracking", action: "Correct tracking", text: "The customer sees the corrected details at once. While the parcel is on its way, they also get an email.", fields: trackingFields(g) };
     case "DELIVERED": return { title: "Mark as delivered?", action: "Mark as delivered", text: "The customer sees that their gifts were delivered." };
     case "EXCEPTION": return { title: "Report a problem", action: "Report a problem", text: "The customer sees that there is a delay and that you will contact them. They do not see your note.", fields: [{ key: "note", label: "What happened?", long: true }] };
     default: return { title: "Parcel came back", action: "Parcel came back", text: "Use this when the parcel is with you again. The customer does not see your note.", fields: [{ key: "note", label: "What happened?", long: true }] };
@@ -163,6 +163,31 @@ function Notes({ order: o, send }: { order: OrderDetail; send: (body: string) =>
   );
 }
 
+const whenOf = (e: OrderEmail, off: boolean) =>
+  e.state === "SENT" ? `Sent on ${fmtIst(e.sentAt!)}` : e.state === "CANCELLED" ? "Not needed any more" : e.state === "FAILED" ? "Could not be sent"
+  : off || !e.nextAttemptAt ? "Waiting" : e.attempts ? `Trying again on ${fmtIst(e.nextAttemptAt)}` : new Date(e.nextAttemptAt) > new Date() ? `Planned for ${fmtIst(e.nextAttemptAt)}` : "Being sent";
+
+function Emails({ order: o, busy, retry }: { order: OrderDetail; busy: boolean; retry: (id: string) => void }) {
+  const off = o.emailStatus !== "ON";
+  return (
+    <Card title="Emails" description="What the customer was told.">
+      {o.emailStatus !== "ON" && <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">{EMAILS_OFF[o.emailStatus]}</p>}
+      {o.emails.length === 0 ? <p className={muted}>None.</p> : (
+        <ul className="divide-y divide-[#EEE9E2] text-sm">
+          {o.emails.map((e) => (
+            <li key={e.id} className={`py-2.5 first:pt-0 last:pb-0 ${e.state === "CANCELLED" ? "text-[#6B6259]" : ""}`}>
+              <p>{EMAIL[e.type] ?? e.type}</p>
+              <p className={`text-xs ${e.state === "FAILED" ? "font-medium text-red-800" : "text-[#6B6259]"}`}>{whenOf(e, off)}</p>
+              {e.recipient !== o.customer.email && <p className="break-all text-xs text-[#6B6259]">To {e.recipient}</p>}
+              {e.state === "FAILED" && <><p className="mt-1 text-xs">{emailProblem(e.lastError)}</p><button type="button" aria-label={`Send again: ${EMAIL[e.type] ?? e.type}`} aria-disabled={busy} className={`${ghostBtn} mt-2 aria-disabled:opacity-50`} onClick={() => { if (!busy) retry(e.id); }}>Send again</button></>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  );
+}
+
 function Order({ order: o, reload, store }: { order: OrderDetail; reload: () => Promise<unknown>; store: (next: OrderDetail) => void }) {
   const running = useRef(0);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
@@ -210,6 +235,7 @@ function Order({ order: o, reload, store }: { order: OrderDetail; reload: () => 
     if (next.gift?.stage !== o.gift?.stage) { toast.success(`Parcel: ${STAGE[next.gift!.stage].label.toLowerCase()}`); window.setTimeout(() => heading.current?.focus()); }
   };
   const check = () => void once(async () => { const r = await panelSend<{ answer: PaymentAnswer; order: OrderDetail }>("POST", `${orderApi(o.id)}/check-payment`, {}); setAnswer(r.answer); store(r.order); }).catch(() => {});
+  const retryEmail = (id: string) => void once(async () => { store(await panelSend<OrderDetail>("POST", `${orderApi(o.id)}/emails/${encodeURIComponent(id)}/retry`, {})); toast.success("The email will be sent again"); }).catch(() => {});
   const plain = async (path: string, body: object) => store(await panelSend<OrderDetail>("POST", `${orderApi(o.id)}${path}`, body));
 
   return (
@@ -240,9 +266,7 @@ function Order({ order: o, reload, store }: { order: OrderDetail; reload: () => 
             <Facts rows={[["Name", <Link to={`/admin/customers/${encodeURIComponent(o.customer.userId)}`} className="text-[#803003] underline-offset-2 hover:underline">{o.customer.name}</Link>], ["Email", <span className="break-all">{o.customer.email}</span>], ["Phone", o.customer.phone], ...(o.customer.accountEmail !== o.customer.email ? [["Account", <span className="break-all">{o.customer.accountEmail}</span>] as [string, ReactNode]] : [])]} />
           </Card>
           <Notes order={o} send={(body) => plain("/notes", { body })} />
-          <Card title="Emails">
-            {o.emails.length === 0 ? <p className={muted}>None.</p> : <ul className="divide-y divide-[#EEE9E2] text-sm">{o.emails.map((e) => <li key={e.id} className="py-2.5 first:pt-0 last:pb-0"><p>{EMAIL[e.type] ?? e.type}</p><p className="break-words text-xs text-[#6B6259]">{EMAIL_STATE[e.state]}{e.sentAt && ` on ${fmtIst(e.sentAt)}`}, to {e.recipient}</p>{e.state === "FAILED" && e.lastError && <p className="break-words text-xs text-red-800">{e.lastError}</p>}</li>)}</ul>}
-          </Card>
+          <Emails order={o} busy={busy} retry={retryEmail} />
           <Card title="History" description="Who opened or changed this order.">
             {o.audit.length === 0 ? <p className={muted}>Nothing yet.</p> : <ul className="max-h-96 divide-y divide-[#EEE9E2] overflow-y-auto" tabIndex={0} aria-label="History">{o.audit.map((a) => <li key={a.id} className="py-2 text-sm"><p className="break-words first-letter:uppercase">{a.summary.replace(`${o.orderNumber}: `, "")}</p><p className="break-all text-xs text-[#6B6259]">{a.actorEmail ?? "Unknown"}, {fmtIst(a.createdAt)}</p></li>)}</ul>}
           </Card>

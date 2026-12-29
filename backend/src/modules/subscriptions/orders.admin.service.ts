@@ -6,6 +6,7 @@ import { ApiError } from "@/utils/ApiError.js";
 import STATUS_CODES from "@/utils/statusCodes.js";
 import { toCsv } from "@/modules/admin/adminPanel.validation.js";
 import { writeAudit } from "@/modules/admin/audit.js";
+import { emailStatus } from "./email.sender.js";
 import { actionsOf, neededOf, stageFilter, stageOf, STAGES, type Stage } from "./fulfilment.rules.js";
 import type { Address, BirthDetails, Member, Shipping } from "./gift.validation.js";
 import { customerState, type OrderSnapshot } from "./order.service.js";
@@ -40,15 +41,16 @@ export async function listAdminOrders(query: Record<string, unknown>, { page, pa
   const q = typeof query.q === "string" ? query.q.trim().slice(0, 100) : "";
   const where: Prisma.SubscriptionOrderWhereInput = {
     ...(stage ? { giftOrder: stageFilter(stage) } : {}), ...(payment ? { paymentState: payment === "PAID" ? "PAID" : "AWAITING" } : {}),
-    ...(query.attention === "1" ? { reviewReason: { not: null } } : {}), ...(q ? { AND: searchFor(q) } : {}),
+    ...(query.attention === "1" ? { reviewReason: { not: null } } : {}), ...(query.emails === "failed" ? { emails: { some: { state: "FAILED" } } } : {}), ...(q ? { AND: searchFor(q) } : {}),
   };
   const dir = sort === "newest" ? "desc" : "asc";
-  const [total, rows, groups, attention, unmatchedEvents] = await Promise.all([
+  const [total, rows, groups, attention, unmatchedEvents, failedEmails] = await Promise.all([
     prisma.subscriptionOrder.count({ where }),
     prisma.subscriptionOrder.findMany({ where, orderBy: [{ createdAt: dir }, { id: dir }], skip: (page - 1) * pageSize, take: pageSize, include: listInclude }),
     prisma.giftOrder.groupBy({ by: ["formStatus", "fulfilmentStatus"], _count: { _all: true } }),
     prisma.subscriptionOrder.count({ where: { reviewReason: { not: null } } }),
     prisma.paymentWebhookEvent.count({ where: { state: "UNMATCHED" } }),
+    prisma.subscriptionOrder.count({ where: { emails: { some: { state: "FAILED" } } } }),
   ]);
   const stages = Object.fromEntries(STAGES.map((s) => [s, 0])) as Record<Stage, number>;
   for (const g of groups) stages[stageOf(g)] += g._count._all;
@@ -64,7 +66,7 @@ export async function listAdminOrders(query: Record<string, unknown>, { page, pa
         courier: o.giftOrder.courier, trackingNumber: o.giftOrder.trackingNumber, updatedAt: o.giftOrder.updatedAt ?? o.giftOrder.createdAt,
       },
     })),
-    page, pageSize, total, totalPages: Math.max(1, Math.ceil(total / pageSize)), stages, attention, unmatchedEvents,
+    page, pageSize, total, totalPages: Math.max(1, Math.ceil(total / pageSize)), stages, attention, unmatchedEvents, failedEmails, emailStatus: emailStatus(),
   };
 }
 
@@ -101,7 +103,7 @@ export async function getAdminOrder(id: string) {
       requestedKundalis: g.requestedKundalis, submittedAt: g.submittedAt, familyConsentAt: g.familyConsentAt, clarification: g.clarification,
       shipment: g.shippedAt ? { courier: g.courier, trackingNumber: g.trackingNumber, trackingUrl: g.trackingUrl, shippedAt: g.shippedAt, deliveredAt: g.deliveredAt } : null,
     },
-    emails: o.emails.map((e) => ({ id: e.id, type: e.type, recipient: e.recipient, state: e.state, attempts: e.attempts, lastError: e.lastError, sentAt: e.sentAt, createdAt: e.createdAt })),
+    emails: o.emails.map((e) => ({ id: e.id, type: e.type, recipient: e.recipient, state: e.state, attempts: e.attempts, lastError: e.lastError, sentAt: e.sentAt, nextAttemptAt: e.nextAttemptAt, createdAt: e.createdAt })), emailStatus: emailStatus(),
     notes: o.notes.map((n) => ({ id: n.id, authorEmail: n.authorEmail, body: n.body, createdAt: n.createdAt })),
     audit,
   };

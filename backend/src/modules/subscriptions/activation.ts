@@ -1,5 +1,6 @@
-// What a paid purchase turns into: one subscription, one parcel and one confirmation email. All of it, or none of it.
+// What a paid purchase turns into: one subscription, one parcel, one confirmation email and the first reminder. All of it, or none of it.
 import type { GiftFulfilmentStatus, SubscriptionOrder } from "@prisma/client";
+import { dropEmails, queueEmail, queueReminder } from "./email.queue.js";
 import type { Tx } from "./locks.js";
 import type { OrderSnapshot } from "./order.service.js";
 
@@ -23,7 +24,8 @@ export async function activate(tx: Tx, order: SubscriptionOrder): Promise<void> 
       data: { orderId: order.id, items: { create: gifts.map((g, i) => ({ code: g.code, title: g.title, description: g.description, quantity: g.quantity, imageUrl: g.imageUrl, requirement: g.requirement, sortOrder: i })) } },
     });
   }
-  await tx.emailOutbox.create({ data: { dedupeKey: `subscription-active:${order.id}`, type: "SUBSCRIPTION_ACTIVE", recipient: order.contactEmail, orderId: order.id, nextAttemptAt: new Date() } });
+  await queueEmail(tx, order, "SUBSCRIPTION_ACTIVE", order.id);
+  if (gifts.length) await queueReminder(tx, order, 1);
 }
 
 /** After a full refund. Returns false, having changed nothing, if the parcel has already left. Call with the order lock held. */
@@ -32,6 +34,6 @@ export async function cancelActivation(tx: Tx, orderId: string): Promise<boolean
   if (parcel && !NOT_SENT.includes(parcel.fulfilmentStatus)) return false;
   await tx.userSubscription.updateMany({ where: { orderId, cancelledAt: null }, data: { cancelledAt: new Date() } });
   await tx.giftOrder.updateMany({ where: { orderId }, data: { fulfilmentStatus: "CANCELLED", revision: { increment: 1 } } });
-  await tx.emailOutbox.updateMany({ where: { orderId, type: "SUBSCRIPTION_ACTIVE", state: "PENDING" }, data: { state: "CANCELLED", nextAttemptAt: null } });
+  await dropEmails(tx, orderId);
   return true;
 }

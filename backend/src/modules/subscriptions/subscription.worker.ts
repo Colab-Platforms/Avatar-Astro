@@ -1,5 +1,6 @@
-// Background work for offer purchases. All state is in the database, so a restart loses nothing. Started from server.ts only.
+// Background work for offer purchases: saved webhooks, unresolved payments and emails. All state is in the database, so a restart loses nothing. Started from server.ts only.
 import prisma from "@root/prisma.js";
+import { nextEmailAt, sendDueEmails } from "./email.worker.js";
 import { workOnOrder } from "./payment.check.js";
 import { createScheduler, onJobDue, type PassResult } from "./scheduler.js";
 import { isBusy, processEvent } from "./subscription.webhook.js";
@@ -17,11 +18,14 @@ export async function runPass(): Promise<PassResult> {
   const orders = await prisma.subscriptionOrder.findMany({ where: { nextCheckAt: { lte: now } }, orderBy: { nextCheckAt: "asc" }, take: BATCH, select: { id: true } });
   for (const { id } of orders) if (await attempt(() => workOnOrder(id), id)) worked++;
 
-  const [event, order] = await Promise.all([
+  worked += await sendDueEmails(); // last, so that slow email never holds up a payment
+
+  const [event, order, email] = await Promise.all([
     prisma.paymentWebhookEvent.findFirst({ where: { nextAttemptAt: { not: null } }, orderBy: { nextAttemptAt: "asc" }, select: { nextAttemptAt: true } }),
     prisma.subscriptionOrder.findFirst({ where: { nextCheckAt: { not: null } }, orderBy: { nextCheckAt: "asc" }, select: { nextCheckAt: true } }),
+    nextEmailAt(),
   ]);
-  const due = [event?.nextAttemptAt, order?.nextCheckAt].filter((d): d is Date => !!d).sort((a, b) => a.getTime() - b.getTime());
+  const due = [event?.nextAttemptAt, order?.nextCheckAt, email].filter((d): d is Date => !!d).sort((a, b) => a.getTime() - b.getTime());
   return { worked, nextDueAt: due[0] ?? null };
 }
 

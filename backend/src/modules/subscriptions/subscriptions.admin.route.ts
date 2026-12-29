@@ -6,6 +6,7 @@ import { parseDraft, parsePlan } from "./offer.validation.js";
 import { createPlan, listPlans } from "./plan.service.js";
 import * as offers from "./offer.service.js";
 import * as parcels from "./fulfilment.service.js";
+import { retryEmail } from "./email.worker.js";
 import { exportParcels, listAdminOrders, openAdminOrder } from "./orders.admin.service.js";
 import { wrapFor } from "./wrap.js";
 
@@ -44,6 +45,8 @@ export function createSubscriptionsAdminRouter(): Router {
   router.get("/orders/:id", wrap(async (req, res) => sendResponse(res, true, await openAdminOrder(req, req.params.id))));
   router.post("/orders/:id/check-payment", wrap(async (req, res) => sendResponse(res, true, await parcels.checkPayment(req, req.params.id))));
   router.patch("/orders/:id/items/:itemId", wrap(async (req, res) => sendResponse(res, true, await parcels.countPrepared(req, req.params.id, req.params.itemId), "Count saved")));
+
+  router.post("/orders/:id/emails/:emailId/retry", wrap(async (req, res) => sendResponse(res, true, await retryEmail(req, req.params.id, req.params.emailId), "Email will be sent again")));
 
   const step = (method: "post" | "patch", path: string, run: (req: Request, id: string) => Promise<unknown>, message: string) =>
     router[method](`/orders/:id/${path}`, wrap(async (req, res) => sendResponse(res, true, await run(req, req.params.id), message)));

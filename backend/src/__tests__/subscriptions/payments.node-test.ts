@@ -516,7 +516,7 @@ test("two passes at the same time never take the same job", { skip }, async () =
 
 // ── Phase 4: activation ───────────────────────────────────────────────────────────────────────────
 
-test("activation: a subscription for the agreed days, one parcel with the agreed gifts, one email waiting", { skip }, async () => {
+test("activation: a subscription for the agreed days, one parcel with the agreed gifts, a confirmation and a reminder waiting", { skip }, async () => {
   const o = await ordered();
   await captured(rzp.pay(o.rzpOrder));
   const x = await package_(o.id);
@@ -526,16 +526,16 @@ test("activation: a subscription for the agreed days, one parcel with the agreed
   assert.equal(x.subscription.endsAt.getTime() - x.subscription.startsAt.getTime(), 365 * DAY);
   assert.deepEqual([x.giftOrder.formStatus, x.giftOrder.fulfilmentStatus], ["DRAFT", "AWAITING_DETAILS"]);
   assert.deepEqual(x.giftOrder.items.map((g: any) => [g.code, g.quantity, g.requirement]), GIFTS.map((g) => [g.code, g.quantity, g.requirement]));
-  assert.deepEqual(x.emails.map((e: any) => [e.type, e.recipient, e.state]), [["SUBSCRIPTION_ACTIVE", contact.email, "PENDING"]]);
+  assert.deepEqual(x.emails.map((e: any) => [e.type, e.recipient, e.state]).sort(), [["GIFT_REMINDER", contact.email, "PENDING"], ["SUBSCRIPTION_ACTIVE", contact.email, "PENDING"]]);
 });
 
-test("G1: however often and however parallel we hear about it, there is one subscription, one parcel and one email", { skip }, async () => {
+test("G1: however often and however parallel we hear about it, there is one subscription, one parcel, one confirmation and one reminder", { skip }, async () => {
   const { allocateOrder } = await import("../../modules/subscriptions/payment.finalize.js");
   const o = await ordered();
   const p = rzp.pay(o.rzpOrder);
   await Promise.all([verify(o.id, p), captured(p), orderPaid(p), check(o.id), verify(o.id, p)]);
   await Promise.all([1, 2, 3, 4, 5].map(() => allocateOrder(o.id)));
-  assert.deepEqual((await package_(o.id)).counts, [1, 1, 4, 1]);
+  assert.deepEqual((await package_(o.id)).counts, [1, 1, 4, 2]);
   await paidOnce(o.id, p.id);
 });
 
@@ -549,7 +549,7 @@ for (const table of ["user_subscriptions", "gift_order_items", "email_outbox"]) 
     assert.deepEqual((await package_(o.id)).counts, [0, 0, 0, 0]);
     await makeDue();
     await worker.runPass();
-    assert.deepEqual((await package_(o.id)).counts, [1, 1, 4, 1]);
+    assert.deepEqual((await package_(o.id)).counts, [1, 1, 4, 2]);
     assert.equal((await read(o.id)).state, "ACTIVE");
   });
 }
@@ -596,7 +596,7 @@ test("a purchase above the limit gets no subscription, no parcel and no 'active'
   const late = await row(b.data.order.id);
   await finalizeVerifiedSubscriptionPayment({ paymentRowId: late.payments[0].id, payment: rzp.pay(b.data.checkout.providerOrderId) });
   const x = await package_(late.id);
-  assert.deepEqual([x.activationState, x.counts], ["DUPLICATE_REVIEW", [0, 0, 0, 0]]);
+  assert.deepEqual([x.activationState, x.counts], ["DUPLICATE_REVIEW", [0, 0, 0, 1]]);
 });
 
 for (const [status, sent] of [["AWAITING_DETAILS", false], ["PREPARING", false], ["READY", false], ["SHIPPED", true], ["DELIVERED", true], ["EXCEPTION", true], ["RETURNED", true]] as const) {

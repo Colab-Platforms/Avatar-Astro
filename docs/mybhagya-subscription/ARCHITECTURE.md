@@ -237,6 +237,13 @@ or a return; a returned one can be sent again. Every change needs the revision t
 - Birth fields reuse `BirthDateTimePlaceFields` and the central profile validation. Corrections stay on the gift order
   and never overwrite the profile.
 
+## Email
+
+`email.queue.ts` writes a row to `EmailOutbox` in the transaction that changes the order. `email.worker.ts` runs at the end of each
+worker pass: claim, read the order, drop what is no longer true, render (`email.templates.ts`), send (`email.sender.ts`), record.
+Tries are spread over less than 21 hours with one idempotency key. An outage pauses all emails for five minutes. After the last try
+the row is `FAILED` and shows in the admin order list. Reminders are queued one at a time, and stop when the customer confirms.
+
 ## Screens (text sketches)
 
 Existing look throughout: `home-*` tokens and serif headings for customers, `panel/ui.tsx` for admin.

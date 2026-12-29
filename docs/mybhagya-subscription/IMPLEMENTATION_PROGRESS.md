@@ -6,9 +6,9 @@ Newest status on top. Read this first when resuming, then `DECISIONS.md` and `IM
 
 **Phases 1 and 2 are done. Phase 3 (confirming payment) is built and verified against a fake Razorpay; it stays open until the
 RZP rows run against Razorpay's real test mode, which needs keys.** **Phases 4 (activation), 5 (gift
-details) and 6 (admin orders and fulfilment) are done.** Next: Phase 7 (email).
+details), 6 (admin orders and fulfilment) and 7 (email) are done.** Next: bring in the ad design from `main`, then Phase 8 (handover).
 
-Phases 1 to 5 are committed on `dev-nikhil` (`220c8f5`). Phase 6 is uncommitted. Nothing has been pushed by this work, deployed or applied to a hosted database.
+Phases 1 to 6 are committed on `dev-nikhil` (`82d9032`). Phase 7 is uncommitted. Nothing has been pushed by this work, deployed or applied to a hosted database.
 
 | Phase | State |
 |---|---|
@@ -19,11 +19,11 @@ Phases 1 to 5 are committed on `dev-nikhil` (`220c8f5`). Phase 6 is uncommitted.
 | 4 Activation | Done |
 | 5 Gift details | Done |
 | 6 Admin orders | Done |
-| 7 Email | Not started |
+| 7 Email | Done, tested with a pretend mailbox. No real email has been sent |
 | 8 Handover (`HANDOFF.md`) | Not started |
 
-**Do not switch an offer on before Phase 7.** Everything up to delivery works, but emails are queued and
-not sent: customers get no confirmation and no reminder, and are not told by email when the team asks a question.
+**Before an offer goes on sale**, set `SUBSCRIPTION_EMAILS_ENABLED=true` on the live server (with Resend and an https
+`FRONTEND_URL`), and send one test purchase to a team address. Until then emails wait and the admin screens say so.
 
 ## Needed from others
 
@@ -38,6 +38,23 @@ not sent: customers get no confirmation and no reminder, and are not told by ema
 
 Branch `fix/wallet-recharge-recovery`, local commit `f645874`, not pushed. Set `PAYMENT_RECOVERY_FROM` to the go-live time when
 deploying it. The read-only report of past expired orders has **not** been run.
+
+## Phase 7 verification (2026-12-29)
+
+| Check | Result |
+|---|---|
+| All six subscription suites on real Postgres | 161 pass, none skipped (26 are new) |
+| Wallet, chat, payment and security suites | 210 of 211 in the full run. The other one measures real seconds and passes alone |
+| `adminPanel` suite | 40 pass, the same 5 fail as before our work |
+| Backend unit suites | 637 pass; subscription unit tests 38 pass |
+| Frontend unit tests | Only the 9 baseline `i18n` tests fail. `backJourneys` and `navigation` are near their 5 second limit and fail when the computer is busy; alone they pass |
+| Type checks, lint, builds | Same as the baseline |
+| Browser at 360, 768 and 1440 px | Admin orders 84 checks, gift details 78, checkout 114, no page errors |
+| Every email drawn at 360 and 720 px, with normal and extreme texts | 48, none too wide |
+| Safeguards removed on purpose | All 14 caught, 3 of them only after the tests were made stricter |
+| Migration `20261230110000_email_sending` | One new column. Applied to the two local databases; no difference from the Prisma schema |
+
+Not run: a real email through Resend, how the emails look in Gmail or Outlook, Razorpay test mode, `prisma migrate deploy`.
 
 ## Phase 6 verification (2026-12-29)
 
@@ -160,6 +177,7 @@ Faster frontend run: three parallel shards, `npx vitest run --shard=N/3 --maxWor
 
 ## Log
 
+- **2026-12-29** Phase 7 built: twelve emails, reminders, retries, email list and "Send again" for the team. Off until switched on.
 - **2026-12-29** Phase 6 built: Subscription Orders, Gift Fulfilment, order page, print sheet, address export, flags closed with a note.
 - **2026-12-29** Phase 5 built: gift details form, family members, confirming, changing until preparation starts.
 - **2026-12-29** Owner confirmed that buying while a subscription is active is allowed. Phase 4 built: activation, parcels,

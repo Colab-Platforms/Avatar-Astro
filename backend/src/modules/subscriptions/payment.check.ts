@@ -1,5 +1,6 @@
 // Asking Razorpay what happened to an order's payments, and the timetable for asking again.
 import prisma from "@root/prisma.js";
+import { queueEmail } from "./email.queue.js";
 import { inTime, paymentGateway } from "./gateway.js";
 import { allocateOrder, finalizeVerifiedSubscriptionPayment } from "./payment.finalize.js";
 import { mainPayment } from "./refunds.js";
@@ -57,6 +58,7 @@ export async function workOnOrder(orderId: string): Promise<boolean> {
     } catch (err) {
       console.error("[subscriptions] activation failed again:", orderId, err instanceof Error ? err.message : "");
       await prisma.subscriptionOrder.update({ where: { id: orderId }, data: { nextCheckAt, ...(nextCheckAt ? {} : { reviewReason: "ACTIVATION_FAILED" }) } });
+      await queueEmail(prisma, order, "ACTIVATION_DELAYED", orderId, 10 * MINUTE); // dropped if it succeeds meanwhile
     }
     return true;
   }

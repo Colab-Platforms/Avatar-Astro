@@ -6,6 +6,7 @@ import { Prisma, type GiftFamilyMember } from "@prisma/client";
 import prisma from "@root/prisma.js";
 import { ApiError } from "@/utils/ApiError.js";
 import STATUS_CODES from "@/utils/statusCodes.js";
+import { detailsReceived, waitForDetails } from "./email.queue.js";
 import { giftStatus, publicItem } from "./gift.service.js";
 import { missingBilling, missingBirth, missingShipping, type Address, type BirthDetails, type Confirmation, type Member, type SectionSave, type Shipping } from "./gift.validation.js";
 import { lockOrder, type Tx } from "./locks.js";
@@ -14,7 +15,7 @@ import type { OrderSnapshot } from "./order.service.js";
 
 const include = {
   items: { orderBy: { sortOrder: "asc" } }, members: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] },
-  order: { select: { id: true, orderNumber: true, snapshot: true, contactName: true, contactPhone: true } },
+  order: { select: { id: true, orderNumber: true, snapshot: true, contactName: true, contactPhone: true, contactEmail: true } },
 } as const satisfies Prisma.GiftOrderInclude;
 type Gift = Prisma.GiftOrderGetPayload<{ include: typeof include }>;
 
@@ -119,7 +120,7 @@ export const removeMember = (userId: string, orderId: string, memberId: string) 
 
 /** The customer has seen everything and confirms it. The revision and the count prove they saw what is stored now. */
 export const submitDetails = (userId: string, orderId: string, c: Confirmation) =>
-  change(userId, orderId, async (_tx, g) => {
+  change(userId, orderId, async (tx, g) => {
     if (isConfirmed(g) && c.revision === g.revision - 1) return null; // the same confirmation again, after a lost answer
     mustBeOpen(g);
     mustBeCurrent(g, c.revision);
@@ -134,9 +135,14 @@ export const submitDetails = (userId: string, orderId: string, c: Confirmation) 
     }
     if (Object.keys(errors).length) throw invalidFields(errors);
     const now = new Date();
+    await detailsReceived(tx, g.order, g.revision + 1);
     return { formStatus: "SUBMITTED", submittedAt: now, clarification: null, requestedKundalis: family ? count : null, familyConsentAt: count > 0 ? now : null };
   });
 
 /** Back to draft, so the customer can change something. They have to confirm again. */
 export const reopenDetails = (userId: string, orderId: string) =>
-  change(userId, orderId, async (_tx, g) => (isConfirmed(g) ? { formStatus: "DRAFT", submittedAt: null, requestedKundalis: null, familyConsentAt: null } : null));
+  change(userId, orderId, async (tx, g) => {
+    if (!isConfirmed(g)) return null;
+    await waitForDetails(tx, g.order, g.revision + 1);
+    return { formStatus: "DRAFT", submittedAt: null, requestedKundalis: null, familyConsentAt: null };
+  });

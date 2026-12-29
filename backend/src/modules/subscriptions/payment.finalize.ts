@@ -6,6 +6,7 @@ import type { Prisma } from "@prisma/client";
 import prisma from "@root/prisma.js";
 import type { FetchPaymentResult } from "@/modules/payment/payment.provider.js";
 import { activate, cancelActivation } from "./activation.js";
+import { queueEmail } from "./email.queue.js";
 import { lockOrder, lockPurchases, type Tx } from "./locks.js";
 import type { OrderSnapshot } from "./order.service.js";
 import { isFullyRefunded, isStepBack, mainPayment } from "./refunds.js";
@@ -97,6 +98,7 @@ export async function allocateOrder(orderId: string): Promise<void> {
     const taken = await tx.subscriptionOrder.count({ where: { id: { not: orderId }, userId: order.userId, offerId: order.offerId, allocatedAt: { not: null }, activationState: { in: ["PENDING", "ACTIVE"] } } });
     const within = taken < (order.snapshot as unknown as OrderSnapshot).purchaseLimit;
     if (within) await activate(tx, order);
+    else await queueEmail(tx, order, "PAYMENT_UNDER_REVIEW", orderId);
     await tx.subscriptionOrder.update({ where: { id: orderId }, data: { nextCheckAt: null, checkAttempts: 0, ...(within ? { activationState: "ACTIVE", allocatedAt: new Date() } : { activationState: "DUPLICATE_REVIEW" }) } });
     await refreshReview(tx, orderId);
   });
@@ -115,14 +117,17 @@ export async function recordRefund(tx: Tx, fact: RefundFact): Promise<string | n
   await lockOrder(tx, orderId);
   const key = fact.kind === "REFUND" ? { providerRefundId: fact.id } : { providerDisputeId: fact.id };
   const known = await tx.paymentRefund.findUnique({ where: key as Prisma.PaymentRefundWhereUniqueInput });
-  if (!known) await tx.paymentRefund.create({ data: { ...key, paymentOrderId: found.id, kind: fact.kind, amountPaise: fact.amountPaise, providerStatus: fact.status } });
-  else if (!isStepBack(known.providerStatus, fact.status)) await tx.paymentRefund.update({ where: { id: known.id }, data: { providerStatus: fact.status } });
+  let stored = known;
+  if (!known) stored = await tx.paymentRefund.create({ data: { ...key, paymentOrderId: found.id, kind: fact.kind, amountPaise: fact.amountPaise, providerStatus: fact.status } });
+  else if (!isStepBack(known.providerStatus, fact.status)) stored = await tx.paymentRefund.update({ where: { id: known.id }, data: { providerStatus: fact.status } });
 
   const order = await tx.subscriptionOrder.findUniqueOrThrow({ where: { id: orderId }, include: { payments: { include: { refunds: true } } } });
   // Once the parcel has left, a refund alone does not say what should happen, so refreshReview asks a person.
   if (isFullyRefunded(mainPayment(order)) && order.paymentState === "PAID" && order.activationState !== "CANCELLED" && (await cancelActivation(tx, orderId))) {
     await tx.subscriptionOrder.update({ where: { id: orderId }, data: { activationState: "CANCELLED", nextCheckAt: null } });
   }
+  // Only money that Razorpay says has been given back. After the lines above, which drop every email that is no longer true.
+  if (fact.kind === "REFUND" && stored!.providerStatus === "processed") await queueEmail(tx, order, "REFUND", stored!.id);
   await refreshReview(tx, orderId);
   return orderId;
 }

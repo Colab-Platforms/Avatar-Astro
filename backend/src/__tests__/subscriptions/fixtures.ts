@@ -1,6 +1,9 @@
 // Shared set-up for the subscription order suites. Synthetic people only; the disposable local database only.
 import jwt from "jsonwebtoken";
 
+// Set before anything loads the developer's .env, which holds a real mail key. Already-set values win, so no test can send a real email.
+for (const k of ["RESEND_API_KEY", "SMTP_FROM_EMAIL", "SUPPORT_EMAIL", "SUBSCRIPTION_EMAILS_ENABLED", "SUBSCRIPTION_REMINDER_HOURS"]) process.env[k] = "";
+
 export const DAY = 86_400_000;
 export type Db = any;
 

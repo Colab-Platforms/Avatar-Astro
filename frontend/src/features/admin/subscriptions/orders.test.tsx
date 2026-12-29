@@ -25,7 +25,7 @@ const row = (over: Partial<OrderRow> = {}): OrderRow => ({
   state: "ACTIVE", review: null, subscription: { startsAt: "2026-12-20T00:05:00.000Z", endsAt: "2027-12-20T00:05:00.000Z" },
   gift: { stage: "TO_CHECK", items: [{ title: "Jap Meter", quantity: 1 }, { title: "Printed Kundali", quantity: 5 }], family: { added: 2, max: 5 }, courier: null, trackingNumber: null, updatedAt: "2026-12-21T00:00:00.000Z" }, ...over,
 });
-const lists = (items: OrderRow[], over: object = {}) => ({ items, page: 1, pageSize: 20, total: items.length, totalPages: 1, attention: 0, unmatchedEvents: 0, stages: { WAITING: 0, ASKED: 0, TO_CHECK: 3, TO_PREPARE: 1, PREPARING: 0, READY: 0, SENT: 0, PROBLEM: 0, RETURNED: 0, DELIVERED: 0, CANCELLED: 0 }, ...over });
+const lists = (items: OrderRow[], over: object = {}) => ({ items, page: 1, pageSize: 20, total: items.length, totalPages: 1, attention: 0, unmatchedEvents: 0, failedEmails: 0, emailStatus: "ON", stages: { WAITING: 0, ASKED: 0, TO_CHECK: 3, TO_PREPARE: 1, PREPARING: 0, READY: 0, SENT: 0, PROBLEM: 0, RETURNED: 0, DELIVERED: 0, CANCELLED: 0 }, ...over });
 type Gift = NonNullable<OrderDetail["gift"]>;
 const gift = (over: Partial<Gift> = {}): Gift => ({
   stage: "TO_CHECK", revision: 4, actions: ["verify", "clarify"], held: null, requestedKundalis: 2, submittedAt: "2026-12-21T00:00:00.000Z", familyConsentAt: "2026-12-21T00:00:00.000Z", clarification: null, shipment: null,
@@ -39,7 +39,7 @@ const detail = (over: Partial<OrderDetail> = {}): OrderDetail => ({
   customer: { userId: "u1", accountEmail: "asha@example.com", name: "Asha Rao", email: "asha@example.com", phone: "9876543210" }, offer: { id: "f1", versionNumber: 3, title: "Launch offer", plan: { name: "Yearly", durationDays: 365 } }, review: null,
   subscription: { planName: "Yearly", startsAt: "2026-12-20T00:05:00.000Z", endsAt: "2027-12-20T00:05:00.000Z", cancelledAt: null }, check: { lastCheckedAt: null, nextCheckAt: null, attempts: 0 },
   payments: [{ id: "p1", isExtra: false, status: "SUCCESS", amountPaise: 49900, provider: "RAZORPAY", providerOrderId: "order_1", providerPaymentId: "pay_1", createdAt: "2026-12-20T00:00:00.000Z", completedAt: "2026-12-20T00:05:00.000Z", refunds: [] }],
-  gift: gift(), emails: [{ id: "e1", type: "SUBSCRIPTION_ACTIVE", recipient: "asha@example.com", state: "PENDING", attempts: 0, lastError: null, sentAt: null, createdAt: "2026-12-20T00:05:00.000Z" }], notes: [], audit: [], ...over,
+  gift: gift(), emails: [{ id: "e1", type: "SUBSCRIPTION_ACTIVE", recipient: "asha@example.com", state: "PENDING", attempts: 0, lastError: null, sentAt: null, nextAttemptAt: "2026-12-20T00:05:00.000Z", createdAt: "2026-12-20T00:05:00.000Z" }], emailStatus: "ON", notes: [], audit: [], ...over,
 });
 
 let routes: Record<string, (body: Record<string, unknown>) => unknown>;
@@ -249,5 +249,40 @@ describe("one order", () => {
     press("Add note");
     expect(await screen.findByRole("alert")).toBeInTheDocument();
     expect(screen.getByLabelText("Add a note")).toHaveValue("Called the customer");
+  });
+});
+
+describe("Emails", () => {
+  const mail = (over: object) => ({ ...detail().emails[0], ...over });
+  it("says in plain words what the customer was told, and offers to repeat only what failed", async () => {
+    const failed = detail({ emails: [mail({ id: "e2", type: "PARCEL_SENT", state: "FAILED", attempts: 1, lastError: "validation_error", nextAttemptAt: null }), mail({ id: "e3", type: "GIFT_REMINDER", state: "CANCELLED", nextAttemptAt: null }), mail({ state: "SENT", sentAt: "2026-12-20T00:06:00.000Z", nextAttemptAt: null })] });
+    routes["POST /orders/o1/emails/e2/retry"] = () => detail({ emails: [mail({ id: "e2", type: "PARCEL_SENT" })] });
+    const page = await open(failed);
+    for (const text of ["Purchase confirmation", /^Sent on 20 Dec 2026/, "Not needed any more", "The email service refused it. Check the address."]) expect(page.getByText(text)).toBeInTheDocument();
+    expect(page.queryByText("validation_error")).toBeNull();
+    expect(page.getAllByRole("button", { name: /^Send again/ })).toHaveLength(1);
+    press("Send again: Parcel sent");
+    await waitFor(() => expect(page.queryByRole("button", { name: /^Send again/ })).toBeNull());
+    expect(page.getByText("Being sent")).toBeInTheDocument();
+  });
+  it("warns before repeating an email that may have arrived, and says when sending is off", async () => {
+    const page = await open(detail({ emailStatus: "OFF", emails: [mail({ state: "FAILED", lastError: "maybe_sent", nextAttemptAt: null }), mail({ id: "e4", type: "GIFT_REMINDER" })] }));
+    expect(page.getByText(/may have been sent/)).toBeInTheDocument();
+    expect(page.getByText(/switched off/)).toBeInTheDocument();
+    expect(page.getByText("Waiting")).toBeInTheDocument();
+  });
+  it("tells the team that a question is emailed, so it must not hold private details", async () => {
+    await open(detail());
+    press("Ask the customer");
+    expect(await screen.findByRole("alertdialog")).toHaveTextContent("leave out birth details and addresses");
+  });
+  it("counts failed emails in the order list and shows only those orders", async () => {
+    routes["GET /orders?"] = () => lists([row()], { failedEmails: 2 });
+    mount("/admin/subscriptions/orders");
+    fireEvent.click(await screen.findByRole("button", { name: "Show them" }));
+    await waitFor(() => expect(paths().at(-1)).toContain("emails=failed"));
+    expect(await screen.findByText(/Only orders with an email/)).toBeInTheDocument();
+    press("Clear filters");
+    await waitFor(() => expect(screen.getByTestId("where")).not.toHaveTextContent("emails"));
   });
 });

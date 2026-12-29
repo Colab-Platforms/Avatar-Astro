@@ -118,7 +118,7 @@ Customer-facing `state`: `AWAITING_PAYMENT`, `VERIFYING`, `ATTEMPT_FAILED`, `PAI
 | POST | `/offers/:id/cancel-schedule` | Withdraws the scheduled version |
 | POST | `/offers/:id/disable`, `/enable`, `/archive` | `{ revision }`. No delete |
 | GET | `/offers/:id/audit` | Audit records for this offer, paged |
-| GET | `/orders` | `q` (order number, name, email, phone, tracking), `stage`, `payment` (`PAID`, `UNPAID`), `attention=1`, `sort` (`newest`, `oldest`), `page`. Also returns the count for each stage, the number of flagged orders and of payment messages without an order. No address or birth data |
+| GET | `/orders` | `q` (order number, name, email, phone, tracking), `stage`, `payment` (`PAID`, `UNPAID`), `attention=1`, `sort` (`newest`, `oldest`), `page`. `emails=failed` finds orders with an email that could not be sent. Also returns `failedEmails`, `emailStatus` (`ON`, `OFF`, `NOT_CONFIGURED`, `LOCAL_LINKS`), the count for each stage, the number of flagged orders and of payment messages without an order. No address or birth data |
 | GET | `/orders/:id` | Everything for one order. `gift.actions` lists what can be done now. Opening is audited once an hour for each admin |
 | POST | `/orders/:id/check-payment` | Asks Razorpay. Returns `{ answer, order }`; `answer` is `paid`, `authorized`, `started`, `none` or `unknown`. There is no "mark as paid" |
 | POST | `/orders/:id/close-flag` | `{ reason, note }`. Closes the flag that is showing, of any kind. Moves no money |
@@ -130,7 +130,7 @@ Customer-facing `state`: `AWAITING_PAYMENT`, `VERIFYING`, `ATTEMPT_FAILED`, `PAI
 | PATCH | `/orders/:id/items/:itemId` | `{ revision, prepared }`, while preparing, from 0 to the confirmed number |
 | POST | `/orders/:id/notes` | `{ body }`. Never shown to customers |
 | GET | `/orders/export?stage=` | CSV of delivery details for one stage, through the existing formula-safe `toCsv`. No birth data. Audited with the order ids |
-| POST | `/orders/:id/emails/:emailId/retry` | Phase 7, together with sending |
+| POST | `/orders/:id/emails/:emailId/retry` | Only for an email that could not be sent. It is checked again first, so an outdated one is dropped. Answers with the order. Audited |
 
 Every parcel change answers with the whole order. Errors: 409 `STALE_REVISION`, 409 `NOT_ALLOWED_NOW`, 409 `SENDING_HELD`, 400 `INVALID_FIELDS`.
 

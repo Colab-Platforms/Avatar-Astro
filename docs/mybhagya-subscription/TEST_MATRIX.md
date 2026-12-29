@@ -90,8 +90,8 @@ everything else uses a fake adapter. Status: ☐ not run · ☑ passed · ✖ fa
 | A2 | List response contains no address or birth fields | DB | ☑ |
 | A3 | Printed count cannot exceed requested | DB | ☑ |
 | A4 | CSV neutralises formulas | DB | ☑ |
-| E1 | Same event twice: one email | DB | ☐ |
-| E2 | Provider down: retried with backoff, order unaffected | DB | ☐ |
-| E5 | Reminder intervals change through the setting, no migration | DB | ☐ |
-| E3 | Reminder cancelled after submit, refund or cancellation | DB | ☐ |
-| E4 | No birth data or address in any template | U | ☐ |
+| E1 | Same event twice: one email | DB | ☑ |
+| E2 | Provider down: retried with backoff, order unaffected | DB | ☑ |
+| E5 | Reminder intervals change through the setting, no migration | DB | ☑ |
+| E3 | Reminder cancelled after submit, refund or cancellation | DB | ☑ |
+| E4 | No birth data or address in any template | U, DB | ☑ |

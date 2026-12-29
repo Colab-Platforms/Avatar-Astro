@@ -8,6 +8,7 @@ import prisma from "@root/prisma.js";
 import { ApiError } from "@/utils/ApiError.js";
 import STATUS_CODES from "@/utils/statusCodes.js";
 import { writeAudit } from "@/modules/admin/audit.js";
+import { parcelMoved, trackingChanged, waitForDetails, type ParcelEmail } from "./email.queue.js";
 import { actionsOf, neededOf, stageOf, TARGETS, type Action, type Target } from "./fulfilment.rules.js";
 import { lockOrder, type Tx } from "./locks.js";
 import { invalidFields, text } from "./offer.validation.js";
@@ -18,7 +19,7 @@ import { flagKeys, heldBy, isStoredOnly, REVIEW_LABEL, type ReviewReason } from 
 
 const include = { items: { orderBy: { sortOrder: "asc" } }, order: { include: { payments: { include: { refunds: true } } } } } as const satisfies Prisma.GiftOrderInclude;
 type Parcel = Prisma.GiftOrderGetPayload<{ include: typeof include }>;
-interface Step { data: Prisma.GiftOrderUpdateInput; action: string; summary: string; note?: string }
+interface Step { data: Prisma.GiftOrderUpdateInput; action: string; summary: string; note?: string; email?: ParcelEmail }
 
 const conflict = (code: string, message: string) => new ApiError(message, STATUS_CODES.CONFLICT, { code });
 const notNow = (message = "This is not possible at this stage. Reload the page to see where the parcel is now.") => conflict("NOT_ALLOWED_NOW", message);
@@ -44,6 +45,7 @@ async function change(req: Request, orderId: string, allowed: Action, run: (tx: 
     const step = await run(tx, g);
     if (!step) return;
     await tx.giftOrder.update({ where: { id: g.id }, data: { ...step.data, revision: { increment: 1 } } });
+    if (step.email) await parcelMoved(tx, g.order, g.revision + 1, step.email);
     if (step.note) await tx.subscriptionOrderNote.create({ data: { orderId, authorEmail: authorOf(req), body: step.note } });
     await writeAudit(req, { action: `${ORDER_ENTITY}.${step.action}`, entityType: ORDER_ENTITY, entityId: orderId, summary: `${g.order.orderNumber}: ${step.summary}` }, tx);
   });
@@ -57,8 +59,9 @@ export const verifyDetails = (req: Request, id: string) =>
 const askCustomer = (message: string) => ({ formStatus: "NEEDS_CLARIFICATION", clarification: message, submittedAt: null, requestedKundalis: null, familyConsentAt: null }) as const;
 
 export const askForDetails = (req: Request, id: string) =>
-  change(req, id, "clarify", async () => {
+  change(req, id, "clarify", async (tx, g) => {
     const message = needText(req.body, "message", 500);
+    await waitForDetails(tx, g.order, g.revision + 1, true);
     return { data: askCustomer(message), action: "details_asked", summary: "asked the customer to check the details", note: `Asked the customer: ${message}` };
   });
 
@@ -67,6 +70,7 @@ export const reopenDetails = (req: Request, id: string) =>
   change(req, id, "reopen", async (tx, g) => {
     const message = needText(req.body, "message", 500);
     await tx.giftOrderItem.updateMany({ where: { giftOrderId: g.id, requirement: { not: "SHIPPING_ONLY" } }, data: { preparedCount: 0 } });
+    await waitForDetails(tx, g.order, g.revision + 1, true);
     return { data: { ...askCustomer(message), fulfilmentStatus: "AWAITING_DETAILS" }, action: "details_reopened", summary: "stopped preparation and opened the details again", note: `Asked the customer: ${message}` };
   });
 
@@ -114,21 +118,26 @@ export async function moveParcel(req: Request, id: string) {
       case "PREPARING": return { data: { fulfilmentStatus: to }, action: "preparing", summary: "started preparing" };
       case "READY": return { data: { fulfilmentStatus: to, courier: null, trackingNumber: null, trackingUrl: null, shippedAt: null, deliveredAt: null }, action: "ready", summary: g.fulfilmentStatus === "RETURNED" ? "ready to send again" : "ready to send" };
       case "SHIPPED": {
-        if (g.fulfilmentStatus === "EXCEPTION") return { data: { fulfilmentStatus: to }, action: "shipped", summary: "on its way again" };
+        if (g.fulfilmentStatus === "EXCEPTION") return { data: { fulfilmentStatus: to }, action: "shipped", summary: "on its way again", email: "PARCEL_SENT" };
         const held = heldBy(g.order);
         if (held) throw conflict("SENDING_HELD", HELD[held]);
-        return { data: { fulfilmentStatus: to, ...parseShipment(req.body), shippedAt: new Date() }, action: "shipped", summary: "sent" };
+        return { data: { fulfilmentStatus: to, ...parseShipment(req.body), shippedAt: new Date() }, action: "shipped", summary: "sent", email: "PARCEL_SENT" };
       }
-      case "DELIVERED": return { data: { fulfilmentStatus: to, deliveredAt: new Date() }, action: "delivered", summary: "delivered" };
-      case "EXCEPTION": return { data: { fulfilmentStatus: to, deliveredAt: null }, action: "problem", summary: "problem with the delivery", note: `Problem: ${needText(req.body, "note", 500)}` };
-      case "RETURNED": return { data: { fulfilmentStatus: to, deliveredAt: null }, action: "returned", summary: "came back", note: `Returned: ${needText(req.body, "note", 500)}` };
+      case "DELIVERED": return { data: { fulfilmentStatus: to, deliveredAt: new Date() }, action: "delivered", summary: "delivered", email: "PARCEL_DELIVERED" };
+      case "EXCEPTION": return { data: { fulfilmentStatus: to, deliveredAt: null }, action: "problem", summary: "problem with the delivery", note: `Problem: ${needText(req.body, "note", 500)}`, email: "PARCEL_PROBLEM" };
+      case "RETURNED": return { data: { fulfilmentStatus: to, deliveredAt: null }, action: "returned", summary: "came back", note: `Returned: ${needText(req.body, "note", 500)}`, email: "PARCEL_RETURNED" };
     }
   });
 }
 
-/** Corrects a typing mistake after sending. */
+/** Corrects a typing mistake after sending. The customer hears about it while the parcel is still on its way. */
 export const correctShipment = (req: Request, id: string) =>
-  change(req, id, "shipment", async () => ({ data: parseShipment(req.body), action: "shipment_corrected", summary: "corrected the courier or tracking details" }));
+  change(req, id, "shipment", async (tx, g) => {
+    const next = parseShipment(req.body);
+    if (next.courier === g.courier && next.trackingNumber === g.trackingNumber && next.trackingUrl === g.trackingUrl) return null;
+    if (g.fulfilmentStatus !== "DELIVERED") await trackingChanged(tx, g.order, g.revision + 1);
+    return { data: next, action: "shipment_corrected", summary: "corrected the courier or tracking details" };
+  });
 
 async function orderNumberOf(id: string): Promise<string> {
   const o = await prisma.subscriptionOrder.findUnique({ where: { id }, select: { orderNumber: true } });

@@ -8,6 +8,8 @@ export type Target = "PREPARING" | "READY" | "SHIPPED" | "DELIVERED" | "EXCEPTIO
 export type Action = Target | "verify" | "clarify" | "reopen" | "count" | "shipment";
 export type ReviewReason = "PAYMENT_MISMATCH" | "DUPLICATE_PAYMENT" | "OVER_PURCHASE_LIMIT" | "DISPUTE" | "REFUND_AFTER_DISPATCH" | "PARTIAL_REFUND" | "REFUND_FAILED" | "PAYMENT_NOT_CAPTURED" | "CHECK_FAILED" | "ACTIVATION_FAILED";
 export interface Review { reason: ReviewReason; detail: string | null }
+export type EmailStatus = "ON" | "OFF" | "NOT_CONFIGURED" | "LOCAL_LINKS";
+export interface OrderEmail { id: string; type: string; recipient: string; state: "PENDING" | "SENT" | "FAILED" | "CANCELLED"; attempts: number; lastError: string | null; sentAt: string | null; nextAttemptAt: string | null; createdAt: string }
 export type PaymentAnswer = "paid" | "authorized" | "started" | "none" | "unknown";
 
 /** GET /admin/subscriptions/orders. Lists never hold an address or birth details. */
@@ -16,7 +18,7 @@ export interface OrderRow {
   state: OrderState; review: Review | null; subscription: { startsAt: string; endsAt: string } | null;
   gift: { stage: Stage; items: { title: string; quantity: number }[]; family: { added: number; max: number } | null; courier: string | null; trackingNumber: string | null; updatedAt: string } | null;
 }
-export interface OrderList extends Paged<OrderRow> { stages: Record<Stage, number>; attention: number; unmatchedEvents: number }
+export interface OrderList extends Paged<OrderRow> { stages: Record<Stage, number>; attention: number; unmatchedEvents: number; failedEmails: number; emailStatus: EmailStatus }
 
 export interface GiftItem { id: string; title: string; quantity: number; needed: number; prepared: number; requirement: GiftRequirement }
 export interface Parcel {
@@ -31,7 +33,7 @@ export interface OrderDetail {
   customer: { userId: string; accountEmail: string; name: string; email: string; phone: string }; offer: { id: string; versionNumber: number; title: string; plan: { name: string; durationDays: number } };
   review: Review | null; subscription: { planName: string; startsAt: string; endsAt: string; cancelledAt: string | null } | null; check: { lastCheckedAt: string | null; nextCheckAt: string | null; attempts: number };
   payments: OrderPayment[]; gift: Parcel | null;
-  emails: { id: string; type: string; recipient: string; state: "PENDING" | "SENT" | "FAILED" | "CANCELLED"; attempts: number; lastError: string | null; sentAt: string | null; createdAt: string }[];
+  emails: OrderEmail[]; emailStatus: EmailStatus;
   notes: { id: string; authorEmail: string; body: string; createdAt: string }[]; audit: { id: string; action: string; actorEmail: string | null; summary: string; createdAt: string }[];
 }
 
@@ -81,8 +83,23 @@ export const ANSWER: Record<PaymentAnswer, string> = {
   none: "Razorpay has no successful payment for this order.",
   unknown: "Razorpay could not be reached, so we still do not know. Try again in a few minutes.",
 };
-export const EMAIL: Record<string, string> = { SUBSCRIPTION_ACTIVE: "Purchase confirmation" };
-export const EMAIL_STATE = { PENDING: "Waiting to be sent", SENT: "Sent", FAILED: "Could not be sent", CANCELLED: "Not needed any more" } as const;
+export const EMAIL: Record<string, string> = {
+  SUBSCRIPTION_ACTIVE: "Purchase confirmation", ACTIVATION_DELAYED: "Payment received, activation delayed", PAYMENT_UNDER_REVIEW: "Additional payment under review", GIFT_REMINDER: "Reminder to give details",
+  DETAILS_RECEIVED: "Details received", DETAILS_QUESTION: "Our question", PARCEL_SENT: "Parcel sent", TRACKING_CHANGED: "New tracking details", PARCEL_DELIVERED: "Parcel delivered", PARCEL_PROBLEM: "Delivery problem", PARCEL_RETURNED: "Parcel returned", REFUND: "Refund",
+};
+/** Why customers get no emails right now. */
+export const EMAILS_OFF: Record<Exclude<EmailStatus, "ON">, string> = {
+  OFF: "Emails about orders are switched off, so customers are not told anything by email. They wait here until a developer switches sending on.",
+  NOT_CONFIGURED: "Emails about orders cannot be sent, because the email service is not set up on the server. They wait here until it is.",
+  LOCAL_LINKS: "This is a developer's server, so it sends no emails to customers.",
+};
+/** What the team can do about a failed email. */
+export const emailProblem = (code: string | null): string =>
+  code === "maybe_sent" ? "It may have been sent, but we got no answer. Check in Resend before you send it again."
+  : code === "validation_error" || code === "invalid_parameter" ? "The email service refused it. Check the address."
+  : code?.endsWith("quota_exceeded") || code === "rate_limit_exceeded" ? "The sending limit of the email service was reached."
+  : code?.includes("api_key") ? "The email service did not accept our key. Tell a developer."
+  : "The email service did not answer after several tries.";
 
 export const orderHref = (id: string) => `/admin/subscriptions/orders/${encodeURIComponent(id)}`;
 export const orderApi = (id: string) => `/subscriptions/orders/${encodeURIComponent(id)}`;

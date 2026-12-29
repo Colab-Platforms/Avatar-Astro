@@ -63,6 +63,13 @@ the final rule is shown.
 | I19 | A returned parcel goes back to ready to send. To change its address, open the details again from there | One way to correct an address, always confirmed by the customer |
 | I20 | The address export covers one stage at a time and never birth details | A courier needs addresses only |
 | I21 | Opening an order is recorded once an hour for each admin | Every reload would bury the entries that matter |
+| I22 | Emails go out only with `SUBSCRIPTION_EMAILS_ENABLED=true`, a configured Resend and an https `FRONTEND_URL`. Otherwise they wait | Several developers use one database. A laptop must never write to customers or send them links to localhost |
+| I23 | Every email is checked against the order just before it is sent | An email that waited may no longer be true |
+| I24 | If a try may have arrived and 22 hours have passed, we stop and ask a person | Resend forgets a repeated key after 24 hours, so a later repeat could be a second email |
+| I25 | "Sent" means that Resend accepted the email. We do not hear about bounces | That needs a Resend webhook, which nobody has asked for yet |
+| I26 | The team's question is part of the email. The form tells them to leave out birth details and addresses | The brief wants the required correction in the email, and no private details |
+| I27 | A corrected tracking number is emailed while the parcel is on its way | The customer would otherwise keep the wrong one |
+| I28 | A second payment for the same order is shown on the order page but not emailed. Its refund is | The brief lists no email for it |
 
 ## Launch blockers (owner)
 

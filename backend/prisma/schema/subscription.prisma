@@ -373,6 +373,8 @@ model EmailOutbox {
   nextAttemptAt DateTime?        @map("next_attempt_at")
   providerId    String?          @map("provider_id")
   lastError     String?          @map("last_error")
+  /// Since when a try may have reached the provider without us knowing. Null when every try was clearly refused.
+  maybeSentSince DateTime?       @map("maybe_sent_since")
   sentAt        DateTime?        @map("sent_at")
 
   createdAt DateTime  @default(now()) @map("created_at")

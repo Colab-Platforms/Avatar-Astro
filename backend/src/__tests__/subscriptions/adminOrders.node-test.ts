@@ -109,7 +109,7 @@ after(async () => {
 
 test("only the main admin can open or change orders", { skip }, async () => {
   const item = (await read()).gift.items[0].id;
-  const routes: [string, string][] = [["GET", ""], ["GET", "/export?stage=READY"], ["GET", `/${id}`], ["POST", `/${id}/check-payment`], ["POST", `/${id}/close-flag`], ["POST", `/${id}/details/verify`], ["POST", `/${id}/details/clarify`], ["POST", `/${id}/details/reopen`], ["POST", `/${id}/fulfilment`], ["PATCH", `/${id}/shipment`], ["PATCH", `/${id}/items/${item}`], ["POST", `/${id}/notes`]];
+  const routes: [string, string][] = [["GET", ""], ["GET", "/export?stage=READY"], ["GET", `/${id}`], ["POST", `/${id}/check-payment`], ["POST", `/${id}/close-flag`], ["POST", `/${id}/details/verify`], ["POST", `/${id}/details/clarify`], ["POST", `/${id}/details/reopen`], ["POST", `/${id}/fulfilment`], ["PATCH", `/${id}/shipment`], ["PATCH", `/${id}/items/${item}`], ["POST", `/${id}/notes`], ["POST", `/${id}/emails/x/retry`]];
   for (const [m, p] of routes) {
     const body = m === "GET" ? undefined : { revision: 1 };
     assert.equal((await call(m, A + p, body, null)).status, 401, `anonymous ${m} ${p}`);
@@ -346,7 +346,7 @@ test("checking a payment asks Razorpay and believes only its answer", { skip }, 
 test("A2: the list has what is needed to work, and no address or birth details", { skip }, async () => {
   await confirmed();
   const d = await list();
-  assert.deepEqual(Object.keys(d).sort(), ["attention", "items", "page", "pageSize", "stages", "total", "totalPages", "unmatchedEvents"]);
+  assert.deepEqual(Object.keys(d).sort(), ["attention", "emailStatus", "failedEmails", "items", "page", "pageSize", "stages", "total", "totalPages", "unmatchedEvents"]);
   const row = d.items.find((o: any) => o.id === id);
   assert.deepEqual(Object.keys(row).sort(), ["amountPaise", "createdAt", "customer", "gift", "id", "offerTitle", "orderNumber", "paidAt", "review", "state", "subscription"]);
   assert.deepEqual(row.gift, { stage: "TO_CHECK", items: [{ title: "Jap Meter", quantity: 1 }, { title: "Horoscope Bracelet", quantity: 1 }, { title: "Printed Kundali", quantity: 5 }, { title: "Shri Yantra", quantity: 1 }], family: { added: 2, max: 5 }, courier: null, trackingNumber: null, updatedAt: row.gift.updatedAt });
@@ -382,7 +382,7 @@ test("the order page has everything for the work, from the purchase itself, and 
   assert.deepEqual([o.amountPaise, o.offer.title, o.offer.plan.name], [49900, "Test offer", "Yearly"]);
   assert.deepEqual([o.gift.members.length, o.gift.members[0].birthTimeUnknown, o.gift.subscriber.birthTime, o.gift.shipping.line1, o.gift.requestedKundalis, !!o.gift.familyConsentAt], [2, true, "06:30", "12 Test Street", 2, true]);
   assert.deepEqual([o.payments.length, o.payments[0].isExtra, o.payments[0].refunds], [1, false, []]);
-  assert.deepEqual(o.emails.map((e: any) => [e.type, e.state]), [["SUBSCRIPTION_ACTIVE", "PENDING"]]);
+  assert.deepEqual(o.emails.map((e: any) => [e.type, e.state]).sort(), [["DETAILS_RECEIVED", "PENDING"], ["GIFT_REMINDER", "CANCELLED"], ["SUBSCRIPTION_ACTIVE", "PENDING"]]);
   assert.equal((await audits("subscription_order.view")).length, 1);
 });
 
