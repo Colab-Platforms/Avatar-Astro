@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen, Download, Music, Search, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import DevotionLayout from "@/components/DevotionLayout";
-import { LotusDivider, LotusFlower } from "@/components/devotion/BookshelfArt";
+import { LotusDivider } from "@/components/devotion/BookshelfArt";
 import { devotionLibraryApi } from "@/features/devotionLibrary/api";
 import { useSpiritualBooks } from "@/features/devotionLibrary/hooks";
 import type { PublicSpiritualBook } from "@/features/devotionLibrary/types";
@@ -218,7 +218,7 @@ export default function SpiritualBooksPage() {
 
           {/* Explore Divya Shlokas: a compact panel beside the heading, so the shelves below can use the full width */}
           <aside className="flex items-center gap-4 rounded-xl bg-[#FFF8E8]/80 p-4 ring-1 ring-[#B96F58]/40 sm:p-5" data-testid="divya-shloka-promo">
-            <div className="hidden w-16 shrink-0 sm:block"><LotusFlower /></div>
+            <img src="/images/divya-shloka/divya-shloka-logo.webp" alt="" aria-hidden="true" width={256} height={203} className="hidden h-auto w-16 shrink-0 select-none sm:block" draggable={false} />
             <div className="min-w-0">
               <h2 className="hl-serif text-lg font-semibold leading-tight text-[#54202e]">{t("spiritualBooks.shloka.title")}</h2>
               <p className="mt-1 font-home-sans text-sm leading-snug text-[#5b3a2a]">{t("spiritualBooks.shloka.description")}</p>
